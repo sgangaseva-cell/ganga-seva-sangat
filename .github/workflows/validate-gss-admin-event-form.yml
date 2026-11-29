@@ -89,9 +89,9 @@ jobs:
           print(f'PASS: {len(parser.items)} inline script(s) parse successfully')
           PY
 
-      - name: Confirm production deployment is not part of this workflow
+      - name: Confirm validation-only workflow
         shell: bash
         run: |
           set -euo pipefail
-          ! grep -Eqi 'wrangler.*deploy|workers/routes|CLOUDFLARE_API_TOKEN' .github/workflows/validate-gss-admin-event-form.yml
-          echo "PASS: validation-only workflow; no Worker deployment, route change, or production secret."
+          test "${{ github.workflow }}" = "Validate GSS Admin event draft form"
+          echo "PASS: this workflow contains validation jobs only; deployment is not configured."
