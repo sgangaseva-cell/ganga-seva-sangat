@@ -1,26 +1,46 @@
-import { cp, mkdir, rm } from "node:fs/promises";
+import { cp, mkdir, rm, stat } from "node:fs/promises";
 import { existsSync } from "node:fs";
+import path from "node:path";
 
 const root = process.cwd();
-const out = new URL("../dist/", import.meta.url);
-const required = [
-  "index.html",
-  "assets",
-  "seva-vistar.html",
-  "sangat-seva.html",
-  "sahyog-kendra.html",
-  "seva-abhilekh.html",
-  "sitemap.xml",
-  "robots.txt",
+const out = path.join(root, "dist");
+const htmlFiles = ["index.html", "seva-abhilekh.html", "sahyog.html"];
+const pdfFiles = [
+  "assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf",
+  "assets/docs/ACCOMMODATION-HOSPITALITY.pdf",
+  "assets/docs/CLOUD-KITCHEN.pdf",
+  "assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf",
 ];
-for (const item of required) {
-  if (!existsSync(new URL(item, `file://${root}/`))) {
-    throw new Error(`Required staging source missing: ${item}`);
+const rootFiles = ["sitemap.xml", "robots.txt"];
+const requiredFiles = [...htmlFiles, ...pdfFiles, ...rootFiles, "assets/css/redesign-2026.css"];
+
+const missing = requiredFiles.filter((file) => !existsSync(path.join(root, file)));
+if (!existsSync(path.join(root, "assets")) || missing.length) {
+  console.error("Staging build blocked. Required source files are missing:");
+  for (const file of missing) console.error(` - ${file}`);
+  if (!existsSync(path.join(root, "assets"))) console.error(" - assets/");
+  console.error("Do not deploy until the exact source files are present.");
+  process.exit(1);
+}
+
+for (const file of pdfFiles) {
+  const info = await stat(path.join(root, file));
+  if (!info.isFile() || info.size < 1024) {
+    throw new Error(`Invalid or empty PDF: ${file}`);
   }
 }
+
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
-for (const item of required) {
-  await cp(new URL(`../${item}`, import.meta.url), new URL(`../dist/${item}`, import.meta.url), { recursive: true });
+await cp(path.join(root, "assets"), path.join(out, "assets"), { recursive: true });
+for (const file of [...htmlFiles, ...rootFiles]) {
+  await cp(path.join(root, file), path.join(out, file));
 }
-console.log("Staging static bundle assembled: homepage, shared assets, and four canonical pages.");
+
+const copiedPdfs = pdfFiles.filter((file) => existsSync(path.join(out, file)));
+if (copiedPdfs.length !== 4) throw new Error("Staging output does not contain all four service PDFs.");
+
+console.log("PASS: isolated staging bundle assembled.");
+console.log("HTML pages: " + htmlFiles.join(", "));
+console.log("Service PDFs: " + pdfFiles.map((file) => path.basename(file)).join(", "));
+console.log("Output: dist/ (static assets only; no Worker source, secrets, routes, or D1 bindings)");
