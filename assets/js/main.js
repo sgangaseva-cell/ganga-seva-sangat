@@ -85,7 +85,7 @@
       if (note) {
         note.innerHTML = '<strong>सूचना:</strong> यह फॉर्म अभी सक्रिय नहीं है। कृपया फोन, WhatsApp या ईमेल से सीधे संपर्क करें — ' +
           '<a href="tel:+918528722524">+91 85287 22524</a> · ' +
-          '<a href="mailto:info@gangasevasangat.com">info@gangasevasangat.com</a>';
+          '<a href="mailto:sgangaseva@gmail.com">sgangaseva@gmail.com</a>';
         note.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
     });
