@@ -52,11 +52,12 @@ jobs:
           grep -q 'https://gangasevasangat.com/' dist/index.html
           grep -q 'id="gss-redesign-2026-inline"' dist/index.html
           grep -q -- '--night:#0a0d1a' dist/index.html
-          grep -q 'href="#stories" id="gss-main-update-cta"' dist/index.html
-          ! grep -Eq 'आगामी सेवा • नवरात्रि 2026|आगामी मुख्य सेवा|तैयारी चरण|navratri-seva-2026.html' dist/index.html
-          grep -q 'पूर्व आयोजन सूचना • नवरात्रि 2026' dist/index.html
-          grep -q 'सेवा अभिलेख • 24 नवम्बर 2026' dist/index.html
-          grep -q 'सेवा संपन्न' dist/index.html
+          grep -q 'href="#navratri-seva" id="gss-main-update-cta"' dist/index.html
+          ! grep -Eq 'आगामी सेवा • नवरात्रि 2026|आगामी मुख्य सेवा|तैयारी चरण|navratri-seva-2026.html|पूर्व आयोजन सूचना • नवरात्रि 2026|सेवा अभिलेख • 24 नवम्बर 2026' dist/index.html
+          grep -q 'समसामयिक समाचार • 29 नवम्बर 2026' dist/index.html
+          grep -q 'आगामी आयोजन • नवम्बर–दिसम्बर 2026' dist/index.html
+          grep -q 'महिंद्रा कबीरा फ़ेस्टिवल — 10वाँ संस्करण' dist/index.html
+          grep -q 'gss-current-affairs-feed' dist/index.html
           ! grep -q 'noindex,nofollow' dist/index.html
           echo "PASS: isolated homepage, current stylesheet, valid update CTA, no expired upcoming campaign, no D1 binding."
 
