@@ -172,11 +172,12 @@ jobs:
             [[ "$page" == *"गंगा सेवा संगत ट्रस्ट"* ]]
             [[ "$page" == *"gss-redesign-2026-inline"* ]]
             [[ "$page" == *"--night:#0a0d1a"* ]]
-            [[ "$page" == *'href="#stories" id="gss-main-update-cta"'* ]]
+            [[ "$page" == *'href="#navratri-seva" id="gss-main-update-cta"'* ]]
             [[ "$page" != *"आगामी सेवा • नवरात्रि 2026"* ]]
             [[ "$page" != *"आगामी मुख्य सेवा"* ]]
-            [[ "$page" == *"पूर्व आयोजन सूचना • नवरात्रि 2026"* ]]
-            [[ "$page" == *"सेवा अभिलेख • 24 नवम्बर 2026"* ]]
+  [[ "$page" == *"महिंद्रा कबीरा फ़ेस्टिवल — 10वाँ संस्करण"* ]]
+            [[ "$page" == *"समसामयिक समाचार • 29 नवम्बर 2026"* ]]
+            [[ "$page" == *"आगामी आयोजन • नवम्बर–दिसम्बर 2026"* ]]
             echo "PASS homepage content and stylesheet: $host"
           done
           for path in /seva.html /assets/css/style.css; do
