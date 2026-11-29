@@ -310,6 +310,29 @@
     return;
   }
   video.preload = 'metadata';
+
+  // Read the active hero video from a small manifest. To change the video later,
+  // replace the file at the stable path or update hero-video.json; no JS edit needed.
+  fetch('./assets/video/hero-video.json?v=' + Date.now(), { cache: 'no-store' })
+    .then(function (response) {
+      if (!response.ok) throw new Error('Hero video settings unavailable');
+      return response.json();
+    })
+    .then(function (settings) {
+      if (!settings || typeof settings.src !== 'string' || !settings.src.trim()) return;
+      video.src = settings.src;
+      if (settings.poster) video.poster = settings.poster;
+      video.load();
+      if ('IntersectionObserver' in window) {
+        // The observer below will start playback when the hero is visible.
+        return;
+      }
+      playWhenVisible();
+    })
+    .catch(function () {
+      // Keep the existing HTML source as a safe fallback.
+    });
+
   function playWhenVisible() {
     if (document.visibilityState === 'visible') {
       var p = video.play();
