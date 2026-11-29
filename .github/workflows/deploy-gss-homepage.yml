@@ -47,7 +47,7 @@ jobs:
           cp index.html dist/index.html
           test "$(find dist -type f | wc -l | tr -d ' ')" = "1"
           ! grep -Eq 'database_id|\[\[d1_databases\]\]' wrangler.gss-homepage.toml
-          grep -q 'https://ksa-staging-rc.sgangasevasangat.workers.dev' dist/index.html
+          grep -q 'https://ksa-staging-rc.sgangaseva.workers.dev' dist/index.html
           grep -q 'gss_ksa_phase2_staging' dist/index.html
           grep -q 'https://gangasevasangat.com/' dist/index.html
           grep -q 'assets/css/redesign-2026.css?v=20261129' dist/index.html
