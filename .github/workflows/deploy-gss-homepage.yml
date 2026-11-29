@@ -88,19 +88,21 @@ jobs:
         if: (github.event_name == 'push' && github.event.head_commit.message == 'Deploy GSS audited homepage to production root routes') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes')
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         shell: bash
         run: |
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN"
-          test -n "$CLOUDFLARE_ACCOUNT_ID"
           curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and d.get("result",{}).get("status")=="active"; print("PASS: Cloudflare token active")'
+          zone_json="$(curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones/b4914b66a3fa479a1d9dc4d888392f18")"
+          account_id="$(ZONE_JSON="$zone_json" python3 -c 'import json,os; d=json.loads(os.environ["ZONE_JSON"]); assert d.get("success"), d; print(d["result"]["account"]["id"])')"
+          test -n "$account_id"
+          echo "CLOUDFLARE_ACCOUNT_ID=$account_id" >> "$GITHUB_ENV"
+          echo "PASS: Cloudflare account ID derived from the verified GSS zone."
 
       - name: Deploy isolated static homepage Worker (no D1)
         if: (github.event_name == 'push' && github.event.head_commit.message == 'Deploy GSS audited homepage to production root routes') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes')
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4.160.1 deploy --config wrangler.gss-homepage.toml
 
       - name: Attach only exact homepage root routes
