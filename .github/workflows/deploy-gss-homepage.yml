@@ -50,7 +50,8 @@ jobs:
           grep -q 'https://ksa-staging-rc.sgangaseva.workers.dev' dist/index.html
           grep -q 'gss_ksa_phase2_staging' dist/index.html
           grep -q 'https://gangasevasangat.com/' dist/index.html
-          grep -q 'assets/css/redesign-2026.css?v=20261129' dist/index.html
+          grep -q 'id="gss-redesign-2026-inline"' dist/index.html
+          grep -q -- '--night:#0a0d1a' dist/index.html
           grep -q 'href="#stories" id="gss-main-update-cta"' dist/index.html
           ! grep -Eq 'आगामी सेवा • नवरात्रि 2026|आगामी मुख्य सेवा|तैयारी चरण|navratri-seva-2026.html' dist/index.html
           grep -q 'पूर्व आयोजन सूचना • नवरात्रि 2026' dist/index.html
@@ -168,7 +169,8 @@ jobs:
           for host in gangasevasangat.com www.gangasevasangat.com site.gangasevasangat.com; do
             page="$(curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 2 "https://$host/" )"
             [[ "$page" == *"गंगा सेवा संगत ट्रस्ट"* ]]
-            [[ "$page" == *"redesign-2026.css?v=20261129"* ]]
+            [[ "$page" == *"gss-redesign-2026-inline"* ]]
+            [[ "$page" == *"--night:#0a0d1a"* ]]
             [[ "$page" == *'href="#stories" id="gss-main-update-cta"'* ]]
             [[ "$page" != *"आगामी सेवा • नवरात्रि 2026"* ]]
             [[ "$page" != *"आगामी मुख्य सेवा"* ]]
