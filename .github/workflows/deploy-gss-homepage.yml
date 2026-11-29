@@ -1,0 +1,185 @@
+name: Deploy GSS audited homepage to production root routes
+
+on:
+  push:
+    branches:
+      - website-redesign-2026-11-23
+  workflow_dispatch:
+    inputs:
+      confirm_production_root_routes:
+        description: "Deploy only the homepage root routes to gss-homepage; all other paths remain on fix"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gss-homepage-root-deploy
+  cancel-in-progress: false
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Checkout approved website redesign branch
+        uses: actions/checkout@v4
+        with:
+          ref: website-redesign-2026-11-23
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Prepare isolated homepage asset
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s index.html
+          rm -rf dist
+          mkdir -p dist
+          cp index.html dist/index.html
+          test "$(find dist -type f | wc -l | tr -d ' ')" = "1"
+          ! grep -Eq 'database_id|\[\[d1_databases\]\]' wrangler.gss-homepage.toml
+          grep -q 'https://ksa-staging-rc.sgangaseva.workers.dev' dist/index.html
+          grep -q 'gss_ksa_phase2_staging' dist/index.html
+          grep -q 'https://gangasevasangat.com/' dist/index.html
+          ! grep -q 'noindex,nofollow' dist/index.html
+          echo "PASS: isolated one-file homepage bundle; no D1 binding in homepage Worker."
+
+      - name: Validate inline JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess, tempfile
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.active=False; self.external=False; self.kind=''; self.parts=[]; self.items=[]
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower()=='script':
+                      a=dict(attrs); self.active=True; self.external=bool(a.get('src')); self.kind=a.get('type',''); self.parts=[]
+              def handle_data(self, data):
+                  if self.active and not self.external and self.kind!='application/ld+json': self.parts.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower()=='script' and self.active:
+                      code=''.join(self.parts).strip()
+                      if code: self.items.append(code)
+                      self.active=False; self.external=False; self.kind=''; self.parts=[]
+          p=Scripts(); p.feed(Path('dist/index.html').read_text(encoding='utf-8'))
+          if not p.items: raise SystemExit('No inline JavaScript found')
+          for i, code in enumerate(p.items, 1):
+              with tempfile.NamedTemporaryFile('w', suffix='.js', encoding='utf-8', delete=False) as f:
+                  f.write(code); name=f.name
+              r=subprocess.run(['node','--check',name],capture_output=True,text=True)
+              Path(name).unlink(missing_ok=True)
+              if r.returncode: raise SystemExit(f'Inline script {i} failed: {r.stderr}')
+          print(f'PASS: {len(p.items)} inline script(s)')
+          PY
+
+      - name: Verify Cloudflare credentials
+        if: (github.event_name == 'push' && github.event.head_commit.message == 'Deploy GSS audited homepage to production root routes') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes')
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and d.get("result",{}).get("status")=="active"; print("PASS: Cloudflare token active")'
+
+      - name: Deploy isolated static homepage Worker (no D1)
+        if: (github.event_name == 'push' && github.event.head_commit.message == 'Deploy GSS audited homepage to production root routes') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes')
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.160.1 deploy --config wrangler.gss-homepage.toml
+
+      - name: Attach only exact homepage root routes
+        if: (github.event_name == 'push' && github.event.head_commit.message == 'Deploy GSS audited homepage to production root routes') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes')
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          token=os.environ['CLOUDFLARE_API_TOKEN']
+          zone='b4914b66a3fa479a1d9dc4d888392f18'
+          base=f'https://api.cloudflare.com/client/v4/zones/{zone}/workers/routes'
+          hosts=['gangasevasangat.com','www.gangasevasangat.com','site.gangasevasangat.com']
+          def call(method,url,payload=None):
+              data=None if payload is None else json.dumps(payload).encode()
+              req=urllib.request.Request(url,data=data,method=method,headers={'Authorization':f'Bearer {token}','Content-Type':'application/json'})
+              try:
+                  with urllib.request.urlopen(req,timeout=30) as res: return json.loads(res.read().decode())
+              except urllib.error.HTTPError as e:
+                  body=e.read().decode(errors='replace')
+                  raise SystemExit(f'Cloudflare route API {method} failed ({e.code}): {body}')
+          current=call('GET',base)
+          if not current.get('success'): raise SystemExit('Unable to list existing Worker routes.')
+          routes=current.get('result') or []
+          for host in hosts:
+              pattern=host+'/'
+              matches=[r for r in routes if r.get('pattern')==pattern]
+              payload={'pattern':pattern,'script':'gss-homepage'}
+              if matches:
+                  route_id=matches[0]['id']
+                  if matches[0].get('script')!='gss-homepage':
+                      call('PUT',base+'/'+route_id,payload)
+                      print(f'Updated exact root route only: {pattern}')
+                  else: print(f'Exact root route already correct: {pattern}')
+              else:
+                  call('POST',base,payload)
+                  print(f'Created exact root route only: {pattern}')
+          check=call('GET',base)
+          final=check.get('result') or []
+          for host in hosts:
+              pattern=host+'/'
+              if not any(r.get('pattern')==pattern and r.get('script')=='gss-homepage' for r in final):
+                  raise SystemExit(f'Root route verification failed: {pattern}')
+          if any('assist.gangasevasangat.com' in (r.get('pattern') or '') for r in routes):
+              print('Existing assist routes detected; none were modified.')
+          print('PASS: only exact root routes are assigned to gss-homepage.')
+          PY
+
+      - name: Verify live homepage, preserved legacy paths, Admin API and assist
+        if: (github.event_name == 'push' && github.event.head_commit.message == 'Deploy GSS audited homepage to production root routes') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes')
+        shell: bash
+        run: |
+          set -euo pipefail
+          for host in gangasevasangat.com www.gangasevasangat.com site.gangasevasangat.com; do
+            page="$(curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 2 "https://$host/" )"
+            printf '%s' "$page" | grep -q 'गंगा सेवा संगत ट्रस्ट'
+            echo "PASS homepage: $host"
+          done
+          for path in /seva.html /assets/css/style.css; do
+            code="$(curl --silent --output /dev/null --write-out '%{http_code}' "https://gangasevasangat.com$path")"
+            test "$code" = "200" || { echo "Legacy asset/path failed: $path ($code)"; exit 1; }
+            echo "PASS preserved legacy path: $path"
+          done
+          cors="$(curl --silent --show-error --request OPTIONS "https://ksa-staging-rc.sgangaseva.workers.dev/api/auth" -H 'Origin: https://gangasevasangat.com' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type,authorization' --dump-header - --output /dev/null)"
+          printf '%s' "$cors" | grep -qi 'Access-Control-Allow-Origin: https://gangasevasangat.com'
+          health="$(curl --fail --silent --show-error "https://ksa-staging-rc.sgangaseva.workers.dev/api/health")"
+          HEALTH="$health" python3 - <<'PY'
+          import json,os
+          d=json.loads(os.environ['HEALTH'])
+          assert d.get('database')=='gss_ksa_phase2_staging',d
+          assert d.get('environment')=='staging',d
+          print('PASS Admin API remains bound to gss_ksa_phase2_staging / staging')
+          PY
+          assist_code="$(curl --silent --output /dev/null --write-out '%{http_code}' --location 'https://assist.gangasevasangat.com/')"
+          test "$assist_code" -ge 200 -a "$assist_code" -lt 500
+          echo "PASS assist endpoint responds ($assist_code); no assist route was changed."
+
+      - name: Validation-only result
+        if: (github.event_name == 'push' && github.event.head_commit.message != 'Deploy GSS audited homepage to production root routes') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes != 'yes')
+        run: echo "Validation completed; no production root routes were changed."
