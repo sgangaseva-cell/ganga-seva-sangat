@@ -998,15 +998,20 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
   }
   function renderUpdates(){
     const items=list(state.data.updates);
-    const form=`<div class="gss-admin-card"><strong>Trust update प्रकाशित करें</strong><form data-form="update" class="gss-admin-form">
-      <input class="gss-admin-input" name="title" placeholder="शीर्षक" required>
-      <textarea class="gss-admin-input" name="body" placeholder="विवरण" rows="3" required></textarea>
-      <input class="gss-admin-input" name="event_date" placeholder="तिथि (यदि लागू हो)">
-      <input class="gss-admin-input" name="location" placeholder="स्थान">
-      <select class="gss-admin-input" name="status"><option value="DRAFT">Draft</option><option value="PUBLISHED">Publish</option></select>
-      <label class="gss-admin-sub"><input type="checkbox" name="notify"> प्रकाशित करते समय Push notification भेजें</label>
-      <button class="gss-admin-button" type="submit">Update सुरक्षित करें</button>
-    </form></div>`;
+    const form=`<div class="gss-admin-card">
+      <strong>आगामी आयोजन जोड़ें</strong>
+      <p class="gss-admin-sub">यहाँ आयोजन की जानकारी पहले Draft के रूप में सुरक्षित होगी। आप बाद में विवरण जाँचकर अलग से Publish कर सकते हैं।</p>
+      <form data-form="update" class="gss-admin-form">
+        <input class="gss-admin-input" name="title" placeholder="आयोजन का नाम" maxlength="160" required>
+        <textarea class="gss-admin-input" name="body" placeholder="आयोजन का विवरण / सेवा की जानकारी" rows="4" maxlength="4000" required></textarea>
+        <label class="gss-admin-sub">आयोजन की तारीख
+          <input class="gss-admin-input" type="date" name="event_date">
+        </label>
+        <input class="gss-admin-input" name="location" placeholder="आयोजन का स्थान" maxlength="120">
+        <input type="hidden" name="status" value="DRAFT">
+        <button class="gss-admin-button" type="submit">आयोजन Draft में सुरक्षित करें</button>
+      </form>
+    </div>`;
     const rowsHtml=items.length?`<div class="gss-admin-list">${items.map(x=>`<article class="gss-admin-row"><strong>${esc(x.title)}</strong><span>${esc([x.status,x.event_date,x.location,fmt(x.updated_at)].filter(Boolean).join(' · '))}</span>${actionButton('toggle-update',x.id,x.status==='PUBLISHED'?'Draft में बदलें':'Publish करें')}</article>`).join('')}</div>`:empty();
     return form+rowsHtml;
   }
@@ -1062,10 +1067,8 @@ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',
     if(form.dataset.form==='partner')return runAction('Partner जोड़ना',async()=>{
       await request('/booking-partners',{method:'POST',body:JSON.stringify({name:v.name,phone:v.phone,contact_name:v.contact_name,service_types:v.service_types,city:v.city})});
     });
-    if(form.dataset.form==='update')return runAction('Trust update सुरक्षित करना',async()=>{
-      if(v.status==='PUBLISHED'&&!confirm('यह update सार्वजनिक रूप से प्रकाशित होगा। जारी रखें?'))return false;
-      if(v.status==='PUBLISHED'&&fd.has('notify')&&!confirm('Update प्रकाशित करने के साथ push notification भी भेजी जाएगी। जारी रखें?'))return false;
-      await request('/updates',{method:'POST',body:JSON.stringify({title:v.title,body:v.body,event_date:v.event_date,location:v.location,status:v.status,notify:fd.has('notify')?1:0})});
+    if(form.dataset.form==='update')return runAction('आयोजन Draft में सुरक्षित करना',async()=>{
+      await request('/updates',{method:'POST',body:JSON.stringify({title:v.title,body:v.body,event_date:v.event_date,location:v.location,status:'DRAFT',notify:0})});
       form.reset();
     });
     if(form.dataset.form==='push')return runAction('Push notification भेजना',async()=>{
