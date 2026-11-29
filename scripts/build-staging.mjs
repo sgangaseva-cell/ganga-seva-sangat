@@ -10,6 +10,8 @@ const required = [
   "sangat-seva.html",
   "sahyog-kendra.html",
   "seva-abhilekh.html",
+  "sitemap.xml",
+  "robots.txt",
 ];
 for (const item of required) {
   if (!existsSync(new URL(item, `file://${root}/`))) {
