@@ -2,7 +2,7 @@
   "name": "ganga-seva-sangat",
   "private": true,
   "scripts": {
-    "deploy": "wrangler deploy",
+    "deploy": "wrangler deploy --config wrangler.staging.toml",
     "build:staging": "node scripts/build-staging.mjs"
   },
   "dependencies": {
