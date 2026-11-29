@@ -41,16 +41,20 @@ jobs:
         run: |
           set -euo pipefail
           test -s index.html
+          test -s assets/css/redesign-2026.css
           rm -rf dist
           mkdir -p dist
           cp index.html dist/index.html
           test "$(find dist -type f | wc -l | tr -d ' ')" = "1"
           ! grep -Eq 'database_id|\[\[d1_databases\]\]' wrangler.gss-homepage.toml
-          grep -q 'https://ksa-staging-rc.sgangaseva.workers.dev' dist/index.html
+          grep -q 'https://ksa-staging-rc.sgangasevasangat.workers.dev' dist/index.html
           grep -q 'gss_ksa_phase2_staging' dist/index.html
           grep -q 'https://gangasevasangat.com/' dist/index.html
+          grep -q 'assets/css/redesign-2026.css?v=20261129' dist/index.html
+          grep -q 'href="#stories" id="gss-main-update-cta"' dist/index.html
+          ! grep -Eq 'नवरात्रि सेवा 2026|24 नवम्बर 2026|आगामी मुख्य सेवा|navratri-seva-2026.html' dist/index.html
           ! grep -q 'noindex,nofollow' dist/index.html
-          echo "PASS: isolated one-file homepage bundle; no D1 binding in homepage Worker."
+          echo "PASS: isolated homepage, current stylesheet, valid update CTA, no expired upcoming campaign, no D1 binding."
 
       - name: Validate inline JavaScript
         shell: bash
@@ -161,7 +165,11 @@ jobs:
           for host in gangasevasangat.com www.gangasevasangat.com site.gangasevasangat.com; do
             page="$(curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 2 "https://$host/" )"
             [[ "$page" == *"गंगा सेवा संगत ट्रस्ट"* ]]
-            echo "PASS homepage: $host"
+            [[ "$page" == *"redesign-2026.css?v=20261129"* ]]
+            [[ "$page" == *'href="#stories" id="gss-main-update-cta"'* ]]
+            [[ "$page" != *"नवरात्रि सेवा 2026"* ]]
+            [[ "$page" != *"24 नवम्बर 2026"* ]]
+            echo "PASS homepage content and stylesheet: $host"
           done
           for path in /seva.html /assets/css/style.css; do
             code="$(curl --silent --location --output /dev/null --write-out '%{http_code}' "https://gangasevasangat.com$path")"
