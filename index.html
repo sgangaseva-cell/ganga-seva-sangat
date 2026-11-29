@@ -25,6 +25,71 @@
 <link rel="stylesheet" href="./assets/css/style.css">
 <link rel="stylesheet" href="./assets/css/redesign-2026.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"NGO","name":"Ganga Seva Sangat Trust","alternateName":"Ganga Seva Sangat","slogan":"शुद्धि • सेवा • संगत","description":"काशी और गंगा को समर्पित सेवा ट्रस्ट — Reg. No. 44, Varanasi, पंजीकरण 13 मार्च 2026","url":"https://gangasevasangat.com","foundingDate":"2026-03-13","foundingLocation":"Varanasi, Uttar Pradesh, India","address":{"@type":"PostalAddress","streetAddress":"काशी","addressLocality":"Varanasi (Kashi)","addressRegion":"Uttar Pradesh","postalCode":"221001","addressCountry":"IN"},"telephone":"+91-8528722524","email":"sgangaseva@gmail.com","logo":"https://gangasevasangat.com/assets/img/logo.jpg"}</script>
+
+<style id="gss-layout-repair">
+/* GSS aligned responsive layout refinement */
+html{scroll-padding-top:92px}
+body{overflow-x:hidden}
+.site-header{position:sticky;top:0;z-index:100}
+.wrap{width:min(1180px,calc(100% - 40px));margin-inline:auto}
+.section{padding-block:clamp(56px,7vw,96px)}
+.section .wrap{max-width:1180px}
+.center{text-align:center}
+.center .lede{max-width:720px;margin:14px auto 0}
+.hero{min-height:min(760px,90svh);display:grid;align-items:center;position:relative;overflow:hidden}
+.hero-media,.hero-scrim{position:absolute;inset:0}
+.hero-media img{width:100%;height:100%;object-fit:cover}
+.hero-content{position:relative;z-index:2;width:min(1180px,calc(100% - 40px));padding-block:80px}
+.hero-content h1{max-width:850px;font-size:clamp(2.8rem,7vw,6.2rem);line-height:1.1;text-wrap:balance}
+.hero-content .support{max-width:680px;font-size:clamp(1.05rem,1.6vw,1.35rem);line-height:1.8}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.about-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(26px,5vw,64px);align-items:center}
+.seva-grid,.story-grid,.trustee-grid,.gov-grid,.contact-grid{display:grid;gap:22px;align-items:stretch;margin-top:34px}
+.seva-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.story-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.trustee-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.gov-grid,.contact-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.seva-card,.story-card,.trustee-card,.gov-card,.info-card{min-width:0;height:100%;overflow:hidden}
+.seva-card{padding:clamp(20px,2.5vw,30px);display:flex;flex-direction:column;gap:10px}
+.seva-card h3,.story-card h3,.trustee-card h3{line-height:1.35}
+.story-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.story-body{padding:22px}
+.trustee-card{padding:22px;text-align:center}
+.trustee-photo{width:min(100%,220px);aspect-ratio:1;margin:0 auto 18px;border-radius:18px;overflow:hidden}
+.trustee-photo img{width:100%;height:100%;object-fit:cover}
+.gov-card,.info-card{padding:24px}
+.gallery-masonry{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:34px}
+.gallery-masonry .gal-item{margin:0;min-width:0}
+.gallery-masonry img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover}
+.process-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:12px;margin-top:32px}
+.process-step{display:grid;gap:8px;justify-items:center;padding:18px 8px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.55)}
+.process-step b{font:700 1.35rem Cinzel,serif;color:var(--gold)}
+.process-step span{font-weight:700;text-align:center}
+.status{display:inline-flex;align-self:flex-start;margin-top:auto;padding:5px 10px;border-radius:999px;background:rgba(15,92,85,.1);color:var(--teal);font-size:.82rem;font-weight:800}
+.footer .f-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px}
+.footer .f-grid>*{min-width:0}
+@media(max-width:1000px){
+ .seva-grid,.trustee-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .process-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .about-grid{grid-template-columns:1fr}
+ .footer .f-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:680px){
+ .wrap,.hero-content{width:calc(100% - 32px)}
+ .section{padding-block:54px}
+ .hero{min-height:690px;min-height:82svh}
+ .hero-content{padding-block:72px}
+ .hero-content h1{font-size:clamp(2.55rem,12vw,4.2rem)}
+ .hero-cta{flex-direction:column;align-items:stretch}
+ .hero-cta .btn{width:100%;text-align:center}
+ .seva-grid,.story-grid,.trustee-grid,.gov-grid,.contact-grid,.gallery-masonry{grid-template-columns:1fr}
+ .process-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .story-card img{aspect-ratio:16/9}
+ .trustee-photo{width:min(70%,220px)}
+ .footer .f-grid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
 <body>
 <a href="#main-content" class="skip-link">मुख्य सामग्री पर जाएँ</a>
@@ -35,7 +100,7 @@
 <div class="header-social"><a href="https://www.instagram.com/ganga_seva_sangat/" target="_blank" rel="noopener noreferrer" class="social-ic" aria-label="Instagram">◎</a></div>
 <a href="./sahyog-kendra.html" class="btn btn-primary nav-cta">सहयोग के तरीके</a></div><div class="nav-overlay" id="navOverlay" hidden></div></header>
 <main id="main-content">
-<section id="home" class="hero"><div class="hero-media"><img src="./assets/img/hero-kashi.jpg" alt="काशी और गंगा का दृश्य" fetchpriority="high"><video id="gss-hero-video" muted loop playsinline poster="./assets/img/hero-kashi.jpg" aria-hidden="true"><source src="./assets/video/GSS_Hero_Web_1600x900.webm" type="video/webm"><source src="./assets/video/GSS_Hero_Web_1600x900.mp4" type="video/mp4"></video></div><div class="hero-scrim"></div><div class="wrap hero-content"><span class="eyebrow">काशी • वाराणसी</span><h1>सेवा ही साधना है।</h1><p class="support">गंगा की धारा से सेवा की धारा तक — परंपरा का सम्मान, व्यवस्था की स्पष्टता और लोककल्याण का संकल्प।</p><div class="hero-cta"><a class="btn btn-primary" href="./sangat-seva.html">संगत से जुड़ें</a><a class="btn btn-outline" href="#seva">हमारी सेवा देखें</a></div><div class="hero-tagline">शुद्धि • सेवा • संगत</div></div></section>
+<section id="home" class="hero"><div class="hero-media"><img src="./assets/img/hero-kashi.jpg" alt="काशी और गंगा का दृश्य" fetchpriority="high"></div><div class="hero-scrim"></div><div class="wrap hero-content"><span class="eyebrow">काशी • वाराणसी</span><h1>सेवा ही साधना है।</h1><p class="support">गंगा की धारा से सेवा की धारा तक — परंपरा का सम्मान, व्यवस्था की स्पष्टता और लोककल्याण का संकल्प।</p><div class="hero-cta"><a class="btn btn-primary" href="./sangat-seva.html">संगत से जुड़ें</a><a class="btn btn-outline" href="#seva">हमारी सेवा देखें</a></div><div class="hero-tagline">शुद्धि • सेवा • संगत</div></div></section>
 <section id="about" class="section"><div class="wrap about-grid"><div class="section-heading reveal"><span class="eyebrow">ABOUT THE TRUST</span><h2>काशी की सेवा-परंपरा से प्रेरित</h2><p class="lede">गंगा सेवा संगत ट्रस्ट सेवा, सहभागिता और उत्तरदायित्व को एक साथ लेकर चलने का प्रयास है।</p></div><div class="about-copy reveal"><p><strong>हमारा संकल्प</strong> — सेवा का प्रत्येक कार्य योजना, तैयारी, सत्यापन और दस्तावेज़ीकरण के साथ हो।</p><p><strong>हमारा दृष्टिकोण</strong> — शुद्धि, सेवा और संगत को व्यवहार में उतारना; वर्तमान कार्यों और भविष्य की योजनाओं के बीच स्पष्ट अंतर रखना।</p><p>पंजीकरण: Reg. No. 44 · 13 मार्च 2026 · वाराणसी</p></div></div></section>
 <section id="latest-seva" class="section" style="background:var(--paper-2)"><div class="wrap center reveal"><span class="eyebrow">SEVA RECORDS</span><h2>सेवा का अभिलेख</h2><p class="lede">पूर्व में संपन्न आयोजनों का उपलब्ध और सत्यापित विवरण। आगामी आयोजन अलग से घोषित किए जाएंगे।</p><a class="btn btn-outline" href="./seva-abhilekh.html">सभी पूर्व सेवा अभिलेख देखें ↗</a></div></section>
 <section id="seva" class="section"><div class="wrap"><div class="center reveal"><span class="eyebrow">OUR SEVA INITIATIVES</span><h2>सेवा के आयाम</h2><p class="lede">वर्तमान सेवा, नियोजित पहल और दीर्घकालिक दृष्टि — तीन अलग श्रेणियों में।</p></div><div class="seva-grid">
