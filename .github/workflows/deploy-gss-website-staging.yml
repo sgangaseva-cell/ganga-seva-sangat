@@ -1,0 +1,108 @@
+name: Deploy GSS website isolated staging
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_staging_deploy:
+        description: "Choose yes to deploy only gss-website-staging (workers.dev); no runs validation only"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gss-website-isolated-staging
+  cancel-in-progress: false
+
+jobs:
+  validate-and-deploy:
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - name: Checkout approved website redesign branch
+        uses: actions/checkout@v4
+        with:
+          ref: website-redesign-2026-11-23
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Prepare isolated static site output
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s index.html
+          test -s assets/css/redesign-2026.css
+          rm -rf dist
+          mkdir -p dist
+          cp index.html dist/
+          cp -R assets dist/
+          test -s dist/index.html
+          test -s dist/assets/css/redesign-2026.css
+          echo "Prepared static output:"
+          find dist -type f | sort
+          if find dist -type f | grep -E '(^|/)(wrangler.*|\.env.*|.*\.sql|.*\.map)$'; then
+            echo "Unexpected config, secret, SQL, or source map in public output."
+            exit 1
+          fi
+
+      - name: Validate local references
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlparse
+          class Refs(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.refs=[]
+              def handle_starttag(self, tag, attrs):
+                  a=dict(attrs)
+                  for key in ("src","href"):
+                      value=a.get(key,"").strip()
+                      if value: self.refs.append(value)
+          root=Path("dist")
+          parser=Refs(); parser.feed((root/"index.html").read_text(encoding="utf-8"))
+          missing=[]
+          for value in parser.refs:
+              if value.startswith(("#","//","http:","https:","mailto:","tel:","data:","javascript:")): continue
+              path=urlparse(value).path
+              if not path: continue
+              target=(root/path.lstrip("/"))
+              if not target.exists(): missing.append(value)
+          if missing: raise SystemExit("Missing local references: "+", ".join(missing))
+          print(f"PASS: {len(parser.refs)} local/remote references checked.")
+          PY
+
+      - name: Verify Cloudflare token and account access
+        if: inputs.confirm_staging_deploy == 'yes'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and d.get("result",{}).get("status")=="active", "Cloudflare token is not active"; print("PASS: Cloudflare token active")'
+
+      - name: Deploy isolated GSS website staging Worker only
+        if: inputs.confirm_staging_deploy == 'yes'
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes wrangler@4.160.1 deploy --assets ./dist --name gss-website-staging --compatibility-date 2026-11-29
+
+      - name: Report validation-only result
+        if: inputs.confirm_staging_deploy != 'yes'
+        run: echo "Validation completed. No Cloudflare deployment was attempted."
+
+      - name: Print staging URL
+        if: inputs.confirm_staging_deploy == 'yes'
+        run: echo "Staging target: https://gss-website-staging.<account-subdomain>.workers.dev (confirm the assigned subdomain in Cloudflare)"
