@@ -41,3 +41,51 @@ body{background:var(--gss-paper)}
 .assist-strip strong{display:block;font-size:1.12rem}
 @media(max-width:760px){.site-header .nav{min-height:68px}.hero-content{padding-inline:22px}.hero-content h1{font-size:clamp(2.1rem,9vw,3.5rem)}.field-report .fr-media img{min-height:230px;max-height:320px}.assist-strip{align-items:flex-start;flex-direction:column;padding:20px}.assist-strip .assist-cta{width:100%}}
 @media(prefers-reduced-motion:reduce){.seva-card,.collab-card,.story-card,.trustee-card,.gov-card,.support-way,.info-card,.gallery-masonry img{transition:none}}
+
+
+/* GSS OFFICIAL BRAND SYSTEM — aligned to the approved ElevenLabs brand kit
+   Palette: Night Navy / Deep Ganga Blue / River Blue / Temple Gold / Warm Sand
+   Typography: Rozha One, Noto Sans Devanagari, Cinzel, Inter
+   Additive overrides only; no layout or application behavior changes.
+*/
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Rozha+One&display=swap');
+:root{
+  --night:#0a0d1a;
+  --night-2:#0e1e3d;
+  --ivory:#f2ecdf;
+  --paper:#fffdf8;
+  --paper-2:#f2ecdf;
+  --ink:#172f62;
+  --ink-soft:#43516a;
+  --ink-faint:#777f8e;
+  --saffron:#e8c889;
+  --saffron-soft:#f0d9a8;
+  --gold:#e8c889;
+  --maroon:#172f62;
+  --maroon-soft:#0e1e3d;
+  --teal:#0e1e3d;
+  --teal-soft:#172f62;
+  --gss-paper:#f2ecdf;
+  --gss-saffron:#e8c889;
+  --gss-gold:#e8c889;
+  --gss-teal:#0e1e3d;
+  --font-hindi:'Rozha One',Georgia,serif;
+  --font-en:'Cinzel',Georgia,serif;
+  --font-body:'Noto Sans Devanagari','Inter',system-ui,sans-serif;
+}
+body{font-family:var(--font-body);background:var(--paper);color:var(--ink)}
+.eyebrow,.topbar strong{color:#e8c889}
+.topbar{background:#0a0d1a}
+h2.head,.brand b,.ar-body h2,.sg-card h2,.sk-card h2{color:#172f62}
+.btn-primary{background:#e8c889;color:#0a0d1a;box-shadow:0 12px 28px rgba(232,200,137,.22)}
+.btn-primary:hover{background:#f0d9a8;color:#0a0d1a}
+.btn-teal{background:#0e1e3d;color:#f2ecdf}
+.btn-teal:hover{background:#172f62}
+.assist-cta{border-color:rgba(232,200,137,.72);background:rgba(14,30,61,.08);color:#0e1e3d}
+.assist-cta:hover{background:#0e1e3d;color:#f2ecdf}
+.fr-tag{background:rgba(14,30,61,.09);color:#0e1e3d}
+.ar-back,.sg-back,.sk-back,.ar-link,.sg-contact a,.sk-card a{color:#0e1e3d}
+@media(max-width:760px){
+  .nav-links a{font-family:var(--font-body)}
+  .brand b{font-size:1.16rem}
+}
