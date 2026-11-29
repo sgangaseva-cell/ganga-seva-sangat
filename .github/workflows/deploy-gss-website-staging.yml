@@ -62,20 +62,21 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx wrangler deploy --config wrangler.staging.toml
 
-      - name: Smoke-test isolated staging output
+      - name: Smoke-test isolated staging
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes' }}
         shell: bash
         run: |
           set -euo pipefail
-          base="https://gss-website-staging.<workers-dev-subdomain>.workers.dev"
-          echo "Replace <workers-dev-subdomain> with the account's actual workers.dev subdomain only if smoke-testing manually."
+          base="https://gss-website-staging.sgangaseva.workers.dev"
           for path in / /seva-abhilekh.html /sahyog.html \
             /assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf \
             /assets/docs/ACCOMMODATION-HOSPITALITY.pdf \
             /assets/docs/CLOUD-KITCHEN.pdf \
             /assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf; do
-            echo "Expected staging path: $base$path"
+            code=$(curl --silent --location --output /dev/null --write-out "%{http_code}" "$base$path")
+            test "$code" = "200" || { echo "Staging path failed: $path ($code)"; exit 1; }
           done
+          echo "PASS: homepage, both HTML pages, and all four PDFs respond HTTP 200."
 
       - name: Validation-only notice
         if: ${{ github.event_name == 'push' || inputs.confirm_staging_deploy != 'yes' }}
