@@ -27,7 +27,114 @@
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Rozha+One&amp;family=Mukta:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
 <link href="https://gangasevasangat.com/assets/css/style.css" rel="stylesheet"/>
-<link href="https://gangasevasangat.com/assets/css/redesign-2026.css?v=20261129" rel="stylesheet"/>
+<style id="gss-redesign-2026-inline">
+/* GSS TRUST REDESIGN LAYER — 2026-11-23
+   Additive visual system; preserves the existing V3 stylesheet and all legacy components.
+*/
+:root{--gss-paper:#fffdf8;--gss-saffron:#d47a36;--gss-gold:#d8b66b;--gss-teal:#12665f;--gss-radius:22px}
+body{background:var(--gss-paper)}
+.topbar{letter-spacing:.015em}
+.site-header{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 8px 28px rgba(12,18,28,.08)}
+.site-header .nav{min-height:78px}
+.brand .mark{border-radius:50%;overflow:hidden;box-shadow:0 0 0 2px rgba(216,182,107,.55),0 6px 20px rgba(0,0,0,.16)}
+.nav-links a{transition:color .2s ease,opacity .2s ease}
+.nav-links a:hover{color:var(--gss-saffron)}
+.nav-cta,.hero-cta .btn,.btn{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.nav-cta:hover,.hero-cta .btn:hover,.btn:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(14,32,40,.16)}
+.hero{isolation:isolate}
+.hero-media img,.hero-media video{filter:saturate(.9) contrast(1.04)}
+.hero-scrim{background:linear-gradient(90deg,rgba(7,10,19,.82),rgba(7,10,19,.38) 58%,rgba(7,10,19,.12)),linear-gradient(0deg,rgba(7,10,19,.48),transparent 55%)}
+.hero-content{max-width:780px}
+.hero-content h1{text-wrap:balance;line-height:1.22}
+.hero-content .support{max-width:650px}
+.section{scroll-margin-top:96px}
+.center .lede{max-width:760px;margin-inline:auto}
+.about-grid,.field-report,.gov-grid,.contact-grid{align-items:stretch}
+.field-report{overflow:hidden;border:1px solid rgba(35,30,23,.1);box-shadow:0 22px 60px rgba(18,12,5,.09)}
+.field-report .fr-media img{height:100%;min-height:340px;object-fit:cover}
+.fr-body{padding:clamp(24px,4vw,46px)}
+.fr-tags{display:flex;flex-wrap:wrap;gap:8px}
+.fr-tag{border-radius:999px;padding:6px 12px;background:rgba(18,102,95,.09);color:var(--gss-teal);font-weight:700}
+.seva-card,.collab-card,.story-card,.trustee-card,.gov-card,.support-way,.info-card{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease;border-radius:var(--gss-radius)}
+.seva-card:hover,.collab-card:hover,.story-card:hover,.trustee-card:hover,.gov-card:hover,.support-way:hover,.info-card:hover{transform:translateY(-3px);box-shadow:0 16px 38px rgba(18,12,5,.1)}
+.gallery-masonry .gal-item{border-radius:16px;overflow:hidden}
+.gallery-masonry img{transition:transform .45s ease}
+.gallery-masonry .gal-item:hover img{transform:scale(1.035)}
+.trustee-photo img{object-fit:cover}
+.notice{border-radius:16px}
+.contact-grid .info-card{height:100%}
+.footer{background:linear-gradient(145deg,#0a0d1a,#171a2b 70%,#2b1b1b)}
+.assist-cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;border:1px solid rgba(216,182,107,.55);border-radius:999px;padding:11px 18px;background:rgba(18,102,95,.1);color:var(--gss-teal);font-weight:800}
+.assist-cta:hover{background:var(--gss-teal);color:#fff}
+.assist-strip{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:22px 26px;margin:28px auto 0;border:1px solid rgba(18,102,95,.18);border-radius:20px;background:linear-gradient(120deg,rgba(18,102,95,.08),rgba(216,182,107,.13))}
+.assist-strip p{margin:0}
+.assist-strip strong{display:block;font-size:1.12rem}
+@media(max-width:760px){.site-header .nav{min-height:68px}.hero-content{padding-inline:22px}.hero-content h1{font-size:clamp(2.1rem,9vw,3.5rem)}.field-report .fr-media img{min-height:230px;max-height:320px}.assist-strip{align-items:flex-start;flex-direction:column;padding:20px}.assist-strip .assist-cta{width:100%}}
+@media(prefers-reduced-motion:reduce){.seva-card,.collab-card,.story-card,.trustee-card,.gov-card,.support-way,.info-card,.gallery-masonry img{transition:none}}
+
+
+/* GSS OFFICIAL BRAND SYSTEM — aligned to the approved ElevenLabs brand kit
+   Palette: Night Navy / Deep Ganga Blue / River Blue / Temple Gold / Warm Sand
+   Typography: Rozha One, Noto Sans Devanagari, Cinzel, Inter
+   Additive overrides only; no layout or application behavior changes.
+*/
+:root{
+  --night:#0a0d1a;
+  --night-2:#0e1e3d;
+  --ivory:#f2ecdf;
+  --paper:#fffdf8;
+  --paper-2:#f2ecdf;
+  --ink:#172f62;
+  --ink-soft:#43516a;
+  --ink-faint:#777f8e;
+  --saffron:#e8c889;
+  --saffron-soft:#f0d9a8;
+  --gold:#e8c889;
+  --maroon:#172f62;
+  --maroon-soft:#0e1e3d;
+  --teal:#0e1e3d;
+  --teal-soft:#172f62;
+  --gss-paper:#f2ecdf;
+  --gss-saffron:#e8c889;
+  --gss-gold:#e8c889;
+  --gss-teal:#0e1e3d;
+  --font-hindi:'Rozha One',Georgia,serif;
+  --font-en:'Cinzel',Georgia,serif;
+  --font-body:'Noto Sans Devanagari','Inter',system-ui,sans-serif;
+}
+body{font-family:var(--font-body);background:var(--paper);color:var(--ink)}
+.eyebrow,.topbar strong{color:#e8c889}
+.topbar{background:#0a0d1a}
+h2.head,.brand b,.ar-body h2,.sg-card h2,.sk-card h2{color:#172f62}
+.btn-primary{background:#e8c889;color:#0a0d1a;box-shadow:0 12px 28px rgba(232,200,137,.22)}
+.btn-primary:hover{background:#f0d9a8;color:#0a0d1a}
+.btn-teal{background:#0e1e3d;color:#f2ecdf}
+.btn-teal:hover{background:#172f62}
+.assist-cta{border-color:rgba(232,200,137,.72);background:rgba(14,30,61,.08);color:#0e1e3d}
+.assist-cta:hover{background:#0e1e3d;color:#f2ecdf}
+.fr-tag{background:rgba(14,30,61,.09);color:#0e1e3d}
+.ar-back,.sg-back,.sk-back,.ar-link,.sg-contact a,.sk-card a{color:#0e1e3d}
+@media(max-width:760px){
+  .nav-links a{font-family:var(--font-body)}
+  .brand b{font-size:1.16rem}
+}
+
+/* Unified responsive alignment tokens for the refreshed homepage and child pages */
+:root{--gss-content:1180px;--gss-gutter:clamp(16px,4vw,32px)}
+.wrap,.sv-wrap,.sg-wrap,.sk-wrap,.ar-wrap{width:min(var(--gss-content),calc(100% - var(--gss-gutter)*2));margin-inline:auto}
+.section{padding-block:clamp(54px,7vw,92px)}
+.section-heading,.center{max-width:100%}
+.center .lede{max-width:760px;margin-inline:auto}
+.seva-grid,.story-grid,.trustee-grid,.gov-grid,.contact-grid{align-items:stretch}
+.seva-card,.story-card,.trustee-card,.gov-card,.info-card{min-width:0;overflow-wrap:anywhere}
+.story-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
+.trustee-photo{overflow:hidden}
+.trustee-photo img{width:100%;height:100%;object-fit:cover}
+.footer .f-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,3vw,32px)}
+.footer .f-grid>*{min-width:0}
+@media(max-width:1000px){.seva-grid,.trustee-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.footer .f-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){.wrap,.sv-wrap,.sg-wrap,.sk-wrap,.ar-wrap{width:calc(100% - 30px)}.section{padding-block:52px}.seva-grid,.story-grid,.trustee-grid,.gov-grid,.contact-grid{grid-template-columns:1fr}.footer .f-grid{grid-template-columns:1fr}.hero-content h1{font-size:clamp(2.3rem,11vw,4rem)}}
+</style>
 <!-- GSS theme bundle: legacy V3 base + approved 2026 brand and responsive layer -->
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"NGO","name":"Ganga Seva Sangat Trust","alternateName":"Ganga Seva Sangat","slogan":"शुद्धि • सेवा • संगत","description":"काशी और गंगा को समर्पित सेवा ट्रस्ट — Reg. No. 44, Varanasi, पंजीकरण 13 मार्च 2026","url":"https://gangasevasangat.com","foundingDate":"2026-03-13","foundingLocation":"Varanasi, Uttar Pradesh, India","address":{"@type":"PostalAddress","streetAddress":"Meer Ghat, Dashashwamedh Road","addressLocality":"Varanasi (Kashi)","addressRegion":"Uttar Pradesh","postalCode":"221001","addressCountry":"IN"},"telephone":"+91-8528722524","email":"sgangaseva@gmail.com","logo":"https://gangasevasangat.com/assets/img/logo.jpg"}</script>
 <style id="kaushal-readable-final-lock">
