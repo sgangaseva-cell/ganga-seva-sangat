@@ -25,6 +25,7 @@ jobs:
   validate-and-deploy:
     runs-on: ubuntu-latest
     environment: staging
+    timeout-minutes: 20
     steps:
       - name: Checkout approved website redesign branch
         uses: actions/checkout@v4
@@ -36,55 +37,99 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Prepare isolated static site output
+      - name: Prepare complete static site output
         shell: bash
         run: |
           set -euo pipefail
           test -s index.html
           test -s assets/css/redesign-2026.css
+          test -d assets
           rm -rf dist
           mkdir -p dist
           cp index.html dist/
           cp -R assets dist/
+          for page in seva-vistar.html sangat-seva.html sahyog-kendra.html seva-abhilekh.html; do
+            test -s "$page"
+            cp "$page" dist/
+          done
+          for file in sitemap.xml robots.txt; do
+            test -s "$file"
+            cp "$file" dist/
+          done
           test -s dist/index.html
           test -s dist/assets/css/redesign-2026.css
           echo "Prepared static output:"
           find dist -type f | sort
-          if find dist -type f | grep -E '(^|/)(wrangler.*|\.env.*|.*\.sql|.*\.map)$'; then
+          if find dist -type f | grep -E '(^|/)(wrangler[^/]*|\.env[^/]*|.*\.sql|.*\.map)$'; then
             echo "Unexpected config, secret, SQL, or source map in public output."
             exit 1
           fi
 
-      - name: Validate local references
+      - name: Validate local references across all HTML pages
         shell: bash
         run: |
+          set -euo pipefail
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
-          from urllib.parse import urlparse
+          from urllib.parse import urlparse, unquote
+
           class Refs(HTMLParser):
               def __init__(self):
-                  super().__init__(); self.refs=[]
+                  super().__init__()
+                  self.refs = []
               def handle_starttag(self, tag, attrs):
-                  a=dict(attrs)
-                  for key in ("src","href"):
-                      value=a.get(key,"").strip()
-                      if value: self.refs.append(value)
-          root=Path("dist")
-          parser=Refs(); parser.feed((root/"index.html").read_text(encoding="utf-8"))
-          missing=[]
-          for value in parser.refs:
-              if value.startswith(("#","//","http:","https:","mailto:","tel:","data:","javascript:")): continue
-              path=urlparse(value).path
-              if not path: continue
-              target=(root/path.lstrip("/"))
-              if not target.exists(): missing.append(value)
-          if missing: raise SystemExit("Missing local references: "+", ".join(missing))
-          print(f"PASS: {len(parser.refs)} local/remote references checked.")
+                  attrs = dict(attrs)
+                  for key in ("src", "href"):
+                      value = attrs.get(key, "").strip()
+                      if value:
+                          self.refs.append(value)
+
+          root = Path("dist").resolve()
+          html_files = sorted(root.glob("*.html"))
+          if not html_files:
+              raise SystemExit("No HTML pages found in dist.")
+
+          checked = 0
+          missing = []
+          for html_file in html_files:
+              parser = Refs()
+              parser.feed(html_file.read_text(encoding="utf-8"))
+              for value in parser.refs:
+                  parsed = urlparse(value)
+                  if parsed.scheme or value.startswith("//") or not parsed.path:
+                      continue
+                  path = unquote(parsed.path)
+                  target = (root / path.lstrip("/")) if path.startswith("/") else (html_file.parent / path)
+                  checked += 1
+                  if not target.is_file():
+                      missing.append(f"{html_file.name}: {value}")
+
+          if missing:
+              raise SystemExit("Missing local references: " + "; ".join(missing))
+          print(f"PASS: {len(html_files)} HTML pages and {checked} local references checked.")
           PY
 
-      - name: Verify Cloudflare token and account access
-        if: inputs.confirm_staging_deploy == 'yes'
+      - name: Create isolated staging-only Wrangler config
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat > "$RUNNER_TEMP/wrangler-gss-staging.toml" <<EOF
+          name = "gss-website-staging"
+          compatibility_date = "2026-11-29"
+          workers_dev = true
+
+          [assets]
+          directory = "$GITHUB_WORKSPACE/dist"
+          EOF
+          echo "Staging config created without main script, routes, vars, or D1 bindings."
+          cat "$RUNNER_TEMP/wrangler-gss-staging.toml"
+
+      - name: Dry-run isolated staging build
+        run: npx --yes wrangler@4.160.1 deploy --dry-run --config "$RUNNER_TEMP/wrangler-gss-staging.toml"
+
+      - name: Verify Cloudflare token
+        if: ${{ github.event_name == 'push' || inputs.confirm_staging_deploy == 'yes' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -93,19 +138,40 @@ jobs:
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN"
           test -n "$CLOUDFLARE_ACCOUNT_ID"
-          curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and d.get("result",{}).get("status")=="active", "Cloudflare token is not active"; print("PASS: Cloudflare token active")'
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            https://api.cloudflare.com/client/v4/user/tokens/verify |
+            python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and d.get("result",{}).get("status")=="active", "Cloudflare token is not active"; print("PASS: Cloudflare token active")'
 
-      - name: Deploy isolated GSS website staging Worker only
-        if: inputs.confirm_staging_deploy == 'yes'
+      - name: Deploy isolated staging Worker (no production config or D1)
+        if: ${{ github.event_name == 'push' || inputs.confirm_staging_deploy == 'yes' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: npx --yes wrangler@4.160.1 deploy --assets ./dist --name gss-website-staging --compatibility-date 2026-11-29
+        run: npx --yes wrangler@4.160.1 deploy --config "$RUNNER_TEMP/wrangler-gss-staging.toml"
+
+      - name: Smoke-test staging homepage and linked pages
+        if: ${{ github.event_name == 'push' || inputs.confirm_staging_deploy == 'yes' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://gss-website-staging.sgangaseva.workers.dev"
+          ok=0
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error "$base/" -o "$RUNNER_TEMP/gss-home.html"; then
+              ok=1
+              break
+            fi
+            sleep 5
+          done
+          test "$ok" = "1"
+          grep -q "गंगा सेवा संगत ट्रस्ट" "$RUNNER_TEMP/gss-home.html"
+          for page in seva-vistar.html sangat-seva.html sahyog-kendra.html seva-abhilekh.html sitemap.xml robots.txt; do
+            curl --fail --silent --show-error "$base/$page" -o /dev/null
+          done
+          echo "PASS: homepage, four service pages, sitemap, and robots.txt are reachable."
+          echo "STAGING_URL=$base"
 
       - name: Report validation-only result
-        if: inputs.confirm_staging_deploy != 'yes'
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy != 'yes' }}
         run: echo "Validation completed. No Cloudflare deployment was attempted."
-
-      - name: Print staging URL
-        if: inputs.confirm_staging_deploy == 'yes'
-        run: echo "Staging target: https://gss-website-staging.<account-subdomain>.workers.dev (confirm the assigned subdomain in Cloudflare)"
