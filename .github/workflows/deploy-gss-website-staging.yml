@@ -128,20 +128,49 @@ jobs:
       - name: Dry-run isolated staging build
         run: npx --yes wrangler@4.160.1 deploy --dry-run --config "$RUNNER_TEMP/wrangler-gss-staging.toml"
 
-      - name: Verify Cloudflare token
+      - name: Verify token and resolve Cloudflare account automatically
         if: ${{ github.event_name == 'push' || inputs.confirm_staging_deploy == 'yes' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         shell: bash
         run: |
           set -euo pipefail
           test -n "$CLOUDFLARE_API_TOKEN"
-          test -n "$CLOUDFLARE_ACCOUNT_ID"
           curl --fail --silent --show-error \
             -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
             https://api.cloudflare.com/client/v4/user/tokens/verify |
             python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and d.get("result",{}).get("status")=="active", "Cloudflare token is not active"; print("PASS: Cloudflare token active")'
+
+          zone_json=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/zones?name=gangasevasangat.com&per_page=5")
+          account_id=$(printf '%s' "$zone_json" | python3 -c '
+          import json,sys
+          d=json.load(sys.stdin)
+          assert d.get("success"), "Cloudflare zone lookup failed"
+          rows=[z for z in d.get("result",[]) if z.get("name")=="gangasevasangat.com"]
+          assert len(rows)==1, "Expected exactly one accessible gangasevasangat.com zone"
+          account_id=rows[0].get("account",{}).get("id")
+          assert account_id, "Zone response did not include its account ID"
+          print(account_id)
+          ')
+          test -n "$account_id"
+
+          subdomain_json=$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$account_id/workers/subdomain")
+          workers_subdomain=$(printf '%s' "$subdomain_json" | python3 -c '
+          import json,sys,re
+          d=json.load(sys.stdin)
+          assert d.get("success"), "Could not read workers.dev subdomain"
+          value=d.get("result",{}).get("subdomain","")
+          assert re.fullmatch(r"[a-z0-9-]+", value), "Invalid or missing workers.dev subdomain"
+          print(value)
+          ')
+          echo "CLOUDFLARE_ACCOUNT_ID=$account_id" >> "$GITHUB_ENV"
+          echo "GSS_WORKERS_SUBDOMAIN=$workers_subdomain" >> "$GITHUB_ENV"
+          echo "PASS: Cloudflare account and workers.dev subdomain resolved from the official zone."
+          echo "Resolved subdomain: $workers_subdomain.workers.dev"
 
       - name: Deploy isolated staging Worker (no production config or D1)
         if: ${{ github.event_name == 'push' || inputs.confirm_staging_deploy == 'yes' }}
@@ -155,7 +184,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          base="https://gss-website-staging.sgangaseva.workers.dev"
+          test -n "$GSS_WORKERS_SUBDOMAIN"
+          base="https://gss-website-staging.$GSS_WORKERS_SUBDOMAIN.workers.dev"
           ok=0
           for attempt in $(seq 1 12); do
             if curl --fail --silent --show-error "$base/" -o "$RUNNER_TEMP/gss-home.html"; then
