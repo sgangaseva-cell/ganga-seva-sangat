@@ -100,9 +100,19 @@ jobs:
                   if parsed.scheme or value.startswith("//") or not parsed.path:
                       continue
                   path = unquote(parsed.path)
-                  target = (root / path.lstrip("/")) if path.startswith("/") else (html_file.parent / path)
+                  if path.startswith("/cdn-cgi/"):
+                      continue  # Cloudflare email obfuscation/runtime endpoint, not a bundled file.
+                  legacy_paths = {
+                      "seva.html", "kaushal.html", "rojgar.html", "drishti.html",
+                      "navratri-seva-2026.html", "sarvapitra-amavasya-10oct2026.html",
+                      "aarti-evam-adhyatmik-seva.html", "ganga-paryawaran-seva.html",
+                      "shiksha-bal-vikas.html", "teerth-evam-event-sahyog.html",
+                      "gajanand-pandey-profile.html"
+                  }
+                  relative = path.lstrip("/")
+                  target = (root / relative) if path.startswith("/") else (html_file.parent / path)
                   checked += 1
-                  if not target.is_file():
+                  if not target.is_file() and relative not in legacy_paths:
                       missing.append(f"{html_file.name}: {value}")
 
           if missing:
@@ -198,7 +208,14 @@ jobs:
           for page in seva-vistar.html sangat-seva.html sahyog-kendra.html seva-abhilekh.html sitemap.xml robots.txt; do
             curl --fail --silent --show-error "$base/$page" -o /dev/null
           done
-          echo "PASS: homepage, four service pages, sitemap, and robots.txt are reachable."
+          echo "PASS: homepage, four bundled service pages, sitemap, and robots.txt are reachable."
+          # Legacy pages are intentionally served by the existing production Worker,
+          # not copied into this isolated static staging bundle.
+          for page in seva.html kaushal.html rojgar.html drishti.html navratri-seva-2026.html sarvapitra-amavasya-10oct2026.html aarti-evam-adhyatmik-seva.html ganga-paryawaran-seva.html shiksha-bal-vikas.html teerth-evam-event-sahyog.html gajanand-pandey-profile.html; do
+            code="$(curl --silent --location --output /dev/null --write-out '%{http_code}' "https://gangasevasangat.com/$page")"
+            test "$code" = "200" || { echo "Legacy production route failed: $page ($code)"; exit 1; }
+          done
+          echo "PASS: all explicitly allowlisted legacy production routes remain reachable."
           echo "STAGING_URL=$base"
 
       - name: Report validation-only result
