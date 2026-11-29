@@ -296,3 +296,38 @@
     }, { passive: true });
   }
 })();
+
+
+/* HERO VIDEO — mobile-aware playback and reduced-motion support */
+(function () {
+  var video = document.getElementById('gss-hero-video');
+  if (!video) return;
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) {
+    video.pause();
+    video.removeAttribute('autoplay');
+    video.preload = 'none';
+    return;
+  }
+  video.preload = 'metadata';
+  function playWhenVisible() {
+    if (document.visibilityState === 'visible') {
+      var p = video.play();
+      if (p && typeof p.catch === 'function') p.catch(function () {});
+    } else {
+      video.pause();
+    }
+  }
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.25) playWhenVisible();
+        else video.pause();
+      });
+    }, { threshold: [0, 0.25, 0.6] });
+    observer.observe(video);
+  } else {
+    playWhenVisible();
+  }
+  document.addEventListener('visibilitychange', playWhenVisible);
+})();
