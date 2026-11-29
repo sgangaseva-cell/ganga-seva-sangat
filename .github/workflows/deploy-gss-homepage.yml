@@ -164,7 +164,7 @@ jobs:
             echo "PASS homepage: $host"
           done
           for path in /seva.html /assets/css/style.css; do
-            code="$(curl --silent --output /dev/null --write-out '%{http_code}' "https://gangasevasangat.com$path")"
+            code="$(curl --silent --location --output /dev/null --write-out '%{http_code}' "https://gangasevasangat.com$path")"
             test "$code" = "200" || { echo "Legacy asset/path failed: $path ($code)"; exit 1; }
             echo "PASS preserved legacy path: $path"
           done
