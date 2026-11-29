@@ -323,11 +323,12 @@
       video.src = settings.src;
       if (settings.poster) video.poster = settings.poster;
       video.load();
-      if ('IntersectionObserver' in window) {
-        // The observer below will start playback when the hero is visible.
-        return;
+      if (typeof observer !== 'undefined') {
+        observer.unobserve(video);
+        observer.observe(video);
+      } else {
+        playWhenVisible();
       }
-      playWhenVisible();
     })
     .catch(function () {
       // Keep the existing HTML source as a safe fallback.
