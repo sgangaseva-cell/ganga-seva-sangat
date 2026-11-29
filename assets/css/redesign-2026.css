@@ -48,7 +48,6 @@ body{background:var(--gss-paper)}
    Typography: Rozha One, Noto Sans Devanagari, Cinzel, Inter
    Additive overrides only; no layout or application behavior changes.
 */
-@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&family=Rozha+One&display=swap');
 :root{
   --night:#0a0d1a;
   --night-2:#0e1e3d;
