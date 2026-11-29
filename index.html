@@ -107,7 +107,59 @@
 .gss-admin-row select,.gss-admin-row input{margin-top:5px}
 .gss-admin-row .gss-admin-button{margin-top:8px}
 .gss-admin-form input[type=checkbox],.gss-admin-sub input[type=checkbox]{accent-color:#edcf91}
-@media(max-width:640px){.gss-admin-form{grid-template-columns:1fr}.gss-admin-form textarea,.gss-admin-form select{grid-column:auto}.gss-admin-actions .gss-admin-button{flex:1}}</style></head>
+@media(max-width:640px){.gss-admin-form{grid-template-columns:1fr}.gss-admin-form textarea,.gss-admin-form select{grid-column:auto}.gss-admin-actions .gss-admin-button{flex:1}}</style>
+<style id="gss-glassmorphism-visual-fix">
+/* GSS true glassmorphism layer: translucent surfaces + backdrop blur. */
+:root{
+  --gss-glass-surface:rgba(255,255,255,.48);
+  --gss-glass-surface-strong:rgba(255,255,255,.62);
+  --gss-glass-border:rgba(255,255,255,.68);
+  --gss-glass-depth:0 16px 42px rgba(24,35,49,.11),inset 0 1px 0 rgba(255,255,255,.72);
+}
+.pillar-card,.about-info-card,.gss-main-update-card,.process-step,
+.story-card,.trustee-card,.volunteer-card,.gov-card,.vision-card,
+.join-card,.info-card,.help-card,.upcoming-seva-card{
+  background:var(--gss-glass-surface)!important;
+  border:1px solid var(--gss-glass-border)!important;
+  box-shadow:var(--gss-glass-depth)!important;
+  -webkit-backdrop-filter:blur(18px) saturate(145%);
+  backdrop-filter:blur(18px) saturate(145%);
+  background-clip:padding-box;
+}
+.pillar-card:hover,.about-info-card:hover,.gss-main-update-card:hover,
+.story-card:hover,.trustee-card:hover,.volunteer-card:hover,
+.gov-card:hover,.vision-card:hover,.join-card:hover,.info-card:hover,
+.help-card:hover,.upcoming-seva-card:hover{
+  background:var(--gss-glass-surface-strong)!important;
+  border-color:rgba(201,168,106,.62)!important;
+  box-shadow:0 22px 52px rgba(24,35,49,.15),inset 0 1px 0 rgba(255,255,255,.82)!important;
+}
+.site-header{
+  background:rgba(255,252,247,.66)!important;
+  border-bottom:1px solid rgba(255,255,255,.62)!important;
+  -webkit-backdrop-filter:blur(20px) saturate(155%);
+  backdrop-filter:blur(20px) saturate(155%);
+  box-shadow:0 8px 28px rgba(24,35,49,.07);
+}
+@media(max-width:640px){
+  .pillar-card,.about-info-card,.gss-main-update-card,.process-step,
+  .story-card,.trustee-card,.volunteer-card,.gov-card,.vision-card,
+  .join-card,.info-card,.help-card,.upcoming-seva-card{
+    -webkit-backdrop-filter:blur(14px) saturate(140%);
+    backdrop-filter:blur(14px) saturate(140%);
+  }
+}
+@media(prefers-reduced-transparency:reduce){
+  .pillar-card,.about-info-card,.gss-main-update-card,.process-step,
+  .story-card,.trustee-card,.volunteer-card,.gov-card,.vision-card,
+  .join-card,.info-card,.help-card,.upcoming-seva-card{
+    background:rgba(255,255,255,.9)!important;
+    -webkit-backdrop-filter:none;backdrop-filter:none;
+  }
+}
+</style>
+
+</head>
 <body>
 <a class="skip-link" href="#main-content">मुख्य सामग्री पर जाएँ</a>
 <header class="site-header" id="header">
