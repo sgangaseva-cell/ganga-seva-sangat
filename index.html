@@ -272,6 +272,18 @@ h2.head,.brand b,.ar-body h2,.sg-card h2,.sk-card h2{color:#172f62}
 <!-- Deployment validation now checks current brand stylesheet and archive anchor. -->
 <!-- Final homepage QA: all 17 public content sections retained; campaign panels now correctly historical. -->
 <!-- Production bundle is self-contained: approved brand CSS is inline; root-only Worker needs no extra asset route. -->
+<style id="gss-current-affairs-feed">
+.gss-news-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:34px}
+.gss-news-card{display:flex;flex-direction:column;min-width:0;padding:24px;border:1px solid rgba(183,151,93,.28);border-radius:20px;background:rgba(255,255,255,.76);box-shadow:0 14px 38px rgba(18,35,55,.08)}
+.gss-news-tag{display:inline-flex;align-self:flex-start;margin-bottom:12px;padding:6px 10px;border-radius:999px;background:rgba(14,30,61,.08);color:#0e1e3d;font-size:.76rem;font-weight:800}
+.gss-news-card h3{margin:0 0 10px;color:#172f62;font-size:1.2rem;line-height:1.35}
+.gss-news-card p{margin:0 0 18px;color:#43516a;line-height:1.7;font-size:.94rem}
+.gss-news-card a{margin-top:auto;color:#0e1e3d;font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.gss-news-disclaimer{margin:22px auto 0;max-width:900px;color:#5c6575;font-size:.82rem;line-height:1.7}
+.sangat-update-track{gap:32px}
+.sangat-update-track span{white-space:nowrap}
+@media(max-width:680px){.gss-news-grid{grid-template-columns:1fr;gap:13px}.gss-news-card{padding:20px}.gss-news-card h3{font-size:1.08rem}}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">मुख्य सामग्री पर जाएँ</a>
@@ -338,7 +350,7 @@ h2.head,.brand b,.ar-body h2,.sg-card h2,.sk-card h2{color:#172f62}
 <section aria-label="संगत अपडेट" class="sangat-update" id="sangat-update">
 <div class="sangat-update-label"><span aria-hidden="true" class="sangat-update-dot"></span><span>संगत अपडेट</span></div>
 <div class="sangat-update-window">
-<div aria-live="polite" class="sangat-update-track" id="sangatUpdateTrack"></div>
+<div aria-live="polite" class="sangat-update-track" id="sangatUpdateTrack"><span>आज 29 नवम्बर: भारत और विश्व की ताज़ा खबरें</span><span>काशी-तमिल संगमम 5.0 का शुभारंभ</span><span>30 नवम्बर: रामेश्वर धाम में लोटा-भंटा मेला</span><span>4–6 दिसम्बर: महिंद्रा कबीरा फ़ेस्टिवल</span><span>1 दिसम्बर से: श्रमिकों के लिए शीतकालीन आश्रय योजना</span></div>
 </div>
 </section>
 <div class="nav-overlay" hidden="" id="navOverlay"></div>
@@ -346,7 +358,7 @@ h2.head,.brand b,.ar-body h2,.sg-card h2,.sk-card h2{color:#172f62}
 <!-- ============ HERO ============ -->
 <section class="hero" id="home">
 <div class="hero-media">
-<img alt="काशी के गंगा घाट — सांझ की बेला" loading="eager" src="https://gangasevasangat.com/assets/img/dev-deepawali-2026-upcoming.png"/>
+<img alt="काशी के गंगा घाट — सांझ की बेला" loading="eager" src="https://gangasevasangat.com/assets/img/hero-kashi.jpg"/>
 <video aria-hidden="true" autoplay="" class="hero-video" id="gss-hero-video" loop="" muted="" playsinline="" poster="https://gangasevasangat.com/assets/img/hero-kashi.jpg" preload="auto" tabindex="-1" webkit-playsinline="">
 <source src="https://gangasevasangat.com/assets/video/GSS_Hero_Web_1600x900.webm" type="video/webm"/>
 <source src="https://gangasevasangat.com/assets/video/GSS_Hero_Web_1600x900.mp4" type="video/mp4"/>
@@ -422,66 +434,86 @@ h2.head,.brand b,.ar-body h2,.sg-card h2,.sk-card h2{color:#172f62}
 <div class="gss-main-update-card reveal">
 <div aria-hidden="true" class="gss-main-update-mark">✦</div>
 <div class="gss-main-update-copy">
-<span class="eyebrow">संगत का मुख्य अपडेट</span>
-<h2 id="gss-main-update-title">सेवा अपडेट</h2>
-<p class="gss-main-update-subtitle" id="gss-main-update-subtitle">गंगा सेवा संगत ट्रस्ट की नवीनतम सार्वजनिक सूचना</p>
-<div class="gss-main-update-meta" id="gss-main-update-meta"></div>
-<p class="gss-main-update-note" id="gss-main-update-note">संगत से जुड़ी नवीनतम सूचना यहाँ प्रदर्शित होगी।</p>
-<a class="gss-main-update-cta" href="#stories" id="gss-main-update-cta">विस्तृत अपडेट देखें →</a>
+<span class="eyebrow">समसामयिक एवं आगामी अपडेट • 29 नवम्बर 2026</span>
+<h2 id="gss-main-update-title">आज की दुनिया, आज की काशी</h2>
+<p class="gss-main-update-subtitle" id="gss-main-update-subtitle">भारत, विश्व, काशी और जनहित से जुड़ी सत्यापित ताज़ा जानकारी</p>
+<div class="gss-main-update-meta" id="gss-main-update-meta"><span>अपडेट: 29 नवम्बर 2026</span> · <span>समाचार और आयोजन</span></div>
+<p class="gss-main-update-note" id="gss-main-update-note">ताज़ा खबरें, आने वाले आयोजन और जनहित की सूचनाएँ — हर प्रविष्टि के साथ तारीख और मूल स्रोत दिया गया है।</p>
+<a class="gss-main-update-cta" href="#navratri-seva" id="gss-main-update-cta">आज के सभी अपडेट देखें →</a>
 </div>
 </div>
 </div>
 </section>
 <!-- END SANGAT MAIN UPDATE -->
-<!-- ============ NAVRATRI 2026 — PAST NOTICE ============ -->
+<!-- ============ CURRENT AFFAIRS & WORLD UPDATES ============ -->
 <section class="section purnima-home-feature" id="navratri-seva">
 <div class="wrap">
-<div class="purnima-home-card reveal">
-<div>
-<span class="purnima-home-kicker">🌸 पूर्व आयोजन सूचना • नवरात्रि 2026</span>
-<h2>नवरात्रि सेवा 2026<br/>माँ की आराधना में</h2>
-<p class="purnima-home-date">अक्टूबर 2026 • <span style="color:var(--maroon);font-weight:600">पुरानी आयोजन सूचना</span></p>
-<p class="purnima-home-quote">"माँ की सेवा और सभी के बीच प्रसाद — यही नवरात्रि का भाव है।"</p>
-<p>यह नवरात्रि आयोजन सूचना अब पुरानी है। भविष्य के आयोजनों की तिथि, समय और स्थान की पुष्टि केवल आधिकारिक अपडेट में प्रकाशित की जाएगी।</p>
-<div class="purnima-home-actions"><a class="purnima-home-primary" href="#gss-main-update">वर्तमान आधिकारिक सूचना देखें →</a><a class="purnima-home-secondary" href="https://whatsapp.com/channel/0029Vb8pYia2Jl8IM04hyf0C" rel="noopener" target="_blank">आधिकारिक अपडेट पाएँ</a></div>
+<div class="center reveal">
+<span class="eyebrow center">समसामयिक समाचार • 29 नवम्बर 2026</span>
+<h2 class="head">आज की दुनिया, आज की काशी<span class="en">CURRENT AFFAIRS & COMMUNITY UPDATES</span></h2>
+<p class="lede">देश-दुनिया की महत्वपूर्ण खबरें, काशी की गतिविधियाँ और जनहित की सूचनाएँ। प्रत्येक खबर के साथ प्रकाशन तिथि और स्रोत दिया गया है।</p>
 </div>
-<div aria-label="नवरात्रि 2026 की पुरानी आयोजन सूचना" class="purnima-home-points">
-<div class="purnima-home-point"><b>🌸 देवी सेवा</b><span>माँ की आराधना</span></div>
-<div class="purnima-home-point"><b>🍚 प्रसाद वितरण</b><span>श्रद्धा एवं भक्ति से</span></div>
-<div class="purnima-home-point"><b>सूचना स्थिति</b><span>पुरानी आयोजन सूचना</span></div>
-<div class="purnima-home-point"><b>नई तिथि</b><span>आधिकारिक पुष्टि के बाद</span></div>
-</div>
+<div class="gss-news-grid reveal">
+<article class="gss-news-card">
+<span class="gss-news-tag">विश्व • 29 नवम्बर 2026</span>
+<h3>यूक्रेन में हमलों की खबरें</h3>
+<p>आज की अंतरराष्ट्रीय रिपोर्टों में यूक्रेन में रूसी हमलों और जनहानि की सूचना दी गई है। युद्ध क्षेत्र से जुड़ी जानकारी बदल सकती है; आगे की पुष्टि मूल समाचार स्रोत से देखें।</p>
+<a href="https://www.worldinsummary.com/editions/2026-11-29/" target="_blank" rel="noopener noreferrer">विश्व समाचार स्रोत देखें →</a>
+</article>
+<article class="gss-news-card">
+<span class="gss-news-tag">भारत • 29 नवम्बर 2026</span>
+<h3>प्रधानमंत्री का ‘मन की बात’ 140वाँ एपिसोड</h3>
+<p>प्रधानमंत्री कार्यालय ने 29 नवम्बर के 140वें ‘मन की बात’ संबोधन का आधिकारिक पाठ प्रकाशित किया है।</p>
+<a href="https://www.pib.gov.in/AllRelease.aspx?lang=1&reg=22" target="_blank" rel="noopener noreferrer">PIB की आधिकारिक विज्ञप्तियाँ →</a>
+</article>
+<article class="gss-news-card">
+<span class="gss-news-tag">काशी • 28 नवम्बर 2026</span>
+<h3>काशी-तमिल संगमम 5.0 का शुभारंभ</h3>
+<p>काशी में उत्तर और दक्षिण भारत की सांस्कृतिक परंपराओं को जोड़ने वाले काशी-तमिल संगमम के पाँचवें संस्करण का शुभारंभ हुआ।</p>
+<a href="https://www.pib.gov.in/AllRelease.aspx?lang=1&reg=22" target="_blank" rel="noopener noreferrer">आधिकारिक सूचना देखें →</a>
+</article>
+<article class="gss-news-card">
+<span class="gss-news-tag">जनहित • उत्तर प्रदेश • 1 दिसम्बर से</span>
+<h3>निर्माण श्रमिकों के लिए शीतकालीन रैन बसेरे</h3>
+<p>रिपोर्ट के अनुसार वाराणसी सहित उत्तर प्रदेश के 18 शहरों में 1 दिसम्बर 2026 से निर्माण श्रमिकों के लिए अस्थायी रैन बसेरे प्रस्तावित हैं। वाराणसी के केंद्रों के सटीक पते और स्थानीय व्यवस्था की पुष्टि जिला प्रशासन से करें।</p>
+<a href="https://timesofindia.indiatimes.com/city/varanasi/free-night-shelters-for-construction-workers-in-18-up-cities-from-dec-1/articleshow/136230160.cms" target="_blank" rel="noopener noreferrer">समाचार रिपोर्ट पढ़ें →</a>
+</article>
 </div>
 </div>
 </section>
-<!-- END NAVRATRI 2026 — PAST NOTICE -->
-<!-- ============ DEV DEEPAWALI 2026 — COMPLETED SERVICE RECORD ============ -->
+<!-- END CURRENT AFFAIRS & WORLD UPDATES -->
+<!-- ============ UPCOMING KASHI EVENTS ============ -->
 <section class="section upcoming-seva-feature" id="latest-seva" style="background:var(--paper-2)">
 <div class="wrap">
 <div class="center reveal">
-<span class="eyebrow center">सेवा अभिलेख • 24 नवम्बर 2026</span>
-<h2 class="head">देव दीपावली सेवा 2026<span class="en">DEV DEEPAWALI 2026 — SERVICE RECORD</span></h2>
-<p class="lede">24 नवम्बर 2026 को मीर घाट, वाराणसी में आयोजित देव दीपावली सेवा का यह अभिलेख है।</p>
+<span class="eyebrow center">आगामी आयोजन • नवम्बर–दिसम्बर 2026</span>
+<h2 class="head">काशी में आगे क्या है?<span class="en">UPCOMING EVENTS IN KASHI</span></h2>
+<p class="lede">आने वाले सार्वजनिक आयोजनों की तिथियाँ उपलब्ध आयोजक/समाचार स्रोतों के अनुसार दी गई हैं। यात्रा से पहले आयोजक से नवीनतम समय और प्रवेश नियम अवश्य जाँचें।</p>
 </div>
-<div class="upcoming-seva-card reveal" style="margin-top:44px">
-<div class="upcoming-seva-visual">
-<img alt="देव दीपावली 2026 — गंगा सेवा संगत ट्रस्ट का सेवा पोस्टर" loading="lazy" src="https://gangasevasangat.com/assets/img/dev-deepawali-2026-upcoming.png"/>
+<div class="gss-news-grid gss-events-grid reveal">
+<article class="gss-news-card">
+<span class="gss-news-tag">30 नवम्बर 2026 • रामेश्वर धाम</span>
+<h3>ऐतिहासिक लोटा-भंटा मेला</h3>
+<p>स्थानीय समाचार रिपोर्ट के अनुसार काशी के रामेश्वर धाम में मेला 30 नवम्बर को आयोजित होना है। प्रस्थान से पहले स्थानीय प्रशासन/आयोजकों से मार्ग और व्यवस्था की पुष्टि करें।</p>
+<a href="https://www.jagran.com/uttar-pradesh/varanasi-city-historical-lotabhanta-mela-to-be-held-in-varanasi-on-november-30-cloudy-date-due-to-sunday-tradition-40450122.html" target="_blank" rel="noopener noreferrer">समाचार रिपोर्ट पढ़ें →</a>
+</article>
+<article class="gss-news-card">
+<span class="gss-news-tag">4–6 दिसम्बर 2026 • गणेश घाट एवं शिवाला घाट</span>
+<h3>महिंद्रा कबीरा फ़ेस्टिवल — 10वाँ संस्करण</h3>
+<p>कबीर की वाणी, संगीत, संवाद और सांस्कृतिक कार्यक्रमों पर केंद्रित तीन दिवसीय आयोजन। आयोजक की वेबसाइट पर कार्यक्रम और प्रवेश संबंधी नवीनतम जानकारी उपलब्ध है।</p>
+<a href="https://mahindrakabira.com/" target="_blank" rel="noopener noreferrer">आयोजक की आधिकारिक वेबसाइट →</a>
+</article>
+<article class="gss-news-card">
+<span class="gss-news-tag">1 दिसम्बर 2026 – 31 जनवरी 2027 • उत्तर प्रदेश</span>
+<h3>श्रमिक सुविधा केंद्र / रात्रि आश्रय</h3>
+<p>निर्माण एवं प्रवासी श्रमिकों के लिए शीतकालीन अस्थायी आश्रय योजना की रिपोर्ट है। वाराणसी में केंद्र का सटीक स्थान और उपलब्धता जिला प्रशासन की पुष्टि के बाद ही मानें।</p>
+<a href="https://timesofindia.indiatimes.com/city/varanasi/free-night-shelters-for-construction-workers-in-18-up-cities-from-dec-1/articleshow/136230160.cms" target="_blank" rel="noopener noreferrer">विवरण और पात्रता रिपोर्ट →</a>
+</article>
 </div>
-<div class="upcoming-seva-copy">
-<div class="fr-tags"><span class="fr-tag">📅 24 नवम्बर 2026</span><span class="fr-tag">📍 मीर घाट, वाराणसी</span><span class="fr-tag">🪔 सेवा संपन्न</span></div>
-<h3>देव दीपावली सेवा — संगत के साथ</h3>
-<p class="upcoming-seva-lede">मीर घाट पर गंगा आरती, दीप सेवा और संगत सहभागिता के माध्यम से सेवा का आयोजन संपन्न हुआ।</p>
-<div class="upcoming-seva-focus">
-<div><b>🪔 गंगा आरती एवं दीप सेवा</b><span>मर्यादित, सुव्यवस्थित और सेवा-भाव से जुड़ा आयोजन</span></div>
-<div><b>🤝 संगत सहभागिता</b><span>स्वयंसेवक, सेवा-सहयोगी और स्थानीय संगत की भूमिका</span></div>
-<div><b>🏅 संगत सम्मान</b><span>सेवा में निरंतर योगदान देने वालों के सम्मान की दिशा</span></div>
-<div><b>💼 अवसर एवं सहयोग</b><span>कौशल, रोजगार और स्थानीय सहयोग की दृष्टि को सेवा से जोड़ना</span></div>
-</div>
-<div class="fr-actions"><a class="btn btn-teal" href="#join">देव दीपावली सेवा से जुड़ें</a><a class="btn btn-ghost" href="#gallery">सेवा की वास्तविक तस्वीरें देखें</a></div>
-</div>
-</div>
+<p class="gss-news-disclaimer">संपादकीय सूचना: समाचारों का सार संबंधित स्रोतों पर आधारित है। यह Ganga Seva Sangat Trust की आधिकारिक घोषणा या आयोजन-साझेदारी नहीं है, जब तक अलग से स्पष्ट रूप से न बताया जाए। तिथियाँ बदल सकती हैं; अंतिम पुष्टि मूल आयोजक/प्रशासन से करें।</p>
 </div>
 </section>
+<!-- END UPCOMING KASHI EVENTS -->
 <!-- ============ SEVA INITIATIVES ============ -->
 <section class="section" id="seva">
 <div class="wrap">
