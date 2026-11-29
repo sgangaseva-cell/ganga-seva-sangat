@@ -160,7 +160,7 @@ jobs:
           set -euo pipefail
           for host in gangasevasangat.com www.gangasevasangat.com site.gangasevasangat.com; do
             page="$(curl --fail --silent --show-error --location --retry 6 --retry-all-errors --retry-delay 2 "https://$host/" )"
-            printf '%s' "$page" | grep -q 'गंगा सेवा संगत ट्रस्ट'
+            [[ "$page" == *"गंगा सेवा संगत ट्रस्ट"* ]]
             echo "PASS homepage: $host"
           done
           for path in /seva.html /assets/css/style.css; do
@@ -169,7 +169,7 @@ jobs:
             echo "PASS preserved legacy path: $path"
           done
           cors="$(curl --silent --show-error --request OPTIONS "https://ksa-staging-rc.sgangaseva.workers.dev/api/auth" -H 'Origin: https://gangasevasangat.com' -H 'Access-Control-Request-Method: POST' -H 'Access-Control-Request-Headers: content-type,authorization' --dump-header - --output /dev/null)"
-          printf '%s' "$cors" | grep -qi 'Access-Control-Allow-Origin: https://gangasevasangat.com'
+          [[ "$cors" == *"Access-Control-Allow-Origin: https://gangasevasangat.com"* || "$cors" == *"access-control-allow-origin: https://gangasevasangat.com"* ]]
           health="$(curl --fail --silent --show-error "https://ksa-staging-rc.sgangaseva.workers.dev/api/health")"
           HEALTH="$health" python3 - <<'PY'
           import json,os
