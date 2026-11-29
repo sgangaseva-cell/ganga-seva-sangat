@@ -7,12 +7,16 @@
 
   // ---- Mobile menu ----
   var hamburger = document.getElementById('hamburger');
+  var menuClose = document.getElementById('menuClose');
   var menu = document.getElementById('menu');
   var overlay = document.getElementById('navOverlay');
   var lastFocus;
+  var menuCloseTimer = null;
 
   function openMenu(){
     if (!menu || !overlay || !hamburger) return;
+    if (menuCloseTimer) { clearTimeout(menuCloseTimer); menuCloseTimer = null; }
+    overlay.hidden = false;
     lastFocus = document.activeElement;
     menu.classList.add('open');
     overlay.hidden = false;
@@ -27,12 +31,17 @@
     if (!menu || !overlay || !hamburger) return;
     menu.classList.remove('open');
     overlay.classList.remove('show');
-    setTimeout(function(){ overlay.hidden = true; }, 350);
+    if (menuCloseTimer) clearTimeout(menuCloseTimer);
+    menuCloseTimer = setTimeout(function(){
+      if (!menu.classList.contains('open')) overlay.hidden = true;
+      menuCloseTimer = null;
+    }, 350);
     hamburger.classList.remove('open');
     hamburger.setAttribute('aria-expanded','false');
     document.body.style.overflow = '';
     if (lastFocus) lastFocus.focus();
   }
+  if (menuClose) menuClose.addEventListener('click', closeMenu);
   if (hamburger && menu && overlay) {
     hamburger.addEventListener('click', function(){
       menu.classList.contains('open') ? closeMenu() : openMenu();
