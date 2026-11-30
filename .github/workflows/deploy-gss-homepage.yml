@@ -162,9 +162,9 @@ jobs:
           base = f"https://api.cloudflare.com/client/v4/zones/{zone}/workers/routes"
           hosts = ["gangasevasangat.com", "www.gangasevasangat.com", "site.gangasevasangat.com"]
           paths = [
-              "/", "/index.html", "/seva-vistar.html", "/sangat-seva.html",
-              "/sahyog-kendra.html", "/seva-abhilekh.html", "/sahyog.html",
-              "/assets/*", "/sitemap.xml", "/robots.txt",
+              "/", "/index.html*", "/seva-vistar.html*", "/sangat-seva.html*",
+              "/sahyog-kendra.html*", "/seva-abhilekh.html*", "/sahyog.html*",
+              "/assets/*", "/sitemap.xml*", "/robots.txt*",
           ]
 
           def call(method, url, payload=None):
