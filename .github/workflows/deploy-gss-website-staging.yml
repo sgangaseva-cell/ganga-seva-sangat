@@ -273,6 +273,8 @@ jobs:
 
       - name: Smoke-test Trust website and API
         if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
@@ -307,14 +309,31 @@ jobs:
           non_trust_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/members")"
           test "$non_trust_code" = "404" || { echo "Non-Trust API must remain unavailable: $non_trust_code"; exit 1; }
           echo "PASS: Trust pages, Admin login, D1 API and API isolation."
+          echo "=== Cloudflare Worker domain bindings (read-only) ==="
+          domains_json="$(curl --silent --show-error --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/domains")" || domains_json=""
+          if [ -n "$domains_json" ]; then
+            printf '%s' "$domains_json" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps([{"hostname":x.get("hostname"),"service":x.get("service"),"environment":x.get("environment"),"enabled":x.get("enabled")} for x in d.get("result",[]) if x.get("hostname") in {"gangasevasangat.com","www.gangasevasangat.com","staging.gangasevasangat.com"}],ensure_ascii=False))'
+          else
+            echo "Worker domain list endpoint unavailable to this token."
+          fi
+          echo "=== Zone cache rulesets (read-only) ==="
+          cache_json="$(curl --silent --show-error --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones/b4914b66a3fa479a1d9dc4d888392f18/rulesets")" || cache_json=""
+          if [ -n "$cache_json" ]; then
+            printf '%s' "$cache_json" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps([{"id":x.get("id"),"name":x.get("name"),"phase":x.get("phase"),"kind":x.get("kind")} for x in d.get("result",[]) if x.get("phase") in {"http_request_cache_settings","http_response_cache_settings"}],ensure_ascii=False))'
+          else
+            echo "Zone ruleset list endpoint unavailable to this token."
+          fi
           for host in gangasevasangat.com www.gangasevasangat.com; do
+            echo "=== $host response headers (no query string) ==="
+            root_headers="$(curl --silent --show-error --head --max-time 30 "https://$host/")"
+            printf '%s\n' "$root_headers" | grep -Ei '^(HTTP/|cache-control:|cdn-cache-control:|cf-cache-status:|age:|cf-ray:|etag:|last-modified:|server:)' || true
             root_html="$(curl --silent --show-error --fail --compressed --max-time 30 "https://$host/")"
+            printf '%s' "$root_html" | python3 -c 'import re,sys; s=sys.stdin.read(); m=re.search(r"<h1[^>]*>(.*?)</h1>",s,re.I|re.S); print("H1:",re.sub(r"<[^>]+>"," ",m.group(1)).strip() if m else "MISSING"); print("Has current staging phrase:", "seva ki dhara tak." in s)'
             printf '%s' "$root_html" | grep -Fq 'seva ki dhara tak.' || {
               echo "Main-domain homepage is not the current staging HTML: $host/"
               exit 1
             }
-            root_headers="$(curl --silent --show-error --head --max-time 30 "https://$host/")"
-            printf '%s' "$root_headers" | grep -Eiq '^cache-control: no-store' || {
+            printf '%s\n' "$root_headers" | grep -Eiq '^cache-control: no-store' || {
               echo "Homepage cache-control is not no-store: $host/"
               exit 1
             }
