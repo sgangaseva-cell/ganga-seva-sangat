@@ -25,3 +25,5 @@ Post-deployment verification: every allowlisted site page and asset must return 
 Route matching: static page and metadata routes use suffix wildcards so the paths continue to match when query strings are present. The allowlist remains limited to the named static paths.
 
 Final staging QA: all six Trust pages passed mobile and desktop Chromium checks; mobile header/drawer, language and connect dropdowns, swipeable updates strip, volunteer search/profession filtering, all published trustee and volunteer cards, assets, PDFs, canonical redirects, image loading, horizontal overflow and JavaScript checks passed.
+
+Release target: canonical host `gangasevasangat.com`; the separate Kashi Seva Assistance and assist subdomains are checked for availability and are not routed to the static site Worker.
