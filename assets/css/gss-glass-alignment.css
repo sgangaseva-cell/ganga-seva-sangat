@@ -183,3 +183,21 @@ button,a{touch-action:manipulation}
   .connect-trigger{display:grid}
   .connect-dropdown{width:210px;max-width:calc(100vw - 24px)}
 }
+
+/* One-line, swipeable Trust updates strip — never wrap into the hero. */
+.sangat-update{display:flex;align-items:center;gap:14px;width:100%;min-width:0;min-height:44px;padding:8px clamp(16px,calc((100vw - 1180px)/2),40px);border-bottom:1px solid rgba(201,164,93,.28);background:rgba(255,253,248,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.sangat-update-label{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;color:#762b38;font:700 .76rem/1.25 'Noto Sans Devanagari','Inter',sans-serif;white-space:nowrap}
+.sangat-update-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#c9a45d;box-shadow:0 0 0 3px rgba(201,164,93,.14)}
+.sangat-update-window{flex:1 1 auto;min-width:0;overflow-x:auto;overflow-y:hidden;padding:3px 0 3px 14px;border-left:1px solid rgba(201,164,93,.3);white-space:nowrap;scrollbar-width:none;overscroll-behavior-x:contain;touch-action:pan-x;scroll-snap-type:x proximity}
+.sangat-update-window::-webkit-scrollbar{display:none}
+.sangat-update-window:focus-visible{outline:2px solid rgba(23,107,104,.45);outline-offset:2px;border-radius:6px}
+.sangat-update-track{display:flex;align-items:center;gap:22px;width:max-content;max-width:none;white-space:nowrap}
+.sangat-update-track span{display:inline-flex;align-items:center;gap:22px;flex:0 0 auto;color:#435165;font:500 .8rem/1.35 'Noto Sans Devanagari','Inter',sans-serif;white-space:nowrap;scroll-snap-align:start}
+.sangat-update-track span::after{content:"";display:inline-block;width:5px;height:5px;flex:0 0 5px;border-radius:50%;background:rgba(201,164,93,.9)}
+@media(max-width:680px){
+  .sangat-update{gap:10px;min-height:40px;padding:7px 14px}
+  .sangat-update-label{gap:6px;font-size:.68rem}
+  .sangat-update-window{padding-left:10px}
+  .sangat-update-track{gap:16px}
+  .sangat-update-track span{gap:16px;font-size:.72rem}
+}
