@@ -57,6 +57,56 @@
     });
   }
 
+  // ---- Accessible language dropdown (external Google Translate, no embedded tracker) ----
+  var languageDropdown = document.getElementById('languageDropdown');
+  var languageTrigger = document.getElementById('languageTrigger');
+  var languageMenu = document.getElementById('languageMenu');
+
+  if (languageDropdown && languageTrigger && languageMenu) {
+    function closeLanguageMenu(returnFocus) {
+      languageDropdown.classList.remove('open');
+      languageTrigger.setAttribute('aria-expanded', 'false');
+      if (returnFocus) languageTrigger.focus();
+    }
+
+    languageTrigger.addEventListener('click', function () {
+      var isOpen = languageDropdown.classList.toggle('open');
+      languageTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    languageMenu.querySelectorAll('.language-option').forEach(function (option) {
+      option.addEventListener('click', function () {
+        var selectedLang = option.getAttribute('data-google-lang');
+        var localChoice = option.getAttribute('data-lang-choice');
+
+        if (localChoice === 'hi' || !selectedLang) {
+          closeLanguageMenu(false);
+          return;
+        }
+
+        var translateUrl;
+        if (selectedLang === 'auto') {
+          translateUrl = 'https://translate.google.com/?sl=hi&tl=en&op=translate';
+        } else {
+          translateUrl = 'https://translate.google.com/translate?sl=hi&tl=' +
+            encodeURIComponent(selectedLang) + '&u=' + encodeURIComponent(window.location.href);
+        }
+        window.open(translateUrl, '_blank', 'noopener,noreferrer');
+        closeLanguageMenu(false);
+      });
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!languageDropdown.contains(event.target)) closeLanguageMenu(false);
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && languageDropdown.classList.contains('open')) {
+        closeLanguageMenu(true);
+      }
+    });
+  }
+
   // ---- Reveal-on-scroll ----
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function(entries){
