@@ -1,1396 +1,251 @@
 <!DOCTYPE html>
-<!-- GSS audited homepage; true glassmorphism layer enabled; root-only Worker; old paths remain on fix. -->
-
-<html lang="hi">
-<head>
-<meta charset="utf-8"/>
-<meta content="width=device-width, initial-scale=1" name="viewport"/>
-<meta content="#762b3b" name="theme-color"/>
-<meta content="Ganga Seva Sangat Trust" name="author"/>
-<meta content="index,follow" name="robots"/>
-<link href="https://gangasevasangat.com/" rel="canonical"/>
-<meta content="गंगा सेवा संगत ट्रस्ट — शुद्धि • सेवा • संगत। Reg. No. 44, वाराणसी। मीर घाट पर अन्न सेवा, गंगा सेवा और संगत सहभागिता।" name="description"/>
-<title>गंगा सेवा संगत ट्रस्ट | Ganga Seva Sangat Trust — शुद्धि • सेवा • संगत | Reg. No. 44</title>
-
-<meta content="hi_IN" property="og:locale"/>
-<meta content="website" property="og:type"/>
-<meta content="Ganga Seva Sangat Trust" property="og:site_name"/>
-<meta content="गंगा सेवा संगत ट्रस्ट — शुद्धि • सेवा • संगत" property="og:title"/>
-<meta content="गंगा की धारा से सेवा की धारा तक — काशी की आध्यात्मिक गरिमा और आधुनिक संस्थागत विश्वसनीयता के साथ सेवा।" property="og:description"/>
-<meta content="https://gangasevasangat.com/" property="og:url"/>
-<meta content="https://gangasevasangat.com/assets/img/hero-kashi.jpg" property="og:image"/>
-<meta content="काशी और गंगा सेवा — गंगा सेवा संगत ट्रस्ट" property="og:image:alt"/>
-<meta content="summary_large_image" name="twitter:card"/>
-<meta content="गंगा सेवा संगत ट्रस्ट | Ganga Seva Sangat Trust" name="twitter:title"/>
-<meta content="गंगा सेवा संगत ट्रस्ट — शुद्धि • सेवा • संगत। मीर घाट पर अन्न सेवा, गंगा सेवा और संगत सहभागिता।" name="twitter:description"/>
-<meta content="https://gangasevasangat.com/assets/img/hero-kashi.jpg" name="twitter:image"/>
-<link href="./assets/img/logo.jpg" rel="icon"/>
-<link href="./assets/img/logo.jpg" rel="apple-touch-icon"/>
-
-<link href="https://fonts.googleapis.com" rel="preconnect"/>
-<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&amp;family=Inter:wght@400;500;600;700;800&amp;family=Noto+Sans+Devanagari:wght@300;400;500;600;700;800&amp;family=Rozha+One&amp;display=swap" rel="stylesheet"/>
-<link href="./assets/css/style.css" rel="stylesheet"/>
-<link href="./assets/css/redesign-2026.css" rel="stylesheet"/>
-<style id="gss-brand-and-responsive-tokens">
-/* GSS OFFICIAL BRAND SYSTEM — consistent institutional palette
-   Palette: Night Navy / Deep Ganga Blue / Warm Ivory / Temple Gold / Maroon / River Teal
-   Typography: Rozha One, Noto Sans Devanagari, Cinzel, Inter
-   Scoped design tokens; preserve the existing component and layout rules.
-*/
-:root{
-  --night:#0b1424;
-  --night-2:#102b42;
-  --ivory:#f7f2e8;
-  --paper:#fffdf8;
-  --paper-2:#f3ecdf;
-  --ink:#1d2b3a;
-  --ink-soft:#566273;
-  --ink-faint:#7b8490;
-  --saffron:#d27a35;
-  --saffron-soft:#edc18a;
-  --gold:#c9a45d;
-  --maroon:#7b2938;
-  --maroon-soft:#5f1e2b;
-  --teal:#176b68;
-  --teal-soft:#d9eeeb;
-  --gss-paper:#f7f2e8;
-  --gss-saffron:#d27a35;
-  --gss-gold:#c9a45d;
-  --gss-teal:#176b68;
-  --font-hindi:'Rozha One',Georgia,serif;
-  --font-en:'Cinzel',Georgia,serif;
-  --font-body:'Noto Sans Devanagari','Inter',system-ui,sans-serif;
+<html lang="hi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>गंगा सेवा संगत ट्रस्ट — Ganga Seva Sangat Trust | Kashi, Varanasi | Reg. No. 44</title>
+<meta name="description" content="गंगा सेवा संगत ट्रस्ट, काशी, वाराणसी — Reg. No. 44. Annapurna Seva, Ganga Seva, Kashi Festivals.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,900&family=Inter:wght@400;500;600;700;800;900&family=Tiro+Devanagari+Hindi:ital@0;1&family=Baloo+2:wght@500;600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--g:#07241B;--g2:#0A3325;--gold:#B9973F;--gold2:#E8C86A;--cream:#FFF9EF;--ink:#182220;--mut:#5A6A60;--line:#EADFC0}
+html{scroll-behavior:smooth}body{font-family:Inter,'Noto Sans Devanagari',sans-serif;background:var(--cream);color:var(--ink);line-height:1.65;overflow-x:hidden}
+/* HINDI FONT SYSTEM - UPGRADED */
+.hindi{font-family:'Tiro Devanagari Hindi','Baloo 2','Noto Sans Devanagari',serif;font-weight:400;letter-spacing:0}
+.hindi-bold{font-family:'Baloo 2','Tiro Devanagari Hindi','Noto Sans Devanagari',sans-serif;font-weight:700;letter-spacing:.01em}
+.hindi-cute{font-family:'Baloo 2','Noto Sans Devanagari',sans-serif;font-weight:800}
+.eng{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-.02em}
+.eng-bold{font-family:'Fraunces',serif;font-weight:700}
+h1,h2,h3{font-family:Fraunces,serif;line-height:1.08}
+h1 .hindi,h2 .hindi{font-family:'Tiro Devanagari Hindi',serif}
+a{color:inherit;text-decoration:none}img{max-width:100%;display:block}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 16px;border-radius:999px;font-weight:700;font-size:13px;border:0;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:.35s}
+.btn:hover{transform:translateY(-2px) scale(1.02)}
+.btn-gold{background:linear-gradient(135deg,#F2D98A,#E8C86A);color:#182220;box-shadow:0 8px 16px rgba(242,201,76,.35)}
+.btn-dark{background:var(--g);color:#fff}.btn-white{background:#fff;color:var(--g);border:1px solid var(--line)}
+.eyebrow{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#8A6D1F}
+/* ========== ANIMATIONS - BADHAYI HUI ========== */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes fadeLeft{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes fadeRight{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes floatY{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes floatY2{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+@keyframes wiggle{0%,100%{transform:rotate(-4deg) scale(1)}50%{transform:rotate(4deg) scale(1.05)}}
+@keyframes pulseGold{0%,100%{box-shadow:0 0 0 0 rgba(242,217,138,.45)}50%{box-shadow:0 0 0 10px rgba(242,217,138,0)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+@keyframes sway{0%,100%{transform:rotate(-2.5deg)}50%{transform:rotate(2.5deg)}}
+@keyframes flame{50%{transform:translateX(-50%) scaleY(1.08) scaleX(.98)}}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes glowPulse{0%,100%{opacity:.6}50%{opacity:1}}
+@keyframes popIn{0%{opacity:0;transform:scale(.92)}100%{opacity:1;transform:scale(1)}}
+.anim-fadeUp{animation:fadeUp .9s cubic-bezier(.2,.8,.2,1) both}
+.anim-fadeLeft{animation:fadeLeft .9s cubic-bezier(.2,.8,.2,1) both}
+.anim-fadeRight{animation:fadeRight .9s cubic-bezier(.2,.8,.2,1) both}
+.delay1{animation-delay:.15s}.delay2{animation-delay:.3s}.delay3{animation-delay:.45s}.delay4{animation-delay:.6s}.delay5{animation-delay:.75s}
+/* HEADER */
+header{position:sticky;top:8px;z-index:100;padding:0 8px}
+.hd{max-width:1120px;margin:0 auto;background:rgba(255,255,255,.96);backdrop-filter:blur(14px);border:1px solid #F0E6C8;box-shadow:0 8px 20px rgba(7,36,27,.08);border-radius:16px;padding:8px 10px;display:flex;align-items:center;gap:10px;animation:fadeUp .7s ease both}
+.brand{display:flex;align-items:center;gap:10px;flex:1 1 auto;min-width:0}
+.seal{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#F2D98A,#B9973F);display:grid;place-items:center;font-size:19px;flex-shrink:0;animation:floatY 3.5s ease-in-out infinite, pulseGold 3s ease-in-out infinite}
+.brand-txt{flex:1 1 auto;min-width:0}
+.brand-txt b{font-family:Fraunces,serif;font-size:15px;line-height:1.2;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand-txt span{display:block;font-size:9px;letter-spacing:.1em;font-weight:800;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.brand-txt .hindi{font-family:'Baloo 2',sans-serif;font-size:11px;font-weight:700;color:#8A6D1F;display:block;line-height:1.2}
+nav{display:none;gap:2px;flex-shrink:0}nav a{padding:8px 11px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap;transition:.3s}nav a:hover{background:#FFF6D6;transform:translateY(-1px)}
+.ham{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:#fff;font-size:17px;cursor:pointer;flex-shrink:0}
+/* MARQUEE - NEW ANIMATION */
+.marquee{background:linear-gradient(90deg,#F2D98A,#FFF6D6,#F2D98A);background-size:200% 100%;animation:shimmer 6s linear infinite;overflow:hidden;white-space:nowrap;padding:7px 0;margin:10px 8px 0;border-radius:999px;border:1px solid #F0E6C8}
+.marquee-in{display:inline-flex;gap:32px;animation:marquee 22s linear infinite;font-family:'Baloo 2',sans-serif;font-weight:700;font-size:12.5px;color:#5A4A12;white-space:nowrap}
+/* HERO */
+.hero{margin:10px 8px 0;border-radius:22px;overflow:hidden;background:var(--g);color:#fff;position:relative}
+.hero img.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.30;animation:slowZoom 18s ease-in-out infinite alternate}
+@keyframes slowZoom{from{transform:scale(1)}to{transform:scale(1.08)}}
+.hero-in{position:relative;z-index:2;padding:24px 16px 18px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:6px 10px;border-radius:999px;font-size:11px;font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pill i{width:7px;height:7px;background:#A8E6B0;border-radius:50%;flex-shrink:0;animation:glowPulse 1.6s ease-in-out infinite}
+.hero h1{font-size:38px;margin:14px 0 10px}
+.hero h1 .hindi{font-size:40px;line-height:1.15;display:block;background:linear-gradient(90deg,#FFF3B0,#F2D98A,#FFF3B0);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimmer 5s linear infinite}
+.hero h1 .eng{font-size:34px;display:block;color:#fff;margin-top:4px}
+.hero p{font-size:14px;line-height:1.75;opacity:.92;max-width:560px}
+.hero p .hindi{font-family:'Tiro Devanagari Hindi',serif;font-size:15px}
+.hero-cta{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.hero-cta .btn{animation:fadeUp .8s ease both}.hero-cta .btn:nth-child(2){animation-delay:.2s}
+/* FLOATING DIYAS - UNIQUE, NOT OVER TEXT - IN CORNERS */
+.diya{position:absolute;z-index:1;pointer-events:none;font-size:22px;opacity:.45;animation:floatY2 5s ease-in-out infinite}
+.diya:nth-child(2){animation-delay:1.2s}.diya:nth-child(3){animation-delay:2.1s}.diya:nth-child(4){animation-delay:.6s}
+/* VERIFIED */
+.verify{background:#fff;border:1px solid #F0E6C8;border-radius:20px;padding:16px;margin-top:16px;box-shadow:0 10px 22px rgba(7,36,27,.07);animation:popIn .8s ease both}
+.verify h3{font-size:17px}.verify h3 .hindi{font-family:'Baloo 2',sans-serif;font-size:18px}
+.verify p{font-size:12.5px;color:var(--mut);margin-top:3px}
+.verify-list{margin-top:12px;display:grid;grid-template-columns:1fr;gap:0;border-top:1px solid #F0E6C8}
+.verify-row{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #F7F0D6;transition:.3s}
+.verify-row:hover{background:#FFFEF5;padding-left:4px}
+.verify-row small{font-size:12px;color:var(--mut);flex-shrink:0;padding-top:1px}
+.verify-row b{font-size:13px;text-align:right;word-break:break-word}
+/* SECTION */
+section{padding:26px 0}h2{font-size:28px;margin:7px 0 7px}h2 .hindi{font-family:'Tiro Devanagari Hindi',serif;font-size:30px;display:block}
+.lead{color:var(--mut);font-size:14px;line-height:1.7;max-width:640px}
+/* CUTE CARDS - ENHANCED ANIMATION */
+.cute-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+.cute-card{border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:8px;position:relative;transition:.45s cubic-bezier(.2,.8,.2,1);overflow:hidden}
+.cute-card:hover{transform:translateY(-6px) rotate(-.5deg) scale(1.01);box-shadow:0 20px 32px rgba(7,36,27,.14)}
+.cute-card:nth-child(1){background:linear-gradient(135deg,#FFF6D6,#FFF0B8)}
+.cute-card:nth-child(2){background:linear-gradient(135deg,#DFF3E6,#C8EBD6)}
+.cute-card:nth-child(3){background:linear-gradient(135deg,#FFE8D6,#FFD6B8)}
+.cute-card:nth-child(4){background:linear-gradient(135deg,#E6E8FF,#D6D8FF)}
+.cute-card:after{content:"✦";position:absolute;right:12px;top:8px;font-size:18px;opacity:.35;animation:spinSlow 14s linear infinite}
+.cute-icon{width:54px;height:54px;border-radius:16px;background:#fff;display:grid;place-items:center;font-size:26px;box-shadow:0 6px 12px rgba(0,0,0,.06);animation:wiggle 4s ease-in-out infinite}
+.cute-card:nth-child(2) .cute-icon{animation-delay:.5s}.cute-card:nth-child(3) .cute-icon{animation-delay:1s}.cute-card:nth-child(4) .cute-icon{animation-delay:1.5s}
+.cute-card h3{font-size:18px}.cute-card h3 .hindi{font-family:'Baloo 2',sans-serif;font-size:19px;display:block}
+.cute-card p{font-size:13px;color:#4A5A50;line-height:1.65;flex:1}
+.cute-card p .hindi{font-family:'Tiro Devanagari Hindi',serif;font-size:13.5px}
+.cute-card .foot{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+.cute-card .foot span{background:rgba(255,255,255,.85);padding:5px 9px;border-radius:999px;font-size:11px;font-weight:700;transition:.3s}
+.cute-card .foot span:hover{transform:scale(1.05)}
+/* CAROUSEL */
+.carousel-wrap{position:relative;overflow:hidden;border-radius:20px;margin-top:12px;background:#000}
+.carousel{display:flex;transition:transform .65s cubic-bezier(.2,.8,.2,1)}
+.slide{min-width:100%;height:240px;position:relative;flex-shrink:0}
+.slide img{width:100%;height:100%;object-fit:cover}
+.slide:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(7,36,27,.88))}
+.slide .cap{position:absolute;left:12px;right:12px;bottom:12px;z-index:2;color:#fff;animation:fadeUp .7s ease both}
+.slide .cap small{font-size:11px;font-weight:800;color:#F2D98A;letter-spacing:.06em}
+.slide .cap h3{font-size:17px;margin:2px 0}.slide .cap h3 .hindi{font-family:'Baloo 2',sans-serif;font-size:18px}
+.slide .cap p{font-size:12.5px;opacity:.88;line-height:1.5}
+.carousel-btn{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;background:#fff;border:0;font-size:18px;cursor:pointer;z-index:3;box-shadow:0 6px 12px rgba(0,0,0,.2);transition:.3s}
+.carousel-btn:hover{transform:translateY(-50%) scale(1.1)}
+.prev{left:10px}.next{right:10px}
+.dots{display:flex;gap:6px;justify-content:center;margin-top:10px}.dots button{width:7px;height:7px;border-radius:99px;border:0;background:#E8D9A8;cursor:pointer;padding:0;transition:.3s}.dots button.active{width:22px;background:var(--gold)}
+/* STORIES */
+.story-list{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.story-row{background:#fff;border:1px solid #F0E6C8;border-radius:16px;padding:12px 14px;display:flex;align-items:center;gap:11px;transition:.35s}
+.story-row:hover{transform:translateX(4px);box-shadow:0 8px 16px rgba(7,36,27,.07)}
+.story-row .ic{width:38px;height:38px;border-radius:12px;background:#FFF6D6;display:grid;place-items:center;font-size:18px;flex-shrink:0;transition:.3s}
+.story-row:hover .ic{transform:rotate(-6deg) scale(1.08)}
+.story-row b{font-size:13.5px;display:block}.story-row b .hindi{font-family:'Baloo 2',sans-serif;font-size:14px}
+.story-row span{font-size:12px;color:var(--mut)}
+.story-row .date{margin-left:auto;font-size:11.5px;font-weight:700;color:#8A6D1F;white-space:nowrap;flex-shrink:0}
+/* FESTIVALS */
+.fest-list{display:grid;grid-template-columns:1fr;gap:8px;margin-top:12px}
+.fest-row{background:#fff;border:1px solid #F0E6C8;border-radius:16px;padding:11px 12px;display:grid;grid-template-columns:40px 1fr auto;gap:10px;align-items:center;transition:.35s}
+.fest-row:hover{transform:translateX(4px) scale(1.01);box-shadow:0 8px 16px rgba(7,36,27,.07)}
+.fest-row .fe{width:40px;height:40px;border-radius:12px;background:#FFF6D6;display:grid;place-items:center;font-size:19px;flex-shrink:0;transition:.3s}
+.fest-row:hover .fe{transform:rotate(-8deg) scale(1.1)}
+.fest-row .mid{min-width:0}
+.fest-row h3{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fest-row h3 .hindi{font-family:'Baloo 2',sans-serif;font-size:14.5px}
+.fest-row p{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fest-row .tithi{font-size:11px;font-weight:700;background:#FFF6D6;color:#8A6D1F;padding:6px 9px;border-radius:999px;white-space:nowrap;text-align:center;line-height:1.2}
+.fest-row .tithi small{display:block;font-size:10px;font-weight:600;opacity:.8}
+/* TRUSTEES */
+.trustee-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.trustee{background:#fff;border:1px solid #F0E6C8;border-radius:16px;padding:14px;text-align:center;transition:.35s}
+.trustee:hover{transform:translateY(-4px) rotate(.4deg);box-shadow:0 12px 20px rgba(7,36,27,.08)}
+.trustee .av{width:46px;height:46px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center;font-size:20px;background:#FFF6D6;transition:.3s}
+.trustee:hover .av{transform:scale(1.1) rotate(-6deg)}
+.trustee b{font-size:13px;display:block;line-height:1.3}.trustee b .hindi{font-family:'Baloo 2',sans-serif;font-size:13.5px;display:block}
+.trustee span{font-size:11.5px;color:var(--mut)}
+.parivar{margin-top:12px;background:#fff;border:1px solid #F0E6C8;border-radius:14px;padding:12px 14px;font-size:12.5px;color:var(--mut);line-height:1.7}
+.parivar .hindi{font-family:'Tiro Devanagari Hindi',serif;font-size:13px}
+/* AARTI */
+.aarti{background:var(--g);color:#fff;border-radius:20px;padding:18px;position:relative;overflow:hidden}
+.aarti p{opacity:.88;font-size:13px;margin-top:6px}
+.aarti p .hindi{font-family:'Tiro Devanagari Hindi',serif;font-size:14px}
+.stage{height:110px;background:radial-gradient(220px 70px at 50% 100%,rgba(242,217,138,.20),transparent 70%);border:1px solid rgba(255,255,255,.14);border-radius:14px;display:flex;align-items:flex-end;justify-content:center;position:relative;margin-top:12px}
+.thali{position:relative;width:84px;height:62px;animation:sway 5s ease-in-out infinite}
+.flame{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);width:13px;height:24px;background:radial-gradient(ellipse at 50% 80%,#FFF3B0,#FFD66B 45%,#FF7A00);border-radius:50%;animation:flame 2.2s ease-in-out infinite;box-shadow:0 0 16px 5px rgba(255,180,0,.35)}
+.plate{position:absolute;bottom:2px;left:50%;transform:translateX(-50%);width:80px;height:10px;background:linear-gradient(180deg,#F2D98A,#B9973F);border-radius:50%}
+/* CONTACT */
+.contact{background:#fff;border:1px solid #F0E6C8;border-radius:20px;padding:16px;display:grid;grid-template-columns:1fr;gap:14px}
+input,select,textarea{width:100%;padding:11px 12px;border:1px solid #EADFC0;border-radius:12px;background:#FFFEFA;font:inherit;margin-top:5px;font-size:14px}
+input:focus,textarea:focus{outline:2px solid #F2D98A;border-color:#E8C86A}
+label{font-size:12.5px;font-weight:700}
+footer{background:var(--g);color:#EDE6CF;margin:8px;border-radius:20px;padding:18px 0 10px}
+footer .wrap{display:grid;grid-template-columns:1fr;gap:14px}
+footer h4{color:#F2D98A;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+footer a{display:block;padding:2px 0;font-size:13px}
+.copy{border-top:1px solid rgba(255,255,255,.14);margin-top:10px;padding-top:10px;font-size:11px;display:flex;flex-direction:column;gap:3px}
+.fab{position:fixed;right:10px;bottom:10px;z-index:80;background:var(--g);color:#fff;border:1px solid rgba(242,217,138,.3);border-radius:999px;padding:6px 6px 6px 11px;display:flex;align-items:center;gap:7px;box-shadow:0 8px 18px rgba(0,0,0,.25);font-size:12px;font-weight:700;animation:floatY 3.5s ease-in-out infinite}
+.fab button{background:#E8C86A;border:0;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer}
+.acard{position:fixed;right:10px;bottom:54px;z-index:79;background:#fff;border-radius:16px;box-shadow:0 14px 28px rgba(0,0,0,.22);padding:14px;width:calc(100vw - 20px);max-width:320px;display:none;border:1px solid var(--line);animation:popIn .35s ease both}
+.acard.open{display:block}
+.reveal{opacity:0;transform:translateY(14px);transition:.85s ease}.reveal.visible{opacity:1;transform:none}
+@media(min-width:860px){
+ .hd{border-radius:999px;padding:6px 6px 6px 12px}.brand-txt b{font-size:17px}nav{display:flex}.ham{display:none}
+ .hero-in{padding:34px 28px 20px}.hero h1{font-size:52px}.hero h1 .hindi{font-size:54px}.hero h1 .eng{font-size:42px}
+ .verify-list{grid-template-columns:1fr 1fr;column-gap:28px}
+ .cute-grid{grid-template-columns:repeat(4,1fr)}
+ .story-list{grid-template-columns:1fr 1fr}
+ .fest-list{grid-template-columns:1fr 1fr}
+ .trustee-grid{grid-template-columns:repeat(6,1fr)}
+ .aarti{display:grid;grid-template-columns:1.1fr .9fr;gap:18px;padding:22px}
+ .contact{grid-template-columns:1fr 1fr}
+ footer .wrap{grid-template-columns:1.5fr 1fr 1fr 1fr}
+ h2{font-size:36px}h2 .hindi{font-size:38px}section{padding:36px 0}
+ .slide{height:300px}
 }
-body{font-family:var(--font-body);background:var(--paper);color:var(--ink)}
-.eyebrow,.topbar strong{color:var(--gold)}
-.topbar{background:var(--night)}
-h2.head,.brand b,.ar-body h2,.sg-card h2,.sk-card h2{color:var(--ink)}
-.btn-primary{background:var(--gold);color:var(--night);box-shadow:0 12px 28px rgba(201,164,93,.22)}
-.btn-primary:hover{background:var(--saffron-soft);color:var(--night)}
-.btn-teal{background:var(--teal);color:#fff}
-.btn-teal:hover{background:var(--night-2)}
-.assist-cta{border-color:rgba(201,164,93,.72);background:rgba(23,107,104,.08);color:var(--teal)}
-.assist-cta:hover{background:var(--teal);color:#fff}
-.fr-tag{background:var(--teal-soft);color:var(--teal)}
-.ar-back,.sg-back,.sk-back,.ar-link,.sg-contact a,.sk-card a{color:var(--teal)}
-@media(max-width:760px){
-  .nav-links a{font-family:var(--font-body)}
-  .brand b{font-size:1.16rem}
-}
-
-/* Unified responsive alignment tokens for the refreshed homepage and child pages */
-:root{--gss-content:1180px;--gss-gutter:clamp(16px,4vw,32px)}
-.wrap,.sv-wrap,.sg-wrap,.sk-wrap,.ar-wrap{width:min(var(--gss-content),calc(100% - var(--gss-gutter)*2));margin-inline:auto}
-.section{padding-block:clamp(54px,7vw,92px)}
-.section-heading,.center{max-width:100%}
-.center .lede{max-width:760px;margin-inline:auto}
-.seva-grid,.story-grid,.trustee-grid,.gov-grid,.contact-grid{align-items:stretch}
-.seva-card,.story-card,.trustee-card,.gov-card,.info-card{min-width:0;overflow-wrap:anywhere}
-.story-card img{display:block;width:100%;aspect-ratio:16/10;object-fit:cover}
-.trustee-photo{overflow:hidden}
-.trustee-photo img{width:100%;height:100%;object-fit:cover}
-.footer .f-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(18px,3vw,32px)}
-.footer .f-grid>*{min-width:0}
-@media(max-width:1000px){.seva-grid,.trustee-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.footer .f-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:680px){.wrap,.sv-wrap,.sg-wrap,.sk-wrap,.ar-wrap{width:calc(100% - 30px)}.section{padding-block:52px}.seva-grid,.story-grid,.trustee-grid,.gov-grid,.contact-grid{grid-template-columns:1fr}.footer .f-grid{grid-template-columns:1fr}.hero-content h1{font-size:clamp(2.3rem,11vw,4rem)}}
-</style>
-<!-- GSS theme bundle: legacy V3 base + approved 2026 brand and responsive layer -->
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"NGO","name":"Ganga Seva Sangat Trust","alternateName":"Ganga Seva Sangat","slogan":"शुद्धि • सेवा • संगत","description":"काशी और गंगा को समर्पित सेवा ट्रस्ट — Reg. No. 44, Varanasi, पंजीकरण 13 मार्च 2026","url":"https://gangasevasangat.com","foundingDate":"2026-03-13","foundingLocation":"Varanasi, Uttar Pradesh, India","address":{"@type":"PostalAddress","streetAddress":"Meer Ghat, Dashashwamedh Road","addressLocality":"Varanasi (Kashi)","addressRegion":"Uttar Pradesh","postalCode":"221001","addressCountry":"IN"},"telephone":"+91-8528722524","email":"sgangaseva@gmail.com","logo":"./assets/img/logo.jpg"}</script>
-<style id="kaushal-readable-final-lock">
-#seva .service-group.service-vision .service-card.service-card-skill{
-  background-image:url("./assets/img/kaushal-vikas-ai.webp") !important;
-  background-size:cover !important;
-  background-position:center center !important;
-}
-#seva .service-group.service-vision .service-card.service-card-skill::before{
-  background:linear-gradient(180deg,rgba(0,0,0,.04) 0%,rgba(0,0,0,.18) 42%,rgba(0,0,0,.72) 76%,rgba(0,0,0,.94) 100%) !important;
-  z-index:0 !important;
-}
-#seva .service-group.service-vision .service-card.service-card-skill h3,
-#seva .service-group.service-vision .service-card.service-card-skill p,
-#seva .service-group.service-vision .service-card.service-card-skill .seva-join{
-  color:#fff !important;
-  -webkit-text-fill-color:#fff !important;
-  position:relative !important;
-  z-index:4 !important;
-}
-@media(max-width:430px){
-#seva .service-group.service-vision .service-card.service-card-skill h3{font-size:.94rem !important;line-height:1.16 !important;}
-#seva .service-group.service-vision .service-card.service-card-skill p{font-size:.72rem !important;line-height:1.34 !important;}
-#seva .service-group.service-vision .service-card.service-card-skill .seva-join{font-size:.64rem !important;}
-}
-
-</style>
-<style id="aarti-direct-card-refinement">#seva .service-card-aarti.seva-card-direct{display:block;min-height:220px;cursor:pointer;color:inherit;text-decoration:none;padding-bottom:28px}#seva .service-card-aarti.seva-card-direct .seva-card-hint{display:inline-flex;margin-top:18px;font-size:.78rem;font-weight:800;color:var(--gold);letter-spacing:.01em;transition:.2s}#seva .service-card-aarti.seva-card-direct:hover .seva-card-hint{transform:translateX(4px)}#seva .service-card-aarti.seva-card-direct:focus-visible{outline:3px solid rgba(224,177,92,.55);outline-offset:3px}</style>
-
-<style id="gss-premium-glass-motion">
-/* GSS Premium Glass refinement — retains all 18 canonical content sections. */
-:root{--gss-glass:rgba(255,255,255,.68);--gss-glass-line:rgba(183,151,93,.25);--gss-glass-shadow:0 18px 48px rgba(18,35,55,.10)}
-.pillar-card,.about-info-card,.gss-main-update-card,.purnima-home-card,.upcoming-seva-card,.seva-card,.process-step,.story-card,.trustee-card,.volunteer-card,.gov-card,.vision-card,.join-card,.info-card,.help-card{border:1px solid var(--gss-glass-line);box-shadow:var(--gss-glass-shadow);transition:transform .35s ease,box-shadow .35s ease}
-.pillar-card:hover,.about-info-card:hover,.seva-card:hover,.story-card:hover,.trustee-card:hover,.volunteer-card:hover,.join-card:hover{transform:translateY(-4px);box-shadow:0 22px 52px rgba(18,35,55,.15)}
-.gss-auto-carousel{display:flex!important;flex-wrap:nowrap!important;align-items:stretch;overflow-x:auto!important;overflow-y:hidden!important;gap:18px!important;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none!important;-ms-overflow-style:none!important;padding:4px 2px 18px!important;max-width:100%}
-.gss-auto-carousel::-webkit-scrollbar{display:none!important}
-.gss-auto-carousel>*{flex:0 0 calc((100% - 36px)/3)!important;min-width:0;scroll-snap-align:start}
-.gss-auto-carousel .gallery-tile{height:270px}
-.gss-auto-carousel:focus-visible{outline:2px solid rgba(183,151,93,.65);outline-offset:3px}
-@media(max-width:900px){.gss-auto-carousel>*{flex-basis:calc((100% - 18px)/2)!important}}
-@media(max-width:640px){.gss-auto-carousel{gap:14px!important}.gss-auto-carousel>*{flex-basis:84vw!important}.gss-auto-carousel .gallery-tile{height:230px}}
-@media(prefers-reduced-motion:reduce){.gss-auto-carousel{scroll-behavior:auto}.pillar-card,.about-info-card,.seva-card,.story-card,.trustee-card,.volunteer-card,.join-card{transition:none}}
-
-/* Central Admin Desk — hidden five-tap entry; authentication remains mandatory. */
-#gssAdminModal{position:fixed;inset:0;z-index:100000;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(2,12,20,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
-#gssAdminModal.open{display:flex}
-#gssAdminPanel{width:min(1040px,100%);max-height:min(92svh,900px);overflow:auto;border:1px solid rgba(226,190,119,.35);border-radius:24px;background:linear-gradient(145deg,#102a3d,#071a29);color:#f7f4ec;box-shadow:0 28px 90px rgba(0,0,0,.5)}
-.gss-admin-top{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 18px;background:rgba(7,26,41,.94);border-bottom:1px solid rgba(255,255,255,.12);backdrop-filter:blur(16px)}
-.gss-admin-top h2{margin:0;font:600 1.25rem var(--serif);color:#edcf91}.gss-admin-sub{font-size:.75rem;color:#b8c5c8}.gss-admin-close{border:1px solid #ffffff35;background:#ffffff12;color:#fff;border-radius:50%;width:38px;height:38px;font-size:1.2rem;cursor:pointer}
-.gss-admin-body{padding:18px}.gss-admin-card{border:1px solid #ffffff20;border-radius:16px;background:rgba(255,255,255,.06);padding:14px;margin-bottom:14px}.gss-admin-input{width:100%;padding:12px 14px;border:1px solid #ffffff30;border-radius:12px;background:#071a29;color:#fff;outline:none}.gss-admin-button{padding:11px 16px;border-radius:999px;border:0;background:linear-gradient(135deg,#edcf91,#c89b55);color:#172431;font-weight:800;cursor:pointer}.gss-admin-button:disabled{opacity:.55;cursor:wait}.gss-admin-tabs{display:flex;gap:8px;overflow:auto;padding:2px 0 12px;scrollbar-width:none}.gss-admin-tabs button{white-space:nowrap;border:1px solid #ffffff28;background:#ffffff0b;color:#e8e4da;border-radius:999px;padding:8px 13px;font-size:.82rem}.gss-admin-tabs button[aria-selected=true]{background:#edcf91;color:#182b38;border-color:#edcf91;font-weight:800}.gss-admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.gss-admin-metric{padding:13px;border:1px solid #ffffff20;border-radius:14px;background:#ffffff0a}.gss-admin-metric small{display:block;color:#b9c4c6;font-size:.72rem}.gss-admin-metric strong{display:block;color:#f0d49a;font-size:1.5rem;margin-top:3px}.gss-admin-list{display:grid;gap:9px}.gss-admin-row{padding:12px;border:1px solid #ffffff1c;border-radius:12px;background:#ffffff08;overflow-wrap:anywhere}.gss-admin-row strong{display:block;color:#f0d49a;font-size:.9rem}.gss-admin-row span{display:block;color:#c3cccb;font-size:.78rem;margin-top:4px}.gss-admin-status{font-size:.78rem;color:#b9d8bd;min-height:1.3em}.gss-admin-error{color:#ffb4a9}.gss-admin-empty{padding:22px;text-align:center;color:#c3cccb;border:1px dashed #ffffff30;border-radius:14px;font-size:.88rem}
-@media(max-width:640px){#gssAdminPanel{max-height:95svh;border-radius:18px}.gss-admin-body{padding:12px}.gss-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.gss-admin-top{padding:12px}.gss-admin-metric strong{font-size:1.25rem}}
-@media(prefers-reduced-motion:reduce){#gssAdminModal,#gssAdminPanel{scroll-behavior:auto;transition:none}}
-
-
-.gss-admin-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
-.gss-admin-form textarea,.gss-admin-form select{grid-column:1/-1}
-.gss-admin-form button{justify-self:start}
-.gss-admin-actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
-.gss-admin-actions .gss-admin-button{font-size:.76rem;padding:8px 12px}
-.gss-admin-details{margin-top:10px;border-top:1px solid #ffffff20;padding-top:9px}
-.gss-admin-details summary{cursor:pointer;color:#f0d49a;font-weight:700;font-size:.82rem}
-.gss-admin-details label{display:block;margin-top:8px}
-.gss-admin-row select,.gss-admin-row input{margin-top:5px}
-.gss-admin-row .gss-admin-button{margin-top:8px}
-.gss-admin-form input[type=checkbox],.gss-admin-sub input[type=checkbox]{accent-color:#edcf91}
-@media(max-width:640px){.gss-admin-form{grid-template-columns:1fr}.gss-admin-form textarea,.gss-admin-form select{grid-column:auto}.gss-admin-actions .gss-admin-button{flex:1}}</style>
-<style id="gss-glassmorphism-visual-fix">
-/* GSS true glassmorphism layer: translucent surfaces + backdrop blur. */
-:root{
-  --gss-glass-surface:rgba(255,255,255,.48);
-  --gss-glass-surface-strong:rgba(255,255,255,.62);
-  --gss-glass-border:rgba(255,255,255,.68);
-  --gss-glass-depth:0 16px 42px rgba(24,35,49,.11),inset 0 1px 0 rgba(255,255,255,.72);
-}
-.pillar-card,.about-info-card,.gss-main-update-card,.process-step,
-.story-card,.trustee-card,.volunteer-card,.gov-card,.vision-card,
-.join-card,.info-card,.help-card,.upcoming-seva-card{
-  background:var(--gss-glass-surface)!important;
-  border:1px solid var(--gss-glass-border)!important;
-  box-shadow:var(--gss-glass-depth)!important;
-  -webkit-backdrop-filter:blur(18px) saturate(145%);
-  backdrop-filter:blur(18px) saturate(145%);
-  background-clip:padding-box;
-}
-.pillar-card:hover,.about-info-card:hover,.gss-main-update-card:hover,
-.story-card:hover,.trustee-card:hover,.volunteer-card:hover,
-.gov-card:hover,.vision-card:hover,.join-card:hover,.info-card:hover,
-.help-card:hover,.upcoming-seva-card:hover{
-  background:var(--gss-glass-surface-strong)!important;
-  border-color:rgba(201,168,106,.62)!important;
-  box-shadow:0 22px 52px rgba(24,35,49,.15),inset 0 1px 0 rgba(255,255,255,.82)!important;
-}
-.site-header{
-  background:rgba(255,252,247,.66)!important;
-  border-bottom:1px solid rgba(255,255,255,.62)!important;
-  -webkit-backdrop-filter:blur(20px) saturate(155%);
-  backdrop-filter:blur(20px) saturate(155%);
-  box-shadow:0 8px 28px rgba(24,35,49,.07);
-}
-@media(max-width:640px){
-  .pillar-card,.about-info-card,.gss-main-update-card,.process-step,
-  .story-card,.trustee-card,.volunteer-card,.gov-card,.vision-card,
-  .join-card,.info-card,.help-card,.upcoming-seva-card{
-    -webkit-backdrop-filter:blur(14px) saturate(140%);
-    backdrop-filter:blur(14px) saturate(140%);
-  }
-}
-@media(prefers-reduced-transparency:reduce){
-  .pillar-card,.about-info-card,.gss-main-update-card,.process-step,
-  .story-card,.trustee-card,.volunteer-card,.gov-card,.vision-card,
-  .join-card,.info-card,.help-card,.upcoming-seva-card{
-    background:rgba(255,255,255,.9)!important;
-    -webkit-backdrop-filter:none;backdrop-filter:none;
-  }
-}
-</style>
-
-<!-- Homepage audit: expired 2026 upcoming campaign panels removed; historical service stories retained. -->
-<!-- Deployment validation now checks current brand stylesheet and archive anchor. -->
-<!-- Final homepage QA: all 17 public content sections retained; campaign panels now correctly historical. -->
-<!-- Production bundle is self-contained: approved brand CSS is inline; root-only Worker needs no extra asset route. -->
-<style id="gss-institution-feature-style">
-.gss-institution-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:32px}
-.gss-institution-card{min-width:0;padding:clamp(20px,3vw,28px);border:1px solid var(--gss-glass-line,rgba(183,151,93,.25));border-radius:22px;background:rgba(255,255,255,.68);box-shadow:0 16px 42px rgba(18,35,55,.09);backdrop-filter:blur(16px) saturate(140%)}
-.gss-institution-mark{display:inline-flex;align-items:center;justify-content:center;min-width:48px;min-height:42px;padding:6px 10px;border-radius:14px;background:#0e1e3d;color:#e8c889;font-weight:800}
-.gss-institution-card h3{margin:18px 0 9px;color:#172f62;font-size:1.2rem;line-height:1.35}
-.gss-institution-card p{margin:0 0 18px;color:#43516a;line-height:1.75}
-.gss-institution-card a{display:inline-block;color:#0e1e3d;font-weight:800;text-decoration:underline;text-underline-offset:4px}
-.gss-institution-note{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 24px;margin-top:20px;padding:18px 22px;border-radius:18px;background:rgba(14,30,61,.06);color:#172f62}
-.gss-institution-note strong{color:#0e1e3d}
-.gss-institution-note span{color:#43516a}
-@media(max-width:760px){.gss-institution-grid{grid-template-columns:1fr;gap:13px}.gss-institution-card{padding:20px}.gss-institution-note{padding:16px;flex-direction:column}}
-@media(prefers-reduced-transparency:reduce){.gss-institution-card{background:rgba(255,255,255,.94);backdrop-filter:none}}
-</style>
-<style id="gss-brand-and-mobile-nav-correction">
-/* One coherent GSS palette: navy, ivory, temple gold, saffron, maroon and Ganga teal. */
-:root{
-  --night:#0b1424;--night-2:#102b42;
-  --ivory:#f7f2e8;--paper:#fffdf8;--paper-2:#f3ecdf;
-  --ink:#1d2b3a;--ink-soft:#566273;--ink-faint:#7b8490;
-  --saffron:#d27a35;--saffron-soft:#edc18a;
-  --gold:#c9a45d;--maroon:#7b2938;--maroon-soft:#5f1e2b;
-  --teal:#176b68;--teal-soft:#d9eeeb;
-  --gss-paper:#f7f2e8;--gss-saffron:#d27a35;--gss-gold:#c9a45d;--gss-teal:#176b68;
-}
-body{color:var(--ink);background:var(--paper)}
-.brand b,h2.head,.ar-body h2,.sg-card h2,.sk-card h2{color:var(--maroon)}
-.nav-links a{color:var(--ink)}
-.nav-links a:hover,.nav-links a:focus-visible{color:var(--teal)}
-.nav-links a::after{background:var(--gold)}
-.btn-primary{background:linear-gradient(135deg,#d7ad68,#c18a3d);color:#111b2b}
-.btn-primary:hover{background:#e6c58b;color:#111b2b}
-.btn-teal{background:var(--teal);color:#fff}
-.btn-teal:hover{background:#105653}
-.fr-tag{background:rgba(23,107,104,.10);color:var(--teal)}
-.assist-cta{background:rgba(23,107,104,.08);color:var(--teal);border-color:rgba(201,164,93,.7)}
-.gss-institution-mark{background:var(--night-2);color:#f0d59d}
-.gss-institution-card h3{color:var(--maroon)}
-.gss-institution-card a{color:var(--teal)}
-.menu-close{display:none}
-@media(max-width:980px){
-  .nav-links{z-index:90;inset:100% 0 auto auto;width:min(88vw,380px);height:calc(100dvh - 69px);padding:72px 26px 28px}
-  .menu-close{display:grid;place-items:center;position:absolute;top:14px;right:16px;width:40px;height:40px;border:1px solid rgba(123,41,56,.2);border-radius:50%;background:var(--paper);color:var(--maroon);font-size:1.55rem;line-height:1;cursor:pointer}
-  .nav-overlay.show{z-index:85}
-}
-@media(max-width:680px){.site-header .nav{gap:10px}.brand{gap:9px}.brand .mark{width:44px;height:44px}.brand b{font-size:1.08rem}.brand small{font-size:.48rem;letter-spacing:.14em}}
-@media(prefers-reduced-motion:reduce){.nav-links,.nav-links a,.site-header,.btn,.assist-cta{transition:none!important}}
-</style>
-
-<link rel="stylesheet" href="./assets/css/gss-glass-alignment.css">
-
-<style id="gss-step1-mobile-layout-final">
-/* Step 1: mobile layout repair based on the supplied Android screenshots. */
-*,*::before,*::after{box-sizing:border-box}
-html,body{width:100%;max-width:100%;overflow-x:clip}
-img,video,iframe{max-width:100%}
-.wrap,.sv-wrap,.sg-wrap,.sk-wrap,.ar-wrap{max-width:100%;min-width:0}
-section,.section,.wrap,.hero,.hero-content,.about-grid,.field-report,.seva-grid,.story-grid,.trustee-grid,.gov-grid,.contact-grid{min-width:0}
-h1,h2,h3,p,a,li{overflow-wrap:anywhere}
-@media(max-width:680px){
-  body{font-size:16px}
-  .section{padding-inline:0;overflow:clip}
-  .wrap,.sv-wrap,.sg-wrap,.sk-wrap,.ar-wrap{width:calc(100% - 32px);margin-inline:auto}
-  .section-heading,.center{width:100%;padding-inline:0}
-  .section-heading h2,.center h2,.head{max-width:100%;font-size:clamp(1.8rem,8vw,2.45rem);line-height:1.22;letter-spacing:0}
-  .section-heading .lede,.center .lede{max-width:100%;font-size:1.02rem;line-height:1.8}
-  /* Do not leave a clipped neighbouring card visible on narrow screens. */
-  .gss-auto-carousel{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-columns:auto!important;grid-auto-flow:row!important;gap:14px!important;overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;scroll-snap-type:none!important;padding:4px 0 10px!important;width:100%;max-width:100%}
-  .gss-auto-carousel>*{width:100%!important;min-width:0!important;max-width:100%!important;flex:none!important;grid-column:1/-1;scroll-snap-align:none}
-  .gss-auto-carousel .gallery-tile{height:auto;min-height:210px}
-  .pillar-card,.about-info-card,.gss-main-update-card,.purnima-home-card,.upcoming-seva-card,.seva-card,.process-step,.story-card,.trustee-card,.volunteer-card,.gov-card,.vision-card,.join-card,.info-card,.help-card,.gss-institution-card{width:100%;min-width:0;max-width:100%;margin-inline:0}
-  .gss-institution-grid{grid-template-columns:minmax(0,1fr)!important}
-  .hero-content{width:100%;max-width:100%;padding-inline:20px}
-  .hero-content h1{font-size:clamp(2.25rem,10vw,3.15rem);line-height:1.2}
-  .hero-cta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-  .hero-cta>*{min-width:0}
-  .hero-cta>*:last-child:nth-child(odd){grid-column:1/-1}
-  .footer .f-grid{grid-template-columns:minmax(0,1fr)!important}
-  .gss-institution-note{min-width:0}
-  .service-card,.service-group,.service-grid,.gallery-masonry{min-width:0;max-width:100%}
-  .service-grid,.seva-grid,.story-grid,.trustee-grid,.gov-grid,.contact-grid{grid-template-columns:minmax(0,1fr)!important}
-  #seva .service-group.service-vision .service-card.service-card-skill h3,
-  #seva .service-group.service-vision .service-card.service-card-skill p,
-  #seva .service-group.service-vision .service-card.service-card-skill .seva-join{text-shadow:0 2px 8px rgba(0,0,0,.45)!important}
-}
-@media(max-width:380px){
-  .hero-cta{grid-template-columns:minmax(0,1fr)}
-  .hero-cta>*{grid-column:1/-1}
-  .section-heading h2,.center h2,.head{font-size:1.75rem}
-}
-</style>
-<style id="gss-homepage-2026-new-ui">
-/* GSS NEW HOMEPAGE UI — complete visual refresh; preserve verified Trust content and functions. */
-:root{
- --gss-wine:#762b3b;--gss-wine-deep:#4d1c2a;--gss-gold:#c5a15c;
- --gss-ivory:#f8f4eb;--gss-white:#fffefa;--gss-teal:#176b68;
- --gss-ink:#273443;--gss-muted:#65717d;--gss-line:rgba(118,43,59,.13);
- --gss-glass:rgba(255,254,250,.72);--gss-shadow:0 18px 48px rgba(45,35,29,.09);
-}
-html{scroll-behavior:smooth;scroll-padding-top:100px}
-body{background:var(--gss-ivory)!important;color:var(--gss-ink)!important;font-family:'Noto Sans Devanagari','Inter',sans-serif!important;overflow-x:clip}
-body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 8% 12%,rgba(197,161,92,.12),transparent 36%),radial-gradient(ellipse at 92% 48%,rgba(23,107,104,.07),transparent 34%)}
-a{transition:color .2s ease,background .2s ease,border-color .2s ease,transform .2s ease}
-.site-header{position:sticky!important;top:0!important;z-index:1000!important;background:rgba(255,254,250,.86)!important;border-bottom:1px solid rgba(197,161,92,.28)!important;backdrop-filter:blur(22px) saturate(155%)!important;-webkit-backdrop-filter:blur(22px) saturate(155%)!important;box-shadow:0 8px 30px rgba(38,30,25,.06)!important}
-.site-header .nav{min-height:84px!important;gap:24px}
-.brand{gap:13px!important;text-decoration:none!important}
-.brand .mark{width:58px!important;height:58px!important;border-radius:50%!important;border:2px solid var(--gss-gold)!important;padding:3px;background:white;box-shadow:0 5px 18px rgba(67,44,27,.13)!important}
-.brand .mark img{width:100%;height:100%;object-fit:contain}
-.brand b{display:block;color:var(--gss-wine)!important;font-family:'Rozha One',serif!important;font-size:1.48rem!important;line-height:1.15}
-.brand small{display:block;color:#85734f!important;font:500 .63rem 'Cinzel',serif!important;letter-spacing:.17em;margin-top:5px}
-.nav-links{gap:clamp(12px,1.6vw,24px)}
-.nav-links a{color:#3c4650!important;font-weight:700!important;font-size:.9rem!important}
-.nav-links a:hover,.nav-links a[aria-current=page]{color:var(--gss-wine)!important}
-.hamburger,.menu-close,.language-trigger,.connect-trigger{border-radius:999px!important}
-.hamburger{border:1px solid var(--gss-line)!important;background:var(--gss-white)!important}
-.sangat-update{background:#fffdf8!important;border-block:1px solid var(--gss-line)!important;color:#4a515b!important}
-.sangat-update span{font-size:.9rem}
-.sangat-update strong,.sangat-update b{color:var(--gss-wine)!important}
-#main-content{width:100%;overflow:clip}
-.hero{position:relative!important;isolation:isolate!important;min-height:min(760px,calc(100svh - 105px))!important;display:flex!important;align-items:center!important;background:var(--gss-wine-deep)!important;overflow:hidden!important}
-.hero-media{position:absolute!important;inset:0 0 0 auto!important;width:62%!important;height:100%!important;z-index:-2!important;overflow:hidden}
-.hero-media img,.hero-media video{width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important;filter:saturate(.82) contrast(1.04)!important}
-.hero-scrim{position:absolute!important;inset:0!important;z-index:-1!important;background:linear-gradient(90deg,#4d1c2a 0%,rgba(77,28,42,.98) 30%,rgba(77,28,42,.76) 48%,rgba(18,24,30,.12) 100%)!important}
-.hero-content{width:min(1180px,calc(100% - 64px))!important;margin:0 auto!important;max-width:1180px!important;padding:80px 0 92px!important;text-align:left!important;color:#fff!important}
-.hero-mark{width:92px!important;height:92px!important;margin:0 0 26px!important;padding:5px!important;background:rgba(255,255,255,.94)!important;border:2px solid var(--gss-gold)!important;border-radius:50%!important;box-shadow:0 12px 32px rgba(0,0,0,.22)!important}
-.hero-mark img{width:100%!important;height:100%!important;object-fit:contain}
-.hero-content .sub{display:inline-block!important;color:#e7cb91!important;letter-spacing:.28em!important;font-size:.84rem!important;margin:0 0 18px!important}
-.hero-content h1{max-width:720px!important;color:#fff!important;font:400 clamp(3rem,6vw,5.6rem)/1.12 'Rozha One',serif!important;letter-spacing:0!important;text-wrap:balance;text-shadow:0 4px 24px rgba(0,0,0,.2)}
-.hero-content .support{max-width:640px!important;color:rgba(255,255,255,.86)!important;font-size:clamp(1rem,1.5vw,1.22rem)!important;line-height:1.9!important;margin:24px 0 30px!important}
-.hero-cta{display:flex!important;flex-wrap:wrap!important;gap:12px!important}
-.hero-cta .btn{min-width:170px!important;min-height:54px!important;padding:14px 24px!important;border-radius:999px!important;font-weight:800!important;text-align:center!important}
-.btn-primary{background:linear-gradient(135deg,#e3c17c,#c39a4c)!important;color:#34251a!important;border:1px solid rgba(255,255,255,.3)!important;box-shadow:0 12px 30px rgba(0,0,0,.16)!important}
-.btn-outline{background:rgba(255,255,255,.1)!important;color:#fff!important;border:1px solid rgba(255,255,255,.62)!important;backdrop-filter:blur(12px)}
-.btn-outline:hover{background:rgba(255,255,255,.2)!important}
-.hero-scroll{color:#f0d8a5!important;left:max(32px,calc((100% - 1180px)/2))!important}
-.section{position:relative!important;padding:clamp(64px,8vw,108px) 0!important;background:transparent!important}
-.section:nth-of-type(even){background:rgba(255,255,255,.35)!important}
-.wrap,.sv-wrap,.sg-wrap,.sk-wrap,.ar-wrap{width:min(1180px,calc(100% - 48px))!important;margin-inline:auto!important}
-.center{max-width:820px!important;margin:0 auto 38px!important}
-.eyebrow{display:inline-flex!important;align-items:center!important;gap:12px!important;color:#9a7840!important;font-size:.8rem!important;font-weight:800!important;letter-spacing:.15em!important}
-.eyebrow:before,.eyebrow:after{content:"";display:inline-block;width:28px;height:1px;background:var(--gss-gold);opacity:.8}
-.head{color:var(--gss-wine)!important;font:400 clamp(2.15rem,4vw,3.3rem)/1.2 'Rozha One',serif!important;margin:12px 0!important}
-.head .en{display:block!important;margin-top:10px!important;color:#8a8e91!important;font:600 .72rem 'Cinzel',serif!important;letter-spacing:.22em!important}
-.lede{color:var(--gss-muted)!important;font-size:1.08rem!important;line-height:1.9!important}
-.pillar-grid,.seva-grid,.story-grid,.trustee-grid,.gov-grid,.contact-grid,.about-info-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:20px!important}
-.pillar-card,.about-info-card,.gss-institution-card,.seva-card,.story-card,.trustee-card,.volunteer-card,.gov-card,.vision-card,.join-card,.info-card,.help-card,.process-step,.support-way,.contact-social-card{
- position:relative!important;min-width:0!important;border:1px solid rgba(197,161,92,.28)!important;border-radius:22px!important;
- background:var(--gss-glass)!important;box-shadow:var(--gss-shadow)!important;
- backdrop-filter:blur(18px) saturate(145%)!important;-webkit-backdrop-filter:blur(18px) saturate(145%)!important;
- overflow:hidden!important;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease!important
-}
-.pillar-card,.seva-card,.story-card,.trustee-card,.volunteer-card,.gov-card,.vision-card,.join-card,.info-card,.help-card,.support-way{padding:clamp(22px,3vw,32px)!important}
-.pillar-card:before,.gss-institution-card:before,.seva-card:before,.story-card:before,.trustee-card:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:linear-gradient(var(--gss-gold),var(--gss-wine));opacity:.8}
-.pillar-card:hover,.seva-card:hover,.story-card:hover,.trustee-card:hover,.volunteer-card:hover,.gov-card:hover,.vision-card:hover,.join-card:hover,.info-card:hover{transform:translateY(-4px)!important;box-shadow:0 24px 58px rgba(45,35,29,.14)!important;border-color:rgba(197,161,92,.58)!important}
-.pillar-icon{display:grid!important;place-items:center!important;width:54px!important;height:54px!important;border-radius:17px!important;background:linear-gradient(145deg,#fff9ec,#efe3ca)!important;color:var(--gss-wine)!important;font-size:1.5rem!important}
-.pillar-card h3,.seva-card h3,.story-card h3,.trustee-card h3,.gss-institution-card h3{color:var(--gss-wine)!important;font-family:'Rozha One',serif!important;font-size:1.45rem!important;line-height:1.35!important}
-.pillar-card p,.seva-card p,.story-card p,.trustee-card p,.gss-institution-card p,.about-info-card p{color:#5c6671!important;line-height:1.8!important}
-.gss-institution-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:20px!important}
-.gss-institution-card{padding:30px!important}
-.gss-institution-mark{background:var(--gss-wine)!important;color:#f5dfad!important;border-radius:15px!important}
-.gss-institution-card h3{color:var(--gss-wine)!important}
-.gss-institution-card a,.seva-join,.ar-link,.sg-contact a,.sk-card a{color:var(--gss-teal)!important;font-weight:800!important;text-underline-offset:4px}
-.gss-institution-note{border:1px solid var(--gss-line)!important;border-radius:18px!important;background:rgba(197,161,92,.1)!important;color:var(--gss-wine)!important;padding:22px 26px!important}
-.about-grid{display:grid!important;grid-template-columns:1.05fr .95fr!important;gap:32px!important;align-items:start!important}
-.about-info-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-.about-info-card{padding:18px!important;display:flex!important;gap:14px!important;align-items:flex-start!important}
-.about-info-icon{flex:0 0 38px!important;width:38px!important;height:38px!important;display:grid!important;place-items:center!important;border-radius:12px!important;background:#f0e5d1!important;color:var(--gss-wine)!important}
-.about-info-card strong{color:var(--gss-wine)!important}
-.journey{padding:24px!important;border:1px solid var(--gss-line)!important;border-radius:24px!important;background:rgba(255,255,255,.48)!important}
-.status-group{margin:28px 0!important;padding:24px!important;border:1px solid var(--gss-line)!important;border-radius:24px!important;background:rgba(255,255,255,.38)!important}
-.status-label{display:inline-flex!important;border-radius:999px!important;padding:8px 15px!important;background:#f3e8d3!important;color:var(--gss-wine)!important;font-weight:800!important}
-.process-step{padding:22px!important}
-.field-report{border-radius:26px!important;overflow:hidden!important;background:var(--gss-glass)!important;border:1px solid var(--gss-line)!important}
-.gallery-masonry{gap:14px!important}
-.gallery-masonry .gal-item{border-radius:18px!important;overflow:hidden!important}
-.footer{background:linear-gradient(145deg,#391824,#512333 65%,#173f40)!important;color:#f7f1e6!important}
-.footer a{color:#e8d3a4!important}
-.join-section{background:linear-gradient(135deg,rgba(118,43,59,.96),rgba(77,28,42,.98))!important;color:#fff!important}
-.join-section .head,.join-section h2,.join-section h3{color:#fff!important}
-.join-section .lede,.join-section p{color:rgba(255,255,255,.84)!important}
-.join-section .join-card{background:rgba(255,255,255,.1)!important;border-color:rgba(255,255,255,.25)!important}
-#contact{background:rgba(255,255,255,.48)!important}
-.contact-social-card{display:flex!important;align-items:center!important;gap:16px!important;padding:20px!important;color:var(--gss-wine)!important;text-decoration:none!important}
-.contact-social-icon{color:var(--gss-teal)!important}
-#vision2030{background:linear-gradient(135deg,#142e3c,#4b2030)!important;color:#fff!important}
-#vision2030 .head,#vision2030 h2,#vision2030 h3{color:#f2d69d!important}
-#vision2030 p{color:rgba(255,255,255,.82)!important}
-#vision2030 .vision-card{background:rgba(255,255,255,.08)!important;border-color:rgba(255,255,255,.2)!important}
-:focus-visible{outline:3px solid rgba(197,161,92,.72)!important;outline-offset:3px!important}
-@media(max-width:900px){
- .nav-links{gap:10px}
- .about-grid{grid-template-columns:1fr!important}
- .gss-institution-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
-}
-@media(max-width:680px){
- .site-header .nav{min-height:72px!important}
- .brand .mark{width:48px!important;height:48px!important}
- .brand b{font-size:1.22rem!important}
- .brand small{font-size:.53rem!important;letter-spacing:.11em}
- .sangat-update{overflow:hidden!important}
- .hero{min-height:unset!important;display:block!important;padding:0 0 28px!important;background:var(--gss-ivory)!important}
- .hero-media{position:relative!important;inset:auto!important;width:100%!important;height:clamp(230px,58vw,340px)!important;z-index:0!important}
- .hero-media img,.hero-media video{object-position:center 48%!important}
- .hero-scrim{inset:0 0 auto!important;height:clamp(230px,58vw,340px)!important;background:linear-gradient(0deg,rgba(35,24,28,.42),rgba(35,24,28,.04) 70%)!important;z-index:1!important}
- .hero-content{position:relative!important;z-index:2!important;width:calc(100% - 28px)!important;margin:-48px auto 0!important;padding:26px 22px 24px!important;text-align:center!important;background:rgba(255,254,250,.91)!important;color:var(--gss-ink)!important;border:1px solid rgba(197,161,92,.38)!important;border-radius:24px!important;box-shadow:0 18px 44px rgba(45,35,29,.13)!important;backdrop-filter:blur(18px)!important}
- .hero-mark{width:66px!important;height:66px!important;margin:0 auto 14px!important}
- .hero-content .sub{color:#96733d!important;font-size:.74rem!important;letter-spacing:.22em!important}
- .hero-content h1{font-size:clamp(2.35rem,10vw,3.25rem)!important;line-height:1.17!important;color:var(--gss-wine)!important;text-shadow:none!important;margin:8px 0 14px!important}
- .hero-content .support{font-size:.96rem!important;line-height:1.8!important;color:#5c6671!important;margin:0 auto 20px!important}
- .hero-cta{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
- .hero-cta .btn{min-width:0!important;min-height:48px!important;padding:12px 10px!important;font-size:.88rem!important}
- .hero-cta .btn:last-child:nth-child(odd){grid-column:1/-1}
- .hero-scroll{display:none!important}
- .section{padding:58px 0!important}
- .wrap,.sv-wrap,.sg-wrap,.sk-wrap,.ar-wrap{width:calc(100% - 30px)!important}
- .center{margin-bottom:26px!important}
- .head{font-size:clamp(1.9rem,8.4vw,2.5rem)!important}
- .head .en{font-size:.58rem!important;letter-spacing:.14em!important;line-height:1.7!important}
- .lede{font-size:.96rem!important;line-height:1.85!important}
- .pillar-grid,.seva-grid,.story-grid,.trustee-grid,.gov-grid,.contact-grid,.about-info-grid,.gss-institution-grid{grid-template-columns:minmax(0,1fr)!important;gap:13px!important}
- .pillar-card,.seva-card,.story-card,.trustee-card,.volunteer-card,.gov-card,.vision-card,.join-card,.info-card,.help-card,.gss-institution-card{padding:21px!important;border-radius:19px!important}
- .about-info-card{padding:16px!important}
- .journey{padding:16px!important}
- .status-group{padding:15px!important;border-radius:19px!important}
- .gss-auto-carousel{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-flow:row!important;gap:13px!important;overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;scroll-snap-type:none!important;padding:0!important}
- .gss-auto-carousel>*{width:100%!important;max-width:100%!important;min-width:0!important;flex:none!important}
- .footer .f-grid{grid-template-columns:minmax(0,1fr)!important}
- .assist-strip{align-items:stretch!important}
-}
-@media(max-width:380px){.brand small{letter-spacing:.07em}.hero-cta{grid-template-columns:minmax(0,1fr)!important}.hero-cta .btn{grid-column:1/-1!important}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.pillar-card,.seva-card,.story-card,.trustee-card,.volunteer-card,.gov-card,.vision-card,.join-card,.info-card{transition:none!important}}
-</style>
-</head>
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style><style id="gss-glassmorphism-source">
+/* GSS GLASSMORPHISM — source-preserving visual system */
+:root{--g:#351923;--g2:#542633;--gold:#bd9650;--gold2:#e6c987;--cream:#fbf7f0;--ink:#30252a;--mut:#70656a;--line:rgba(189,150,80,.26);--river:#174d55;--glass:rgba(255,251,245,.72)}
+body{background:radial-gradient(ellipse at 12% 8%,rgba(189,150,80,.10),transparent 34%),linear-gradient(180deg,#fbf7f0 0%,#f4eee5 100%);color:var(--ink)}
+header{top:10px;padding:0 12px}.hd{background:rgba(255,251,247,.72);backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);border:1px solid rgba(255,255,255,.82);box-shadow:0 14px 38px rgba(53,25,35,.10),inset 0 1px rgba(255,255,255,.9);border-radius:22px}
+.seal{background:linear-gradient(145deg,#f4dfb1,#b98e48);box-shadow:0 8px 22px rgba(189,150,80,.22)}
+.brand-txt .hindi,.eyebrow{color:#9a7135}
+nav a:hover{background:rgba(189,150,80,.13)}
+.marquee{background:rgba(255,248,231,.72);backdrop-filter:blur(14px);border:1px solid rgba(189,150,80,.28);box-shadow:0 8px 22px rgba(53,25,35,.05)}
+.hero{background:linear-gradient(120deg,rgba(53,25,35,.96),rgba(23,77,85,.91));border:1px solid rgba(255,255,255,.24);box-shadow:0 24px 60px rgba(53,25,35,.18);border-radius:28px}
+.hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,rgba(255,255,255,.12),transparent 34%,rgba(230,201,135,.10));z-index:1}
+.hero-in{z-index:2}.hero h1 .hindi{background-image:linear-gradient(90deg,#fff5d9,#e6c987,#fff5d9)}
+.btn{min-height:44px}.btn-gold{background:linear-gradient(135deg,#f1dcae,#c49a53);color:#35232a;box-shadow:0 10px 24px rgba(189,150,80,.24)}.btn-dark{background:linear-gradient(135deg,#351923,#174d55);color:#fff}.btn-white{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.48);backdrop-filter:blur(12px)}
+.verify,.cute-card,.story-row,.festival-card,.trustee-card,.contact>div,.carousel-wrap,.aarti,.acard{border:1px solid rgba(255,255,255,.82);background:rgba(255,252,247,.70);backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%);box-shadow:0 14px 34px rgba(53,25,35,.075),inset 0 1px rgba(255,255,255,.9)}
+.verify{border-radius:22px}.cute-card,.story-row,.festival-card,.trustee-card{border-radius:22px}.cute-card:hover,.trustee-card:hover{box-shadow:0 22px 42px rgba(53,25,35,.13)}
+section{scroll-margin-top:90px}h2{color:#542633}h2 .hindi{color:#762f43}.lead{color:#70656a}
+.aarti{background:linear-gradient(135deg,rgba(53,25,35,.96),rgba(23,77,85,.94));color:#fff;border-radius:26px}
+footer{background:linear-gradient(120deg,#351923,#174d55);color:#fff}
+@media(min-width:760px){.hd{padding:10px 16px}.hero-in{padding:42px 42px 34px}.hero h1{font-size:clamp(42px,5vw,66px)}.hero h1 .hindi{font-size:clamp(44px,5vw,68px)}.cute-grid{gap:18px}}
+@media(max-width:520px){header{top:6px;padding:0 6px}.hd{border-radius:17px;padding:7px 9px}.brand-txt b{font-size:13px}.brand-txt span{font-size:8px}.hero{border-radius:21px}.hero-in{padding:24px 16px 20px}.hero h1{font-size:34px}.hero h1 .hindi{font-size:36px}.hero-cta{gap:9px}.hero-cta .btn{white-space:normal;min-width:0}.verify{padding:14px}.cute-card{padding:16px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style></head>
 <body>
-<a class="skip-link" href="#main-content">मुख्य सामग्री पर जाएँ</a>
-<header class="site-header" id="header">
-<div class="wrap nav">
-<a aria-label="गंगा सेवा संगत ट्रस्ट — मुखपृष्ठ। अधिकृत Admin Desk के लिए लोगो पर 2 सेकंड में 5 बार टैप करें।" class="brand" href="#home" id="adminTapTrigger" title="Admin Desk: 2 सेकंड में लोगो पर 5 बार टैप करें">
-<span class="mark"><img alt="गंगा सेवा संगत ट्रस्ट का आधिकारिक लोगो" height="50" src="./assets/img/logo.jpg" width="50"/></span>
-<span><b>गंगा सेवा संगत</b><small>GANGA SEVA SANGAT TRUST</small></span>
-</a>
-<nav aria-label="मुख्य नेविगेशन">
-<button aria-controls="menu" aria-expanded="false" aria-label="मेनू खोलें" class="hamburger" id="hamburger"><span></span></button>
-<div class="nav-links" id="menu">
-<button aria-label="मेनू बंद करें" class="menu-close" id="menuClose" type="button">×</button>
-<div class="language-switch language-dropdown" id="languageDropdown">
-<button aria-expanded="false" aria-haspopup="listbox" class="language-trigger" id="languageTrigger" type="button"><span aria-hidden="true" class="language-globe">🌐</span><span id="languageCurrent">हिंदी</span><span aria-hidden="true" class="language-chevron">⌄</span></button>
-<div aria-label="भाषा चुनें" class="language-menu" id="languageMenu" role="listbox">
-<button aria-selected="true" class="language-option active" data-lang-choice="hi" role="option" type="button">हिन्दी <span>HI</span></button>
-<button aria-selected="false" class="language-option" data-lang-choice="en" data-google-lang="en" role="option" type="button">English <span>EN</span></button>
-<button aria-selected="false" class="language-option" data-google-lang="bn" role="option" type="button">বাংলা <span>BN</span></button>
-<button aria-selected="false" class="language-option" data-google-lang="mr" role="option" type="button">मराठी <span>MR</span></button>
-<button aria-selected="false" class="language-option" data-google-lang="gu" role="option" type="button">ગુજરાતી <span>GU</span></button>
-<button aria-selected="false" class="language-option" data-google-lang="ta" role="option" type="button">தமிழ் <span>TA</span></button>
-<button aria-selected="false" class="language-option" data-google-lang="te" role="option" type="button">తెలుగు <span>TE</span></button>
-<button aria-selected="false" class="language-option" data-google-lang="kn" role="option" type="button">ಕನ್ನಡ <span>KN</span></button>
-<button aria-selected="false" class="language-option" data-google-lang="ml" role="option" type="button">മലയാളം <span>ML</span></button>
-<button aria-selected="false" class="language-option" data-google-lang="pa" role="option" type="button">ਪੰਜਾਬੀ <span>PA</span></button>
-<button aria-selected="false" class="language-option" data-google-lang="ne" role="option" type="button">नेपाली <span>NE</span></button>
-<button aria-selected="false" class="language-option more-languages" data-google-lang="auto" role="option" type="button">और भाषाएँ… <span>Google</span></button>
-<div class="language-note">अनुवाद Google Translate में नए टैब में खुलेगा।</div>
-</div>
-</div>
-<a href="#home">मुख्य पृष्ठ</a>
-<a href="#about">हमारे बारे में</a>
-<a href="#trustees">ट्रस्टीगण</a>
-<a href="#seva">हमारी सेवा</a>
-<a href="#stories">सेवा की कहानी</a>
-<a href="#gallery">छवि दीर्घा</a>
-<a href="#governance">शासन</a>
-<a href="#contact">संपर्क</a><a href="./seva-vistar.html">सेवा विस्तार</a><a href="./sangat-seva.html">संगत से जुड़ें</a><a class="nav-seva-navratri" href="./seva-abhilekh.html">सेवा अभिलेख</a>
-</div>
-</nav>
-<div class="header-social" id="connectWrap">
-<div class="connect-links">
-<a aria-label="गंगा सेवा संगत ट्रस्ट — Instagram पर देखें" class="social-ic" href="https://www.instagram.com/ganga_seva_sangat/" rel="noopener noreferrer" target="_blank">
-<svg fill="none" height="18" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24" width="18"><rect height="18" rx="5" width="18" x="3" y="3"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.2" cy="6.8" r="1"></circle></svg>
-</a>
-<a aria-label="Facebook" class="social-ic" href="https://www.facebook.com/61583631028323" rel="noopener noreferrer" target="_blank"><svg fill="currentColor" height="18" viewbox="0 0 24 24" width="18"><path d="M14 8h2.5l-.5-3H14c-1.7 0-3 1.3-3 3v2H9v3h2v6h3v-6h2.2l.3-3H14V9c0-.6.4-1 1-1z"></path></svg></a>
-<a aria-label="गंगा सेवा संगत ट्रस्ट — WhatsApp Channel देखें" class="social-ic" href="https://whatsapp.com/channel/0029Vb8pYia2Jl8IM04hyf0C" rel="noopener noreferrer" target="_blank"><svg fill="currentColor" height="18" viewbox="0 0 24 24" width="18"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.13-.16.25-.63.79-.77.95-.14.16-.28.18-.53.06-.25-.12-1.05-.39-2-1.23a7.5 7.5 0 0 1-1.38-1.72c-.14-.25-.02-.38.11-.5.11-.12.25-.28.38-.42.13-.14.17-.24.25-.4.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.77-1.83-.2-.5-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.02 2.56.13.16 1.76 2.69 4.27 3.77.6.26 1.06.41 1.42.52.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.2-.57.2-1.05.14-1.15-.06-.1-.22-.16-.47-.28Z"></path></svg></a>
-<button aria-label="ऐप इंस्टॉल करें" class="social-ic" hidden="" id="gssInstallBtn" title="ऐप इंस्टॉल करें" type="button"><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="18"><path d="M12 3v12"></path><path d="m7 10 5 5 5-5"></path><path d="M4 19h16"></path></svg></button>
-<button aria-label="वेबसाइट लिंक शेयर करें" class="social-ic" id="gssShareBtn" title="शेयर करें" type="button"><svg fill="none" height="18" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24" width="18"><circle cx="18" cy="5" r="2.6"></circle><circle cx="6" cy="12" r="2.6"></circle><circle cx="18" cy="19" r="2.6"></circle><path d="m8.3 10.6 7.3-4.2"></path><path d="m8.3 13.4 7.3 4.2"></path></svg></button>
-</div>
-<button aria-controls="connectDropdown" aria-expanded="false" aria-haspopup="true" aria-label="जुड़ने के माध्यम देखें" class="connect-trigger" id="connectTrigger" type="button">
-<span class="dots"><span></span><span></span><span></span></span>
-</button>
-<div class="connect-dropdown" hidden="" id="connectDropdown">
-<a href="https://www.instagram.com/ganga_seva_sangat/" rel="noopener noreferrer" target="_blank"><svg fill="none" height="17" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24" width="17"><rect height="18" rx="5" width="18" x="3" y="3"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.2" cy="6.8" r="1"></circle></svg><span>Instagram</span></a>
-<a href="https://www.facebook.com/61583631028323" rel="noopener noreferrer" target="_blank"><svg fill="currentColor" height="17" viewbox="0 0 24 24" width="17"><path d="M14 8h2.5l-.5-3H14c-1.7 0-3 1.3-3 3v2H9v3h2v6h3v-6h2.2l.3-3H14V9c0-.6.4-1 1-1z"></path></svg><span>Facebook</span></a>
-<a href="https://whatsapp.com/channel/0029Vb8pYia2Jl8IM04hyf0C" rel="noopener noreferrer" target="_blank"><svg fill="currentColor" height="17" viewbox="0 0 24 24" width="17"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.13-.16.25-.63.79-.77.95-.14.16-.28.18-.53.06-.25-.12-1.05-.39-2-1.23a7.5 7.5 0 0 1-1.38-1.72c-.14-.25-.02-.38.11-.5.11-.12.25-.28.38-.42.13-.14.17-.24.25-.4.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.77-1.83-.2-.5-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.02 2.56.13.16 1.76 2.69 4.27 3.77.6.26 1.06.41 1.42.52.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.2-.57.2-1.05.14-1.15-.06-.1-.22-.16-.47-.28Z"></path></svg><span>WhatsApp Channel</span></a>
-<a href="https://chat.whatsapp.com/JAyVQpEVEcdA3hFcfLXiQd" rel="noopener noreferrer" target="_blank"><svg fill="currentColor" height="17" viewbox="0 0 24 24" width="17"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.13-.16.25-.63.79-.77.95-.14.16-.28.18-.53.06-.25-.12-1.05-.39-2-1.23a7.5 7.5 0 0 1-1.38-1.72c-.14-.25-.02-.38.11-.5.11-.12.25-.28.38-.42.13-.14.17-.24.25-.4.08-.17.04-.31-.02-.43-.06-.12-.56-1.34-.77-1.83-.2-.5-.41-.42-.56-.43h-.48c-.17 0-.44.06-.67.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.02 2.56.13.16 1.76 2.69 4.27 3.77.6.26 1.06.41 1.42.52.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.2-.57.2-1.05.14-1.15-.06-.1-.22-.16-.47-.28Z"></path></svg><span>WhatsApp Community</span></a>
-</div>
-</div>
-<a class="btn btn-primary nav-cta" href="./sahyog-kendra.html">सहयोग करें</a>
-</div>
-</header>
-<section aria-label="संगत अपडेट" class="sangat-update" id="sangat-update">
-<div class="sangat-update-label"><span aria-hidden="true" class="sangat-update-dot"></span><span>संस्था की गतिविधियाँ</span></div>
-<div aria-label="संस्था के अपडेट; क्षैतिज स्क्रॉल करें" class="sangat-update-window" tabindex="0">
-<div aria-live="off" class="sangat-update-track" id="sangatUpdateTrack"><span>मीर घाट, वाराणसी — सेवा का प्रमुख केंद्र</span><span>अन्नपूर्णा एवं प्रसाद सेवा</span><span>गंगा एवं घाट सेवा के संकल्प</span><span>सेवा आयोजनों में संगत की सहभागिता</span><span>स्वयंसेवक बनें और सेवा से जुड़ें</span></div>
-</div>
-</section>
-<div class="nav-overlay" hidden="" id="navOverlay"></div>
-<main id="main-content">
-<!-- ============ HERO ============ -->
-<section class="hero" id="home">
-<div class="hero-media">
-<img alt="काशी के गंगा घाट — सांझ की बेला" loading="eager" src="./assets/img/hero-kashi.jpg"/>
-<video aria-hidden="true" autoplay="" class="hero-video" id="gss-hero-video" loop="" muted="" playsinline="" poster="./assets/img/hero-kashi.jpg" preload="auto" tabindex="-1" webkit-playsinline="">
-<source src="./assets/video/GSS_Hero_Web_1600x900.webm" type="video/webm"/>
-<source src="./assets/video/GSS_Hero_Web_1600x900.mp4" type="video/mp4"/>
-</video>
-</div>
-<div class="hero-scrim"></div>
-<div class="hero-content">
-<div class="hero-mark"><img alt="गंगा सेवा संगत ट्रस्ट लोगो" height="76" src="./assets/img/logo.jpg" width="76"/></div>
-<span class="sub">शुद्धि • सेवा • संगत</span>
-<h1>गंगा की धारा से सेवा की धारा तक।</h1>
-<p class="support">सेवा की परंपरा, व्यवस्था की आधुनिकता। गंगा सेवा संगत ट्रस्ट, वाराणसी — Reg. No. 44, पंजीकरण 13 मार्च 2026।</p>
-<div class="hero-cta">
-<a class="btn btn-primary" href="./sahyog-kendra.html">सहयोग करें</a>
-<a class="btn btn-outline" href="#join">स्वयंसेवक बनें</a>
-<a class="btn btn-outline" href="#gallery">सेवा देखें</a>
-</div>
-</div>
-<div aria-hidden="true" class="hero-scroll"><span>और जानें</span><span class="line"></span></div>
-</section>
-<!-- ============ WHAT WE DO (4 PILLARS) ============ -->
-<section class="section" id="what-we-do">
-<div class="wrap">
-<div class="center reveal">
-<span class="eyebrow center">हमारा कार्यक्षेत्र</span>
-<h2 class="head">हम क्या करते हैं<span class="en">WHAT WE DO</span></h2>
-<p class="lede">सेवा से लेकर दीर्घकालिक आत्मनिर्भरता तक — गंगा सेवा संगत ट्रस्ट के चार मुख्य आयाम।</p>
-</div>
-<div class="pillar-grid">
-<a class="pillar-card reveal" href="seva-vistar.html"><span aria-hidden="true" class="pillar-icon">🤝</span><h3>सेवा</h3><p>भंडारा, प्रसाद, आरती एवं जल सेवा — नियमित रूप से सक्रिय।</p></a>
-<a class="pillar-card reveal" href="seva-vistar.html"><span aria-hidden="true" class="pillar-icon">🎓</span><h3>कौशल</h3><p>स्थानीय युवाओं के लिए कौशल विकास — भविष्य दृष्टि।</p></a>
-<a class="pillar-card reveal" href="sangat-seva.html"><span aria-hidden="true" class="pillar-icon">💼</span><h3>रोज़गार</h3><p>रोज़गार एवं स्वरोज़गार मार्गदर्शन — भविष्य दृष्टि।</p></a>
-<a class="pillar-card reveal" href="seva-vistar.html"><span aria-hidden="true" class="pillar-icon">🌱</span><h3>दृष्टि</h3><p>स्वावलंबन एवं सामुदायिक विकास — दीर्घकालिक लक्ष्य।</p></a>
-</div>
-</div>
-</section>
-<!-- ============ ABOUT + JOURNEY ============ -->
-<section class="section" id="about">
-<div class="wrap">
-<div class="center reveal">
-<span class="eyebrow center">हमारे बारे में</span>
-<h2 class="head">काशी और गंगा को समर्पित सेवा-यात्रा<span class="en">ABOUT GANGA SEVA SANGAT TRUST</span></h2>
-<p class="lede">गंगा सेवा संगत ट्रस्ट काशी की सांस्कृतिक चेतना और गंगा की निर्मलता को सेवा के माध्यम से जीवित रखने का प्रयास है।</p>
-</div>
-<div class="about-grid">
-<div class="about-text reveal">
-<div class="about-info-grid">
-<div class="about-info-card"><span class="about-info-icon">⌂</span><div><strong>हम कौन हैं</strong><p>पंजीकृत ट्रस्ट · Reg. No. 44<br/>वाराणसी · 13 मार्च 2026</p></div></div>
-<div class="about-info-card"><span class="about-info-icon">⌖</span><div><strong>पता</strong><p>मीर घाट, वाराणसी,<br/>उत्तर प्रदेश</p></div></div>
-<div class="about-info-card"><span class="about-info-icon">◎</span><div><strong>वेबसाइट</strong><p>gangasevasangat.com</p></div></div>
-<div class="about-info-card"><span class="about-info-icon">✉</span><div><strong>ईमेल</strong><p><a href="mailto:sgangaseva@gmail.com">sgangaseva@gmail.com</a></p></div></div>
-<div class="about-info-card"><span class="about-info-icon">✦</span><div><strong>शुद्धि</strong><p>घाट, पर्यावरण और<br/>मन की शुद्धि।</p></div></div>
-<div class="about-info-card"><span class="about-info-icon">♡</span><div><strong>सेवा</strong><p>निस्वार्थ, पर नियोजित<br/>और दस्तावेज़ीकृत।</p></div></div>
-<div class="about-info-card"><span class="about-info-icon">♧</span><div><strong>संगत</strong><p>साधु, युवा, स्वयंसेवक<br/>और समुदाय की शक्ति।</p></div></div>
-<div class="about-info-card about-info-wide"><span class="about-info-icon">↗</span><div><strong>हमारा दृष्टिकोण</strong><p>हर सेवा योजना से प्रारंभ हो, तैयारी से सशक्त हो, सत्यापन से शुद्ध हो और दस्तावेज़ीकरण से पारदर्शी बने।</p></div></div>
-</div>
-</div>
-<div aria-label="सेवा की वैचारिक यात्रा" class="journey reveal v5-journey">
-<div class="journey-node"><span class="journey-photo"><img alt="काशी के गंगा घाट" loading="lazy" src="./assets/img/hero-kashi.jpg"/></span><span class="journey-dot">१</span><span>काशी<small>आध्यात्मिक भूमि</small><small class="journey-desc">जहाँ से संकल्प प्रारंभ</small></span></div>
-<div class="journey-node"><span class="journey-photo"><img alt="गंगा तट, वाराणसी" loading="lazy" src="./assets/img/gallery/jal-01.jpg"/></span><span class="journey-dot">२</span><span>गंगा<small>पावन धारा</small><small class="journey-desc">शुद्धि का बोध</small></span></div>
-<div class="journey-node"><span class="journey-photo"><img alt="अन्नदान सेवा" loading="lazy" src="./assets/img/gallery/annadan-01.jpg"/></span><span class="journey-dot">३</span><span>सेवा<small>निःस्वार्थ कर्म</small><small class="journey-desc">प्रतिदिन घटित</small></span></div>
-<div class="journey-node"><span class="journey-photo"><img alt="सेवा दल एवं स्वयंसेवक" loading="lazy" src="./assets/img/gallery/community-01.jpg"/></span><span class="journey-dot">४</span><span>संगत<small>सामूहिक शक्ति</small><small class="journey-desc">विस्तार देती है</small></span></div>
-<div class="journey-node"><span class="journey-photo"><img alt="पूजन एवं जलाभिषेक" loading="lazy" src="./assets/img/gallery/ganga-ghat-02.jpg"/></span><span class="journey-dot">५</span><span>संस्कार<small>मूल्यों की नींव</small><small class="journey-desc">पीढ़ियों से जुड़ा</small></span></div>
-<div class="journey-node"><span class="journey-photo"><img alt="सेवा हेतु व्यवस्था कार्य" loading="lazy" src="./assets/img/gallery/jal-04.jpg"/></span><span class="journey-dot">६</span><span>स्वावलंबन<small>आत्मनिर्भरता</small><small class="journey-desc">स्थिरता देता है</small></span></div>
-<div class="journey-node"><span class="journey-photo"><img alt="प्रसाद वितरण — जन सेवा" loading="lazy" src="./assets/img/gallery/annadan-07.jpg"/></span><span class="journey-dot">७</span><span>समाज उत्थान<small>दीर्घकालिक दृष्टि</small><small class="journey-desc">हमारा लक्ष्य</small></span></div>
-</div>
-</div>
-</div>
-</section>
-<div aria-hidden="true" class="flow-divider"><svg preserveaspectratio="none" viewbox="0 0 1200 56"><path d="M0 28 Q150 4 300 28 T600 28 T900 28 T1200 28"></path></svg></div>
-<!-- ============ GSS INSTITUTIONAL FOCUS ============ -->
-<section aria-labelledby="gss-main-update-title" class="section gss-main-update" id="gss-seva-priorities">
-  <div class="wrap">
-    <div class="center reveal">
-      <span class="eyebrow center">गंगा सेवा संगत ट्रस्ट • वाराणसी</span>
-      <h2 class="head" id="gss-main-update-title">सेवा, संस्कार और संगत<span class="en">OUR INSTITUTIONAL WORK</span></h2>
-      <p class="lede">गंगा और काशी की सेवा-परंपरा से प्रेरित संस्था — जहाँ सेवा का संकल्प, सुव्यवस्थित सहभागिता और पारदर्शी कार्यप्रणाली साथ चलते हैं।</p>
-    </div>
-    <div class="gss-institution-grid reveal">
-      <article class="gss-institution-card">
-        <span class="gss-institution-mark" aria-hidden="true">अन्न</span>
-        <h3>अन्न एवं प्रसाद सेवा</h3>
-        <p>मीर घाट सहित सेवा स्थलों पर प्रसाद वितरण, अन्न सेवा और जरूरतमंदों तक सहयोग पहुँचाने का संकल्प।</p>
-        <a href="#seva">सेवा के आयाम देखें →</a>
-      </article>
-      <article class="gss-institution-card">
-        <span class="gss-institution-mark" aria-hidden="true">गंगा</span>
-        <h3>गंगा एवं आध्यात्मिक सेवा</h3>
-        <p>गंगा के प्रति श्रद्धा, घाटों की गरिमा और आध्यात्मिक परंपराओं से जुड़े सेवा कार्यों में सहभागिता।</p>
-        <a href="#gallery">सेवा की झलक देखें →</a>
-      </article>
-      <article class="gss-institution-card">
-        <span class="gss-institution-mark" aria-hidden="true">संगत</span>
-        <h3>संगठन एवं जनसहभागिता</h3>
-        <p>स्वयंसेवकों, सहयोगियों और शुभचिंतकों को स्पष्ट जिम्मेदारियों के साथ सेवा से जोड़ना।</p>
-        <a href="#join">संगत से जुड़ें →</a>
-      </article>
-    </div>
-    <div class="gss-institution-note">
-      <strong>हमारा आधार: शुद्धि • सेवा • संगत</strong>
-      <span>संस्था के उद्देश्य, सेवा अभिलेख, संचालन और संपर्क की जानकारी इसी वेबसाइट पर उपलब्ध रहेगी।</span>
-    </div>
-  </div>
-</section>
-<!-- END GSS INSTITUTIONAL FOCUS -->
-<!-- ============ SEVA INITIATIVES ============ -->
-<section class="section" id="seva">
-<div class="wrap">
-<div class="center reveal">
-<span class="eyebrow center">हमारी सेवा</span>
-<h2 class="head">सेवा के आयाम<span class="en">OUR SEVA INITIATIVES</span></h2>
-<p class="lede">वर्तमान, नियोजित और दीर्घकालिक — तीन स्पष्ट श्रेणियों में, ताकि जो हो रहा है और जो योजना में है, दोनों पारदर्शी रहें।</p>
-</div>
-<div class="status-group reveal service-group service-current">
-<div class="status-label is-live">वर्तमान सेवा — अभी सक्रिय</div>
-<div class="seva-grid">
-<div class="seva-card service-card-annadan" data-album="annadan"><h3><span class="seva-dot live"></span>अन्नपूर्णा / प्रसाद सेवा</h3><p>भंडारा और प्रसाद वितरण — सामग्री सत्यापित प्रणाली।</p><a class="seva-join" href="https://chat.whatsapp.com/JAyVQpEVEcdA3hFcfLXiQd" rel="noopener" target="_blank">इस सेवा से जुड़ें →</a><a class="seva-join pdf-link" href="https://rasoi.gangasevasangat.com/" rel="noopener" target="_blank">🍱 Ganga Seva Rasoi <span class="pdf-size">सहयोगी पहल</span> →</a></div>
-<a aria-label="आरती एवं आध्यात्मिक सेवा — विस्तृत सेवा पृष्ठ" class="seva-card service-card-aarti seva-card-direct" href="seva-vistar.html"><h3><span class="seva-dot live"></span>आरती एवं आध्यात्मिक सेवा</h3><p>संध्या आरती में सहयोग, पूजा सामग्री की व्यवस्थित तैयारी।</p></a>
-</div>
-</div>
-<div class="status-group reveal service-group service-planned">
-<div class="status-label is-planned">नियोजित — योजना चरण में</div>
-<div class="seva-grid">
-<a aria-label="गंगा / पर्यावरण सेवा — विस्तृत सेवा पृष्ठ" class="seva-card service-card-environment seva-card-direct" href="seva-vistar.html"><h3><span class="seva-dot planned"></span>गंगा / पर्यावरण सेवा</h3><p>घाट स्वच्छता, जन-जागरूकता, कचरा संग्रहण — योजना चरण में।</p></a>
-<a aria-label="शिक्षा एवं बाल विकास — विस्तृत सेवा पृष्ठ" class="seva-card service-card-education seva-card-direct" href="seva-vistar.html"><h3><span class="seva-dot planned"></span>शिक्षा एवं बाल विकास</h3><p>बच्चों के लिए सांस्कृतिक और शैक्षिक सहयोग — योजना चरण में।</p></a>
-<a aria-label="तीर्थ एवं इवेंट सहयोग — विस्तृत सेवा पृष्ठ" class="seva-card service-card-tirth seva-card-direct" href="seva-vistar.html"><h3><span class="seva-dot planned"></span>तीर्थ एवं इवेंट सहयोग</h3><p>तीर्थ यात्रा, धार्मिक आयोजन, घाट-मंदिर समन्वय और सेवा आयोजनों में सहयोग।</p></a>
-</div>
-</div>
-<div class="status-group reveal service-group service-vision">
-<div class="status-label is-vision">दीर्घकालिक दृष्टि</div>
-<div class="seva-grid">
-<div class="seva-card service-card-skill"><h3 style="color:#fff !important;-webkit-text-fill-color:#fff !important;font-size:1.04rem !important;line-height:1.18 !important;font-weight:700 !important;text-shadow:0 2px 3px rgba(0,0,0,.98),0 4px 14px rgba(0,0,0,.96) !important;"> <span class="seva-dot vision"></span>कौशल एवं रोज़गार दृष्टि</h3><p style="color:#fff !important;-webkit-text-fill-color:#fff !important;font-size:.78rem !important;line-height:1.38 !important;font-weight:600 !important;text-shadow:0 2px 3px rgba(0,0,0,.98),0 4px 14px rgba(0,0,0,.96) !important;">स्थानीय युवाओं के लिए कौशल और स्वावलंबन — भविष्य दृष्टि।</p><a class="seva-join" href="#join" style="color:#fff !important;-webkit-text-fill-color:#fff !important;font-size:.68rem !important;font-weight:700 !important;text-shadow:0 2px 3px rgba(0,0,0,.98),0 4px 14px rgba(0,0,0,.96) !important;">दृष्टि से जुड़ें →</a><a class="seva-join pdf-link" href="./assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf" rel="noopener" style="color:#fff !important;-webkit-text-fill-color:#fff !important;font-size:.68rem !important;font-weight:700 !important;text-shadow:0 2px 3px rgba(0,0,0,.98),0 4px 14px rgba(0,0,0,.96) !important;" target="_blank">विस्तृत कार्यक्रम PDF  →</a></div>
-</div>
-</div>
-<div class="status-group reveal service-group service-related"><div class="status-label is-planned">संबंधित सहयोग कार्यक्रम — विस्तृत दस्तावेज़</div><div class="seva-grid"><div class="seva-card doc-card doc-hospitality"><h3>आतिथ्य कौशल एवं स्थानीय सहयोग</h3><p>काशी में अतिथि-सत्कार, आवासीय व्यवस्था और स्थानीय सेवा-सहयोग की रूपरेखा।</p><a class="seva-join pdf-link" href="./assets/docs/ACCOMMODATION-HOSPITALITY.pdf" rel="noopener" target="_blank">कार्यक्रम PDF  →</a></div><div class="seva-card doc-card doc-cloud-kitchen"><h3>सामुदायिक रसोई एवं आजीविका सहयोग</h3><p>स्थानीय रसोई कौशल, अन्न-सेवा और रोजगार क्षमता को जोड़ने की पहल।</p><a class="seva-join pdf-link" href="./assets/docs/CLOUD-KITCHEN.pdf" rel="noopener" target="_blank">कार्यक्रम PDF  →</a></div><div class="seva-card doc-card doc-swadeshi"><h3>स्थानीय शिल्प एवं स्वदेशी आजीविका</h3><p>स्थानीय कारीगरों, पारंपरिक हुनर और सम्मानजनक आजीविका को संस्थागत सहयोग।</p><a class="seva-join pdf-link" href="./assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf" rel="noopener" target="_blank">कार्यक्रम PDF  →</a></div></div></div><div class="help-grid reveal" style="margin-top:48px"><h3 style="font-family:var(--font-hindi);color:var(--maroon);margin-bottom:18px">सेवा में योगदान के रूप</h3><div class="help-cards"><div class="help-card"><b>समय दें</b><span>सेवा में उपस्थित रहें</span></div><div class="help-card"><b>श्रम दें</b><span>व्यवस्था में सहयोग</span></div><div class="help-card"><b>कौशल दें</b><span>अपनी विशेषज्ञता जोड़ें</span></div><div class="help-card"><b>सामग्री सहयोग</b><span>आवश्यक सामग्री</span></div><div class="help-card"><b>संदेश फैलाएँ</b><span>सत्य जानकारी साझा करें</span></div></div></div>
-</div>
-</section>
-<!-- ============ SERVICE JOURNEY (PROCESS) ============ -->
-<section class="section" id="process" style="background:var(--paper-2);border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)">
-<div class="wrap">
-<div class="center reveal">
-<span class="eyebrow center">प्रणाली</span>
-<h2 class="head">हम सेवा कैसे करते हैं<span class="en">THE SERVICE JOURNEY</span></h2>
-<p class="process-intro">सेवा केवल आयोजन नहीं,<br/>सही योजना, सत्यापन और दस्तावेज़ीकरण की जिम्मेदारी भी है।</p>
-</div>
-<div class="process-rail reveal" style="margin-top:34px">
-<div class="process-step"><div class="process-num">1</div><span>संकल्प</span></div>
-<div class="process-step"><div class="process-num">2</div><span>योजना</span></div>
-<div class="process-step"><div class="process-num">3</div><span>तैयारी</span></div>
-<div class="process-step"><div class="process-num">4</div><span>सत्यापन</span></div>
-<div class="process-step"><div class="process-num">5</div><span>सेवा</span></div>
-<div class="process-step"><div class="process-num">6</div><span>दस्तावेज़ीकरण</span></div>
-<div class="process-step"><div class="process-num">7</div><span>समीक्षा</span></div>
-</div>
-</div>
-</section>
-<!-- ============ SERVICE STORIES ============ -->
-<section class="section" id="stories">
-<div class="wrap">
-<div class="center reveal">
-<span class="eyebrow center">सेवा की कहानी</span>
-<h2 class="head">प्रत्येक सेवा, एक दस्तावेज़ित यात्रा<span class="en">SERVICE STORIES</span></h2>
-<p class="lede">यहाँ केवल वास्तविक, आधिकारिक पोस्टर एवं सत्यापित विवरण के आधार पर सेवाओं की झलक दी गई है।</p>
-</div>
-<div class="stories-grid">
-<article class="story-card reveal">
-<div class="story-media"><img alt="सावन अमावस्या सेवा पोस्टर" loading="lazy" src="./assets/img/sawan-amavasya.jpg"/><span class="story-badge poster">आधिकारिक पोस्टर</span></div>
-<div class="story-body">
-<ul class="story-meta">
-<li><span class="ic">📅</span> 12 अगस्त 2026</li>
-<li><span class="ic">📍</span> मीर घाट, वाराणसी</li>
-<li><span class="ic">🪔</span> आलू दम प्रसाद एवं जल सेवा</li>
-</ul>
-<h4>सावन अमावस्या सेवा</h4>
-<p class="story-desc">दस्तावेज़ित सेवा — आधिकारिक पोस्टर के आधार पर।</p><a class="story-action" href="#gallery">छवि दीर्घा देखें →</a>
-</div>
-</article>
-<article class="story-card reveal reveal-delay-1">
-<div class="story-media"><img alt="निःशुल्क महाप्रसाद भंडारा पोस्टर" loading="lazy" src="./assets/img/guru-purnima-bhandara.jpg"/><span class="story-badge poster">आधिकारिक पोस्टर</span></div>
-<div class="story-body">
-<ul class="story-meta">
-<li><span class="ic">📅</span> 29 जुलाई 2026</li>
-<li><span class="ic">📍</span> मीर घाट, वाराणसी</li>
-<li><span class="ic">🪔</span> निःशुल्क महाप्रसाद भंडारा</li>
-</ul>
-<h4>पूर्णिमा प्रसाद सेवा</h4>
-<p class="story-desc">दस्तावेज़ित सेवा — आधिकारिक पोस्टर के आधार पर।</p><a class="story-action open-album" data-album="annadan" href="#">वास्तविक तस्वीरें देखें →</a>
-</div>
-</article>
-<article class="story-card reveal reveal-delay-2">
-<div class="story-media"><img alt="गुरु पूर्णिमा रुद्राभिषेक पूजन पोस्टर" loading="lazy" src="./assets/img/guru-purnima-wishes.jpg"/><span class="story-badge poster">आधिकारिक पोस्टर</span></div>
-<div class="story-body">
-<ul class="story-meta">
-<li><span class="ic">📅</span> 29 जुलाई 2026</li>
-<li><span class="ic">📍</span> नई सड़क, वाराणसी</li>
-<li><span class="ic">🪔</span> रुद्राभिषेक पूजन</li>
-</ul>
-<h4>गुरु पूर्णिमा — रुद्राभिषेक</h4>
-<p class="story-desc">दस्तावेज़ित सेवा — आधिकारिक पोस्टर के आधार पर।</p><a class="story-action" href="#gallery">छवि दीर्घा देखें →</a>
-</div>
-</article>
-<article class="story-card reveal">
-<div class="story-media"><img alt="आषाढ़ अमावस्या सेवा पोस्टर" loading="lazy" src="./assets/img/ashadh-amavasya.jpg"/><span class="story-badge poster">आधिकारिक पोस्टर</span></div>
-<div class="story-body">
-<ul class="story-meta">
-<li><span class="ic">📅</span> 14 जुलाई 2026</li>
-<li><span class="ic">📍</span> मीर घाट, काशी</li>
-<li><span class="ic">🪔</span> पितृ तर्पण एवं आम का पन्ना सेवा</li>
-</ul>
-<h4>आषाढ़ अमावस्या सेवा</h4>
-<p class="story-desc">दस्तावेज़ित सेवा — आधिकारिक पोस्टर के आधार पर।</p><a class="story-action open-album" data-album="ganga-ghat" href="#">वास्तविक तस्वीरें देखें →</a>
-</div>
-</article>
-<article class="story-card reveal reveal-delay-1">
-<div class="story-media"><img alt="स्वतंत्रता दिवस सेवा संकल्प पोस्टर" loading="lazy" src="./assets/img/independence.jpg"/><span class="story-badge poster">आधिकारिक पोस्टर</span></div>
-<div class="story-body">
-<ul class="story-meta">
-<li><span class="ic">📅</span> 15 अगस्त 2026</li>
-<li><span class="ic">📍</span> मीर घाट, दशाश्वमेध रोड</li>
-<li><span class="ic">🪔</span> ध्वजारोहण एवं सेवा संकल्प</li>
-</ul>
-<h4>स्वतंत्रता दिवस सेवा</h4>
-<p class="story-desc">दस्तावेज़ित सेवा — आधिकारिक पोस्टर के आधार पर।</p><a class="story-action" href="#gallery">छवि दीर्घा देखें →</a>
-</div>
-</article>
-<article class="story-card reveal reveal-delay-2">
-<div class="story-media"><img alt="निर्जला एकादशी जल सेवा पोस्टर" loading="lazy" src="./assets/img/nirjala-ekadashi.jpg"/><span class="story-badge poster">आधिकारिक पोस्टर</span></div>
-<div class="story-body">
-<ul class="story-meta">
-<li><span class="ic">📅</span> एकादशी अवसर</li>
-<li><span class="ic">📍</span> गंगा तट, वाराणसी</li>
-<li><span class="ic">🪔</span> शरबत एवं जल सेवा</li>
-</ul>
-<h4>निर्जला एकादशी — जल सेवा</h4>
-<p class="story-desc">दस्तावेज़ित सेवा — आधिकारिक पोस्टर के आधार पर।</p><a class="story-action open-album" data-album="jal" href="#">वास्तविक तस्वीरें देखें →</a>
-</div>
-</article>
-</div>
-</div>
-</section>
-<div aria-hidden="true" class="flow-divider on-dark" style="background:var(--night)"><svg preserveaspectratio="none" viewbox="0 0 1200 56"><path d="M0 28 Q150 50 300 28 T600 28 T900 28 T1200 28"></path></svg></div>
-<!-- ============ PREMIUM GALLERY ============ -->
-<section class="section" id="gallery">
-<div class="wrap">
-<div class="center reveal">
-<span class="eyebrow center">वास्तविक तस्वीरें</span>
-<h2 class="head">छवि दीर्घा<span class="en">PHOTO GALLERY</span></h2>
-<p class="lede">यहाँ केवल वास्तविक फील्ड फोटोग्राफ़ी दी गई है — कोई AI-जनित छवि नहीं। हर तस्वीर सेवा के दौरान ली गई है।</p>
-</div>
-<div class="gallery-masonry reveal" id="posterGrid"><figure class="gal-item fit-cover wide" data-lb-cap="भंडारा सेवा — भात एवं दाल वितरण की तैयारी"><a aria-label="भंडारा सेवा — भात एवं दाल वितरण की तैयारी" class="gallery-fallback" href="./assets/img/gallery/annadan-01.jpg"><img alt="भंडारा सेवा — भात एवं दाल वितरण की तैयारी" loading="lazy" src="./assets/img/gallery/annadan-01.jpg"/></a><figcaption class="gal-cap">भंडारा सेवा — भात एवं दाल वितरण की तैयारी</figcaption></figure><figure class="gal-item fit-cover" data-lb-cap="भंडारा सेवा — सब्ज़ी तैयार करना"><a aria-label="भंडारा सेवा — सब्ज़ी तैयार करना" class="gallery-fallback" href="./assets/img/gallery/annadan-02.jpg"><img alt="भंडारा सेवा — सब्ज़ी तैयार करना" loading="lazy" src="./assets/img/gallery/annadan-02.jpg"/></a><figcaption class="gal-cap">भंडारा सेवा — सब्ज़ी तैयार करना</figcaption></figure><figure class="gal-item fit-cover" data-lb-cap="भंडारा सेवा — सब्ज़ी काटने की तैयारी"><a aria-label="भंडारा सेवा — सब्ज़ी काटने की तैयारी" class="gallery-fallback" href="./assets/img/gallery/annadan-03.jpg"><img alt="भंडारा सेवा — सब्ज़ी काटने की तैयारी" loading="lazy" src="./assets/img/gallery/annadan-03.jpg"/></a><figcaption class="gal-cap">भंडारा सेवा — सब्ज़ी काटने की तैयारी</figcaption></figure><figure class="gal-item fit-cover" data-lb-cap="भंडारा सेवा — बड़ी देग खोलते हुए"><a aria-label="भंडारा सेवा — बड़ी देग खोलते हुए" class="gallery-fallback" href="./assets/img/gallery/annadan-04.jpg"><img alt="भंडारा सेवा — बड़ी देग खोलते हुए" loading="lazy" src="./assets/img/gallery/annadan-04.jpg"/></a><figcaption class="gal-cap">भंडारा सेवा — बड़ी देग खोलते हुए</figcaption></figure><figure class="gal-item fit-cover" data-lb-cap="भंडारा सेवा — पूड़ी हेतु आटा गूंधना"><a aria-label="भंडारा सेवा — पूड़ी हेतु आटा गूंधना" class="gallery-fallback" href="./assets/img/gallery/annadan-05.jpg"><img alt="भंडारा सेवा — पूड़ी हेतु आटा गूंधना" loading="lazy" src="./assets/img/gallery/annadan-05.jpg"/></a><figcaption class="gal-cap">भंडारा सेवा — पूड़ी हेतु आटा गूंधना</figcaption></figure><figure class="gal-item fit-cover" data-lb-cap="भंडारा सेवा — ग्रेवी तैयार करना"><a aria-label="भंडारा सेवा — ग्रेवी तैयार करना" class="gallery-fallback" href="./assets/img/gallery/annadan-06.jpg"><img alt="भंडारा सेवा — ग्रेवी तैयार करना" loading="lazy" src="./assets/img/gallery/annadan-06.jpg"/></a><figcaption class="gal-cap">भंडारा सेवा — ग्रेवी तैयार करना</figcaption></figure><figure class="gal-item fit-cover" data-lb-cap="भंडारा सेवा — पूड़ी-सब्ज़ी प्रसाद वितरण"><a aria-label="भंडारा सेवा — पूड़ी-सब्ज़ी प्रसाद वितरण" class="gallery-fallback" href="./assets/img/gallery/annadan-07.jpg"><img alt="भंडारा सेवा — पूड़ी-सब्ज़ी प्रसाद वितरण" loading="lazy" src="./assets/img/gallery/annadan-07.jpg"/></a><figcaption class="gal-cap">भंडारा सेवा — पूड़ी-सब्ज़ी प्रसाद वितरण</figcaption></figure><figure class="gal-item fit-cover" data-lb-cap="गंगा घाट सेवा — पूजन एवं अनुष्ठान"><a aria-label="गंगा घाट सेवा — पूजन एवं अनुष्ठान" class="gallery-fallback" href="./assets/img/gallery/ganga-ghat-01.jpg"><img alt="गंगा घाट सेवा — पूजन एवं अनुष्ठान" loading="lazy" src="./assets/img/gallery/ganga-ghat-01.jpg"/></a><figcaption class="gal-cap">गंगा घाट सेवा — पूजन एवं अनुष्ठान</figcaption></figure><figure class="gal-item fit-cover" data-lb-cap="गंगा घाट सेवा — जलाभिषेक"><a aria-label="गंगा घाट सेवा — जलाभिषेक" class="gallery-fallback" href="./assets/img/gallery/ganga-ghat-02.jpg"><img alt="गंगा घाट सेवा — जलाभिषेक" loading="lazy" src="./assets/img/gallery/ganga-ghat-02.jpg"/></a><figcaption class="gal-cap">गंगा घाट सेवा — जलाभिषेक</figcaption></figure><figure class="gal-item fit-cover wide" data-lb-cap="जल सेवा — घाट पर जल व्यवस्था"><a aria-label="जल सेवा — घाट पर जल व्यवस्था" class="gallery-fallback" href="./assets/img/gallery/jal-01.jpg"><img alt="जल सेवा — घाट पर जल व्यवस्था" loading="lazy" src="./assets/img/gallery/jal-01.jpg"/></a><figcaption class="gal-cap">जल सेवा — घाट पर जल व्यवस्था</figcaption></figure><figure class="gal-item fit-cover" data-lb-cap="जल सेवा — शरबत/जल वितरण की तैयारी (रात्रि सेवा)"><a aria-label="जल सेवा — शरबत/जल वितरण की तैयारी (रात्रि सेवा)" class="gallery-fallback" href="./assets/img/gallery/jal-02.jpg"><img alt="जल सेवा — शरबत/जल वितरण की तैयारी (रात्रि सेवा)" loading="lazy" src="./assets/img/gallery/jal-02.jpg"/></a><figcaption class="gal-cap">जल सेवा — शरबत/जल वितरण की तैयारी (रात्रि सेवा)</figcaption></figure><figure class="gal-item fit-cover" data-lb-cap="जल सेवा — शरबत वितरण हेतु तैयार गिलास"><a aria-label="जल सेवा — शरबत वितरण हेतु तैयार गिलास" class="gallery-fallback" href="./assets/img/gallery/jal-03.jpg"><img alt="जल सेवा — शरबत वितरण हेतु तैयार गिलास" loading="lazy" src="./assets/img/gallery/jal-03.jpg"/></a><figcaption class="gal-cap">जल सेवा — शरबत वितरण हेतु तैयार गिलास</figcaption></figure><figure class="gal-item fit-cover" data-lb-cap="जल सेवा — जल पात्र की व्यवस्था"><a aria-label="जल सेवा — जल पात्र की व्यवस्था" class="gallery-fallback" href="./assets/img/gallery/jal-04.jpg"><img alt="जल सेवा — जल पात्र की व्यवस्था" loading="lazy" src="./assets/img/gallery/jal-04.jpg"/></a><figcaption class="gal-cap">जल सेवा — जल पात्र की व्यवस्था</figcaption></figure><figure class="gal-item fit-cover" data-lb-cap="जल सेवा — शरबत घोल तैयार करना"><a aria-label="जल सेवा — शरबत घोल तैयार करना" class="gallery-fallback" href="./assets/img/gallery/jal-05.jpg"><img alt="जल सेवा — शरबत घोल तैयार करना" loading="lazy" src="./assets/img/gallery/jal-05.jpg"/></a><figcaption class="gal-cap">जल सेवा — शरबत घोल तैयार करना</figcaption></figure><figure class="gal-item fit-cover" data-lb-cap="जल सेवा — सामग्री की व्यवस्था (शरबत हेतु)"><a aria-label="जल सेवा — सामग्री की व्यवस्था (शरबत हेतु)" class="gallery-fallback" href="./assets/img/gallery/jal-06.jpg"><img alt="जल सेवा — सामग्री की व्यवस्था (शरबत हेतु)" loading="lazy" src="./assets/img/gallery/jal-06.jpg"/></a><figcaption class="gal-cap">जल सेवा — सामग्री की व्यवस्था (शरबत हेतु)</figcaption></figure><figure class="gal-item fit-cover wide" data-lb-cap="सामुदायिक सेवा — घाट पर स्वयंसेवक एवं सेवा दल"><a aria-label="सामुदायिक सेवा — घाट पर स्वयंसेवक एवं सेवा दल" class="gallery-fallback" href="./assets/img/gallery/community-01.jpg"><img alt="सामुदायिक सेवा — घाट पर स्वयंसेवक एवं सेवा दल" loading="lazy" src="./assets/img/gallery/community-01.jpg"/></a><figcaption class="gal-cap">सामुदायिक सेवा — घाट पर स्वयंसेवक एवं सेवा दल</figcaption></figure></div>
-</div>
-</section>
-<!-- ============ ALBUM PANEL (dynamic, filled by JS) ============ -->
-<div class="album-overlay" hidden="" id="albumOverlay">
-<div aria-labelledby="albumPanelTitle" aria-modal="true" class="album-panel" role="dialog">
-<div class="album-panel-head">
-<h3 id="albumPanelTitle"></h3>
-<button aria-label="एल्बम बंद करें" class="album-close" id="albumClose" type="button">✕</button>
-</div>
-<div class="album-panel-grid" id="albumPanelGrid"></div>
-</div>
-</div>
-<!-- ============ LIGHTBOX (shared: albums + posters) ============ -->
-<div aria-label="छवि दृश्य" aria-modal="true" class="lightbox" hidden="" id="lightbox" role="dialog">
-<button aria-label="बंद करें" class="lb-close" id="lbClose" type="button">✕</button>
-<button aria-label="पिछली तस्वीर" class="lb-prev" id="lbPrev" type="button">‹</button>
-<button aria-label="अगली तस्वीर" class="lb-next" id="lbNext" type="button">›</button>
-<div class="lb-stage">
-<img alt="" id="lbImage"/>
-<p class="lb-caption" id="lbCaption"></p>
-<span class="lb-counter" id="lbCounter"></span>
-</div>
-</div>
-<!-- ============ TRUSTEES ============ -->
-<section class="section" id="trustees">
-<div class="wrap">
-<div class="center reveal">
-<span class="eyebrow center">ट्रस्ट मंडल</span>
-<h2 class="head">हमारे ट्रस्ट मंडल एवं सेवा सहयोगी<span class="en">TRUSTEES &amp; SEVA ASSOCIATES</span></h2>
-<p class="lede">संस्था के शासन, मार्गदर्शन और सेवा कार्यों में योगदान देने वाले सदस्यों का परिचय।</p>
-</div>
-<div class="trustee-grid reveal">
-<div class="trustee-card" data-detail-href="#trustees">
-<div class="trustee-photo full-photo"><img alt="गजानंद पांडेय (गौरव) — अध्यक्ष / President" loading="lazy" src="./assets/img/gajanand.jpg"/></div>
-<h4>गजानंद पांडेय (गौरव)</h4>
-<small>अध्यक्ष / President</small>
-<p class="gss-profession"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="13" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg><span>तीर्थ एवं आध्यात्मिक सेवा • सामाजिक सेवा • समुदाय निर्माण</span></p>
-<a aria-label="गजानंद पांडेय के लिए ट्रस्ट से संपर्क करें" class="gss-contact-btn" data-wa-text="नमस्ते 🙏 मुझे गजानंद पांडेय (अध्यक्ष) से गंगा सेवा संगत ट्रस्ट के संबंध में बात करनी है।" href="#" rel="noopener noreferrer" target="_blank" title="ट्रस्ट के माध्यम से संपर्क करें"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.1"></path></svg><span>संपर्क</span></a>
-<p class="trustee-bio">गंगा सेवा संगत ट्रस्ट के अध्यक्ष के रूप में सेवा, संगठन और समाजहित को एक साथ लेकर चलने की दिशा में सक्रिय। गंगा, काशी की सांस्कृतिक परंपरा और जनसेवा से जुड़े कार्यों को व्यवस्थित, पारदर्शी और निरंतर रूप देने के लिए समर्पित।</p>
-<p class="trustee-duty"><strong>मुख्य जिम्मेदारी:</strong> ट्रस्ट की समग्र दिशा, निर्णयों की निगरानी और सेवा कार्यों के सुव्यवस्थित एवं उत्तरदायी संचालन का नेतृत्व।</p>
-<a class="gss-detail-link" href="#trustees">विस्तृत परिचय पढ़ें <span aria-hidden="true">→</span></a>
-</div>
-<div class="trustee-card" hidden="">
-<div class="trustee-photo vacant"><span>—</span></div>
-<h4>उपाध्यक्ष</h4>
-<small>Vice President</small>
-<span class="vacant-tag">पद रिक्त</span>
-<p class="trustee-bio">नवीन नियुक्ति होने पर इस स्थान पर अधिकृत विवरण प्रकाशित किया जाएगा।</p>
-</div>
-<div class="trustee-card">
-<div class="trustee-photo"><img alt="अभिषेक जायसवाल — सचिव / Secretary" height="88" loading="lazy" src="./assets/img/abhishek.jpg" width="88"/></div>
-<h4>अभिषेक जायसवाल</h4>
-<small>सचिव / Secretary</small>
-<p class="gss-profession"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="13" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg><span>सामाजिक सेवा</span></p>
-<a aria-label="अभिषेक जायसवाल से सीधा संपर्क करें" class="gss-contact-btn" data-wa-phone="919026332769" data-wa-text="नमस्ते 🙏 अभिषेक जायसवाल जी, मुझे गंगा सेवा संगत ट्रस्ट के संबंध में आपसे बात करनी है।" href="#" rel="noopener noreferrer" target="_blank" title="अभिषेक जायसवाल से सीधा WhatsApp संपर्क"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.1"></path></svg><span>संपर्क</span></a>
-<p class="trustee-bio">संस्था के सेवा कार्यों के समन्वय और संगठनात्मक व्यवस्था में सक्रिय भूमिका। टीम के बीच समन्वय बनाए रखने और संस्था के कार्यों को निर्धारित दिशा में व्यवस्थित रूप से आगे बढ़ाने में सहयोग।</p>
-<p class="trustee-duty"><strong>मुख्य जिम्मेदारी:</strong> बैठकों एवं कार्यवाही का समन्वय, आवश्यक अभिलेखों का रख-रखाव और सेवा गतिविधियों के संगठनात्मक समन्वय में सहयोग।</p>
-</div>
-<div class="trustee-card">
-<div class="trustee-photo"><img alt="शिवम चौरसिया — कोषाध्यक्ष / Treasurer" height="88" loading="lazy" src="./assets/img/shivam.jpg" width="88"/></div>
-<h4>शिवम चौरसिया</h4>
-<small>कोषाध्यक्ष / Treasurer</small>
-<p class="gss-profession"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="13" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg><span>ऑनलाइन दस्तावेज़ीकरण</span></p>
-<a aria-label="शिवम चौरसिया से सीधा संपर्क करें" class="gss-contact-btn" data-wa-phone="918787097513" data-wa-text="नमस्ते 🙏 शिवम चौरसिया जी, मुझे गंगा सेवा संगत ट्रस्ट के संबंध में आपसे बात करनी है।" href="#" rel="noopener noreferrer" target="_blank" title="शिवम चौरसिया से सीधा WhatsApp संपर्क"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.1"></path></svg><span>संपर्क</span></a>
-<p class="trustee-bio">संस्था के वित्तीय कार्यों को व्यवस्थित और उत्तरदायी ढंग से संभालने में सक्रिय भूमिका। सेवा कार्यों में वित्तीय पारदर्शिता और उचित लेखा-व्यवस्था को महत्व देते हुए संसाधनों के जिम्मेदार उपयोग में सहयोग।</p>
-<p class="trustee-duty"><strong>मुख्य जिम्मेदारी:</strong> आय-व्यय का लेखा-जोखा, वित्तीय अभिलेखों का सुव्यवस्थित रख-रखाव तथा वित्तीय कार्यों में पारदर्शिता और उत्तरदायित्व सुनिश्चित करना।</p>
-</div>
-<div class="trustee-card">
-<div class="trustee-photo"><img alt="विशाल जायसवाल — मीडिया प्रमुख / Media Head" height="88" loading="lazy" src="./assets/img/vishal.jpg" width="88"/></div>
-<h4>विशाल जायसवाल</h4>
-<small>मीडिया प्रमुख / Media Head</small>
-<p class="gss-profession"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="13" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg><span>तेल एवं स्नेहक (Lubricants) व्यवसाय</span></p>
-<a aria-label="विशाल जायसवाल से सीधा संपर्क करें" class="gss-contact-btn" data-wa-phone="918604445555" data-wa-text="नमस्ते 🙏 विशाल जायसवाल जी, मुझे गंगा सेवा संगत ट्रस्ट के संबंध में आपसे बात करनी है।" href="#" rel="noopener noreferrer" target="_blank" title="विशाल जायसवाल से सीधा WhatsApp संपर्क"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.1"></path></svg><span>संपर्क</span></a>
-<p class="trustee-bio">संस्था की सेवा गतिविधियों और जनसरोकार से जुड़े कार्यों को सही माध्यम तक पहुँचाने में सक्रिय। सेवा कार्यों की सकारात्मक और तथ्यपूर्ण प्रस्तुति के माध्यम से संस्था और समाज के बीच संवाद को मजबूत करने में सहयोग।</p>
-<p class="trustee-duty"><strong>मुख्य जिम्मेदारी:</strong> मीडिया एवं डिजिटल माध्यमों पर सेवा गतिविधियों का समन्वय, आधिकारिक जानकारी की प्रस्तुति तथा सार्वजनिक संचार व्यवस्था को सुव्यवस्थित रखना।</p>
-</div>
-<div class="trustee-card">
-<div class="trustee-photo gss-photo-placeholder" role="img" aria-label="बाबू यादव"><span aria-hidden="true">बा</span></div>
-<h4>बाबू यादव</h4>
-<small>ट्रस्टी / मार्गदर्शन एवं स्थानीय समन्वय — मीर घाट</small>
-<p class="gss-profession"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="13" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg><span>पर्यटक गाइड</span></p>
-<a aria-label="बाबू यादव से सीधा संपर्क करें" class="gss-contact-btn" data-wa-phone="919919147638" data-wa-text="नमस्ते 🙏 बाबू यादव जी, मुझे गंगा सेवा संगत ट्रस्ट के संबंध में आपसे बात करनी है।" href="#" rel="noopener noreferrer" target="_blank" title="बाबू यादव से सीधा WhatsApp संपर्क"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.1"></path></svg><span>संपर्क</span></a>
-<p class="trustee-bio">मीर घाट क्षेत्र में सेवा गतिविधियों के स्थानीय मार्गदर्शन और समन्वय में सहयोग। घाट की परिस्थितियों और स्थानीय आवश्यकताओं की समझ के साथ सेवा कार्यों को उचित दिशा देने और जमीनी स्तर पर सहयोग सुनिश्चित करने में सक्रिय भूमिका।</p>
-<p class="trustee-duty"><strong>मुख्य जिम्मेदारी:</strong> मीर घाट क्षेत्र में सेवा कार्यों के स्थानीय मार्गदर्शन, स्थल-स्तरीय समन्वय तथा सेवा गतिविधियों के सुचारु संचालन में सहयोग।</p>
-</div>
-<div class="trustee-card">
-<div class="trustee-photo gss-photo-placeholder" role="img" aria-label="अमन राय"><span aria-hidden="true">अ</span></div>
-<h4>अमन राय</h4>
-<small>सेवा सहयोगी</small>
-<p class="gss-profession"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="13" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg><span>एलिवेटर व्यवसाय — स्वामी</span></p>
-<a aria-label="अमन राय से सीधा संपर्क करें" class="gss-contact-btn" data-wa-phone="919918070780" data-wa-text="नमस्ते 🙏 अमन राय जी, मुझे गंगा सेवा संगत ट्रस्ट के संबंध में आपसे बात करनी है।" href="#" rel="noopener noreferrer" target="_blank" title="अमन राय से सीधा WhatsApp संपर्क"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.1"></path></svg><span>संपर्क</span></a>
-<p class="trustee-bio">सेवा गतिविधियों में सहयोग और आवश्यकता के अनुसार टीम के साथ समन्वय करते हुए संस्था के कार्यों में सहभागिता।</p>
-<p class="trustee-duty"><strong>भूमिका:</strong> सेवा गतिविधियों में आवश्यक सहयोग, टीम के साथ समन्वय तथा आवश्यकता के अनुसार विभिन्न कार्यों में सहभागिता।</p>
-</div>
-<div class="trustee-card">
-<div class="trustee-photo gss-photo-placeholder" role="img" aria-label="गौरव केशरी"><span aria-hidden="true">गौ</span></div>
-<h4>गौरव केशरी</h4>
-<small>सेवा सहयोगी</small>
-<p class="gss-profession"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="13" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg><span>आतिथ्य एवं चिकित्सा क्षेत्र</span></p>
-<a aria-label="गौरव केशरी से सीधा संपर्क करें" class="gss-contact-btn" data-wa-phone="919161050077" data-wa-text="नमस्ते 🙏 गौरव केशरी जी, मुझे गंगा सेवा संगत ट्रस्ट के संबंध में आपसे बात करनी है।" href="#" rel="noopener noreferrer" target="_blank" title="गौरव केशरी से सीधा WhatsApp संपर्क"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.1"></path></svg><span>संपर्क</span></a>
-</div>
-</div>
-</div>
-</section>
-<!-- ============ VOLUNTEERS ============ -->
-<section class="section volunteer-section" id="volunteers">
-<div class="wrap">
-<div class="center reveal">
-<span class="eyebrow center">सेवा परिवार</span>
-<h2 class="head">सहयोगी एवं स्वयंसेवक<span class="en">VOLUNTEERS &amp; SERVICE ASSOCIATES</span></h2>
-<p class="lede">सेवा कार्यों में सहयोग देने वाले साथी।</p>
-</div>
-<div class="gss-vol-tools reveal"><div class="gss-vol-search"><svg aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.4-3.4"></path></svg><input aria-label="स्वयंसेवक खोजें" autocomplete="off" id="gssVolSearch" placeholder="नाम या भूमिका खोजें…" type="search"/></div><select aria-label="व्यवसाय के अनुसार फ़िल्टर करें" class="gss-vol-select" id="gssVolProfession"><option value="">सभी व्यवसाय</option></select><span aria-live="polite" class="gss-vol-count" id="gssVolCount"></span></div>
-<div class="volunteer-grid reveal" id="gssVolGrid">
-<div class="volunteer-card" data-name="रवि यादव" data-profession="फोटोग्राफी" data-role="सेवा सहयोगी"><div aria-hidden="true" class="gss-avatar gss-avatar-icon" style="--avatar-bg:var(--maroon)" title="फोटोग्राफी">📷</div><h4>रवि यादव</h4><small>सेवा सहयोगी</small><p class="gss-profession"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="13" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg><span>फोटोग्राफी</span></p>
-<a aria-label="रवि यादव के लिए ट्रस्ट से संपर्क करें" class="gss-contact-btn" data-wa-text="नमस्ते 🙏 मुझे रवि यादव (सेवा सहयोगी) से गंगा सेवा संगत ट्रस्ट के संबंध में बात करनी है।" href="#" rel="noopener noreferrer" target="_blank" title="ट्रस्ट के माध्यम से संपर्क करें"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.1"></path></svg><span>संपर्क</span></a></div>
-<div class="volunteer-card" data-name="प्रकाश तिवारी" data-profession="सेवा प्रदाता" data-role="स्वयंसेवक"><div aria-hidden="true" class="gss-avatar gss-avatar-icon" style="--avatar-bg:var(--saffron)" title="सेवा प्रदाता">🛠️</div><h4>प्रकाश तिवारी</h4><small>स्वयंसेवक</small><p class="gss-profession"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="13" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg><span>सेवा प्रदाता</span></p>
-<a aria-label="प्रकाश तिवारी के लिए ट्रस्ट से संपर्क करें" class="gss-contact-btn" data-wa-text="नमस्ते 🙏 मुझे प्रकाश तिवारी (स्वयंसेवक) से गंगा सेवा संगत ट्रस्ट के संबंध में बात करनी है।" href="#" rel="noopener noreferrer" target="_blank" title="ट्रस्ट के माध्यम से संपर्क करें"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.1"></path></svg><span>संपर्क</span></a></div>
-<div class="volunteer-card" data-name="विष्णु गुप्ता" data-profession="किराना व्यवसाय (स्वयं का)" data-role="सेवा सहयोगी"><div aria-hidden="true" class="gss-avatar gss-avatar-icon" style="--avatar-bg:var(--gold)" title="किराना व्यवसाय">🛒</div><h4>विष्णु गुप्ता</h4><small>सेवा सहयोगी</small><p class="gss-profession"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="13" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg><span>किराना व्यवसाय (स्वयं का)</span></p>
-<a aria-label="विष्णु गुप्ता के लिए ट्रस्ट से संपर्क करें" class="gss-contact-btn" data-wa-text="नमस्ते 🙏 मुझे विष्णु गुप्ता (सेवा सहयोगी) से गंगा सेवा संगत ट्रस्ट के संबंध में बात करनी है।" href="#" rel="noopener noreferrer" target="_blank" title="ट्रस्ट के माध्यम से संपर्क करें"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.1"></path></svg><span>संपर्क</span></a></div>
-<div class="volunteer-card" data-name="आचार्य पवन पाण्डेय" data-profession="शास्त्री / पूजा-कर्म" data-role="सेवा सहयोगी"><div aria-hidden="true" class="gss-avatar gss-avatar-icon" style="--avatar-bg:var(--teal)" title="शास्त्री / पूजा-कर्म">🕉️</div><h4>आचार्य पवन पाण्डेय</h4><small>सेवा सहयोगी</small><p class="gss-profession"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="13" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg><span>शास्त्री / पूजा-कर्म</span></p>
-<a aria-label="आचार्य पवन पाण्डेय के लिए ट्रस्ट से संपर्क करें" class="gss-contact-btn" data-wa-text="नमस्ते 🙏 मुझे आचार्य पवन पाण्डेय (सेवा सहयोगी) से गंगा सेवा संगत ट्रस्ट के संबंध में बात करनी है।" href="#" rel="noopener noreferrer" target="_blank" title="ट्रस्ट के माध्यम से संपर्क करें"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.1"></path></svg><span>संपर्क</span></a></div>
-<div class="volunteer-card" data-name="जीत शर्मा" data-profession="सेवा प्रदाता" data-role="स्वयंसेवक"><div aria-hidden="true" class="gss-avatar gss-avatar-icon" style="--avatar-bg:var(--maroon-soft)" title="सेवा प्रदाता">🛠️</div><h4>जीत शर्मा</h4><small>स्वयंसेवक</small><p class="gss-profession"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="13" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg><span>सेवा प्रदाता</span></p>
-<a aria-label="जीत शर्मा के लिए ट्रस्ट से संपर्क करें" class="gss-contact-btn" data-wa-text="नमस्ते 🙏 मुझे जीत शर्मा (स्वयंसेवक) से गंगा सेवा संगत ट्रस्ट के संबंध में बात करनी है।" href="#" rel="noopener noreferrer" target="_blank" title="ट्रस्ट के माध्यम से संपर्क करें"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.1"></path></svg><span>संपर्क</span></a></div>
-<div class="volunteer-card" data-name="पंकज पाठक" data-profession="आतिथ्य सेवा" data-role="स्वयंसेवक"><div aria-hidden="true" class="gss-avatar gss-avatar-icon" style="--avatar-bg:var(--saffron-soft)" title="आतिथ्य सेवा">🛎️</div><h4>पंकज पाठक</h4><small>स्वयंसेवक</small><p class="gss-profession"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="13" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg><span>आतिथ्य सेवा</span></p>
-<a aria-label="पंकज पाठक के लिए ट्रस्ट से संपर्क करें" class="gss-contact-btn" data-wa-text="नमस्ते 🙏 मुझे पंकज पाठक (स्वयंसेवक) से गंगा सेवा संगत ट्रस्ट के संबंध में बात करनी है।" href="#" rel="noopener noreferrer" target="_blank" title="ट्रस्ट के माध्यम से संपर्क करें"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.1"></path></svg><span>संपर्क</span></a></div>
-<div class="volunteer-card" data-name="हर्षित कुमार (रिशु)" data-profession="सेवा प्रदाता" data-role="स्वयंसेवक"><div aria-hidden="true" class="gss-avatar gss-avatar-icon" style="--avatar-bg:var(--teal-soft)" title="सेवा प्रदाता">🛠️</div><h4>हर्षित कुमार (रिशु)</h4><small>स्वयंसेवक</small><p class="gss-profession"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="13" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg><span>सेवा प्रदाता</span></p>
-<a aria-label="हर्षित कुमार (रिशु) के लिए ट्रस्ट से संपर्क करें" class="gss-contact-btn" data-wa-text="नमस्ते 🙏 मुझे हर्षित कुमार (रिशु) (स्वयंसेवक) से गंगा सेवा संगत ट्रस्ट के संबंध में बात करनी है।" href="#" rel="noopener noreferrer" target="_blank" title="ट्रस्ट के माध्यम से संपर्क करें"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.1"></path></svg><span>संपर्क</span></a></div>
-<div class="volunteer-card" data-name="पिंटू वर्मा" data-profession="नाविक" data-role="स्वयंसेवक"><div aria-hidden="true" class="gss-avatar gss-avatar-icon" style="--avatar-bg:var(--maroon)" title="नाविक">🚣</div><h4>पिंटू वर्मा</h4><small>स्वयंसेवक</small><p class="gss-profession"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="13" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg><span>नाविक</span></p>
-<a aria-label="पिंटू वर्मा के लिए ट्रस्ट से संपर्क करें" class="gss-contact-btn" data-wa-text="नमस्ते 🙏 मुझे पिंटू वर्मा (स्वयंसेवक) से गंगा सेवा संगत ट्रस्ट के संबंध में बात करनी है।" href="#" rel="noopener noreferrer" target="_blank" title="ट्रस्ट के माध्यम से संपर्क करें"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.1"></path></svg><span>संपर्क</span></a></div>
-<div class="volunteer-card" data-name="अन्नपूर्णा किचन" data-profession="क्लाउड किचन" data-role="सेवा सहयोगी"><div aria-hidden="true" class="gss-avatar gss-avatar-icon" style="--avatar-bg:var(--gold)" title="क्लाउड किचन">🍲</div><h4>अन्नपूर्णा किचन</h4><small>सेवा सहयोगी</small><p class="gss-profession"><svg fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewbox="0 0 24 24"><rect height="13" rx="2" width="18" x="3" y="7"></rect><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><path d="M3 12h18"></path></svg><span>क्लाउड किचन</span></p>
-<a aria-label="अन्नपूर्णा किचन के लिए ट्रस्ट से संपर्क करें" class="gss-contact-btn" data-wa-text="नमस्ते 🙏 मुझे अन्नपूर्णा किचन (सेवा सहयोगी) से गंगा सेवा संगत ट्रस्ट के संबंध में बात करनी है।" href="#" rel="noopener noreferrer" target="_blank" title="ट्रस्ट के माध्यम से संपर्क करें"><svg fill="currentColor" height="15" viewbox="0 0 24 24" width="15"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.87 9.87 0 0 0 12.04 2Zm0 18.15c-1.48 0-2.93-.39-4.19-1.15l-.3-.18-3.12.83.84-3.04-.2-.32a8.24 8.24 0 0 1-1.28-4.38c0-4.54 3.71-8.25 8.26-8.25 2.2 0 4.26.85 5.82 2.41a8.18 8.18 0 0 1 2.41 5.83c0 4.54-3.7 8.25-8.24 8.25Zm4.52-6.18c-.25-.12-1.47-.73-1.7-.81-.23-.08-.39-.12-.56.1"></path></svg><span>संपर्क</span></a></div>
-</div>
-<p class="gss-vol-empty" hidden="" id="gssVolEmpty">इस खोज से मेल खाता कोई साथी नहीं मिला।</p>
-<p class="gss-vol-note">व्यवसाय, शहर एवं सम्पर्क विवरण चरणबद्ध रूप से जोड़े जा रहे हैं।</p>
-</div>
-</section>
-<!-- ============ GOVERNANCE ============ -->
-<section class="section" id="governance" style="background:var(--paper-2);border-top:1px solid var(--line-soft);border-bottom:1px solid var(--line-soft)">
-<div class="wrap">
-<div class="center reveal">
-<span class="eyebrow center">शासन एवं पारदर्शिता</span>
-<h2 class="head">हमारी आचार संहिता<span class="en">GOVERNANCE &amp; TRANSPARENCY</span></h2>
-</div>
-<div class="gov-grid reveal">
-<div class="gov-card">
-<h3>पाँच मूल सिद्धांत</h3>
-<div class="principles">
-<div class="principle"><b>01</b><span>सेवा प्रथम</span></div>
-<div class="principle"><b>02</b><span>उत्तरदायित्व</span></div>
-<div class="principle"><b>03</b><span>पारदर्शिता</span></div>
-<div class="principle"><b>04</b><span>अनुशासन</span></div>
-<div class="principle"><b>05</b><span>सम्मान</span></div>
-</div>
-</div>
-<div class="gov-card">
-<h3>पारदर्शिता की स्थिति</h3>
-<ul class="trans-list">
-<li>पंजीकरण <b>Reg. No. 44 · 13 मार्च 2026 <span class="verified-tag">सत्यापित</span></b></li>
-<li>पता <b>मीर घाट, वाराणसी</b></li>
-<li>वेबसाइट <b>gangasevasangat.com <span class="verified-tag">सत्यापित</span></b></li>
-<li>PAN <b>AAFTG3662H</b></li>
-<li>NGO Darpan <b>UP/2026/1112939 · Active</b></li>
-<li>ईमेल <b><a href="mailto:sgangaseva@gmail.com">sgangaseva@gmail.com</a> <span class="verified-tag">सत्यापित</span></b></li>
-<li>12A / 80G <b><span class="pending-tag">सत्यापन लंबित</span></b></li>
-</ul>
-</div>
-<div class="center reveal" style="margin-top:22px"><a class="btn btn-primary" href="mailto:sgangaseva@gmail.com?subject=Meeting%20Workbook%20Request">📋 Meeting Workbook हेतु संपर्क करें →</a></div>
-</div>
-</div>
-</section>
-<!-- ============ VISION 2026-2030 ============ -->
-<section class="section" id="vision2030" style="background:var(--night);color:#d9d3e0">
-<div class="wrap">
-<div class="center reveal">
-<span class="eyebrow center on-dark">हमारी दीर्घकालिक दृष्टि</span>
-<h2 class="head" style="color:#f2ecdf">2026 से 2030 तक — एक संस्थागत यात्रा<span class="en" style="color:rgba(242,236,223,.5)">LONG-TERM VISION 2026–2030</span></h2>
-<span class="vision-disclaimer">⚠ यह योजना और दृष्टि है, उपलब्धि नहीं।</span>
-</div>
-<div class="vision-timeline reveal">
-<div class="vision-card"><span class="vision-year">2026 — नींव</span><h4>संस्थागत आधार</h4><p>Reg. No. 44, पंजीकरण 13 मार्च 2026, वेबसाइट gangasevasangat.com सक्रिय।</p></div>
-<div class="vision-card"><span class="vision-year">2027 — विस्तार</span><h4>सेवा विस्तार</h4><p>गंगा सेवा की आवृत्ति बढ़ाना, अन्नपूर्णा सेवा का मानकीकरण।</p></div>
-<div class="vision-card"><span class="vision-year">2028 — प्रणाली</span><h4>प्रणाली सुदृढ़ीकरण</h4><p>दस्तावेज़ीकरण एवं आंतरिक प्रणाली को सुदृढ़ करना।</p></div>
-<div class="vision-card"><span class="vision-year">2029 — समुदाय</span><h4>सामुदायिक सहभागिता</h4><p>कौशल सहभागिता एवं स्वयंसेवक विस्तार की योजना।</p></div>
-<div class="vision-card"><span class="vision-year">2030 — संस्थागत दृष्टि</span><h4>आत्मनिर्भर संस्था</h4><p>काशी-केंद्रित, आत्मनिर्भर सेवा संस्था — दीर्घकालिक दृष्टि।</p></div>
-</div>
-</div>
-</section>
-<!-- ============ DONATION / SUPPORT ============ -->
-<section class="section join-section" id="donate">
-<div id="join" style="position:relative;top:-100px"></div>
-<div class="wrap">
-<div class="center reveal">
-<span class="eyebrow center">संगत से जुड़ें</span>
-<h2 class="head">सेवा देखने से आगे बढ़िए —<br/>सेवा का हिस्सा बनिए।<span class="en">JOIN THE SANGAT</span></h2>
-<p class="lede">समय, श्रम, कौशल या सहयोग — जिस रूप में संभव हो, सेवा यात्रा का हिस्सा बनिए। वर्तमान में सामग्री, कौशल और स्वयंसेवा प्रोत्साहित है।</p><div class="center reveal" style="margin-top:18px"><a class="btn btn-primary" href="./sangat-seva.html">संगत से जुड़ें →</a></div>
-</div>
-<div class="join-grid reveal">
-<div class="join-card"><div class="join-ic">🙏</div><h4>स्वयंसेवक बनें</h4><p>अपना समय देकर सेवा में सहभागी बनें।</p><a class="btn btn-teal join-btn" href="https://chat.whatsapp.com/JAyVQpEVEcdA3hFcfLXiQd" rel="noopener" target="_blank">स्वयंसेवक बनें</a><small class="join-note">WhatsApp समन्वय — पंजीकरण नहीं</small></div>
-<div class="join-card"><div class="join-ic">🧺</div><h4>सामग्री सहयोग</h4><p>सेवा के लिए आवश्यक सामग्री में सहयोग करें।</p><a class="btn btn-teal join-btn" href="https://chat.whatsapp.com/JAyVQpEVEcdA3hFcfLXiQd" rel="noopener" target="_blank">सामग्री सहयोग करें</a></div>
-<div class="join-card"><div class="join-ic">🎯</div><h4>कौशल सहयोग</h4><p>अपनी विशेषज्ञता को सेवा से जोड़ें।</p><a class="btn btn-teal join-btn" href="https://chat.whatsapp.com/JAyVQpEVEcdA3hFcfLXiQd" rel="noopener" target="_blank">कौशल से जुड़ें</a></div>
-<div class="join-card"><div class="join-ic">📣</div><h4>सेवा संदेश फैलाएँ</h4><p>विश्वसनीय जानकारी अपनी संगत तक पहुँचाएँ।</p><a class="btn btn-teal join-btn" href="https://chat.whatsapp.com/JAyVQpEVEcdA3hFcfLXiQd" rel="noopener" target="_blank">संदेश फैलाएँ</a></div>
-</div>
-<div class="volunteer-flow reveal">
-<h3>स्वयंसेवक कैसे जुड़ें?</h3>
-<div class="volunteer-steps">
-<div class="v-step"><span class="v-num">01</span><h5>Community से जुड़ें</h5><p>गंगा सेवा संगत की WhatsApp Community में प्रवेश करें।</p></div>
-<div class="v-arrow">→</div>
-<div class="v-step"><span class="v-num">02</span><h5>सेवा क्षेत्र चुनें</h5><p>स्वयंसेवा, सामग्री, कौशल या सेवा-संदेश में अपनी भूमिका चुनें।</p></div>
-<div class="v-arrow">→</div>
-<div class="v-step"><span class="v-num">03</span><h5>समन्वय करें</h5><p>संबंधित समूह में टीम के साथ आवश्यक समन्वय करें।</p></div>
-<div class="v-arrow">→</div>
-<div class="v-step"><span class="v-num">04</span><h5>सेवा में सहभागी बनें</h5><p>टीम के मार्गदर्शन में वास्तविक सेवा कार्य में जुड़ें।</p></div>
-</div>
-</div>
-<div class="notice notice-pending reveal" style="margin-top:28px">
-<p class="notice-strong">सत्यापित सहयोग विवरण शीघ्र प्रकाशित होंगे।</p>
-<p>केवल आधिकारिक ईमेल <a href="mailto:sgangaseva@gmail.com">sgangaseva@gmail.com</a> से पुष्टि करें। 12A/80G लंबित। WhatsApp समन्वय हेतु है, स्वचालित पंजीकरण नहीं।</p>
-</div>
-</div>
-</section>
-<!-- ============ CONTACT ============ -->
-<section class="section" id="contact" style="background:var(--paper-2);border-top:1px solid var(--line-soft)">
-<div class="wrap">
-<div class="center reveal">
-<span class="eyebrow center">संपर्क</span>
-<h2 class="head">संपर्क करें<span class="en">GET IN TOUCH</span></h2>
-</div>
-<div class="contact-grid">
-<div class="contact-socials reveal">
-<a aria-label="WhatsApp Community से जुड़ें" class="contact-social-card" href="https://chat.whatsapp.com/JAyVQpEVEcdA3hFcfLXiQd" rel="noopener noreferrer" target="_blank">
-<span aria-hidden="true" class="contact-social-icon"><svg fill="none" height="28" viewbox="0 0 24 24" width="28"><path d="M20 11.5a8 8 0 0 1-11.9 7L4 20l1.6-4A8 8 0 1 1 20 11.5Z" stroke="currentColor" stroke-width="1.8"></path><path d="M8.6 8.4c.2-.4.4-.4.7-.4h.5c.2 0 .4.1.5.4l.6 1.5c.1.2.1.4-.1.6l-.5.6c.6 1 1.4 1.7 2.5 2.2l.6-.6c.2-.2.4-.2.7-.1l1.4.7c.3.1.4.3.3.6-.2.8-.8 1.2-1.5 1.3-2.2.1-5.8-3.2-6.2-5.9-.1-.4.1-.7.5-.9Z" fill="currentColor"></path></svg></span>
-<span><strong>WhatsApp Community</strong><small>संगत से जुड़ें और सेवा अपडेट पाएँ</small></span>
-</a>
-<a aria-label="Instagram पर गंगा सेवा संगत देखें" class="contact-social-card" href="https://www.instagram.com/ganga_seva_sangat/" rel="noopener noreferrer" target="_blank">
-<span aria-hidden="true" class="contact-social-icon"><svg fill="none" height="28" stroke="currentColor" stroke-width="1.8" viewbox="0 0 24 24" width="28"><rect height="18" rx="5" width="18" x="3" y="3"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.2" cy="6.8" r="1"></circle></svg></span>
-<span><strong>Instagram</strong><small>@ganga_seva_sangat</small></span>
-</a>
-<a aria-label="Facebook पर गंगा सेवा संगत देखें" class="contact-social-card" href="https://www.facebook.com/61583631028323" rel="noopener noreferrer" target="_blank">
-<span aria-hidden="true" class="contact-social-icon"><svg fill="currentColor" height="28" viewbox="0 0 24 24" width="28"><path d="M14 8h2.5l-.5-3H14c-1.7 0-3 1.3-3 3v2H9v3h2v6h3v-6h2.2l.3-3H14V9c0-.6.4-1 1-1z"></path></svg></span>
-<span><strong>Facebook</strong><small>Ganga Seva Sangat Trust</small></span>
-</a>
-</div>
-<div class="reveal reveal-delay-1">
-<div class="info-card">
-<h3>कार्यालय</h3>
-<div class="info-row"><span class="ic">📍</span><span><strong>मीर घाट, वाराणसी, उत्तर प्रदेश</strong><br/>Reg. No. 44 · 13 मार्च 2026<br/>PAN: AAFTG3662H · NGO Darpan: UP/2026/1112939 — Active</span></div>
-<div class="info-row"><span class="ic">📞</span><span><a href="tel:+918528722524">+91 85287 22524</a><br/><a class="btn btn-ghost" href="https://chat.whatsapp.com/JAyVQpEVEcdA3hFcfLXiQd" rel="noopener" style="margin-top:8px;padding:.5em 1.2em;font-size:.8rem" target="_blank">Community में जुड़ें</a></span></div>
-<div class="info-row"><span class="ic">✉</span><span><a href="mailto:sgangaseva@gmail.com">sgangaseva@gmail.com</a></span></div>
-<div class="info-row"><span class="ic">🕒</span><span>सोमवार–शनिवार, सुबह 10:00 – शाम 5:00<br/>रविवार — बंद</span></div>
-</div>
-<div class="map-embed">
-<iframe loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?q=Meer+Ghat+Dashashwamedh+Road+Varanasi+221001&amp;output=embed" title="गंगा सेवा संगत ट्रस्ट — मानचित्र, मीर घाट वाराणसी"></iframe>
-</div>
-</div>
-</div>
-</div>
-</section>
-</main>
-<!-- ============ FOOTER ============ -->
-<footer class="footer">
-<div class="wrap">
-<div class="footer-closing reveal">
-<p>जहाँ सेवा संकल्प बनती है,<br/>वहाँ संगत परिवर्तन बनती है।</p>
-<span>॥ हर हर गंगे ॥</span>
-</div>
-<div class="f-grid">
-<div>
-<h4>गंगा सेवा संगत ट्रस्ट</h4>
-<p>शुद्धि • सेवा • संगत<br/>Reg. No. 44 · 13 मार्च 2026<br/>मीर घाट, वाराणसी, उत्तर प्रदेश<br/>PAN: AAFTG3662H | NGO Darpan: UP/2026/1112939 — Active<br/>Email: <a href="mailto:sgangaseva@gmail.com">sgangaseva@gmail.com</a><br/>gangasevasangat.com</p>
-</div>
-<div>
-<h4>त्वरित लिंक</h4>
-<ul><li><a href="#about">हमारे बारे में</a></li><li><a href="#trustees">ट्रस्टीगण</a></li><li><a href="#seva">हमारी सेवा</a></li><li><a href="#stories">सेवा की कहानी</a></li><li><a href="#governance">शासन</a></li><li><a href="#contact">संपर्क</a></li><li><a href="./sahyog-kendra.html">सहयोग करें</a></li><li><a href="./sangat-seva.html">गंगा सेवा संगत से जुड़ें</a></li><li><a href="mailto:sgangaseva@gmail.com?subject=Meeting%20Workbook%20Request">Meeting Workbook</a></li></ul>
-</div>
-<div>
-<h4>पारदर्शिता</h4>
-<ul><li>Reg. No. 44 — 13 मार्च 2026 — सत्यापित</li><li>PAN: AAFTG3662H</li><li>NGO Darpan: Active</li><li>12A/80G: सत्यापन लंबित</li></ul>
-</div>
-<div>
-<h4>संपर्क</h4>
-<ul><li>मीर घाट, वाराणसी</li><li><a href="tel:+918528722524">+91 85287 22524</a></li><li><a href="mailto:sgangaseva@gmail.com">sgangaseva@gmail.com</a></li><li><a href="https://www.instagram.com/ganga_seva_sangat/" rel="noopener noreferrer" target="_blank">Instagram — @ganga_seva_sangat</a></li></ul>
-</div>
-</div>
-<div class="f-bottom">
-<span>© <span id="year"></span> गंगा सेवा संगत ट्रस्ट • gangasevasangat.com</span>
-<span>॥ हर-हर गंगे ॥</span>
-</div>
-</div>
-</footer>
-<script src="./assets/js/main.js"></script>
-<span aria-hidden="true" id="modal-gallery-anchor"></span>
+<header><div class="hd"><div class="brand"><div class="seal">🪔</div><div class="brand-txt"><b>Ganga Seva Sangat Trust</b><span class="hindi">गंगा सेवा संगत ट्रस्ट</span><span>KASHI • VARANASI • REG. NO. 44</span></div></div><nav><a href="#seva">Seva</a><a href="#gallery">Gallery</a><a href="#festivals">Festivals</a><a href="#trustees">Trustees</a><a href="#contact">Contact</a></nav><a class="btn btn-gold" href="#contact">Join Seva</a><button class="ham" onclick="document.getElementById('mnav').style.display=document.getElementById('mnav').style.display=='flex'?'none':'flex'" aria-label="Menu">☰</button></div><div id="mnav" style="display:none;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px"><a href="#seva" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Seva</a><a href="#gallery" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Gallery</a><a href="#festivals" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Festivals</a><a href="#contact" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Contact</a></div></header>
 
+<div class="marquee"><div class="marquee-in"><span>🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • Reg. No. 44</span><span>🌊 शुद्धि • सेवा • संगत</span><span>🪔 हर हर गंगे • राधे राधे</span><span>🍲 अन्नपूर्णा सेवा • Kashi</span><span>🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • Reg. No. 44</span><span>🌊 शुद्धि • सेवा • संगत</span><span>🪔 हर हर गंगे • राधे राधे</span><span>🍲 अन्नपूर्णा सेवा • Kashi</span></div></div>
 
-<div aria-hidden="true" id="gssAdminModal">
-<section aria-labelledby="gssAdminTitle" aria-modal="true" id="gssAdminPanel" role="dialog">
-<header class="gss-admin-top"><div><h2 id="gssAdminTitle">GSS Seva Control</h2><div class="gss-admin-sub">Private Admin Desk · Shared D1 through Worker API</div></div><button aria-label="बंद करें" class="gss-admin-close" id="gssAdminClose" type="button">×</button></header>
-<div class="gss-admin-body">
-<section class="gss-admin-card" id="gssAdminLogin">
-<p style="margin:0 0 10px;color:#c3cccb;font-size:.88rem">यह डेस्क केवल अधिकृत टीम के लिए है। पाँच टैप केवल प्रवेश खोलते हैं; वास्तविक सुरक्षा Team Access authentication से होगी।</p>
-<form id="gssAdminLoginForm" style="display:grid;grid-template-columns:1fr auto;gap:9px;align-items:center">
-<input autocomplete="current-password" class="gss-admin-input" id="gssAdminKey" placeholder="Team Access Key" required="" type="password"/>
-<button class="gss-admin-button" id="gssAdminLoginBtn" type="submit">Login</button>
-</form>
-<p class="gss-admin-status" id="gssAdminLoginStatus" role="status"></p>
-</section>
-<section hidden="" id="gssAdminDesk">
-<div class="gss-admin-card" style="display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap"><div><strong style="color:#f0d49a">Central Operations</strong><div class="gss-admin-sub" id="gssAdminDbStatus">Database connection जाँची जा रही है…</div></div><div class="gss-admin-actions"><button class="gss-admin-button" id="gssAdminRefresh" type="button">Refresh</button><button class="gss-admin-button" id="gssAdminLogout" type="button">Logout</button></div></div>
-<nav aria-label="Admin modules" class="gss-admin-tabs" id="gssAdminTabs">
-<button aria-selected="true" data-admin-tab="overview" type="button">Overview</button><button aria-selected="false" data-admin-tab="members" type="button">Members</button><button aria-selected="false" data-admin-tab="seva" type="button">Seva</button><button aria-selected="false" data-admin-tab="bookings" type="button">Bookings</button><button aria-selected="false" data-admin-tab="messages" type="button">Messages</button><button aria-selected="false" data-admin-tab="updates" type="button">Updates</button><button aria-selected="false" data-admin-tab="partners" type="button">Partners</button><button aria-selected="false" data-admin-tab="audit" type="button">Audit</button><button aria-selected="false" data-admin-tab="push" type="button">Push</button>
-</nav>
-<div aria-live="polite" id="gssAdminContent"><div class="gss-admin-empty">डेटा लोड हो रहा है…</div></div>
-<p class="gss-admin-status" id="gssAdminLoadStatus" role="status"></p>
-</section>
-</div>
-</section>
-</div><script id="gss-auto-carousel-engine">(()=>{'use strict';
-const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const selectors=['#what-we-do .pillar-grid','#about .about-info-grid','#process .process-rail','#vision2030 .vision-timeline','#seva .seva-grid','#seva .help-cards','#stories .stories-grid','#gallery .gallery-feature-grid','#gallery .gallery-masonry','#governance .gov-grid','#vision2030 .vision-grid','#donate .join-grid','#donate .volunteer-steps'];
-function init(el){if(!el||el.dataset.gssCarousel==='on')return;const cards=Array.from(el.children).filter(n=>n.nodeType===1);if(cards.length<3)return;el.dataset.gssCarousel='on';el.classList.add('gss-auto-carousel');el.setAttribute('aria-label',(el.getAttribute('aria-label')||'सेवा सामग्री')+' — स्वचालित स्लाइड');let index=0,timer=null,pausedUntil=0;const gap=()=>parseFloat(getComputedStyle(el).columnGap||getComputedStyle(el).gap)||18;const step=()=>{const c=el.children[0];return c?c.getBoundingClientRect().width+gap():0};const advance=()=>{if(document.hidden||Date.now()<pausedUntil)return;const width=step();if(!width)return;index++;if(index>=cards.length){el.scrollTo({left:0,behavior:reduce?'auto':'smooth'});index=0}else el.scrollTo({left:index*width,behavior:reduce?'auto':'smooth'});};const restart=()=>{if(timer)clearInterval(timer);if(!reduce)timer=setInterval(advance,4200)};el.addEventListener('touchstart',()=>{pausedUntil=Date.now()+6500;},{passive:true});el.addEventListener('pointerdown',()=>{pausedUntil=Date.now()+6500;},{passive:true});el.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft')pausedUntil=Date.now()+6500});window.addEventListener('resize',()=>{index=0;el.scrollTo({left:0,behavior:'auto'})},{passive:true});restart();};
-function start(){selectors.forEach(sel=>document.querySelectorAll(sel).forEach(init));}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
-})();</script><script id="gss-admin-d1-engine">
-(()=>{
-  'use strict';
-  const trigger=document.getElementById('adminTapTrigger');
-  const modal=document.getElementById('gssAdminModal');
-  if(!trigger||!modal)return;
-  // The public GSS site is the UI origin; all Admin API calls remain on the isolated KSA staging Worker.
-  // The staging database identity is checked before any write operation is enabled.
-  const STAGING_ORIGIN='https://ksa-staging-rc.sgangaseva.workers.dev';
-  const STAGING_DB='gss_ksa_phase2_staging';
-  const APPROVED_PAGE_ORIGINS=new Set([STAGING_ORIGIN,'https://gangasevasangat.com','https://www.gangasevasangat.com','https://site.gangasevasangat.com']);
-  const onApprovedStaging=APPROVED_PAGE_ORIGINS.has(window.location.origin);
-  const API=`${STAGING_ORIGIN}/api`;
-  const $=id=>document.getElementById(id);
-  const state={token:null,tab:'overview',data:{},health:null,working:false,writeEnabled:false};
-  let taps=0,tapReset=null,refreshTimer=null;
-  const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-  const list=payload=>Array.isArray(payload?.items)?payload.items:[];
-  const fmt=value=>{if(!value)return '—';try{return new Date(value).toLocaleString('hi-IN',{dateStyle:'medium',timeStyle:'short'})}catch{return String(value)}};
-  const money=value=>`₹${Number(value||0).toLocaleString('en-IN')}`;
-  const open=()=>{modal.classList.add('open');modal.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';setTimeout(()=>$('gssAdminKey')?.focus(),80)};
-  const close=()=>{modal.classList.remove('open');modal.setAttribute('aria-hidden','true');document.body.style.overflow='';};
-  trigger.addEventListener('click',()=>{taps++;if(tapReset)clearTimeout(tapReset);tapReset=setTimeout(()=>{taps=0},2000);if(taps>=5){taps=0;clearTimeout(tapReset);open();}});
-  $('gssAdminClose').addEventListener('click',close);
-  modal.addEventListener('click',e=>{if(e.target===modal)close()});
-  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&modal.classList.contains('open'))close()});
-  async function request(path,options={}){
-    if(!onApprovedStaging) throw new Error('Admin Desk केवल अधिकृत GSS website या KSA staging origin से चल सकता है। API और D1 staging पर ही रहते हैं।');
-    const method=String(options.method||'GET').toUpperCase();
-    if(method!=='GET'&&path!=='/auth'&&!state.writeEnabled) throw new Error('Staging D1 identity verify नहीं हुई; write actions बंद हैं।');
-    if(!state.token && options.auth!==false) throw new Error('Team Access login आवश्यक है।');
-    const headers=new Headers(options.headers||{});headers.set('Accept','application/json');
-    if(options.body)headers.set('Content-Type','application/json');
-    if(state.token)headers.set('Authorization',`Bearer ${state.token}`);
-    const controller=new AbortController(), timeout=setTimeout(()=>controller.abort(),15000);
-    let response;
-    try{response=await fetch(API+path,{...options,auth:undefined,headers,cache:'no-store',signal:controller.signal})}
-    catch(error){if(controller.signal.aborted)throw new Error('सर्वर से जवाब आने में समय लगा। दोबारा प्रयास करें।');throw error}
-    finally{clearTimeout(timeout)}
-    const payload=await response.json().catch(()=>({}));
-    if(!response.ok||payload.success===false){
-      if(response.status===401){state.token=null;showLogin('Session समाप्त हुआ। दोबारा Team Access करें।')}
-      throw new Error(payload.error||`API request failed (${response.status})`);
-    }
-    return payload;
-  }
-  async function login(key){
-    const result=await request('/auth',{method:'POST',body:JSON.stringify({key}),auth:false});
-    if(!result.token)throw new Error('Server ने authentication token नहीं दिया।');
-    state.token=result.token;
-  }
-  function showLogin(message=''){
-    state.token=null;state.data={};$('gssAdminDesk').hidden=true;$('gssAdminLogin').hidden=false;
-    $('gssAdminKey').value='';$('gssAdminLoginStatus').textContent=message;
-  }
-  function setStatus(message,error=false){const el=$('gssAdminLoadStatus');el.textContent=message;el.classList.toggle('gss-admin-error',error)}
-  async function loadAll(){
-    if(!state.token)return;
-    $('gssAdminRefresh').disabled=true;
-    setStatus('सभी modules से डेटा लिया जा रहा है…');
-    const jobs={
-      health:()=>request('/health'),
-      summary:()=>request('/admin/reports/summary'),
-      members:()=>request('/admin/members'),
-      seva:()=>request('/seva-requests?limit=200'),
-      messages:()=>request('/messages?limit=200'),
-      updates:()=>request('/updates?admin=1'),
-      bookings:()=>request('/bookings'),
-      partners:()=>request('/booking-partners'),
-      audit:()=>request('/admin/security/audit?limit=100'),
-      push:()=>request('/admin/push/history')
-    };
-    const entries=await Promise.all(Object.entries(jobs).map(async([key,fn])=>{try{return[key,{ok:true,value:await fn()}]}catch(error){return[key,{ok:false,error:error instanceof Error?error.message:'Load failed'}]}}));
-    state.data=Object.fromEntries(entries.filter(([k])=>k!=='health').map(([key,v])=>[key,v.ok?v.value:{error:v.error,items:[]}]));
-    const health=Object.fromEntries(entries).health;
-    state.health=health?.ok?health.value:null;
-    const db=state.health?.database, env=state.health?.environment;
-    state.writeEnabled=onApprovedStaging&&db===STAGING_DB&&env==='staging';
-    $('gssAdminDbStatus').textContent=state.writeEnabled?`Verified staging · ${db}`:`READ ONLY · database identity mismatch (${db||'unknown'} / ${env||'unknown'})`;
-    const failures=entries.filter(([k,v])=>!v.ok).map(([k,v])=>`${k}: ${v.error}`);
-    if(!state.writeEnabled)failures.unshift('Write actions locked: staging D1 not verified');
-    setStatus(failures.length?`कुछ modules उपलब्ध नहीं: ${failures.join(' | ')}`:'सभी उपलब्ध modules सफलतापूर्वक लोड हुए।',failures.length>0);
-    $('gssAdminRefresh').disabled=false;
-    render();
-  }
-  function metric(label,value){return `<div class="gss-admin-metric"><small>${esc(label)}</small><strong>${esc(value??0)}</strong></div>`}
-  function empty(text='अभी कोई रिकॉर्ड उपलब्ध नहीं है।'){return `<div class="gss-admin-empty">${esc(text)}</div>`}
-  function actionButton(action,id,label,cls=''){return `<button type="button" class="gss-admin-button ${cls}" data-action="${esc(action)}" data-id="${esc(id)}">${esc(label)}</button>`}
-  function renderOverview(){
-    const s=state.data.summary||{};
-    return `<div class="gss-admin-grid">
-      ${metric('कुल सदस्य',s.members?.total)}${metric('सक्रिय सदस्य',s.members?.active)}
-      ${metric('सेवा अनुरोध',s.seva?.total)}${metric('खुले सेवा अनुरोध',s.seva?.open)}
-      ${metric('बुकिंग',s.bookings?.total)}${metric('खुले बुकिंग',s.bookings?.open)}
-      ${metric('संदेश',s.messages?.total)}${metric('अपठित संदेश',s.messages?.unread)}
-      ${metric('सक्रिय पार्टनर',s.partners?.active)}${metric('प्रकाशित अपडेट',s.updates?.published)}
-    </div><div class="gss-admin-card" style="margin-top:12px"><strong style="color:#f0d49a">साझा Staging D1</strong><p class="gss-admin-sub">Database: ${esc(state.health?.database||'अज्ञात')} · Environment: ${esc(state.health?.environment||'अज्ञात')}<br>यह staging-only connection है। Production database से कोई connection नहीं किया गया है।</p></div>`;
-  }
-  function renderMembers(){
-    const items=list(state.data.members);
-    return `<div class="gss-admin-card"><strong>नया सदस्य जोड़ें</strong><form data-form="member" class="gss-admin-form">
-      <input class="gss-admin-input" name="name" placeholder="पूरा नाम" required>
-      <input class="gss-admin-input" name="mobile" placeholder="मोबाइल नंबर" required>
-      <input class="gss-admin-input" name="city" placeholder="शहर / क्षेत्र">
-      <input class="gss-admin-input" name="role" placeholder="भूमिका">
-      <label class="gss-admin-sub"><input type="checkbox" name="consent" required> सदस्य की स्पष्ट सहमति प्राप्त है</label>
-      <button class="gss-admin-button" type="submit">सदस्य जोड़ें</button>
-    </form></div>` + (items.length?`<div class="gss-admin-list">${items.map(x=>`<article class="gss-admin-row">
-      <strong>${esc(x.name||'नाम नहीं')} <small>· ${esc(x.id)}</small></strong>
-      <span>${esc([x.role,x.member_type,x.city,x.status].filter(Boolean).join(' · '))} · मोबाइल ${esc(maskPhone(x.mobile))}</span>
-      <div class="gss-admin-actions">${actionButton('member-active',x.id,Number(x.active??1)?'सक्रिय बंद करें':'सक्रिय करें')}${actionButton('member-carousel',x.id,Number(x.carousel_active??1)?'Carousel से हटाएँ':'Carousel में दिखाएँ')}</div>
-    </article>`).join('')}</div>`:empty());
-  }
-  function maskPhone(value){const s=String(value||'');return s.length<5?'—':`${s.slice(0,2)}••••${s.slice(-3)}`}
-  function renderSeva(){
-    const items=list(state.data.seva);
-    const statuses=['NEW','ASSIGNED','IN_PROGRESS','COMPLETED','CANCELLED'];
-    return items.length?`<div class="gss-admin-list">${items.map(x=>`<article class="gss-admin-row">
-      <strong>${esc(x.requester_name||x.name||x.record_code||x.id)}</strong>
-      <span>${esc([x.seva_type||x.service_type,x.status,x.location,fmt(x.created_at)].filter(Boolean).join(' · '))}</span>
-      <label class="gss-admin-sub">स्थिति बदलें <select class="gss-admin-input" data-seva-status="${esc(x.id||x.record_code)}">${statuses.map(v=>`<option value="${v}" ${String(x.status||'NEW')===v?'selected':''}>${v}</option>`).join('')}</select></label>
-      <input class="gss-admin-input" data-seva-notes="${esc(x.id||x.record_code)}" placeholder="Internal note (optional)" value="${esc(x.notes||'')}">
-      ${actionButton('save-seva',x.id||x.record_code,'स्थिति सुरक्षित करें')}
-    </article>`).join('')}</div>`:empty();
-  }
-  function renderBookings(){
-    const items=list(state.data.bookings), partners=list(state.data.partners).filter(p=>p.status==='ACTIVE');
-    return items.length?`<div class="gss-admin-list">${items.map(x=>`<article class="gss-admin-row">
-      <strong>${esc(x.public_ref||x.ref||x.id)} · ${esc(x.customer_name||'Guest')}</strong>
-      <span>${esc([x.service_type,x.travel_date,x.preferred_time,x.guest_count?`${x.guest_count} guests`:'',x.status].filter(Boolean).join(' · '))}</span>
-      <details class="gss-admin-details"><summary>Partner / Quote workflow</summary>
-        <label class="gss-admin-sub">Partner<select class="gss-admin-input" data-partner-for="${esc(x.id)}">${partners.map(p=>`<option value="${esc(p.id)}">${esc(p.name)} · ${esc(p.city||'')}</option>`).join('')}</select></label>
-        <input class="gss-admin-input" data-assign-note="${esc(x.id)}" placeholder="Assignment note">
-        ${actionButton('assign-partner',x.id,'Partner assign करें')}
-        <div class="gss-admin-actions">${actionButton('partner-available',x.id,'Selected partner AVAILABLE')}${actionButton('partner-unavailable',x.id,'UNAVAILABLE')}</div>
-        <label class="gss-admin-sub">Quote amount (INR)<input class="gss-admin-input" data-quote-amount="${esc(x.id)}" type="number" min="1" max="1000000" placeholder="उदा. 2500"></label>
-        <input class="gss-admin-input" data-quote-in="${esc(x.id)}" placeholder="Included services" value="Service coordination">
-        <input class="gss-admin-input" data-quote-out="${esc(x.id)}" placeholder="Exclusions (optional)">
-        <div class="gss-admin-actions">${actionButton('create-send-quote',x.id,'Quote बनाएँ और SENT mark करें')}</div>
-      </details>
-      <label class="gss-admin-sub">Booking status<select class="gss-admin-input" data-booking-status="${esc(x.id)}">${['UNDER_REVIEW','PARTNER_CHECK_PENDING','QUOTE_READY','AWAITING_CUSTOMER','CONFIRMED','REJECTED','CANCELLED','EXPIRED'].map(v=>`<option value="${v}" ${x.status===v?'selected':''}>${v}</option>`).join('')}</select></label>
-      ${actionButton('save-booking-status',x.id,'Status update करें')}
-    </article>`).join('')}</div>`:empty();
-  }
-  function renderMessages(){
-    const items=list(state.data.messages);
-    return items.length?`<div class="gss-admin-list">${items.map(x=>`<article class="gss-admin-row">
-      <strong>${esc(x.contact_name||x.from_number||x.wa_id||'संदेश')} <small>· ${esc(x.status||'NEW')}</small></strong>
-      <span>${esc(x.body||x.caption||x.message_type||'')}<br>${esc(fmt(x.received_at))}</span>
-      <div class="gss-admin-actions">${actionButton('message-read',x.id,'READ mark करें')}${actionButton('message-convert',x.id,'Seva request बनाएँ')}</div>
-    </article>`).join('')}</div>`:empty();
-  }
-  function renderUpdates(){
-    const items=list(state.data.updates);
-    const form=`<div class="gss-admin-card">
-      <strong>आगामी आयोजन जोड़ें</strong>
-      <p class="gss-admin-sub">यहाँ आयोजन की जानकारी पहले Draft के रूप में सुरक्षित होगी। आप बाद में विवरण जाँचकर अलग से Publish कर सकते हैं।</p>
-      <form data-form="update" class="gss-admin-form">
-        <input class="gss-admin-input" name="title" placeholder="आयोजन का नाम" maxlength="160" required>
-        <textarea class="gss-admin-input" name="body" placeholder="आयोजन का विवरण / सेवा की जानकारी" rows="4" maxlength="4000" required></textarea>
-        <label class="gss-admin-sub">आयोजन की तारीख
-          <input class="gss-admin-input" type="date" name="event_date">
-        </label>
-        <input class="gss-admin-input" name="location" placeholder="आयोजन का स्थान" maxlength="120">
-        <input type="hidden" name="status" value="DRAFT">
-        <button class="gss-admin-button" type="submit">आयोजन Draft में सुरक्षित करें</button>
-      </form>
-    </div>`;
-    const rowsHtml=items.length?`<div class="gss-admin-list">${items.map(x=>`<article class="gss-admin-row"><strong>${esc(x.title)}</strong><span>${esc([x.status,x.event_date,x.location,fmt(x.updated_at)].filter(Boolean).join(' · '))}</span>${actionButton('toggle-update',x.id,x.status==='PUBLISHED'?'Draft में बदलें':'Publish करें')}</article>`).join('')}</div>`:empty();
-    return form+rowsHtml;
-  }
-  function renderPartners(){
-    const items=list(state.data.partners);
-    const form=`<div class="gss-admin-card"><strong>नया Seva Partner</strong><form data-form="partner" class="gss-admin-form">
-      <input class="gss-admin-input" name="name" placeholder="Partner / संस्था का नाम" required>
-      <input class="gss-admin-input" name="phone" placeholder="फोन नंबर" required>
-      <input class="gss-admin-input" name="contact_name" placeholder="संपर्क व्यक्ति">
-      <input class="gss-admin-input" name="service_types" placeholder="सेवा प्रकार">
-      <input class="gss-admin-input" name="city" placeholder="शहर">
-      <button class="gss-admin-button" type="submit">Partner जोड़ें</button>
-    </form></div>`;
-    const rowsHtml=items.length?`<div class="gss-admin-list">${items.map(x=>`<article class="gss-admin-row"><strong>${esc(x.name)}</strong><span>${esc([x.service_types,x.phone,x.city,x.status].filter(Boolean).join(' · '))}</span>${actionButton('toggle-partner',x.id,x.status==='ACTIVE'?'Deactivate':'Activate')}</article>`).join('')}</div>`:empty();
-    return form+rowsHtml;
-  }
-  function renderAudit(){
-    const items=list(state.data.audit);
-    return items.length?`<div class="gss-admin-list">${items.map(x=>`<article class="gss-admin-row"><strong>${esc(x.action||'Action')} · ${esc(x.entity_type||x.source||'')}</strong><span>${esc([x.actor,x.entity_id,fmt(x.created_at)].filter(Boolean).join(' · '))}</span></article>`).join('')}</div>`:empty();
-  }
-  function renderPush(){
-    const items=list(state.data.push);
-    return `<div class="gss-admin-card"><strong>Push Notification</strong><form data-form="push" class="gss-admin-form">
-      <input class="gss-admin-input" name="title" maxlength="80" placeholder="Notification title" required>
-      <textarea class="gss-admin-input" name="body" maxlength="240" rows="2" placeholder="Message (max 240 characters)" required></textarea>
-      <select class="gss-admin-input" name="category"><option value="all">All</option><option value="trust">Trust</option><option value="events">Events</option><option value="booking">Booking</option></select>
-      <button class="gss-admin-button" type="submit">Notification भेजें</button>
-    </form><p class="gss-admin-sub">यह action वास्तविक subscribers को notification भेज सकता है। भेजने से पहले details जाँचें।</p></div>
-    ${items.length?`<div class="gss-admin-list">${items.map(x=>`<article class="gss-admin-row"><strong>${esc(x.title)}</strong><span>${esc([x.category,`Sent ${x.sent}`,`Failed ${x.failed}`,fmt(x.created_at)].join(' · '))}</span></article>`).join('')}</div>`:empty('अभी कोई push history नहीं है।')}`;
-  }
-  function render(){
-    document.querySelectorAll('[data-admin-tab]').forEach(btn=>btn.setAttribute('aria-selected',String(btn.dataset.adminTab===state.tab)));
-    const content=$('gssAdminContent'),d=state.data;
-    const views={overview:renderOverview,members:renderMembers,seva:renderSeva,bookings:renderBookings,messages:renderMessages,updates:renderUpdates,partners:renderPartners,audit:renderAudit,push:renderPush};
-    content.innerHTML=(views[state.tab]||renderOverview)();
-  }
-  async function runAction(label,fn){
-    if(state.working)return;
-    if(!state.writeEnabled){setStatus('Staging D1 verify नहीं हुआ; कोई बदलाव नहीं किया गया।',true);return}
-    state.working=true;setStatus(`${label}…`);
-    try{const result=await fn();if(result===false){setStatus('Action रद्द किया गया।');return}await loadAll();setStatus(`${label} सफल।`)}
-    catch(error){setStatus(error instanceof Error?error.message:'Action failed',true)}
-    finally{state.working=false}
-  }
-  $('gssAdminTabs').addEventListener('click',e=>{const btn=e.target.closest('[data-admin-tab]');if(!btn)return;state.tab=btn.dataset.adminTab;render()});  $('gssAdminRefresh').addEventListener('click',()=>loadAll());
-  $('gssAdminLogout').addEventListener('click',()=>{showLogin('आप सुरक्षित रूप से logout हो गए हैं।');});
-  $('gssAdminContent').addEventListener('submit',async e=>{
-    const form=e.target.closest('form[data-form]');if(!form)return;e.preventDefault();
-    const fd=new FormData(form),v=Object.fromEntries(fd.entries());
-    if(form.dataset.form==='member')return runAction('सदस्य जोड़ना',async()=>{
-      await request('/members',{method:'POST',body:JSON.stringify({name:v.name,mobile:v.mobile,city:v.city,role:v.role,member_type:'SERVICE_MEMBER',service_dimensions:[],status:'ACTIVE',active:1,carousel_active:1,availability:'AVAILABLE',consent_status:1,consent_at:new Date().toISOString()})});
-    });
-    if(form.dataset.form==='partner')return runAction('Partner जोड़ना',async()=>{
-      await request('/booking-partners',{method:'POST',body:JSON.stringify({name:v.name,phone:v.phone,contact_name:v.contact_name,service_types:v.service_types,city:v.city})});
-    });
-    if(form.dataset.form==='update')return runAction('आयोजन Draft में सुरक्षित करना',async()=>{
-      await request('/updates',{method:'POST',body:JSON.stringify({title:v.title,body:v.body,event_date:v.event_date,location:v.location,status:'DRAFT',notify:0})});
-      form.reset();
-    });
-    if(form.dataset.form==='push')return runAction('Push notification भेजना',async()=>{
-      if(!confirm('यह notification वास्तविक subscribers को भेज सकता है। क्या भेजना है?'))return false;
-      await request('/admin/push/send',{method:'POST',body:JSON.stringify({title:v.title,body:v.body,category:v.category,url:'/'})});
-      form.reset();
-    });
-  });
-  $('gssAdminContent').addEventListener('click',async e=>{
-    const btn=e.target.closest('[data-action]');if(!btn)return;
-    const {action,id}=btn.dataset;
-    const find=(key)=>list(state.data[key]).find(x=>String(x.id)===String(id));
-    if(action==='member-active'||action==='member-carousel'){
-      const m=find('members');if(!m)return;
-      const nextActive=action==='member-active'?(Number(m.active??1)?0:1):Number(m.active??1);
-      const payload={...m,service_dimensions:Array.isArray(m.service_dimensions)?m.service_dimensions:String(m.service_dimensions||'').split(',').map(v=>v.trim()).filter(Boolean),active:nextActive,status:action==='member-active'?(nextActive?'ACTIVE':'INACTIVE'):(m.status||'ACTIVE'),carousel_active:action==='member-carousel'?(Number(m.carousel_active??1)?0:1):(Number(m.carousel_active??1))};
-      return runAction('Member settings update',()=>request(`/members/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify(payload)}));
-    }
-    if(action==='save-seva'){
-      const status=document.querySelector(`[data-seva-status="${CSS.escape(id)}"]`)?.value||'NEW';
-      const notes=document.querySelector(`[data-seva-notes="${CSS.escape(id)}"]`)?.value||'';
-      return runAction('Seva status update',()=>request(`/seva-requests/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify({status,notes})}));
-    }
-    if(action==='message-read'){
-      const m=find('messages');if(!m)return;
-      return runAction('Message update',()=>request(`/messages/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify({status:'READ',request_id:m.request_id||'',member_id:m.member_id||''})}));
-    }
-    if(action==='message-convert'){
-      const m=find('messages');if(!m)return;
-      return runAction('Message से seva request बनाना',async()=>{
-        const result=await request('/seva-requests/from-message',{method:'POST',body:JSON.stringify({message_id:id,name:m.contact_name||'',mobile:m.from_number||m.wa_id||'',service_type:'General Seva',notes:m.body||m.caption||''})});
-        await request(`/messages/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify({status:'LINKED',request_id:result.request_id||result.id,member_id:m.member_id||''})});
-      });
-    }
-    if(action==='save-booking-status'){
-      const status=document.querySelector(`[data-booking-status="${CSS.escape(id)}"]`)?.value;
-      if(status==='CONFIRMED'&&!confirm('Confirmation के लिए accepted quote और AVAILABLE partner अनिवार्य हैं। आगे बढ़ें?'))return;
-      return runAction('Booking status update',()=>request(`/bookings/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify({status})}));
-    }
-    if(action==='assign-partner'||action==='partner-available'||action==='partner-unavailable'||action==='create-send-quote'){
-      const partnerId=document.querySelector(`[data-partner-for="${CSS.escape(id)}"]`)?.value;
-      if(!partnerId){setStatus('पहले active partner जोड़ें / चुनें।',true);return}
-      if(action==='assign-partner')return runAction('Partner assignment',()=>request(`/bookings/${encodeURIComponent(id)}/assignment`,{method:'POST',body:JSON.stringify({partner_id:partnerId,notes:document.querySelector(`[data-assign-note="${CSS.escape(id)}"]`)?.value||''})}));
-      if(action==='partner-available'||action==='partner-unavailable')return runAction('Partner availability update',()=>request(`/bookings/${encodeURIComponent(id)}/partner-check`,{method:'POST',body:JSON.stringify({partner_id:partnerId,status:action==='partner-available'?'AVAILABLE':'UNAVAILABLE'})}));
-      if(action==='create-send-quote')return runAction('Quote बनाना और भेजना',async()=>{
-        const amount=Number(document.querySelector(`[data-quote-amount="${CSS.escape(id)}"]`)?.value);
-        const inclusions=document.querySelector(`[data-quote-in="${CSS.escape(id)}"]`)?.value||'';
-        const exclusions=document.querySelector(`[data-quote-out="${CSS.escape(id)}"]`)?.value||'';
-        if(!amount||amount<=0||!inclusions.trim())throw new Error('Quote amount और included services आवश्यक हैं।');
-        const quote=await request(`/bookings/${encodeURIComponent(id)}/quote`,{method:'POST',body:JSON.stringify({amount,currency:'INR',inclusions,exclusions})});
-        await request(`/bookings/${encodeURIComponent(id)}/quote/send`,{method:'POST',body:JSON.stringify({quote_id:quote.quote_id})});
-      });
-    }
-    if(action==='toggle-update'){
-      const x=find('updates');if(!x)return;
-      const status=x.status==='PUBLISHED'?'DRAFT':'PUBLISHED';
-      if(status==='PUBLISHED'&&!confirm('यह update सार्वजनिक रूप से प्रकाशित होगा। जारी रखें?'))return;
-      return runAction('Trust update status',()=>request(`/updates/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify({title:x.title,body:x.body,event_date:x.event_date,location:x.location,status,notify:0})}));
-    }
-    if(action==='toggle-partner'){
-      const x=find('partners');if(!x)return;
-      const status=x.status==='ACTIVE'?'INACTIVE':'ACTIVE';
-      return runAction('Partner status update',()=>request(`/booking-partners/${encodeURIComponent(id)}`,{method:'PUT',body:JSON.stringify({...x,status})}));
-    }
-  });
-  $('gssAdminLoginForm').addEventListener('submit',async e=>{
-    e.preventDefault();const btn=$('gssAdminLoginBtn'),status=$('gssAdminLoginStatus');btn.disabled=true;status.classList.remove('gss-admin-error');status.textContent='Authentication जाँची जा रही है…';
-    try{await login($('gssAdminKey').value);$('gssAdminKey').value='';$('gssAdminLogin').hidden=true;$('gssAdminDesk').hidden=false;await loadAll();}
-    catch(error){state.token=null;status.classList.add('gss-admin-error');status.textContent=error instanceof Error?error.message:'Login failed';}
-    finally{btn.disabled=false;}
-  });
-  // Keep session memory-only. Leaving or refreshing the page requires a fresh login.
-})();
-</script></body>
-</html>
+<section style="padding-top:10px;padding-bottom:0"><div class="hero"><img class="bg" src="https://images.unsplash.com/photo-1561361058-c24cecae35ca?w=1400&q=75" alt="Ganga Ghat, Kashi, Varanasi"><span class="diya" style="right:14%;top:16%">🪔</span><span class="diya" style="left:12%;bottom:14%">🌸</span><span class="diya" style="right:18%;bottom:16%">✨</span><div class="hero-in"><span class="pill anim-fadeUp"><i></i> Registered Trust • Kashi, Varanasi • Reg. No. 44</span><h1><span class="hindi anim-fadeUp delay1">गंगा की धारा से,</span><span class="eng anim-fadeUp delay2">seva ki dhara tak.</span></h1><p class="anim-fadeUp delay3"><span class="hindi">शुद्धि • सेवा • संगत —</span> Kashi, Varanasi ko samarpit ek registered Trust. <span class="hindi">हर सेवा योजना, सत्यापन और दस्तावेज़ीकरण के साथ।</span></p><div class="hero-cta"><a class="btn btn-gold" href="#seva">Seva Dekhein →</a><a class="btn btn-white" href="#festivals">Kashi Festivals →</a></div><div class="verify"><h3><span class="hindi">एक पंजीकृत संस्था</span> • Ek Registered Institution</h3><p>Keval verified jaankari. <span class="hindi">केवल सत्यापित जानकारी।</span></p><div class="verify-list"><div class="verify-row"><small>Reg. No. / पंजीकरण</small><b>44 • 13 Mar 2026</b></div><div class="verify-row"><small>PAN</small><b>AAFTG3662H</b></div><div class="verify-row"><small>NGO Darpan</small><b>UP/2026/1112939 • Active</b></div><div class="verify-row"><small>12A / 80G</small><b>सत्यापन लंबित • Satyapan Lambit</b></div><div class="verify-row"><small>Email</small><b>info@gangasevasangat.com</b></div><div class="verify-row"><small>Phone / फ़ोन</small><b>+91 85287 22524</b></div><div class="verify-row"><small>Location / स्थान</small><b>Kashi, Varanasi, UP • काशी, वाराणसी</b></div><div class="verify-row"><small>Website</small><b>gangasevasangat.com</b></div></div></div></div></div></section>
+
+<section id="seva"><div class="wrap reveal"><span class="eyebrow">Seva • What We Do • सेवा</span><h2><span class="hindi">चारों सेवा।</span>Chaaro seva.<br><span class="hindi">एक ही मानक।</span> Ek hi manak.</h2><p class="lead"><span class="hindi">हर सेवा एक व्यवस्था है —</span> yojana, zimmedari aur record ke saath.</p><div class="cute-grid"><div class="cute-card"><div class="cute-icon">🍲</div><h3><span class="hindi">अन्नपूर्णा सेवा</span>Annapurna Seva</h3><p><span class="hindi">महाप्रसाद, खीर, आलू दम।</span> Swachh, satvik, samman ke saath.</p><div class="foot"><span>Mahaprasad</span><span>महाप्रसाद</span><span>Kheer</span></div></div><div class="cute-card"><div class="cute-icon">🌊</div><h3><span class="hindi">गंगा व घाट सेवा</span>Ganga &amp; Ghat Seva</h3><p><span class="hindi">घाट शुद्धि, जल सेवा, यात्री सहयोग।</span> Ganga maa hai — seva usi bhav se.</p><div class="foot"><span>Jal Seva</span><span>जल सेवा</span><span>Ghat Shuddhi</span></div></div><div class="cute-card"><div class="cute-icon">🪔</div><h3><span class="hindi">काशी हेरिटेज</span>Kashi Heritage</h3><p><span class="hindi">प्रसाद, संस्कार, आतिथ्य।</span> Kashi ki shanti, Vrindavan ka prem.</p><div class="foot"><span>Prasad</span><span>प्रसाद</span><span>Sanskar</span></div></div><div class="cute-card"><div class="cute-icon">📚</div><h3><span class="hindi">शिक्षा व कल्याण</span>Education &amp; Welfare</h3><p><span class="hindi">दीर्घकालिक प्रभाव —</span> yojana, dastavej aur samiksha ke saath.</p><div class="foot"><span>Education</span><span>शिक्षा</span><span>Welfare</span></div></div></div></div></section>
+
+<section id="gallery" style="padding-top:0"><div class="wrap reveal"><span class="eyebrow">Gallery • Kashi, Varanasi • गैलरी</span><h2><span class="hindi">काशी — सेवा की भूमि।</span>Kashi — seva ki bhoomi.</h2><div class="carousel-wrap"><button class="carousel-btn prev" onclick="moveC(-1)">‹</button><button class="carousel-btn next" onclick="moveC(1)">›</button><div class="carousel" id="carousel"><div class="slide"><img src="https://images.unsplash.com/photo-1561361058-c24cecae35ca?w=1200&q=75" alt="Ganga Ghat, Kashi"><div class="cap"><small>01 • GANGA GHAT • KASHI</small><h3><span class="hindi">गंगा घाट, काशी</span>Ganga Ghat, Kashi</h3><p><span class="hindi">सुबह की आरती, गंगा की शांति।</span></p></div></div><div class="slide"><img src="https://images.unsplash.com/photo-1514222709107-a180c68d72b4?w=1200&q=75" alt="Ganga Aarti, Kashi"><div class="cap"><small>02 • GANGA AARTI • KASHI</small><h3><span class="hindi">गंगा आरती</span>Ganga Aarti</h3><p><span class="hindi">धीमी थाली, धीमी लौ।</span></p></div></div><div class="slide"><img src="https://images.unsplash.com/photo-1548013146-72479768bada?w=1200&q=75" alt="Kashi Heritage"><div class="cap"><small>03 • KASHI HERITAGE</small><h3><span class="hindi">काशी की परंपरा</span>Kashi ki Parampara</h3><p><span class="hindi">मंदिर, घाट, संस्कार।</span></p></div></div><div class="slide"><img src="https://images.unsplash.com/photo-1546833999-b9f581a1996d?w=1200&q=75" alt="Annapurna Seva, Kashi"><div class="cap"><small>04 • ANNAPURNA • KASHI</small><h3><span class="hindi">अन्नपूर्णा सेवा</span>Annapurna Seva</h3><p><span class="hindi">हर थाली में सम्मान।</span></p></div></div></div></div><div class="dots" id="dots"><button class="active" onclick="goC(0)"></button><button onclick="goC(1)"></button><button onclick="goC(2)"></button><button onclick="goC(3)"></button></div></div></section>
+
+<section style="padding-top:0"><div class="wrap reveal"><span class="eyebrow">Seva Stories • Kashi • सेवा कथाएँ</span><h2><span class="hindi">हर सेवा, एक याद।</span>Har seva, ek yaad.</h2><div class="story-list"><div class="story-row"><div class="ic">🪔</div><div><b><span class="hindi">सावन अमावस्या</span> • Sawan Amavasya</b><span>Aloo Dum + Jal Seva</span></div><span class="date">12 Aug 2026</span></div><div class="story-row"><div class="ic">🍲</div><div><b><span class="hindi">पूर्णिमा प्रसाद</span> • Purnima Prasad</b><span>Mahaprasad</span></div><span class="date">29 July 2026</span></div><div class="story-row"><div class="ic">🙏</div><div><b><span class="hindi">गुरु पूर्णिमा</span> • Guru Purnima</b><span>Rudrabhishek</span></div><span class="date">29 July 2026</span></div><div class="story-row"><div class="ic">🥭</div><div><b><span class="hindi">आषाढ़ अमावस्या</span> • Ashadh Amavasya</b><span>Panna Seva</span></div><span class="date">14 July 2026</span></div><div class="story-row"><div class="ic">🇮🇳</div><div><b><span class="hindi">स्वतंत्रता दिवस</span> • Swatantrata Diwas</b><span>Seva Sankalp</span></div><span class="date">15 Aug 2026</span></div><div class="story-row"><div class="ic">🥣</div><div><b><span class="hindi">श्रावण पूर्णिमा</span> • Shravan Purnima</b><span>Kheer Prasad</span></div><span class="date">28 Aug 2026</span></div><div class="story-row"><div class="ic">💧</div><div><b><span class="hindi">निर्जला एकादशी</span> • Nirjala Ekadashi</b><span>Jal Seva • Ganga Tat</span></div><span class="date">Kashi</span></div></div><p style="font-size:12px;color:var(--mut);margin-top:8px"><span class="hindi">सभी कथाएँ आधिकारिक पोस्टर के आधार पर।</span> • Sabhi stories official poster ke aadhar par. Kashi, Varanasi.</p></div></section>
+
+<section id="festivals" style="padding-top:0"><div class="wrap reveal"><span class="eyebrow">Kashi Festivals • Tithi Anusaar • काशी पर्व • Only Kashi</span><h2><span class="hindi">काशी के मुख्य पर्व।</span>Kashi ke mukhya parv.</h2><p class="lead"><span class="hindi">तिथि हिंदू पंचांग अनुसार बदल सकती है।</span> Antim tithi ke liye mandir / official source se pushti karein.</p><div class="fest-list">
+<div class="fest-row"><div class="fe">🪔</div><div class="mid"><h3><span class="hindi">महाशिवरात्रि</span> • Mahashivratri — Kashi Vishwanath</h3><p>Darshan, jalabhishek, jagran</p></div><div class="tithi">Maagh<small>Chaturdashi</small></div></div>
+<div class="fest-row"><div class="fe">🎨</div><div class="mid"><h3><span class="hindi">होली</span> • Holi — Kashi</h3><p>Rang, bhakti, paramparik Holi</p></div><div class="tithi">Phalgun<small>Purnima</small></div></div>
+<div class="fest-row"><div class="fe">🏹</div><div class="mid"><h3><span class="hindi">राम नवमी</span> • Ram Navami — Kashi</h3><p>Shri Ram janmotsav</p></div><div class="tithi">Chaitra<small>Navami</small></div></div>
+<div class="fest-row"><div class="fe">🌊</div><div class="mid"><h3><span class="hindi">गंगा दशहरा</span> • Ganga Dussehra — Kashi</h3><p>Ganga avtaran parv • Snan, aarti</p></div><div class="tithi">Jyeshtha<small>Dashami</small></div></div>
+<div class="fest-row"><div class="fe">🙏</div><div class="mid"><h3><span class="hindi">गुरु पूर्णिमा</span> • Guru Purnima — Kashi</h3><p>Guru vandan, Rudrabhishek</p></div><div class="tithi">Ashadh<small>Purnima</small></div></div>
+<div class="fest-row"><div class="fe">🪔</div><div class="mid"><h3><span class="hindi">श्रावण मास</span> • Shravan Maas — Kashi</h3><p>Shiv bhakti, somvar vrat</p></div><div class="tithi">Shravan<small>Poora Maas</small></div></div>
+<div class="fest-row"><div class="fe">🧵</div><div class="mid"><h3><span class="hindi">रक्षा बंधन</span> • Raksha Bandhan — Kashi</h3><p>Raksha sutra, Kheer Seva</p></div><div class="tithi">Shravan<small>Purnima</small></div></div>
+<div class="fest-row"><div class="fe">🦚</div><div class="mid"><h3><span class="hindi">जन्माष्टमी</span> • Janmashtami — Kashi</h3><p>Krishna janmotsav, jhanki</p></div><div class="tithi">Bhadrapad<small>Ashtami</small></div></div>
+<div class="fest-row"><div class="fe">🌺</div><div class="mid"><h3><span class="hindi">नवरात्रि</span> • Navratri — Kashi</h3><p>9 din Devi pujan</p></div><div class="tithi">Ashwin<small>Navratri</small></div></div>
+<div class="fest-row"><div class="fe">🏹</div><div class="mid"><h3><span class="hindi">दशहरा</span> • Dussehra — Kashi</h3><p>Vijayadashami, shobha yatra</p></div><div class="tithi">Ashwin<small>Dashami</small></div></div>
+<div class="fest-row"><div class="fe">🪔</div><div class="mid"><h3><span class="hindi">दीपावली</span> • Deepawali — Kashi</h3><p>Deepotsav, Lakshmi pujan</p></div><div class="tithi">Kartik<small>Amavasya</small></div></div>
+<div class="fest-row" style="border:1.5px solid #E8C86A;background:#FFFBE6"><div class="fe">✨</div><div class="mid"><h3><span class="hindi">देव दीपावली</span> • Dev Deepawali — Kashi</h3><p>Kashi ka sabse bada ghat parv</p></div><div class="tithi">Kartik<small>Purnima</small></div></div>
+</div></div></section>
+
+<section id="trustees" style="padding-top:0"><div class="wrap reveal"><span class="eyebrow">Governance • Board • Kashi • शासन</span><h2><span class="hindi">एक व्यक्ति नहीं,</span>Ek vyakti nahi,<br><span class="hindi">एक बोर्ड चलाता है।</span>ek Board chalata hai.</h2><div class="trustee-grid"><div class="trustee"><div class="av">🙏</div><b><span class="hindi">गजानंद पांडेय (गौरव)</span>Gajanand Pandey (Gaurav)</b><span>अध्यक्ष / President</span></div><div class="trustee"><div class="av">📋</div><b><span class="hindi">अभिषेक जायसवाल</span>Abhishek Jaiswal</b><span>सचिव / Secretary</span></div><div class="trustee"><div class="av">💰</div><b><span class="hindi">शिवम् चौरसिया</span>Shivam Chaurasia</b><span>कोषाध्यक्ष / Treasurer</span></div><div class="trustee"><div class="av">📣</div><b><span class="hindi">विशाल जायसवाल</span>Vishal Jaiswal</b><span>मीडिया प्रमुख / Media Pramukh</span></div><div class="trustee"><div class="av">📍</div><b><span class="hindi">बाबू यादव</span>Babu Yadav</b><span>ट्रस्टी • Trustee • Kashi</span></div><div class="trustee"><div class="av">🤝</div><b><span class="hindi">अमन राय व गौरव केशरी</span>Aman Rai &amp; Gaurav Keshri</b><span>सेवा सहयोगी / Seva Sahayogi</span></div></div><div class="parivar"><b>Seva Parivar • सेवा परिवार:</b> <span class="hindi">रवि यादव • प्रकाश तिवारी • विष्णु गुप्ता • आचार्य पवन पाण्डेय • जीत शर्मा • पंकज पाठक • हर्षित कुमार (रिशु) • पिंटू वर्मा • अन्नपूर्णा किचन</span> <br>Ravi Yadav • Prakash Tiwari • Vishnu Gupta • Acharya Pawan Pandey • Jeet Sharma • Pankaj Pathak • Harshit Kumar (Rishu) • Pintu Verma • Annapurna Kitchen</div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><a class="btn btn-dark" href="/pdf/trust-deed.pdf" target="_blank">Trust Deed (PDF)</a><a class="btn btn-gold" href="/pdf/registration.pdf" target="_blank">Registration (PDF)</a><a class="btn btn-white" href="/pdf/80g-12a.pdf" target="_blank">80G / 12A • Lambit</a></div></div></section>
+
+<section style="padding-top:0"><div class="wrap"><div class="aarti reveal"><span class="eyebrow" style="color:#F2D98A">Ganga Aarti • Kashi • गंगा आरती</span><h2 style="color:#fff;font-size:24px"><span class="hindi" style="font-family:'Tiro Devanagari Hindi',serif;font-size:26px;display:block">गंगा आरती — शांति की लौ।</span>Ganga Aarti — shanti ki lau.</h2><p><span class="hindi">काशी का भाव, ट्रस्ट का संरचना।</span> Dheemi thali, dheemi lau.</p><a class="btn btn-gold" href="#contact" style="margin-top:12px">Aarti Seva me Judein →</a><div class="stage"><div class="thali"><div class="flame"></div><div class="plate"></div></div><div style="position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;opacity:.8;letter-spacing:.08em;font-family:'Baloo 2',sans-serif">हर हर गंगे • राधे राधे • HAR HAR GANGE</div></div></div></div></section>
+
+<section id="contact" style="padding-top:0"><div class="wrap reveal"><span class="eyebrow">Contact • Join Sangat • Kashi • संपर्क</span><h2><span class="hindi">सेवा का हिस्सा बनें।</span>Seva ka hissa banein.</h2><div class="contact"><div><p><b>Kashi, Varanasi, UP • <span class="hindi">काशी, वाराणसी</span></b></p><p style="margin-top:8px">Email: <b>info@gangasevasangat.com</b></p><p>Phone: <b>+91 85287 22524</b></p><p>Website: <b>gangasevasangat.com</b></p><p style="font-size:13px;color:var(--mut);margin-top:10px"><span class="hindi">स्वयंसेवक:</span> Community se judein → Seva kshetra chunein → Team se samanvay → Seva me sahabhagi banein.</p><p style="font-size:12px;color:var(--mut);margin-top:8px">Donation ke liye koi fake payment link nahi. <span class="hindi">सत्यापित विवरण के लिए केवल आधिकारिक ईमेल से पुष्टि करें।</span> 12A/80G lambit hai.</p></div><form onsubmit="event.preventDefault();alert('धन्यवाद! Trust team sampark karegi. Keval info@gangasevasangat.com se pushti karein.');"><label><span class="hindi" style="font-family:'Baloo 2',sans-serif">पूरा नाम *</span> • Poora Naam *<input required placeholder="Aapka naam • आपका नाम"></label><br><br><label>Mobile * • <span class="hindi" style="font-family:'Baloo 2',sans-serif">मोबाइल *</span><input required placeholder="98765 43210"></label><br><br><label>Vishay • <span class="hindi" style="font-family:'Baloo 2',sans-serif">विषय</span><select><option>Volunteer Join • स्वयंसेवक</option><option>Seva Program</option><option>Samagri / Kaushal</option><option>Document Verification</option></select></label><br><br><button class="btn btn-gold" style="width:100%">Submit to Trust → <span class="hindi" style="font-family:'Baloo 2',sans-serif">भेजें</span></button></form></div></div></section>
+
+<footer><div class="wrap"><div><b style="font-size:16px;font-family:Fraunces,serif">Ganga Seva Sangat Trust</b><br><span class="hindi" style="font-family:'Baloo 2',sans-serif;font-size:14px;color:#F2D98A">गंगा सेवा संगत ट्रस्ट</span><br><span style="font-size:11.5px;opacity:.8">Reg. No. 44 • Kashi, Varanasi • <span class="hindi">शुद्धि • सेवा • संगत</span></span><p style="font-size:12px;opacity:.6;margin-top:6px">Staging Preview — Branch website-redesign-2026-11-23 • Production deploy prohibited without separate final approval.</p></div><div><h4>Trust</h4><a href="#seva">Seva</a><a href="#gallery">Gallery</a><a href="#trustees">Trustees</a></div><div><h4>Explore</h4><a href="#festivals">Kashi Festivals</a><a href="#contact">Volunteer</a><a href="#trustees">Documents</a></div><div><h4>Contact</h4><a href="#contact">info@gangasevasangat.com</a><a href="#contact">+91 85287 22524</a><a href="#contact">Kashi, Varanasi</a></div></div><div class="wrap"><div class="copy"><span>© 2026 Ganga Seva Sangat Trust • <span class="hindi">गंगा सेवा संगत ट्रस्ट</span> • Reg. No. 44 • 13 March 2026 • Kashi, Varanasi</span><span>PAN AAFTG3662H • NGO Darpan UP/2026/1112939 • 12A/80G Satyapan Lambit • <span class="hindi">हर हर गंगे • राधे राधे</span></span></div></div></footer>
+<div style="height:48px"></div>
+<div class="acard" id="acard"><b>Seva Assistant • <span class="hindi" style="font-family:'Baloo 2',sans-serif">सेवा सहायक</span> • Kashi</b><p style="font-size:13px;color:var(--mut)">Keval verified jaankari. <span class="hindi">केवल सत्यापित जानकारी।</span></p><div style="display:grid;gap:6px;margin-top:10px"><button class="btn btn-dark" style="justify-content:flex-start" onclick="alert('Reg. No. 44 • 13 Mar 2026 • Kashi, Varanasi • PAN AAFTG3662H • NGO Darpan UP/2026/1112939 • 12A/80G Lambit')">Trust Verify</button><button class="btn btn-white" style="justify-content:flex-start" onclick="alert('Kashi Festivals: Mahashivratri, Holi, Ganga Dussehra, Guru Purnima, Shravan, Janmashtami, Navratri, Dussehra, Deepawali, Dev Deepawali — sab tithi anusaar')">Kashi Festivals</button></div></div>
+<div class="fab"><span>🪔 Seva Assistant</span><button onclick="document.getElementById('acard').classList.toggle('open')">Chat →</button></div>
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+let cur=0,total=4,timer;function upd(){document.getElementById('carousel').style.transform=`translateX(-${cur*100}%)`;document.querySelectorAll('#dots button').forEach((d,i)=>d.classList.toggle('active',i===cur))}function moveC(d){cur=(cur+d+total)%total;upd();restart()}function goC(i){cur=i;upd();restart()}function restart(){clearInterval(timer);timer=setInterval(()=>{cur=(cur+1)%total;upd()},4200)}restart();
+let sx=0;const cw=document.querySelector('.carousel-wrap');cw.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});cw.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx;if(dx>42)moveC(-1);if(dx<-42)moveC(1)},{passive:true});
+</script></body></html>
