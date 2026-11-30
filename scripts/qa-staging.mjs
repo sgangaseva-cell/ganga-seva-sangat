@@ -46,7 +46,18 @@ try {
         assert.ok(response && response.status() === 200, `HTTP response failed for ${route}`);
         await page.waitForTimeout(500);
 
+        const logScrollOffset = async (stage) => {
+          const offsets = await page.evaluate(() => ({
+            windowX: window.scrollX,
+            bodyX: document.body.scrollLeft,
+            rootX: document.documentElement.scrollLeft,
+            heroLeft: document.querySelector(".hero")?.getBoundingClientRect().left ?? null,
+          }));
+          console.log(`SCROLL OFFSET ${viewport.name} ${stage} ${JSON.stringify(offsets)}`);
+        };
+
         if (route === "/") {
+          if (viewport.name === "mobile") await logScrollOffset("initial");
           const hamburger = page.locator("#hamburger");
           const menu = page.locator("#menu");
           const languageTrigger = page.locator("#languageTrigger");
@@ -78,14 +89,17 @@ try {
             assert.ok(await connectTrigger.isVisible(), `Mobile connect trigger is missing: ${JSON.stringify(connectInfo)}`);
             assert.equal(await connectLinks.isVisible(), false, "Desktop social links must be collapsed on mobile");
             await connectTrigger.click();
+            await logScrollOffset("connect-open");
             assert.ok(await connectDropdown.isVisible(), "Mobile connect dropdown did not open");
             assert.equal(await connectTrigger.getAttribute("aria-expanded"), "true");
             await page.keyboard.press("Escape");
+            await logScrollOffset("connect-close");
             assert.equal(await connectDropdown.isVisible(), false, "Escape did not close connect dropdown");
             assert.equal(await connectTrigger.getAttribute("aria-expanded"), "false");
             if (await hamburger.count()) {
               await hamburger.click();
               await page.waitForTimeout(120);
+              await logScrollOffset("nav-open");
               assert.ok(await menu.evaluate((el) => el.classList.contains("open")), "Mobile navigation did not open");
             }
           } else {
@@ -95,9 +109,11 @@ try {
 
           assert.equal(await languageMenu.isVisible(), false, "Language menu must be closed on initial load");
           await languageTrigger.click();
+          if (viewport.name === "mobile") await logScrollOffset("language-open");
           assert.ok(await languageMenu.isVisible(), "Language menu did not open");
           assert.equal(await languageTrigger.getAttribute("aria-expanded"), "true");
           await page.keyboard.press("Escape");
+          if (viewport.name === "mobile") await logScrollOffset("language-close");
           assert.equal(await languageMenu.isVisible(), false, "Escape did not close language menu");
           assert.equal(await languageTrigger.getAttribute("aria-expanded"), "false");
 
