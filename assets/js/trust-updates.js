@@ -9,7 +9,7 @@
   const safeUrl = (value) => {
     try {
       const url = new URL(String(value || ""), location.origin);
-      return ["https:", "http:"].includes(url.protocol) ? url.href : "";
+      return url.origin === location.origin || url.protocol === "https:" ? url.href : "";
     } catch { return ""; }
   };
   const dateLabel = (value) => {
@@ -24,7 +24,7 @@
     if (!anchor || document.querySelector("#trust-updates")) return;
     const section = make("section", "trust-public-updates");
     section.id = "trust-updates";
-    const wrap = make("div", "wrap reveal");
+    const wrap = make("div", "wrap");
     wrap.append(make("span", "eyebrow", "Trust Updates • आधिकारिक सूचनाएँ"));
     const heading = make("h2");
     heading.append(make("span", "hindi", "ट्रस्ट की नवीनतम सूचनाएँ।"), document.createTextNode(" Latest Trust Updates"));
