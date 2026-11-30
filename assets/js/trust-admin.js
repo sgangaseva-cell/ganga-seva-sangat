@@ -62,7 +62,7 @@ async function compressTrusteePhoto(file){
  let scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height)),best=null;
  try{for(let resize=0;resize<6;resize++){canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);for(const quality of [0.9,0.84,0.78,0.7,0.62]){const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));if(blob&&blob.size<=MAX_STORED){best=blob;break}}if(best)break;scale*=0.82}}finally{bitmap.close?.()}
  if(!best)throw Error("फोटो 2 MB के अंदर optimize नहीं हुई। छोटी फोटो चुनें।");
- return new File([best],(file.name||"trustee-photo").replace(/\.[^.]+$/,"")+".webp",{type:"image/webp",lastModified:Date.now()});
+ const outputType=best.type==="image/webp"?"image/webp":best.type==="image/jpeg"?"image/jpeg":"image/png";const extension=outputType==="image/webp"?".webp":outputType==="image/jpeg"?".jpg":".png";return new File([best],(file.name||"trustee-photo").replace(/\.[^.]+$/,"")+extension,{type:outputType,lastModified:Date.now()});
 }
 async function uploadTrusteePhoto(trusteeId,file){
  const fd=new FormData();fd.append("photo",file,file.name||"trustee-photo.webp");
