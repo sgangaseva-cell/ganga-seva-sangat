@@ -50,8 +50,8 @@ jobs:
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
           const html = fs.readFileSync('index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
-            .filter(([, attrs, body]) => !/\\bsrc\\s*=/.test(attrs) && !/application\\/ld\\+json/i.test(attrs) && body.trim());
+          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
+            .filter(([, attrs, body]) => !/\bsrc\s*=/.test(attrs) && !/application\/ld\+json/i.test(attrs) && body.trim());
           scripts.forEach(([, , body], index) => fs.writeFileSync(`/tmp/gss-inline-${index}.js`, body));
           console.log(`Checking ${scripts.length} inline JavaScript blocks.`);
           NODE
