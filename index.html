@@ -226,7 +226,43 @@ footer{background:linear-gradient(120deg,#351923,#174d55);color:#fff}
 @media(min-width:760px){.hd{padding:10px 16px}.hero-in{padding:42px 42px 34px}.hero h1{font-size:clamp(42px,5vw,66px)}.hero h1 .hindi{font-size:clamp(44px,5vw,68px)}.cute-grid{gap:18px}}
 @media(max-width:520px){header{top:6px;padding:0 6px}.hd{border-radius:17px;padding:7px 9px}.brand-txt b{font-size:13px}.brand-txt span{font-size:8px}.hero{border-radius:21px}.hero-in{padding:24px 16px 20px}.hero h1{font-size:34px}.hero h1 .hindi{font-size:36px}.hero-cta{gap:9px}.hero-cta .btn{white-space:normal;min-width:0}.verify{padding:14px}.cute-card{padding:16px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-</style></head>
+</style>
+<style id="gss-mobile-header-fab-hotfix">
+/* Mobile header: keep every control in one stable row; anchor Connect to its trigger. */
+@media(max-width:859px){
+  header{padding:0 8px}
+  .hd{display:flex;flex-wrap:nowrap!important;align-items:center;gap:7px;padding:8px 9px;min-width:0}
+  .brand{order:1;flex:1 1 0;min-width:0;gap:7px}
+  .seal{width:36px;height:36px;font-size:17px}
+  .brand-txt{min-width:0}
+  .brand-txt b{font-size:clamp(11px,3.35vw,14px);letter-spacing:-.025em}
+  .brand-txt .hindi{font-size:10px}
+  .brand-txt span:last-child{font-size:7px;letter-spacing:.055em}
+  .hd>nav{display:none}
+  .hd>.btn{order:3;padding:9px 10px;font-size:11px;gap:3px}
+  .header-social{order:2;position:relative;flex:0 0 34px;margin-left:auto}
+  .connect-trigger{display:inline-flex!important;width:34px;min-width:34px;height:34px;min-height:34px;padding:0;font-size:12px;letter-spacing:1px}
+  .connect-links{display:none!important}
+  .connect-dropdown{right:0;left:auto;top:calc(100% + 8px);min-width:176px;max-width:calc(100vw - 24px)}
+  .hd>.ham{order:4;width:36px;height:36px;flex:0 0 36px;font-size:16px}
+  #mnav{position:relative;z-index:110;margin:6px 8px 0!important;padding:8px;border:1px solid rgba(185,151,63,.3);border-radius:16px;background:rgba(255,252,247,.98);box-shadow:0 12px 28px rgba(30,20,20,.14)}
+}
+@media(max-width:370px){
+  .brand-txt b{font-size:11px}
+  .brand-txt .hindi{font-size:9px}
+  .hd>.btn{padding:8px 8px;font-size:10px}
+  .hd{gap:5px;padding:7px}
+}
+@media(min-width:860px){
+  .header-social{order:initial}
+  .fab{animation:none!important}
+}
+/* Fixed assistant must not continuously move under automated browser taps. */
+.fab{animation:none!important;will-change:auto}
+.fab button{touch-action:manipulation}
+body{padding-bottom:env(safe-area-inset-bottom)}
+</style>
+</head>
 <body>
 <header><div class="hd"><div class="brand"><div class="seal">🪔</div><div class="brand-txt"><b>Ganga Seva Sangat Trust</b><span class="hindi">गंगा सेवा संगत ट्रस्ट</span><span>KASHI • VARANASI • REG. NO. 44</span></div></div><nav><a href="#seva">Seva</a><a href="#gallery">Gallery</a><a href="#festivals">Festivals</a><a href="#trustees">Trustees</a><a href="#contact">Contact</a></nav><a class="btn btn-gold" href="#contact">Join Seva</a>
 <div class="header-social" id="connectWrap">
