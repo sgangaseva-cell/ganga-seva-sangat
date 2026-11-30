@@ -1,0 +1,135 @@
+name: Apply Trust-only schema to shared staging D1
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_trust_d1_migration:
+        description: "Apply only db/trust-migrations/trust_20261130_core.sql to gss_ksa_phase2_staging"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gss-trust-d1-migration
+  cancel-in-progress: false
+
+jobs:
+  trust-migration:
+    if: ${" + "{" + "{ inputs.confirm_trust_d1_migration == 'yes' }" + "}" + "}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    steps:
+      - name: Guard approved Trust working branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/website-redesign-2026-11-23" || {
+            echo "Blocked: select website-redesign-2026-11-23."
+            exit 1
+          }
+
+      - name: Checkout Trust staging source
+        uses: actions/checkout@v4
+        with:
+          ref: website-redesign-2026-11-23
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pinned Wrangler CLI
+        run: npm install --no-save --no-package-lock --legacy-peer-deps wrangler@4.160.1
+
+      - name: Verify exact staging D1 and migration content
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import tomllib
+          from pathlib import Path
+          c=tomllib.loads(Path("wrangler.staging.toml").read_text())
+          assert c.get("name")=="gss-website-staging"
+          dbs=c.get("d1_databases",[])
+          assert len(dbs)==1
+          db=dbs[0]
+          assert db.get("binding")=="DB"
+          assert db.get("database_name")=="gss_ksa_phase2_staging"
+          assert db.get("database_id")=="d7703aea-4a65-418f-bb58-754235485ad3"
+          assert db.get("migrations_dir")=="db/trust-migrations"
+          sql=Path("db/trust-migrations/trust_20261130_core.sql").read_text()
+          required=["trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates"]
+          for table in required:
+              assert f"CREATE TABLE {table}" in sql, f"Missing Trust table: {table}"
+          for forbidden in ["DROP TABLE","ALTER TABLE","DELETE FROM","UPDATE people","UPDATE messages","UPDATE seva_records","CREATE TABLE people","CREATE TABLE messages","CREATE TABLE seva_records"]:
+              assert forbidden not in sql.upper(), f"Forbidden migration statement: {forbidden}"
+          print("PASS: exact shared staging D1 target; migration adds Trust-namespaced tables only.")
+          PY
+
+      - name: Verify Cloudflare token and GSS account
+        env:
+          CLOUDFLARE_API_TOKEN: ${" + "{" + "{ secrets.CLOUDFLARE_API_TOKEN }" + "}" + "}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            https://api.cloudflare.com/client/v4/user/tokens/verify \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and d.get("result",{}).get("status")=="active"; print("PASS: Cloudflare token active")'
+          zone_json="$(curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            https://api.cloudflare.com/client/v4/zones/b4914b66a3fa479a1d9dc4d888392f18)"
+          account_id="$(ZONE_JSON="$zone_json" python3 -c 'import json,os; d=json.loads(os.environ["ZONE_JSON"]); assert d.get("success"),d; print(d["result"]["account"]["id"])')"
+          test "$account_id" = "bbc6849ddd983e1ba61747f0a5984b02"
+          echo "PASS: exact GSS Cloudflare account resolved."
+
+      - name: Inspect Trust table and migration ledger state
+        env:
+          CLOUDFLARE_API_TOKEN: ${" + "{" + "{ secrets.CLOUDFLARE_API_TOKEN }" + "}" + "}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates')) AS trust_tables, (SELECT COUNT(*) FROM d1_migrations WHERE name='trust_20261130_core.sql') AS migration_applied;"
+          result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$sql" --json)"
+          tables="$(printf '%s' "$result" | jq -r '.[0].results[0].trust_tables')"
+          applied="$(printf '%s' "$result" | jq -r '.[0].results[0].migration_applied')"
+          echo "Trust tables=$tables; migration ledger rows=$applied"
+          if [ "$tables" = "5" ] && [ "$applied" = "1" ]; then
+            echo "Already applied; no action needed."
+            echo "TRUST_MIGRATION_ALREADY_APPLIED=true" >> "$GITHUB_ENV"
+          elif [ "$tables" = "0" ] && [ "$applied" = "0" ]; then
+            echo "Clean pre-migration state confirmed."
+            echo "TRUST_MIGRATION_ALREADY_APPLIED=false" >> "$GITHUB_ENV"
+          else
+            echo "::error::Unexpected partial/conflicting state. No migration will run."
+            exit 1
+          fi
+
+      - name: Apply the single Trust-only migration
+        if: ${" + "{" + "{ env.TRUST_MIGRATION_ALREADY_APPLIED == 'false' }" + "}" + "}
+        env:
+          CLOUDFLARE_API_TOKEN: ${" + "{" + "{ secrets.CLOUDFLARE_API_TOKEN }" + "}" + "}
+        run: npx wrangler d1 migrations apply gss_ksa_phase2_staging --remote --config wrangler.staging.toml --yes
+
+      - name: Verify five Trust tables and migration ledger
+        env:
+          CLOUDFLARE_API_TOKEN: ${" + "{" + "{ secrets.CLOUDFLARE_API_TOKEN }" + "}" + "}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates')) AS trust_tables, (SELECT COUNT(*) FROM d1_migrations WHERE name='trust_20261130_core.sql') AS migration_applied;"
+          result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$sql" --json)"
+          tables="$(printf '%s' "$result" | jq -r '.[0].results[0].trust_tables')"
+          applied="$(printf '%s' "$result" | jq -r '.[0].results[0].migration_applied')"
+          test "$tables" = "5" && test "$applied" = "1"
+          echo "PASS: five Trust tables and one migration ledger row."
+          echo "No KSA tables, Worker code, Assistance UI or Production resources were changed."
+
+      - name: No-approval notice
+        if: ${" + "{" + "{ inputs.confirm_trust_d1_migration != 'yes' }" + "}" + "}
+        run: echo "No approval given. No D1 SQL was executed."
