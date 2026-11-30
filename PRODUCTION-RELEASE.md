@@ -20,3 +20,5 @@ Route allowlist: homepage, the six HTML documents, `/assets/*`, `/sitemap.xml`, 
 Explicit exclusions: root `wrangler.toml`, production D1, Kashi Seva Assistance, alert/assist subdomains, API routes, and unrelated legacy paths.
 
 Post-deployment verification: every allowlisted site page and asset must return HTTP 200; the preserved legacy `/seva.html` path, Kashi staging health endpoint, and assist subdomain must continue responding.
+
+Route matching: static page and metadata routes use suffix wildcards so the paths continue to match when query strings are present. The allowlist remains limited to the named static paths.
