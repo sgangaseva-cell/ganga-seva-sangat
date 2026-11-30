@@ -173,6 +173,23 @@ try {
           heroWidth: document.querySelector(".hero")?.getBoundingClientRect().width || 0,
           heroLeft: document.querySelector(".hero")?.getBoundingClientRect().left || 0,
           wrapWidth: document.querySelector("header .wrap")?.getBoundingClientRect().width || 0,
+          bodyScrollLeft: document.body.scrollLeft,
+          rootScrollLeft: document.documentElement.scrollLeft,
+          visualViewportLeft: window.visualViewport?.offsetLeft || 0,
+          heroParents: (() => {
+            const rows = [];
+            let el = document.querySelector(".hero");
+            for (let level = 0; el && level < 5; level++, el = el.parentElement) {
+              const rect = el.getBoundingClientRect();
+              const style = getComputedStyle(el);
+              rows.push({
+                tag: el.tagName.toLowerCase(), id: el.id || "", className: String(el.className || ""),
+                left: rect.left, width: rect.width, marginLeft: style.marginLeft,
+                position: style.position, transform: style.transform, scrollLeft: el.scrollLeft,
+              });
+            }
+            return rows;
+          })(),
           brokenImages: [...document.images]
             .filter((img) => img.hasAttribute("src") && img.getAttribute("src").trim() && img.complete && img.naturalWidth === 0)
             .map((img) => img.currentSrc || img.src),
@@ -195,13 +212,17 @@ try {
           console.log("MOBILE HOME LAYOUT " + JSON.stringify({
             viewport: state.viewportWidth, body: state.bodyWidth, header: state.headerWidth,
             hero: state.heroWidth, heroLeft: state.heroLeft, headerWrap: state.wrapWidth,
-            headerHeight: state.headerHeight,
+            headerHeight: state.headerHeight, windowScrollX: state.windowScrollX,
+            bodyScrollLeft: state.bodyScrollLeft, rootScrollLeft: state.rootScrollLeft,
+            visualViewportLeft: state.visualViewportLeft, parents: state.heroParents,
           }));
           assert.ok(state.headerHeight <= 100, `Mobile header too tall: ${state.headerHeight}px`);
           assert.ok(state.headerWidth >= state.viewportWidth - 2,
             `Mobile header width mismatch: ${state.headerWidth}px vs ${state.viewportWidth}px`);
           assert.ok(state.heroWidth >= state.viewportWidth - 2,
             `Mobile hero width mismatch: ${state.heroWidth}px vs ${state.viewportWidth}px`);
+          assert.ok(Math.abs(state.heroLeft) <= 2,
+            `Mobile hero is horizontally shifted: left=${state.heroLeft}px; parents=${JSON.stringify(state.heroParents)}`);
         }
         assert.deepEqual(state.brokenImages, [], `Broken images on ${route}`);
 
