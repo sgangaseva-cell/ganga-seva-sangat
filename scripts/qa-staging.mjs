@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 const base="https://gss-website-staging.sgangaseva.workers.dev";
-const routes=["/","/seva-vistar.html","/sangat-seva.html","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html"];
+const routes=["/","/seva-vistar.html","/sangat-seva.html","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html","/trust-admin.html"];
 const viewports=[{name:"mobile",width:390,height:844,deviceScaleFactor:2},{name:"desktop",width:1440,height:960,deviceScaleFactor:1}];
 const browser=await chromium.launch({headless:true});const failures=[];
 try{for(const v of viewports){const ctx=await browser.newContext({viewport:{width:v.width,height:v.height},deviceScaleFactor:v.deviceScaleFactor});await mkdir("qa-screenshots/"+v.name,{recursive:true});
@@ -16,4 +16,4 @@ const pending=await page.locator(".reveal:not(.visible)").evaluateAll(es=>es.fil
 const broken=await page.evaluate(()=>[...document.images].filter(i=>i.hasAttribute("src")&&i.complete&&i.naturalWidth===0).map(i=>i.currentSrc||i.src));assert.deepEqual(broken,[],"Broken images");assert.deepEqual(bad,[],"Failed same-origin assets");assert.deepEqual(errors,[],"Runtime JS errors");
 const name=route==="/"?"home":route.slice(1).replace(".html","");await page.screenshot({path:"qa-screenshots/"+v.name+"/"+name+".png",fullPage:true,animations:"disabled"});console.log("PASS "+v.name+" "+route)
 }catch(e){failures.push(v.name+" "+route+": "+e.message);console.error("FAIL "+v.name+" "+route+": "+e.message)}finally{await page.close()}}await ctx.close()}}finally{await browser.close()}
-if(failures.length){console.error(failures.join("\n"));process.exitCode=1}else console.log("PASS: six pages, mobile/desktop layout, mobile navigation, carousel, assistant, reveal content, assets and JS.")
+if(failures.length){console.error(failures.join("\n"));process.exitCode=1}else console.log("PASS: seven Trust pages including Admin Desk; mobile/desktop layout, mobile navigation, carousel, assistant, reveal content, assets and JS.")
