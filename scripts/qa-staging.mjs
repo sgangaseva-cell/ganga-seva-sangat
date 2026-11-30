@@ -31,6 +31,19 @@ assert.equal(await page.locator('[data-gss-lang="hi"]').getAttribute("aria-press
 }
 
 // Card destinations and profile/photo interactions must be real, not decorative.
+// Complete public photo/video archive coverage.
+assert.equal(await page.locator("#gss-media-archive .gss-media-item").count(),48,"All 48 available seva photos must appear in the Gallery archive");
+assert.equal(await page.locator("#gss-media-archive .gss-media-album").count(),6,"Five photo albums and one video album must be visible");
+assert.equal(await page.locator("#gss-media-video video[controls]").count(),1,"Gallery must have one playable video card");
+assert.equal(await page.locator("#gss-media-video video source").count(),2,"Video must offer WebM and MP4 fallbacks");
+assert.equal(await page.locator("#gss-media-archive .gss-media-nav a").count(),6,"All five photo albums and the video album need navigation");
+await page.locator("#gss-media-archive .gss-media-item img").first().scrollIntoViewIfNeeded();
+await page.locator("#gss-media-archive .gss-media-item img").first().click();
+assert.equal(await page.locator("#galleryDialog").evaluate(d=>d.open),true,"Archive photo lightbox did not open");
+assert.ok((await page.locator("#galleryDialogCaption").innerText()).trim(),"Archive photo lightbox caption missing");
+await page.locator("#galleryDialog [data-dialog-close]").click();
+const mediaSources=await page.locator("#gss-media-video video source").evaluateAll(es=>es.map(e=>e.getAttribute("src")));
+assert.deepEqual(mediaSources,["./assets/video/GSS_Hero_Web_1600x900.webm","./assets/video/GSS_Hero_Web_1600x900.mp4"],"Video source fallbacks changed");
 assert.equal(await page.locator("#seva .card-open").count(),4,"All four Seva cards need a visible destination");
 assert.equal(await page.locator("#stories .story-open").count(),7,"All seven Seva story cards need an archive action");
 assert.equal(await page.locator("#festivals .fest-open").count(),12,"All twelve festival cards need a details action");
