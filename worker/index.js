@@ -272,7 +272,7 @@ async function handleTrustApi(request, env, url) {
     if (!title || !body || !["DRAFT","PUBLISHED","ARCHIVED"].includes(status)) {
       return json({ success: false, error: "TITLE_BODY_AND_VALID_STATUS_REQUIRED" }, 400);
     }
-    const old = await env.DB.prepare("SELECT status FROM trust_updates WHERE id=?").bind(updateId).first();
+    const old = await env.DB.prepare("SELECT status,published_at FROM trust_updates WHERE id=?").bind(updateId).first();
     if (!old) return json({ success: false, error: "NOT_FOUND" }, 404);
     const now = new Date().toISOString();
     const publishedAt = status === "PUBLISHED" ? (old.status === "PUBLISHED" ? (old.published_at || now) : now) : null;
