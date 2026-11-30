@@ -42,16 +42,21 @@ jobs:
       - name: Build canonical static site
         run: npm run build:staging
 
-      - name: Check output contains exactly three HTML pages and four PDFs
+      - name: Check output contains all six Trust pages, shared glass CSS and four PDFs
         shell: bash
         run: |
           set -euo pipefail
+          expected_pages=(index.html seva-vistar.html sangat-seva.html sahyog-kendra.html seva-abhilekh.html sahyog.html)
+          for page in "${expected_pages[@]}"; do
+            test -s "dist/$page" || { echo "Missing staging page: $page"; exit 1; }
+          done
           html_count=$(find dist -maxdepth 1 -type f -name '*.html' | wc -l)
           pdf_count=$(find dist/assets/docs -maxdepth 1 -type f -name '*.pdf' | wc -l)
-          test "$html_count" -eq 3
+          test "$html_count" -eq 6
           test "$pdf_count" -eq 4
           test -s dist/assets/css/redesign-2026.css
-          echo "PASS: $html_count HTML pages and $pdf_count PDFs."
+          test -s dist/assets/css/gss-glass-alignment.css
+          echo "PASS: $html_count Trust pages, shared theme stylesheets and $pdf_count PDFs."
 
       - name: Wrangler isolated staging dry-run
         run: npx wrangler deploy --dry-run --config wrangler.staging.toml
@@ -68,7 +73,8 @@ jobs:
         run: |
           set -euo pipefail
           base="https://gss-website-staging.sgangaseva.workers.dev"
-          for path in / /seva-abhilekh.html /sahyog.html \
+          for path in / /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /sahyog.html \
+            /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css \
             /assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf \
             /assets/docs/ACCOMMODATION-HOSPITALITY.pdf \
             /assets/docs/CLOUD-KITCHEN.pdf \
@@ -76,7 +82,7 @@ jobs:
             code=$(curl --silent --location --output /dev/null --write-out "%{http_code}" "$base$path")
             test "$code" = "200" || { echo "Staging path failed: $path ($code)"; exit 1; }
           done
-          echo "PASS: homepage, both HTML pages, and all four PDFs respond HTTP 200."
+          echo "PASS: all six Trust pages, both theme stylesheets, and all four PDFs respond HTTP 200."
 
       - name: Validation-only notice
         if: ${{ github.event_name == 'push' || inputs.confirm_staging_deploy != 'yes' }}
