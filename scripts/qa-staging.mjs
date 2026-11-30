@@ -110,7 +110,7 @@ try {
             if (await close.count()) await close.click();
             else await hamburger.click();
             await page.waitForTimeout(400);
-            assert.ok(!(await menu.evaluate((el) => el.classList.contains("open")), "Mobile navigation did not close");
+            assert.ok(!(await menu.evaluate((el) => el.classList.contains("open"))), "Mobile navigation did not close");
           }
         }
 
