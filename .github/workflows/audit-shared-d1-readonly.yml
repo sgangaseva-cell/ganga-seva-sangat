@@ -95,6 +95,14 @@ jobs:
             --command "$sql" \
             --json
           echo "PASS: shared staging D1 schema inspection completed."
+          migration_sql="SELECT id, name, applied_at FROM d1_migrations ORDER BY id;"
+          echo "Reading migration history metadata only."
+          npx wrangler d1 execute gss_ksa_phase2_staging \
+            --remote \
+            --config wrangler.d1-audit.toml \
+            --command "$migration_sql" \
+            --json
+          echo "PASS: D1 migration ledger read completed."
 
       - name: State read-only boundary
         if: always()
