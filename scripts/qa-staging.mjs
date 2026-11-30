@@ -169,6 +169,10 @@ try {
           bodyWidth: document.body.getBoundingClientRect().width,
           bodyLeft: document.body.getBoundingClientRect().left,
           headerHeight: document.querySelector("header")?.getBoundingClientRect().height || 0,
+          headerWidth: document.querySelector("header")?.getBoundingClientRect().width || 0,
+          heroWidth: document.querySelector(".hero")?.getBoundingClientRect().width || 0,
+          heroLeft: document.querySelector(".hero")?.getBoundingClientRect().left || 0,
+          wrapWidth: document.querySelector("header .wrap")?.getBoundingClientRect().width || 0,
           brokenImages: [...document.images]
             .filter((img) => img.hasAttribute("src") && img.getAttribute("src").trim() && img.complete && img.naturalWidth === 0)
             .map((img) => img.currentSrc || img.src),
@@ -185,10 +189,19 @@ try {
         assert.ok(state.documentWidth <= state.viewportWidth + 2,
           `Horizontal overflow at ${viewport.name} for ${route}: ${state.documentWidth}px > ${state.viewportWidth}px`);
         assert.equal(state.windowScrollX, 0, `Page retained horizontal scroll offset on ${route}`);
-        assert.ok(state.bodyLeft >= -2 && state.bodyWidth <= state.viewportWidth + 2,
-          `Body shifted or wider than viewport on ${route}: left=${state.bodyLeft}, width=${state.bodyWidth}, viewport=${state.viewportWidth}`);
+        assert.ok(state.bodyLeft >= -2 && Math.abs(state.bodyWidth - state.viewportWidth) <= 2,
+          `Body does not fill viewport on ${route}: left=${state.bodyLeft}, width=${state.bodyWidth}, viewport=${state.viewportWidth}`);
         if (viewport.name === "mobile" && route === "/") {
+          console.log("MOBILE HOME LAYOUT " + JSON.stringify({
+            viewport: state.viewportWidth, body: state.bodyWidth, header: state.headerWidth,
+            hero: state.heroWidth, heroLeft: state.heroLeft, headerWrap: state.wrapWidth,
+            headerHeight: state.headerHeight,
+          }));
           assert.ok(state.headerHeight <= 100, `Mobile header too tall: ${state.headerHeight}px`);
+          assert.ok(state.headerWidth >= state.viewportWidth - 2,
+            `Mobile header width mismatch: ${state.headerWidth}px vs ${state.viewportWidth}px`);
+          assert.ok(state.heroWidth >= state.viewportWidth - 2,
+            `Mobile hero width mismatch: ${state.heroWidth}px vs ${state.viewportWidth}px`);
         }
         assert.deepEqual(state.brokenImages, [], `Broken images on ${route}`);
 
