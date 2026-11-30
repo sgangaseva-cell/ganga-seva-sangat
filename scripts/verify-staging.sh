@@ -21,10 +21,12 @@ if grep -Eq '(^main\s*=|\[\[?d1_databases|^routes\s*=|^route\s*=|^workers_dev\s*
 fi
 echo "PASS: isolated workers.dev-only config."
 
-echo "[4/7] Verify static source inventory"
-test -s index.html
-test -s seva-abhilekh.html
-test -s sahyog.html
+echo "[4/7] Verify six-page Trust source inventory"
+for page in index.html seva-vistar.html sangat-seva.html sahyog-kendra.html seva-abhilekh.html sahyog.html; do
+  test -s "$page" || { echo "FAIL: missing $page"; exit 1; }
+done
+test -s assets/css/redesign-2026.css
+test -s assets/css/gss-glass-alignment.css
 test -d assets
 for pdf in \
   assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf \
@@ -33,7 +35,7 @@ for pdf in \
   assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf; do
   test -s "$pdf" || { echo "FAIL: missing $pdf"; exit 1; }
 done
-echo "PASS: 3 HTML pages and 4 PDFs exist."
+echo "PASS: all six HTML pages, both shared CSS files and four PDFs exist."
 
 echo "[5/7] Build static staging output"
 npm run build:staging
