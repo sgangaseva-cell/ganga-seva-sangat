@@ -1,0 +1,97 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const base = "https://gss-website-staging.sgangaseva.workers.dev";
+const baseOrigin = new URL(base).origin;
+const routes = [
+  "/",
+  "/seva-vistar.html",
+  "/sangat-seva.html",
+  "/sahyog-kendra.html",
+  "/seva-abhilekh.html",
+  "/sahyog.html",
+];
+const viewports = [
+  { name: "mobile", width: 390, height: 844 },
+  { name: "desktop", width: 1440, height: 960 },
+];
+
+const browser = await chromium.launch({ headless: true });
+const failures = [];
+
+try {
+  for (const viewport of viewports) {
+    const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height } });
+
+    for (const route of routes) {
+      const page = await context.newPage();
+      const pageErrors = [];
+      const failedAssets = [];
+
+      page.on("pageerror", (error) => pageErrors.push(error.message));
+      page.on("response", (response) => {
+        if (new URL(response.url()).origin === baseOrigin && response.status() >= 400) {
+          failedAssets.push(`${response.status()} ${response.url()}`);
+        }
+      });
+
+      try {
+        const response = await page.goto(base + route, { waitUntil: "domcontentloaded", timeout: 45000 });
+        assert.ok(response && response.status() === 200, `HTTP response failed for ${route}`);
+        await page.waitForTimeout(900);
+
+        const state = await page.evaluate(() => ({
+          title: document.title.trim(),
+          h1Count: document.querySelectorAll("h1").length,
+          viewportWidth: document.documentElement.clientWidth,
+          documentWidth: document.documentElement.scrollWidth,
+          brokenImages: [...document.images]
+            .filter((img) => img.complete && img.naturalWidth === 0)
+            .map((img) => img.currentSrc || img.src),
+        }));
+
+        assert.ok(state.title, `Missing page title: ${route}`);
+        assert.equal(state.h1Count, 1, `Expected exactly one H1: ${route}`);
+        assert.ok(state.documentWidth <= state.viewportWidth + 2,
+          `Horizontal overflow at ${viewport.name} for ${route}: ${state.documentWidth}px > ${state.viewportWidth}px`);
+        assert.deepEqual(state.brokenImages, [], `Broken images on ${route}`);
+        assert.deepEqual(failedAssets, [], `Failed same-origin assets on ${route}`);
+        assert.deepEqual(pageErrors, [], `JavaScript runtime errors on ${route}`);
+
+        if (route === "/" && viewport.name === "mobile") {
+          const hamburger = page.locator("#hamburger");
+          const menu = page.locator("#menu");
+          if (await hamburger.count()) {
+            await hamburger.click();
+            await page.waitForTimeout(150);
+            assert.ok(await menu.evaluate((el) => el.classList.contains("open")), "Mobile navigation did not open");
+            const close = page.locator("#menuClose");
+            if (await close.count()) await close.click();
+            else await hamburger.click();
+            await page.waitForTimeout(400);
+            assert.ok(!(await menu.evaluate((el) => el.classList.contains("open"))), "Mobile navigation did not close");
+          }
+        }
+
+        console.log(`PASS ${viewport.name.padEnd(7)} ${route} — title, H1, layout, images, assets and JS`);
+      } catch (error) {
+        failures.push(`${viewport.name} ${route}: ${error.message}`);
+        console.error(`FAIL ${viewport.name} ${route}: ${error.message}`);
+      } finally {
+        await page.close();
+      }
+    }
+
+    await context.close();
+  }
+} finally {
+  await browser.close();
+}
+
+if (failures.length) {
+  console.error("\nBrowser QA failures:");
+  for (const failure of failures) console.error(" - " + failure);
+  process.exitCode = 1;
+} else {
+  console.log("\nPASS: all six Trust pages passed mobile and desktop browser QA.");
+}
