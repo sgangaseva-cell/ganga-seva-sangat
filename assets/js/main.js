@@ -26,7 +26,7 @@
     hamburger.setAttribute('aria-expanded','true');
     document.body.style.overflow = 'hidden';
     var firstLink = menu.querySelector('a');
-    if (firstLink) firstLink.focus();
+    if (firstLink) firstLink.focus({ preventScroll: true });
   }
   function closeMenu(){
     if (!menu || !overlay || !hamburger) return;
@@ -40,7 +40,7 @@
     hamburger.classList.remove('open');
     hamburger.setAttribute('aria-expanded','false');
     document.body.style.overflow = '';
-    if (lastFocus) lastFocus.focus();
+    if (lastFocus) lastFocus.focus({ preventScroll: true });
   }
   if (menuClose) menuClose.addEventListener('click', closeMenu);
   if (hamburger && menu && overlay) {
