@@ -936,6 +936,51 @@ document.addEventListener("gss-language-change",syncAssistantVisibility);
 syncAssistantVisibility();
 })();
 </script>
+<script id="gss-published-trustees">
+(()=> {
+ "use strict";
+ const root=document.querySelector('#trustees [data-gss-carousel="trustees"]');
+ if(!root)return;
+ const track=root.querySelector(".gss-track");
+ const lang=()=>document.documentElement.lang==="en"?"en":"hi";
+ const field=(item,hi,en)=>lang()==="en"?(item[en]||item[hi]||""):(item[hi]||item[en]||"");
+ function openRecord(item){
+  const dialog=document.getElementById("trusteeDialog"),photo=document.getElementById("trusteeDialogPhoto"),placeholder=document.getElementById("trusteeDialogPlaceholder");
+  if(!dialog)return;
+  document.getElementById("trusteeDialogTitle").textContent=field(item,"full_name_hi","full_name_en");
+  document.getElementById("trusteeDialogRole").textContent=field(item,"role_hi","role_en");
+  document.getElementById("trusteeDialogNote").textContent=field(item,"bio_hi","bio_en");
+  const src=String(item.photo_url||"");
+  photo.hidden=!src;placeholder.hidden=!!src;
+  if(src){photo.src=src;photo.alt=field(item,"full_name_hi","full_name_en");}
+  if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
+ }
+ function makeCard(item){
+  const slide=document.createElement("div");slide.className="gss-slide";
+  const article=document.createElement("div");article.className="trustee";
+  const avatar=document.createElement("div");avatar.className="av";
+  if(item.photo_url){
+   const img=document.createElement("img");img.src=item.photo_url;img.alt=field(item,"full_name_hi","full_name_en");img.loading="lazy";img.width=144;img.height=144;
+   img.onerror=()=>{img.remove();avatar.textContent="👤"};avatar.append(img);
+  }else avatar.textContent="👤";
+  const name=document.createElement("b");
+  const hi=document.createElement("span");hi.className="hindi";hi.textContent=item.full_name_hi||item.full_name_en||"";
+  const en=document.createTextNode(item.full_name_en||item.full_name_hi||"");name.append(hi,en);
+  const role=document.createElement("span");role.textContent=field(item,"role_hi","role_en");
+  const button=document.createElement("button");button.type="button";button.className="trustee-open";button.textContent=lang()==="en"?"View profile":"प्रोफ़ाइल देखें";button.addEventListener("click",()=>openRecord(item));
+  article.append(avatar,name,role,button);slide.append(article);return slide;
+ }
+ fetch("/api/trust/trustees",{headers:{Accept:"application/json"},cache:"no-store"}).then(response=>response.ok?response.json():null).then(data=>{
+  const items=Array.isArray(data?.items)?data.items:[];
+  if(!items.length)return;
+  track.replaceChildren(...items.map(makeCard));
+  root._gssRefresh?.();
+ }).catch(()=>{});
+ document.addEventListener("gss-language-change",()=>{
+  track.querySelectorAll(".trustee-open").forEach(button=>button.textContent=lang()==="en"?"View profile":"प्रोफ़ाइल देखें");
+ });
+})();
+</script>
 <script src="/assets/js/trust-forms.js" defer></script>
 <script src="/assets/js/trust-admin-entry.js" defer></script>
 <script src="/assets/js/trust-updates.js" defer></script>
