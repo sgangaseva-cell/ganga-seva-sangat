@@ -42,6 +42,24 @@ jobs:
       - name: Build canonical static site
         run: npm run build:staging
 
+      - name: Syntax-check homepage JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check assets/js/main.js
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          const html = fs.readFileSync('index.html', 'utf8');
+          const scripts = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)]
+            .filter(([, attrs, body]) => !/\\bsrc\\s*=/.test(attrs) && !/application\\/ld\\+json/i.test(attrs) && body.trim());
+          scripts.forEach(([, , body], index) => fs.writeFileSync(`/tmp/gss-inline-${index}.js`, body));
+          console.log(`Checking ${scripts.length} inline JavaScript blocks.`);
+          NODE
+          for script in /tmp/gss-inline-*.js; do
+            test -f "$script" || continue
+            node --check "$script"
+          done
+
       - name: Check output contains all six Trust pages, shared glass CSS and four PDFs
         shell: bash
         run: |
