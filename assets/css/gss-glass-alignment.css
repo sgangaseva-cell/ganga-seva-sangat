@@ -246,3 +246,95 @@ button,a{touch-action:manipulation}
   .volunteer-grid{grid-template-columns:1fr;gap:12px}
   .volunteer-card{padding:20px 16px}
 }
+
+
+/* GSS mobile quality pass — keep the approved ivory / maroon / gold glass identity. */
+@media (max-width: 680px) {
+  /* One complete card per viewport; no clipped neighbouring cards. */
+  .gss-auto-carousel {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    gap: 12px !important;
+    padding: 4px 0 16px !important;
+    scroll-padding-inline: 0;
+  }
+  .gss-auto-carousel > * {
+    box-sizing: border-box;
+    flex: 0 0 100% !important;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    scroll-snap-align: start;
+  }
+  .gss-auto-carousel .gallery-tile {
+    height: auto;
+    min-height: 210px;
+  }
+
+  /* Hindi labels must not inherit the wide tracking used by Latin display text. */
+  .eyebrow,
+  .status-label,
+  .collab-group-head h3 {
+    font-family: var(--font-body, 'Noto Sans Devanagari', sans-serif);
+    letter-spacing: 0 !important;
+    text-transform: none !important;
+    white-space: normal;
+    line-height: 1.55;
+  }
+  .eyebrow {
+    font-size: .88rem;
+    gap: .55em;
+  }
+  .status-label {
+    font-size: .86rem;
+    gap: 10px;
+  }
+  .collab-group-head h3 {
+    font-size: 1.12rem;
+  }
+
+  /* Tighter section rhythm without compressing the content. */
+  .section {
+    padding-block: 48px !important;
+    min-width: 0;
+  }
+  .section > .wrap,
+  .section .wrap {
+    min-width: 0;
+  }
+  .lede {
+    font-size: 1rem;
+    line-height: 1.72;
+    overflow-wrap: anywhere;
+  }
+  .about-grid {
+    gap: 30px;
+  }
+  .journey {
+    width: 100%;
+    min-width: 0;
+  }
+  .journey-node {
+    width: 100%;
+    min-width: 0;
+  }
+  .journey-node > div:last-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  /* Remove the harsh shadow treatment from the image-led vision card. */
+  #seva .service-group.service-vision .service-card.service-card-skill h3,
+  #seva .service-group.service-vision .service-card.service-card-skill p,
+  #seva .service-group.service-vision .service-card.service-card-skill .seva-join {
+    text-shadow: 0 1px 2px rgba(0,0,0,.55) !important;
+  }
+}
+@media (max-width: 380px) {
+  .hero-content { padding-inline: 12px; }
+  .hero-content h1 { font-size: clamp(2rem, 9.8vw, 2.45rem); }
+  .hero-cta .btn { white-space: normal; padding: .85em 1.1em; }
+  .brand small { letter-spacing: .08em; }
+}
