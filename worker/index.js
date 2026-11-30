@@ -1,12 +1,316 @@
+const TOKEN_TTL_SECONDS = 15 * 60;
+const JSON_HEADERS = {
+  "Content-Type": "application/json; charset=utf-8",
+  "Cache-Control": "no-store",
+  "X-Content-Type-Options": "nosniff"
+};
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
+}
+
+function id(prefix) {
+  return prefix + "-" + crypto.randomUUID().replace(/-/g, "").slice(0, 16).toUpperCase();
+}
+
+function clean(value, max = 1000) {
+  return String(value ?? "").trim().slice(0, max);
+}
+
+function constantTimeEqual(left, right) {
+  const a = new TextEncoder().encode(String(left));
+  const b = new TextEncoder().encode(String(right));
+  const n = Math.max(a.length, b.length);
+  let diff = a.length ^ b.length;
+  for (let i = 0; i < n; i++) diff |= (a[i] ?? 0) ^ (b[i] ?? 0);
+  return diff === 0;
+}
+
+function hex(bytes) {
+  return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+async function hmac(secret, value) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  return new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(value)));
+}
+
+async function makeToken(secret) {
+  const expires = Math.floor(Date.now() / 1000) + TOKEN_TTL_SECONDS;
+  const nonce = btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(18))))
+    .replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+  const payload = expires + "." + nonce;
+  return payload + "." + hex(await hmac(secret, payload));
+}
+
+async function isAdmin(request, env) {
+  const secret = clean(env.TRUST_ADMIN_KEY, 4096);
+  if (!secret) return false;
+  const header = request.headers.get("Authorization") || "";
+  if (!header.startsWith("Bearer ")) return false;
+  const parts = header.slice(7).trim().split(".");
+  if (parts.length !== 3) return false;
+  const expires = Number(parts[0]);
+  if (!Number.isSafeInteger(expires) || expires < Math.floor(Date.now() / 1000)) return false;
+  const expected = hex(await hmac(secret, parts[0] + "." + parts[1]));
+  return constantTimeEqual(parts[2], expected);
+}
+
+async function readBody(request, maxBytes = 12000) {
+  const raw = await request.text();
+  if (new TextEncoder().encode(raw).length > maxBytes) {
+    throw new Error("REQUEST_TOO_LARGE");
+  }
+  try {
+    return JSON.parse(raw || "{}");
+  } catch {
+    throw new Error("INVALID_JSON");
+  }
+}
+
+function auditStatement(env, action, entityType, entityId, actor, details = {}) {
+  return env.DB.prepare(
+    "INSERT INTO audit_logs (id,actor,action,entity_type,entity_id,details_json,created_at) VALUES (?,?,?,?,?,?,?)"
+  ).bind(id("TRUST-AUD"), actor, action, entityType, entityId, JSON.stringify(details), new Date().toISOString());
+}
+
+function messageStatement(env, recordId, recordType, subject, body, direction = "INBOUND", actor = "TRUST_PUBLIC") {
+  return env.DB.prepare(
+    "INSERT INTO trust_messages (id,record_id,record_type,channel,direction,subject,body,status,provider_ref,created_by,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)"
+  ).bind(id("TRUST-MSG"), recordId, recordType, "WEB_FORM", direction, subject, body, "RECEIVED", "", actor, new Date().toISOString());
+}
+
+async function savePublicSubmission(request, env, kind) {
+  const data = await readBody(request);
+  if (clean(data.website, 120)) return json({ success: false, error: "Rejected" }, 400);
+  if (data.consent !== true) return json({ success: false, error: "CONSENT_REQUIRED" }, 400);
+
+  const fullName = clean(data.full_name || data.name, 120);
+  const mobile = clean(data.mobile, 20).replace(/[^0-9+]/g, "");
+  const email = clean(data.email, 160);
+  const message = clean(data.message, 3000);
+  if (fullName.length < 2 || mobile.replace(/\D/g, "").length < 10) {
+    return json({ success: false, error: "NAME_AND_VALID_MOBILE_REQUIRED" }, 400);
+  }
+
+  const now = new Date().toISOString();
+  const consentAt = now;
+  const recordId = id(kind === "ENQUIRY" ? "TRQ" : kind === "VOLUNTEER" ? "TRV" : "TRS");
+  let recordStatement;
+  let subject = "";
+
+  if (kind === "ENQUIRY") {
+    subject = clean(data.topic || data.subject, 80) || "GENERAL";
+    if (!message) return json({ success: false, error: "MESSAGE_REQUIRED" }, 400);
+    recordStatement = env.DB.prepare(
+      "INSERT INTO trust_enquiries (id,full_name,mobile,email,topic,message,consent,consent_at,status,source,created_at,updated_at) VALUES (?,?,?,?,?,?,1,?,'NEW','TRUST_WEBSITE',?,?)"
+    ).bind(recordId, fullName, mobile, email, subject, message, consentAt, now, now);
+  } else if (kind === "VOLUNTEER") {
+    subject = "Volunteer application";
+    recordStatement = env.DB.prepare(
+      "INSERT INTO trust_volunteer_applications (id,full_name,mobile,email,city,seva_interest,availability,message,consent,consent_at,status,source,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,1,?,'NEW','TRUST_WEBSITE',?,?)"
+    ).bind(recordId, fullName, mobile, email, clean(data.city, 100), clean(data.seva_interest || data.interest, 300), clean(data.availability, 160), message, consentAt, now, now);
+  } else {
+    subject = clean(data.seva_type || data.service, 120);
+    if (!subject) return json({ success: false, error: "SEVA_TYPE_REQUIRED" }, 400);
+    recordStatement = env.DB.prepare(
+      "INSERT INTO trust_seva_requests (id,full_name,mobile,email,seva_type,event_date,location,message,consent,consent_at,status,source,created_at,updated_at) VALUES (?,?,?,?,?,?,?, ?,1,?,'NEW','TRUST_WEBSITE',?,?)"
+    ).bind(recordId, fullName, mobile, email, subject, clean(data.event_date, 80), clean(data.location, 160), message, consentAt, now, now);
+  }
+
+  await env.DB.batch([
+    recordStatement,
+    messageStatement(env, recordId, kind, subject, message),
+    auditStatement(env, "CREATE", "trust_" + kind.toLowerCase(), recordId, "TRUST_PUBLIC", { source: "TRUST_WEBSITE" })
+  ]);
+
+  return json({ success: true, id: recordId, status: "NEW", message: "आपका संदेश गंगा सेवा संगत ट्रस्ट तक पहुँच गया है।" }, 201);
+}
+
+async function setRecordStatus(env, table, idValue, nextStatus, allowed, entityType) {
+  if (!allowed.includes(nextStatus)) return json({ success: false, error: "INVALID_STATUS" }, 400);
+  const existing = await env.DB.prepare("SELECT id,status FROM " + table + " WHERE id=?").bind(idValue).first();
+  if (!existing) return json({ success: false, error: "NOT_FOUND" }, 404);
+  const now = new Date().toISOString();
+  await env.DB.batch([
+    env.DB.prepare("UPDATE " + table + " SET status=?,updated_at=? WHERE id=?").bind(nextStatus, now, idValue),
+    auditStatement(env, "STATUS_CHANGE", entityType, idValue, "TRUST_ADMIN", { from: existing.status, to: nextStatus })
+  ]);
+  return json({ success: true, status: nextStatus });
+}
+
+async function handleTrustApi(request, env, url) {
+  const path = url.pathname;
+  const method = request.method;
+
+  if (path === "/api/trust/health" && method === "GET") {
+    if (!env.DB) return json({ success: false, error: "TRUST_DB_BINDING_MISSING" }, 503);
+    const row = await env.DB.prepare(
+      "SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','audit_logs')"
+    ).first();
+    return Number(row?.count) === 6
+      ? json({ success: true, service: "GSS Trust Website", database: "connected", schema: "ready" })
+      : json({ success: false, error: "TRUST_SCHEMA_NOT_READY" }, 503);
+  }
+
+  if (path === "/api/trust/auth" && method === "POST") {
+    const secret = clean(env.TRUST_ADMIN_KEY, 4096);
+    if (!secret) return json({ success: false, error: "TRUST_ADMIN_KEY_NOT_CONFIGURED" }, 503);
+    const data = await readBody(request, 4096);
+    const submitted = clean(data.key, 4096);
+    if (!submitted || !constantTimeEqual(submitted, secret)) {
+      return json({ success: false, error: "INVALID_CREDENTIALS" }, 401);
+    }
+    return json({ success: true, token: await makeToken(secret), expires_in: TOKEN_TTL_SECONDS });
+  }
+
+  const admin = path.startsWith("/api/trust/admin/");
+  if (admin && !(await isAdmin(request, env))) {
+    return json({ success: false, error: "UNAUTHORIZED" }, 401);
+  }
+
+  if (path === "/api/trust/enquiries" && method === "POST") return savePublicSubmission(request, env, "ENQUIRY");
+  if (path === "/api/trust/volunteers" && method === "POST") return savePublicSubmission(request, env, "VOLUNTEER");
+  if (path === "/api/trust/seva-requests" && method === "POST") return savePublicSubmission(request, env, "SEVA");
+
+  if (path === "/api/trust/updates" && method === "GET") {
+    const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 8), 1), 20);
+    const result = await env.DB.prepare(
+      "SELECT id,title,body,event_date,event_time,location,poster_url,external_url,published_at FROM trust_updates WHERE status='PUBLISHED' ORDER BY published_at DESC,created_at DESC LIMIT ?"
+    ).bind(limit).all();
+    return json({ success: true, items: result.results || [] });
+  }
+
+  if (path === "/api/trust/admin/enquiries" && method === "GET") {
+    const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 100), 1), 300);
+    const result = await env.DB.prepare("SELECT * FROM trust_enquiries ORDER BY created_at DESC LIMIT ?").bind(limit).all();
+    return json({ success: true, items: result.results || [] });
+  }
+
+  if (path.startsWith("/api/trust/admin/enquiries/") && method === "PUT") {
+    const rowId = decodeURIComponent(path.split("/").pop() || "");
+    const data = await readBody(request, 4096);
+    return setRecordStatus(env, "trust_enquiries", rowId, clean(data.status, 30), ["NEW","IN_REVIEW","RESPONDED","CLOSED"], "trust_enquiry");
+  }
+
+  if (path === "/api/trust/admin/volunteers" && method === "GET") {
+    const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 100), 1), 300);
+    const result = await env.DB.prepare("SELECT * FROM trust_volunteer_applications ORDER BY created_at DESC LIMIT ?").bind(limit).all();
+    return json({ success: true, items: result.results || [] });
+  }
+
+  if (path.startsWith("/api/trust/admin/volunteers/") && method === "PUT") {
+    const rowId = decodeURIComponent(path.split("/").pop() || "");
+    const data = await readBody(request, 4096);
+    return setRecordStatus(env, "trust_volunteer_applications", rowId, clean(data.status, 30), ["NEW","CONTACTED","APPROVED","DECLINED"], "trust_volunteer");
+  }
+
+  if (path === "/api/trust/admin/seva-requests" && method === "GET") {
+    const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 100), 1), 300);
+    const result = await env.DB.prepare("SELECT * FROM trust_seva_requests ORDER BY created_at DESC LIMIT ?").bind(limit).all();
+    return json({ success: true, items: result.results || [] });
+  }
+
+  if (path.startsWith("/api/trust/admin/seva-requests/") && method === "PUT") {
+    const rowId = decodeURIComponent(path.split("/").pop() || "");
+    const data = await readBody(request, 4096);
+    return setRecordStatus(env, "trust_seva_requests", rowId, clean(data.status, 30), ["NEW","IN_PROGRESS","COMPLETED","CLOSED"], "trust_seva");
+  }
+
+  if (path === "/api/trust/admin/messages" && method === "GET") {
+    const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 150), 1), 500);
+    const result = await env.DB.prepare("SELECT * FROM trust_messages ORDER BY created_at DESC LIMIT ?").bind(limit).all();
+    return json({ success: true, items: result.results || [] });
+  }
+
+  if (path === "/api/trust/admin/audit" && method === "GET") {
+    const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 150), 1), 500);
+    const result = await env.DB.prepare(
+      "SELECT id,actor,action,entity_type,entity_id,details_json,created_at FROM audit_logs WHERE actor IN ('TRUST_ADMIN','TRUST_PUBLIC') OR entity_type LIKE 'trust_%' ORDER BY created_at DESC LIMIT ?"
+    ).bind(limit).all();
+    return json({ success: true, items: result.results || [] });
+  }
+
+  if (path === "/api/trust/admin/updates" && method === "GET") {
+    const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 100), 1), 300);
+    const result = await env.DB.prepare("SELECT * FROM trust_updates ORDER BY created_at DESC LIMIT ?").bind(limit).all();
+    return json({ success: true, items: result.results || [] });
+  }
+
+  if (path === "/api/trust/admin/updates" && method === "POST") {
+    const data = await readBody(request, 10000);
+    const title = clean(data.title, 180);
+    const body = clean(data.body, 5000);
+    const status = clean(data.status || "DRAFT", 20);
+    if (!title || !body || !["DRAFT","PUBLISHED"].includes(status)) {
+      return json({ success: false, error: "TITLE_BODY_AND_VALID_STATUS_REQUIRED" }, 400);
+    }
+    const now = new Date().toISOString();
+    const updateId = id("TRU");
+    const publishedAt = status === "PUBLISHED" ? now : null;
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO trust_updates (id,title,body,event_date,event_time,location,poster_url,external_url,status,created_by,created_at,updated_at,published_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)"
+      ).bind(updateId, title, body, clean(data.event_date, 80), clean(data.event_time, 40), clean(data.location, 160), clean(data.poster_url, 1000), clean(data.external_url, 1000), status, "TRUST_ADMIN", now, now, publishedAt),
+      auditStatement(env, "CREATE", "trust_update", updateId, "TRUST_ADMIN", { status })
+    ]);
+    return json({ success: true, id: updateId, status }, 201);
+  }
+
+  if (path.startsWith("/api/trust/admin/updates/") && method === "PUT") {
+    const updateId = decodeURIComponent(path.split("/").pop() || "");
+    const data = await readBody(request, 10000);
+    const title = clean(data.title, 180);
+    const body = clean(data.body, 5000);
+    const status = clean(data.status || "DRAFT", 20);
+    if (!title || !body || !["DRAFT","PUBLISHED","ARCHIVED"].includes(status)) {
+      return json({ success: false, error: "TITLE_BODY_AND_VALID_STATUS_REQUIRED" }, 400);
+    }
+    const old = await env.DB.prepare("SELECT status FROM trust_updates WHERE id=?").bind(updateId).first();
+    if (!old) return json({ success: false, error: "NOT_FOUND" }, 404);
+    const now = new Date().toISOString();
+    const publishedAt = status === "PUBLISHED" ? (old.status === "PUBLISHED" ? undefined : now) : null;
+    await env.DB.batch([
+      env.DB.prepare(
+        "UPDATE trust_updates SET title=?,body=?,event_date=?,event_time=?,location=?,poster_url=?,external_url=?,status=?,updated_at=?,published_at=? WHERE id=?"
+      ).bind(title, body, clean(data.event_date, 80), clean(data.event_time, 40), clean(data.location, 160), clean(data.poster_url, 1000), clean(data.external_url, 1000), status, now, publishedAt ?? old.published_at ?? now, updateId),
+      auditStatement(env, "UPDATE", "trust_update", updateId, "TRUST_ADMIN", { from: old.status, to: status })
+    ]);
+    return json({ success: true, status });
+  }
+
+  return json({ success: false, error: "NOT_FOUND" }, 404);
+}
+
 export default {
   async fetch(request, env) {
-    // Main Trust website staging is static-only. No Assistance APIs, D1, or secrets.
-    if (new URL(request.url).pathname.startsWith("/api/")) {
-      return new Response("Not Found", {
-        status: 404,
-        headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" }
-      });
+    const url = new URL(request.url);
+    const path = url.pathname;
+
+    if (!path.startsWith("/api/")) {
+      return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not Found", { status: 404 });
     }
-    return env.ASSETS.fetch(request);
+
+    if (path !== "/api/trust/health" && !path.startsWith("/api/trust/")) {
+      return json({ success: false, error: "NOT_FOUND" }, 404);
+    }
+    if (request.method === "OPTIONS") return new Response(null, { status: 204 });
+
+    if (!env.DB) return json({ success: false, error: "TRUST_DB_BINDING_MISSING" }, 503);
+
+    try {
+      return await handleTrustApi(request, env, url);
+    } catch (error) {
+      if (error?.message === "REQUEST_TOO_LARGE") return json({ success: false, error: "REQUEST_TOO_LARGE" }, 413);
+      if (error?.message === "INVALID_JSON") return json({ success: false, error: "INVALID_JSON" }, 400);
+      console.error("GSS Trust API failed", error);
+      return json({ success: false, error: "INTERNAL_SERVER_ERROR" }, 500);
+    }
   }
 };
