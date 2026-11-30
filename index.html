@@ -351,7 +351,7 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
 .gss-media-intro p{color:var(--mut);font-size:14px;line-height:1.75}
 .gss-archive-link{display:inline-flex;margin-top:14px;color:#542633;background:rgba(255,255,255,.88);border-color:rgba(189,150,80,.35)}
 .gss-media-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:22px 0 28px}
-.gss-media-nav a{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.86);border:1px solid rgba(189,150,80,.3);color:#542633;text-decoration:none;font-size:12px;font-weight:700}
+.gss-media-nav button{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.86);border:1px solid rgba(189,150,80,.3);color:#542633;font:700 12px/1.4 inherit;cursor:pointer;transition:background .18s ease,border-color .18s ease,box-shadow .18s ease}.gss-media-nav button[aria-expanded="true"]{background:#F2E5C9;border-color:rgba(138,109,31,.58);box-shadow:inset 0 0 0 1px rgba(138,109,31,.12)}.gss-media-nav button:focus-visible{outline:3px solid #8A6D1F;outline-offset:3px}.gss-media-album[hidden]{display:none!important}
 .gss-media-nav small{color:#8A6D1F}
 .gss-media-album{scroll-margin-top:110px;margin:28px 0}
 .gss-media-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
@@ -367,7 +367,7 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
 .gss-video-item video{display:block;width:100%;max-height:480px;aspect-ratio:16/9;object-fit:contain;background:#171317}
 .gss-video-item figcaption{padding:12px 15px;background:rgba(255,255,255,.94);font-size:13px;line-height:1.5}
 .gss-media-footnote{margin:20px auto 0;max-width:760px;text-align:center;color:var(--mut);font-size:12px;line-height:1.7}
-.gss-media-item img:focus-visible,.gss-media-nav a:focus-visible{outline:3px solid #8A6D1F;outline-offset:3px}
+.gss-media-item img:focus-visible{outline:3px solid #8A6D1F;outline-offset:3px}
 @media(min-width:720px){.gss-media-archive{padding:32px 28px}.gss-media-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.gss-media-item figcaption{font-size:13px;padding:11px 12px}}
 @media(min-width:1080px){.gss-media-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.gss-media-archive{padding:38px 34px}}
 @media(pointer:coarse){.gss-media-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.gss-media-archive{padding:20px 12px}.gss-media-item img{height:190px}.gss-media-item img[src*="annapurna-kitchen"],.gss-media-item img[src*="taste-of-kashi"],.gss-media-item img[src*="ashadh-amavasya"],.gss-media-item img[src*="sawan-amavasya"],.gss-media-item img[src*="guru-purnima-wishes"],.gss-media-item img[src*="independence.jpg"],.gss-media-item img[src*="nirjala-ekadashi"],.gss-media-item img[src*="services.jpg"],.gss-media-item img[src*="suprabhat-seva"]{height:225px}.gss-media-item figcaption{font-size:12px;padding:9px 8px}}
@@ -391,10 +391,13 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
   <a class="btn btn-white gss-archive-link" href="./seva-abhilekh.html"><span class="hindi">संपन्न सेवा आयोजनों का अभिलेख देखें →</span><span class="eng">View completed Seva event records →</span></a>
  </div>
  <nav class="gss-media-nav" aria-label="Gallery albums">
- <a href="#gss-media-annadan"><span class="hindi">अन्नपूर्णा एवं अन्नदान सेवा</span><span class="eng">Annapurna & Food Distribution Seva</span> <small>(9)</small></a><a href="#gss-media-ganga-jal"><span class="hindi">गंगा, घाट एवं जल सेवा</span><span class="eng">Ganga, Ghat & Water Seva</span> <small>(12)</small></a><a href="#gss-media-events"><span class="hindi">पूर्व आयोजन एवं पर्व स्मृतियाँ</span><span class="eng">Past Events & Festival Memories</span> <small>(6)</small></a><a href="#gss-media-collaboration"><span class="hindi">सहयोग एवं स्थानीय सहभागिता</span><span class="eng">Partnerships & Local Participation</span> <small>(5)</small></a><a href="#gss-media-memories"><span class="hindi">अन्य सेवा-स्मृतियाँ</span><span class="eng">Other Seva Memories</span> <small>(16)</small></a>
- <a href="#gss-media-video"><span class="hindi">वीडियो</span><span class="eng">Video</span> <small>(1)</small></a>
+ <button type="button" data-gss-album="gss-media-annadan" aria-controls="gss-media-annadan" aria-expanded="false"><span class="hindi">अन्नपूर्णा एवं अन्नदान सेवा</span><span class="eng">Annapurna & Food Distribution Seva</span> <small>(9)</small></button>
+ <button type="button" data-gss-album="gss-media-ganga-jal" aria-controls="gss-media-ganga-jal" aria-expanded="false"><span class="hindi">गंगा, घाट एवं जल सेवा</span><span class="eng">Ganga, Ghat & Water Seva</span> <small>(12)</small></button>
+ <button type="button" data-gss-album="gss-media-events" aria-controls="gss-media-events" aria-expanded="false"><span class="hindi">पूर्व आयोजन एवं पर्व स्मृतियाँ</span><span class="eng">Past Events & Festival Memories</span> <small>(6)</small></button>
+ <button type="button" data-gss-album="gss-media-collaboration" aria-controls="gss-media-collaboration" aria-expanded="false"><span class="hindi">सहयोग एवं स्थानीय सहभागिता</span><span class="eng">Partnerships & Local Participation</span> <small>(5)</small></button>
+ <button type="button" data-gss-album="gss-media-memories" aria-controls="gss-media-memories" aria-expanded="false"><span class="hindi">अन्य सेवा-स्मृतियाँ</span><span class="eng">Other Seva Memories</span> <small>(16)</small></button>
  </nav>
- <section class="gss-media-album" id="gss-media-annadan">
+ <section class="gss-media-album" id="gss-media-annadan" hidden aria-hidden="true">
   <div class="gss-media-heading"><h3><span class="hindi">अन्नपूर्णा एवं अन्नदान सेवा</span><span class="eng">Annapurna & Food Distribution Seva</span></h3>
   <p><span class="hindi">अन्नदान, महाप्रसाद, भंडारा और गुरु पूर्णिमा की उपलब्ध तस्वीरें।</span><span class="eng">Available photographs from annadan, mahaprasad, bhandara and Guru Purnima food seva.</span></p></div>
   <div class="gss-media-grid"><figure class="gss-media-item">
@@ -426,7 +429,7 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
   <figcaption><strong data-label-hi="गुरु पूर्णिमा भंडारा" data-label-en="Guru Purnima Bhandara">गुरु पूर्णिमा भंडारा</strong></figcaption>
  </figure></div>
  </section>
-<section class="gss-media-album" id="gss-media-ganga-jal">
+<section class="gss-media-album" id="gss-media-ganga-jal" hidden aria-hidden="true">
   <div class="gss-media-heading"><h3><span class="hindi">गंगा, घाट एवं जल सेवा</span><span class="eng">Ganga, Ghat & Water Seva</span></h3>
   <p><span class="hindi">घाट, जल सेवा, तर्पण, प्रातःकालीन सेवा और संगत की तस्वीरें।</span><span class="eng">Photographs of the ghats, water seva, tarpan, morning seva and community participation.</span></p></div>
   <div class="gss-media-grid"><figure class="gss-media-item">
@@ -467,7 +470,7 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
   <figcaption><strong data-label-hi="प्रातःकालीन सेवा" data-label-en="Morning Seva">प्रातःकालीन सेवा</strong></figcaption>
  </figure></div>
  </section>
-<section class="gss-media-album" id="gss-media-events">
+<section class="gss-media-album" id="gss-media-events" hidden aria-hidden="true">
   <div class="gss-media-heading"><h3><span class="hindi">पूर्व आयोजन एवं पर्व स्मृतियाँ</span><span class="eng">Past Events & Festival Memories</span></h3>
   <p><span class="hindi">अमावस्या, गुरु पूर्णिमा, निर्जला एकादशी और अन्य उपलब्ध कार्यक्रम सामग्री।</span><span class="eng">Available material from Amavasya, Guru Purnima, Nirjala Ekadashi and other events.</span></p></div>
   <div class="gss-media-grid"><figure class="gss-media-item">
@@ -490,7 +493,7 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
   <figcaption><strong data-label-hi="सेवा कार्यक्रम" data-label-en="Seva Programmes">सेवा कार्यक्रम</strong></figcaption>
  </figure></div>
  </section>
-<section class="gss-media-album" id="gss-media-collaboration">
+<section class="gss-media-album" id="gss-media-collaboration" hidden aria-hidden="true">
   <div class="gss-media-heading"><h3><span class="hindi">सहयोग एवं स्थानीय सहभागिता</span><span class="eng">Partnerships & Local Participation</span></h3>
   <p><span class="hindi">अन्नपूर्णा किचन, भंडारा, परिवार और स्थानीय सहयोग से जुड़ी तस्वीरें।</span><span class="eng">Photographs related to Annapurna Kitchen, bhandara, families and local collaboration.</span></p></div>
   <div class="gss-media-grid"><figure class="gss-media-item">
@@ -510,7 +513,7 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
   <figcaption><strong data-label-hi="काशी का स्वाद" data-label-en="The Taste of Kashi">काशी का स्वाद</strong></figcaption>
  </figure></div>
  </section>
-<section class="gss-media-album" id="gss-media-memories">
+<section class="gss-media-album" id="gss-media-memories" hidden aria-hidden="true">
   <div class="gss-media-heading"><h3><span class="hindi">अन्य सेवा-स्मृतियाँ</span><span class="eng">Other Seva Memories</span></h3>
   <p><span class="hindi">इन 16 तस्वीरों के file names में आयोजन या तारीख दर्ज नहीं है। इसलिए इनके साथ कोई तारीख या विशेष आयोजन अनुमान से नहीं जोड़ा गया है।</span><span class="eng">These 16 photographs have no event name or date in their filenames. No event or date has been inferred for them.</span></p></div>
   <div class="gss-media-grid"><figure class="gss-media-item">
@@ -809,6 +812,26 @@ document.querySelectorAll(".fest-open").forEach(button=>button.addEventListener(
  document.getElementById("festivalDialogTithi").textContent=row.querySelector(".tithi")?.innerText.trim()||"";
  if(typeof festivalDialog.showModal==="function")festivalDialog.showModal();else festivalDialog.setAttribute("open","");
 }));
+
+// Gallery album selector: one photo category at a time; the video remains visible below.
+const albumButtons=[...document.querySelectorAll("[data-gss-album]")];
+const photoAlbums=albumButtons.map(button=>document.getElementById(button.dataset.gssAlbum)).filter(Boolean);
+function setActiveAlbum(id,{scroll=false}={}){
+ const active=photoAlbums.find(album=>album.id===id&&!album.hidden);
+ const next=active?null:photoAlbums.find(album=>album.id===id);
+ photoAlbums.forEach(album=>{
+  const open=album===next;
+  album.hidden=!open;
+  album.setAttribute("aria-hidden",String(!open));
+ });
+ albumButtons.forEach(button=>{
+  const open=!!next&&button.dataset.gssAlbum===next.id;
+  button.setAttribute("aria-expanded",String(open));
+  button.classList.toggle("is-active",open);
+ });
+ if(next&&scroll)requestAnimationFrame(()=>next.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"}));
+}
+albumButtons.forEach(button=>button.addEventListener("click",()=>setActiveAlbum(button.dataset.gssAlbum,{scroll:true})));
 
 // Gallery images open a focused lightbox instead of requiring pinch-zoom.
 const galleryDialog=document.getElementById("galleryDialog");
