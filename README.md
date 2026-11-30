@@ -46,7 +46,7 @@ Staging is hosted on its `workers.dev` address. The GitHub Actions workflow buil
 
 ## Production release boundary
 
-The production static Worker is `gss-homepage`, configured by `wrangler.gss-homepage.toml`. It has static assets only and no D1 binding. The production workflow routes only these explicit website paths to that Worker on the canonical host and its configured aliases:
+The production static Worker is `gss-homepage`, configured by `wrangler.gss-homepage.toml`. It has static assets only and no D1 binding. The production workflow routes only these explicit website paths to that Worker on the canonical host `gangasevasangat.com` only:
 
 - Homepage and the six HTML documents
 - `/assets/*`
