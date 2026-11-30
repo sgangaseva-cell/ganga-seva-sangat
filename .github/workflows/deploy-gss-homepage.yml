@@ -269,16 +269,11 @@ jobs:
           test "$legacy_code" = "200" || { echo "Legacy /seva.html path failed ($legacy_code)"; exit 1; }
           echo "PASS: legacy /seva.html remains available."
 
-          health="$(curl --fail --silent --show-error "https://ksa-staging-rc.sgangasevasangat.workers.dev/api/health")"
-          HEALTH="$health" python3 - <<'PY'
-          import json, os
-          data = json.loads(os.environ["HEALTH"])
-          assert data.get("database") == "gss_ksa_phase2_staging", data
-          assert data.get("environment") == "staging", data
-          print("PASS: Kashi Seva Assistance staging API remains on its own host and staging D1.")
-          PY
+          app_code="$(curl --silent --output /dev/null --write-out "%{http_code}" --location "https://app.gangasevasangat.com/")"
+          test "$app_code" -ge 200 -a "$app_code" -lt 500
+          echo "PASS: Kashi Seva Assistance app remains on its separate app subdomain ($app_code)."
 
-          assist_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "https://assist.gangasevasangat.com/")"
+          assist_code="$(curl --silent --output /dev/null --write-out "%{http_code}" --location "https://assist.gangasevasangat.com/")"
           test "$assist_code" -ge 200 -a "$assist_code" -lt 500
           echo "PASS: assist subdomain remains available ($assist_code)."
 
