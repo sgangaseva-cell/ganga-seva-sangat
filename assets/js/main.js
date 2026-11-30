@@ -1,5 +1,6 @@
 (function(){
   "use strict";
+  document.documentElement.classList.add('js');
 
   // ---- Footer year ----
   var yearEl = document.getElementById('year');
@@ -107,20 +108,48 @@
     });
   }
 
-  // ---- Reveal-on-scroll ----
+  // ---- Reveal-on-scroll: observer plus scroll fallback for large sections ----
+  var revealEls = Array.prototype.slice.call(document.querySelectorAll('.reveal'));
+
+  function revealVisibleElements() {
+    var viewportHeight = window.innerHeight || document.documentElement.clientHeight;
+    revealEls.forEach(function(el) {
+      if (el.classList.contains('in')) return;
+      var style = window.getComputedStyle(el);
+      if (style.display === 'none' || style.visibility === 'hidden') return;
+      var rect = el.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0 && rect.bottom > -24 && rect.top < viewportHeight + 24) {
+        el.classList.add('in');
+      }
+    });
+  }
+
   if ('IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function(entries){
-      entries.forEach(function(entry){
+    var io = new IntersectionObserver(function(entries) {
+      entries.forEach(function(entry) {
         if (entry.isIntersecting) {
           entry.target.classList.add('in');
           io.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12 });
-    document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
+    }, { threshold: 0.01, rootMargin: '0px 0px -4% 0px' });
+    revealEls.forEach(function(el) { io.observe(el); });
   } else {
-    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('in'); });
+    revealEls.forEach(function(el) { el.classList.add('in'); });
   }
+
+  var revealScheduled = false;
+  function onRevealScroll() {
+    if (revealScheduled) return;
+    revealScheduled = true;
+    requestAnimationFrame(function() {
+      revealScheduled = false;
+      revealVisibleElements();
+    });
+  }
+  window.addEventListener('scroll', onRevealScroll, { passive: true });
+  window.addEventListener('resize', onRevealScroll);
+  revealVisibleElements();
 
   // ---- Contact form — honest, no fake backend ----
   var form = document.getElementById('contactForm');
