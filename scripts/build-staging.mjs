@@ -11,6 +11,7 @@ const htmlFiles = [
   "sahyog-kendra.html",
   "seva-abhilekh.html",
   "sahyog.html", // legacy support route retained until redirects are verified
+  "trust-admin.html", // separate Trust-only Admin Desk
 ];
 const pdfFiles = [
   "assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf",
@@ -19,7 +20,7 @@ const pdfFiles = [
   "assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf",
 ];
 const rootFiles = ["sitemap.xml", "robots.txt", "_redirects"];
-const requiredFiles = [...htmlFiles, ...pdfFiles, ...rootFiles, "assets/css/redesign-2026.css", "assets/css/gss-glass-alignment.css", "db/trust-migrations/trust_20261130_core.sql"];
+const requiredFiles = [...htmlFiles, ...pdfFiles, ...rootFiles, "assets/css/redesign-2026.css", "assets/css/gss-glass-alignment.css", "db/trust-migrations/trust_20261130_core.sql", "assets/js/trust-forms.js", "assets/js/trust-admin.js", "assets/js/trust-admin-entry.js"];
 
 const missing = requiredFiles.filter((file) => !existsSync(path.join(root, file)));
 if (!existsSync(path.join(root, "assets")) || missing.length) {
