@@ -181,9 +181,9 @@ async function handleTrustApi(request, env, url) {
   if (path === "/api/trust/health" && method === "GET") {
     if (!env.DB) return json({ success: false, error: "TRUST_DB_BINDING_MISSING" }, 503);
     const row = await env.DB.prepare(
-      "SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','audit_logs')"
+      "SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','trust_trustees','audit_logs')"
     ).first();
-    return Number(row?.count) === 6
+    return Number(row?.count) === 7
       ? json({ success: true, service: "GSS Trust Website", database: "connected", schema: "ready" })
       : json({ success: false, error: "TRUST_SCHEMA_NOT_READY" }, 503);
   }
