@@ -63,7 +63,454 @@ jobs:
           test "$(find dist/assets/docs -maxdepth 1 -type f -name '*.pdf' | wc -l | tr -d ' ')" = "4"
           ! grep -Eq 'database_id|\[\[d1_databases\]\]|^main\s*=' wrangler.gss-homepage.toml
           grep -q '^name = "gss-homepage"$' wrangler.gss-homepage.toml
-          grep -q '^directory = "./dist"$' wrangler.gss-homepage.toml
+          grep -q '^directory = "./dist"          echo "PASS: complete six-page site, theme, JS, images, hero video, sitemap, robots and four PDFs."
+          echo "PASS: homepage Worker is static-only; no Worker code or D1 binding."
+
+      - name: Validate homepage JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check dist/assets/js/main.js
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess, tempfile
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.active = False
+                  self.external = False
+                  self.kind = ""
+                  self.parts = []
+                  self.items = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      self.active = True
+                      self.external = bool(attrs.get("src"))
+                      self.kind = attrs.get("type", "")
+                      self.parts = []
+
+              def handle_data(self, data):
+                  if self.active and not self.external and self.kind != "application/ld+json":
+                      self.parts.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.active:
+                      code = "".join(self.parts).strip()
+                      if code:
+                          self.items.append(code)
+                      self.active = False
+                      self.external = False
+                      self.kind = ""
+                      self.parts = []
+
+          parser = Scripts()
+          parser.feed(Path("dist/index.html").read_text(encoding="utf-8"))
+          if not parser.items:
+              raise SystemExit("No inline JavaScript found in homepage")
+          for number, code in enumerate(parser.items, 1):
+              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as handle:
+                  handle.write(code)
+                  path = handle.name
+              result = subprocess.run(["node", "--check", path], capture_output=True, text=True)
+              Path(path).unlink(missing_ok=True)
+              if result.returncode:
+                  raise SystemExit(f"Inline script {number} failed: {result.stderr}")
+          print(f"PASS: {len(parser.items)} inline script(s)")
+          PY
+
+      - name: Wrangler production Worker dry-run
+        run: npx wrangler deploy --dry-run --config wrangler.gss-homepage.toml
+
+      - name: Diagnose direct Worker and current production responses
+        shell: bash
+        run: |
+          set -u
+          for url in \
+            "https://gss-homepage.sgangaseva.workers.dev/" \
+            "https://gss-homepage.sgangaseva.workers.dev/seva-vistar.html" \
+            "https://gss-homepage.sgangaseva.workers.dev/assets/css/gss-glass-alignment.css" \
+            "https://gangasevasangat.com/" \
+            "https://gangasevasangat.com/seva-vistar.html" \
+            "https://gangasevasangat.com/seva-vistar.html?diag=1" \
+            "https://gangasevasangat.com/seva-vistar"; do
+            echo "===== $url"
+            curl --silent --show-error --max-time 20 -D - -o /tmp/gss-diag-body "$url" | head -n 20 || true
+            echo "--- body preview"
+            head -c 220 /tmp/gss-diag-body 2>/dev/null || true
+            echo
+          done
+
+      - name: Verify Cloudflare credentials
+        if: ${{ (github.event_name == 'push' && github.event.head_commit.message == 'Deploy GSS Trust website to production') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and d.get("result",{}).get("status")=="active"; print("PASS: Cloudflare token active")'
+          zone_json="$(curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones/b4914b66a3fa479a1d9dc4d888392f18")"
+          account_id="$(ZONE_JSON="$zone_json" python3 -c 'import json,os; d=json.loads(os.environ["ZONE_JSON"]); assert d.get("success"), d; print(d["result"]["account"]["id"])')"
+          test -n "$account_id"
+          echo "CLOUDFLARE_ACCOUNT_ID=$account_id" >> "$GITHUB_ENV"
+          echo "PASS: verified GSS zone and account."
+
+      - name: Deploy complete static Trust website Worker
+        if: ${{ (github.event_name == 'push' && github.event.head_commit.message == 'Deploy GSS Trust website to production') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4.160.1 deploy --config wrangler.gss-homepage.toml
+
+      - name: Attach only approved website paths to gss-homepage
+        if: ${{ (github.event_name == 'push' && github.event.head_commit.message == 'Deploy GSS Trust website to production') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+
+          token = os.environ["CLOUDFLARE_API_TOKEN"]
+          zone = "b4914b66a3fa479a1d9dc4d888392f18"
+          base = f"https://api.cloudflare.com/client/v4/zones/{zone}/workers/routes"
+          hosts = ["gangasevasangat.com", "www.gangasevasangat.com", "site.gangasevasangat.com"]
+          paths = [
+              "/", "/index.html*", "/seva-vistar.html*", "/sangat-seva.html*",
+              "/sahyog-kendra.html*", "/seva-abhilekh.html*", "/sahyog.html*",
+              "/assets/*", "/sitemap.xml*", "/robots.txt*",
+          ]
+
+          def call(method, url, payload=None):
+              data = None if payload is None else json.dumps(payload).encode()
+              req = urllib.request.Request(
+                  url, data=data, method=method,
+                  headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as response:
+                      result = json.loads(response.read().decode())
+              except urllib.error.HTTPError as error:
+                  body = error.read().decode(errors="replace")
+                  raise SystemExit(f"Cloudflare route API {method} failed ({error.code}): {body}")
+              if not result.get("success"):
+                  raise SystemExit(f"Cloudflare route API {method} returned errors: {result.get('errors')}")
+              return result
+
+          current = call("GET", base)
+          routes = current.get("result") or []
+          desired = [host + path for host in hosts for path in paths]
+
+          # Exact/specific routes take precedence over a broader catch-all route.
+          # Do not remove or rewrite any route outside this explicit allowlist.
+          for pattern in desired:
+              matches = [route for route in routes if route.get("pattern") == pattern]
+              payload = {"pattern": pattern, "script": "gss-homepage"}
+              if matches:
+                  route = matches[0]
+                  if route.get("script") != "gss-homepage":
+                      call("PUT", base + "/" + route["id"], payload)
+                      print(f"Assigned exact website path: {pattern}")
+                  else:
+                      print(f"Already assigned: {pattern}")
+              else:
+                  call("POST", base, payload)
+                  print(f"Created exact website path: {pattern}")
+
+          final_routes = call("GET", base).get("result") or []
+          for pattern in desired:
+              if not any(route.get("pattern") == pattern and route.get("script") == "gss-homepage" for route in final_routes):
+                  raise SystemExit(f"Route verification failed: {pattern}")
+
+          print(f"PASS: {len(desired)} approved website path routes assigned.")
+          print("All unrelated Worker routes, API paths and subdomains remain untouched.")
+          PY
+
+      - name: Verify production website paths and preserved legacy endpoints
+        if: ${{ (github.event_name == 'push' && github.event.head_commit.message == 'Deploy GSS Trust website to production') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          hosts=(gangasevasangat.com www.gangasevasangat.com site.gangasevasangat.com)
+          paths=(
+            /
+            /index.html
+            /seva-vistar.html
+            /sangat-seva.html
+            /sahyog-kendra.html
+            /seva-abhilekh.html
+            /sahyog.html
+            /assets/css/style.css
+            /assets/css/redesign-2026.css
+            /assets/css/gss-glass-alignment.css
+            /assets/js/main.js
+            /assets/img/hero-kashi.jpg
+            /assets/img/logo.jpg
+            /assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf
+            /assets/docs/ACCOMMODATION-HOSPITALITY.pdf
+            /assets/docs/CLOUD-KITCHEN.pdf
+            /assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf
+            /sitemap.xml
+            /robots.txt
+          )
+          direct_worker_code="$(curl --silent --output /dev/null --write-out "%{http_code}" --retry 3 --retry-all-errors "https://gss-homepage.sgangaseva.workers.dev/seva-vistar.html")"
+          test "$direct_worker_code" = "200" || { echo "Direct Worker HTML path failed ($direct_worker_code); expected no .html redirect."; exit 1; }
+          for host in "${hosts[@]}"; do
+            for path in "${paths[@]}"; do
+              code="$(curl --silent --output /dev/null --write-out "%{http_code}" --retry 3 --retry-all-errors "https://$host$path")"
+              test "$code" = "200" || { echo "Production path failed: https://$host$path ($code)"; exit 1; }
+            done
+            echo "PASS: all Trust pages, assets and documents on $host"
+          done
+
+          legacy_code="$(curl --silent --location --output /dev/null --write-out "%{http_code}" "https://gangasevasangat.com/seva.html")"
+          test "$legacy_code" = "200" || { echo "Legacy /seva.html path failed ($legacy_code)"; exit 1; }
+          echo "PASS: legacy /seva.html remains available on the existing Worker."
+
+          health="$(curl --fail --silent --show-error "https://ksa-staging-rc.sgangaseva.workers.dev/api/health")"
+          HEALTH="$health" python3 - <<'PY'
+          import json, os
+          data = json.loads(os.environ["HEALTH"])
+          assert data.get("database") == "gss_ksa_phase2_staging", data
+          assert data.get("environment") == "staging", data
+          print("PASS: Kashi Seva Assistance staging API remains on its own host and staging D1.")
+          PY
+
+          assist_code="$(curl --silent --output /dev/null --write-out "%{http_code}" --location "https://assist.gangasevasangat.com/")"
+          test "$assist_code" -ge 200 -a "$assist_code" -lt 500
+          echo "PASS: assist subdomain remains available ($assist_code)."
+
+      - name: Validation-only result
+        if: ${{ (github.event_name == 'push' && github.event.head_commit.message != 'Deploy GSS Trust website to production') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes != 'yes') }}
+        run: echo "Validation completed; no production Worker or route was changed."
+ wrangler.gss-homepage.toml
+          grep -q '^html_handling = "none"          echo "PASS: complete six-page site, theme, JS, images, hero video, sitemap, robots and four PDFs."
+          echo "PASS: homepage Worker is static-only; no Worker code or D1 binding."
+
+      - name: Validate homepage JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check dist/assets/js/main.js
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess, tempfile
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.active = False
+                  self.external = False
+                  self.kind = ""
+                  self.parts = []
+                  self.items = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      self.active = True
+                      self.external = bool(attrs.get("src"))
+                      self.kind = attrs.get("type", "")
+                      self.parts = []
+
+              def handle_data(self, data):
+                  if self.active and not self.external and self.kind != "application/ld+json":
+                      self.parts.append(data)
+
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.active:
+                      code = "".join(self.parts).strip()
+                      if code:
+                          self.items.append(code)
+                      self.active = False
+                      self.external = False
+                      self.kind = ""
+                      self.parts = []
+
+          parser = Scripts()
+          parser.feed(Path("dist/index.html").read_text(encoding="utf-8"))
+          if not parser.items:
+              raise SystemExit("No inline JavaScript found in homepage")
+          for number, code in enumerate(parser.items, 1):
+              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as handle:
+                  handle.write(code)
+                  path = handle.name
+              result = subprocess.run(["node", "--check", path], capture_output=True, text=True)
+              Path(path).unlink(missing_ok=True)
+              if result.returncode:
+                  raise SystemExit(f"Inline script {number} failed: {result.stderr}")
+          print(f"PASS: {len(parser.items)} inline script(s)")
+          PY
+
+      - name: Wrangler production Worker dry-run
+        run: npx wrangler deploy --dry-run --config wrangler.gss-homepage.toml
+
+      - name: Diagnose direct Worker and current production responses
+        shell: bash
+        run: |
+          set -u
+          for url in \
+            "https://gss-homepage.sgangaseva.workers.dev/" \
+            "https://gss-homepage.sgangaseva.workers.dev/seva-vistar.html" \
+            "https://gss-homepage.sgangaseva.workers.dev/assets/css/gss-glass-alignment.css" \
+            "https://gangasevasangat.com/" \
+            "https://gangasevasangat.com/seva-vistar.html" \
+            "https://gangasevasangat.com/seva-vistar.html?diag=1" \
+            "https://gangasevasangat.com/seva-vistar"; do
+            echo "===== $url"
+            curl --silent --show-error --max-time 20 -D - -o /tmp/gss-diag-body "$url" | head -n 20 || true
+            echo "--- body preview"
+            head -c 220 /tmp/gss-diag-body 2>/dev/null || true
+            echo
+          done
+
+      - name: Verify Cloudflare credentials
+        if: ${{ (github.event_name == 'push' && github.event.head_commit.message == 'Deploy GSS Trust website to production') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and d.get("result",{}).get("status")=="active"; print("PASS: Cloudflare token active")'
+          zone_json="$(curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones/b4914b66a3fa479a1d9dc4d888392f18")"
+          account_id="$(ZONE_JSON="$zone_json" python3 -c 'import json,os; d=json.loads(os.environ["ZONE_JSON"]); assert d.get("success"), d; print(d["result"]["account"]["id"])')"
+          test -n "$account_id"
+          echo "CLOUDFLARE_ACCOUNT_ID=$account_id" >> "$GITHUB_ENV"
+          echo "PASS: verified GSS zone and account."
+
+      - name: Deploy complete static Trust website Worker
+        if: ${{ (github.event_name == 'push' && github.event.head_commit.message == 'Deploy GSS Trust website to production') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx --yes wrangler@4.160.1 deploy --config wrangler.gss-homepage.toml
+
+      - name: Attach only approved website paths to gss-homepage
+        if: ${{ (github.event_name == 'push' && github.event.head_commit.message == 'Deploy GSS Trust website to production') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+
+          token = os.environ["CLOUDFLARE_API_TOKEN"]
+          zone = "b4914b66a3fa479a1d9dc4d888392f18"
+          base = f"https://api.cloudflare.com/client/v4/zones/{zone}/workers/routes"
+          hosts = ["gangasevasangat.com", "www.gangasevasangat.com", "site.gangasevasangat.com"]
+          paths = [
+              "/", "/index.html*", "/seva-vistar.html*", "/sangat-seva.html*",
+              "/sahyog-kendra.html*", "/seva-abhilekh.html*", "/sahyog.html*",
+              "/assets/*", "/sitemap.xml*", "/robots.txt*",
+          ]
+
+          def call(method, url, payload=None):
+              data = None if payload is None else json.dumps(payload).encode()
+              req = urllib.request.Request(
+                  url, data=data, method=method,
+                  headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+              )
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as response:
+                      result = json.loads(response.read().decode())
+              except urllib.error.HTTPError as error:
+                  body = error.read().decode(errors="replace")
+                  raise SystemExit(f"Cloudflare route API {method} failed ({error.code}): {body}")
+              if not result.get("success"):
+                  raise SystemExit(f"Cloudflare route API {method} returned errors: {result.get('errors')}")
+              return result
+
+          current = call("GET", base)
+          routes = current.get("result") or []
+          desired = [host + path for host in hosts for path in paths]
+
+          # Exact/specific routes take precedence over a broader catch-all route.
+          # Do not remove or rewrite any route outside this explicit allowlist.
+          for pattern in desired:
+              matches = [route for route in routes if route.get("pattern") == pattern]
+              payload = {"pattern": pattern, "script": "gss-homepage"}
+              if matches:
+                  route = matches[0]
+                  if route.get("script") != "gss-homepage":
+                      call("PUT", base + "/" + route["id"], payload)
+                      print(f"Assigned exact website path: {pattern}")
+                  else:
+                      print(f"Already assigned: {pattern}")
+              else:
+                  call("POST", base, payload)
+                  print(f"Created exact website path: {pattern}")
+
+          final_routes = call("GET", base).get("result") or []
+          for pattern in desired:
+              if not any(route.get("pattern") == pattern and route.get("script") == "gss-homepage" for route in final_routes):
+                  raise SystemExit(f"Route verification failed: {pattern}")
+
+          print(f"PASS: {len(desired)} approved website path routes assigned.")
+          print("All unrelated Worker routes, API paths and subdomains remain untouched.")
+          PY
+
+      - name: Verify production website paths and preserved legacy endpoints
+        if: ${{ (github.event_name == 'push' && github.event.head_commit.message == 'Deploy GSS Trust website to production') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          hosts=(gangasevasangat.com www.gangasevasangat.com site.gangasevasangat.com)
+          paths=(
+            /
+            /index.html
+            /seva-vistar.html
+            /sangat-seva.html
+            /sahyog-kendra.html
+            /seva-abhilekh.html
+            /sahyog.html
+            /assets/css/style.css
+            /assets/css/redesign-2026.css
+            /assets/css/gss-glass-alignment.css
+            /assets/js/main.js
+            /assets/img/hero-kashi.jpg
+            /assets/img/logo.jpg
+            /assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf
+            /assets/docs/ACCOMMODATION-HOSPITALITY.pdf
+            /assets/docs/CLOUD-KITCHEN.pdf
+            /assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf
+            /sitemap.xml
+            /robots.txt
+          )
+          for host in "${hosts[@]}"; do
+            for path in "${paths[@]}"; do
+              code="$(curl --silent --location --output /dev/null --write-out "%{http_code}" --retry 3 --retry-all-errors "https://$host$path")"
+              test "$code" = "200" || { echo "Production path failed: https://$host$path ($code)"; exit 1; }
+            done
+            echo "PASS: all Trust pages, assets and documents on $host"
+          done
+
+          legacy_code="$(curl --silent --location --output /dev/null --write-out "%{http_code}" "https://gangasevasangat.com/seva.html")"
+          test "$legacy_code" = "200" || { echo "Legacy /seva.html path failed ($legacy_code)"; exit 1; }
+          echo "PASS: legacy /seva.html remains available on the existing Worker."
+
+          health="$(curl --fail --silent --show-error "https://ksa-staging-rc.sgangaseva.workers.dev/api/health")"
+          HEALTH="$health" python3 - <<'PY'
+          import json, os
+          data = json.loads(os.environ["HEALTH"])
+          assert data.get("database") == "gss_ksa_phase2_staging", data
+          assert data.get("environment") == "staging", data
+          print("PASS: Kashi Seva Assistance staging API remains on its own host and staging D1.")
+          PY
+
+          assist_code="$(curl --silent --output /dev/null --write-out "%{http_code}" --location "https://assist.gangasevasangat.com/")"
+          test "$assist_code" -ge 200 -a "$assist_code" -lt 500
+          echo "PASS: assist subdomain remains available ($assist_code)."
+
+      - name: Validation-only result
+        if: ${{ (github.event_name == 'push' && github.event.head_commit.message != 'Deploy GSS Trust website to production') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes != 'yes') }}
+        run: echo "Validation completed; no production Worker or route was changed."
+ wrangler.gss-homepage.toml
           echo "PASS: complete six-page site, theme, JS, images, hero video, sitemap, robots and four PDFs."
           echo "PASS: homepage Worker is static-only; no Worker code or D1 binding."
 
