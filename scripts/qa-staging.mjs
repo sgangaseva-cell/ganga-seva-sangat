@@ -91,13 +91,22 @@ try {
           }
           window.scrollTo(0, max);
           await new Promise((resolve) => setTimeout(resolve, 300));
-          const pending = document.querySelectorAll(".reveal:not(.in)").length;
+          const pending = [...document.querySelectorAll(".reveal:not(.in)")].filter((el) => {
+            const style = getComputedStyle(el);
+            const rect = el.getBoundingClientRect();
+            return style.display !== "none" && style.visibility !== "hidden" &&
+              rect.width > 0 && rect.height > 0 && !el.closest("[hidden],[aria-hidden='true']");
+          }).map((el) => {
+            const rect = el.getBoundingClientRect();
+            return `${el.tagName.toLowerCase()}#${el.id || "-"}.${String(el.className).replace(/\\s+/g, ".")}@top:${Math.round(rect.top)}`;
+          });
           window.scrollTo(0, 0);
           await new Promise((resolve) => setTimeout(resolve, 180));
           root.style.scrollBehavior = previousBehavior;
           return pending;
         });
-        assert.equal(revealPending, 0, `Reveal-on-scroll content stayed hidden on ${route}: ${revealPending} element(s)`);
+        assert.equal(revealPending.length, 0,
+          `Visible reveal-on-scroll content stayed hidden on ${route}: ${revealPending.join(" | ")}`);
 
         const state = await page.evaluate(() => ({
           title: document.title.trim(),
