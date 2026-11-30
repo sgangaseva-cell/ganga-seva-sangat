@@ -19,6 +19,7 @@ const text=await page.locator(selector).innerText();const leaked=text.match(/[\u
 }
 assert.match(await page.locator("#seva h2").innerText(),/Four service areas/);
 assert.equal(await page.locator("#contact h2").innerText(),"Be Part of Seva");
+await page.locator("#trustees .trustee-open[data-profile=\"gajanand\"]").click();assert.equal(await page.locator("#trusteeDialogTitle").innerText(),"Gajanand Pandey (Gaurav)","Trustee modal must follow English selection");await page.locator("#trusteeDialog [data-dialog-close]").click();
 await toggle.click();assert.equal(await menu.isVisible(),true);await page.locator('[data-gss-lang="hi"]').click();assert.equal(await menu.isVisible(),false);
 assert.equal(await page.locator('html').getAttribute("lang"),"hi");assert.equal(await page.locator('body').evaluate(e=>e.classList.contains("lang-hi")),true);
 assert.equal(await page.locator('[data-gss-lang="hi"]').getAttribute("aria-pressed"),"true");
@@ -35,22 +36,26 @@ assert.equal(await page.locator("#stories .story-open").count(),7,"All seven Sev
 assert.equal(await page.locator("#festivals .fest-open").count(),12,"All twelve festival cards need a details action");
 assert.equal(await page.locator("#trustees .trustee-open").count(),6,"All trustee/community cards need a profile action");
 assert.equal(await page.locator("#trustees .av img").count(),4,"Four available trustee portraits must be mapped");
-const portraits=await page.locator("#trustees .av img").evaluateAll(es=>es.map(i=>({src:i.getAttribute("src"),loaded:i.complete&&i.naturalWidth>0})));
+await page.waitForFunction(()=>[...document.querySelectorAll("#trustees .av img")].every(i=>i.complete&&i.naturalWidth>0),null,{timeout:15000});const portraits=await page.locator("#trustees .av img").evaluateAll(es=>es.map(i=>({src:i.getAttribute("src"),loaded:i.complete&&i.naturalWidth>0})));
 assert.deepEqual(portraits.map(p=>p.loaded),[true,true,true,true],"Trustee portrait files must load");
 const destinations=await page.locator("#seva .card-open").evaluateAll(es=>es.map(a=>a.getAttribute("href")));
 for(const destination of destinations){const response=await page.request.get(new URL(destination,base).href);assert.equal(response.status(),200,"Seva card destination failed: "+destination)}
 const profileButton=page.locator('#trustees .trustee-open[data-profile="gajanand"]');
 await profileButton.click();assert.equal(await page.locator("#trusteeDialog").evaluate(d=>d.open),true,"Trustee profile did not open");
 assert.match(await page.locator("#trusteeDialogTitle").innerText(),/गजानंद|Gajanand/);
+await page.waitForFunction(()=>{const i=document.getElementById("trusteeDialogPhoto");return i.complete&&i.naturalWidth>0;},null,{timeout:10000});
 assert.ok(await page.locator("#trusteeDialogPhoto").evaluate(i=>i.complete&&i.naturalWidth>0),"Profile portrait did not load");
 await page.locator("#trusteeDialog [data-dialog-close]").click();assert.equal(await page.locator("#trusteeDialog").evaluate(d=>d.open),false);
+const trusteeCarousel=page.locator('[data-gss-carousel="trustees"]');
+for(let i=0;i<4;i++)await trusteeCarousel.locator('[data-dir="1"]').click();
 await page.locator('#trustees .trustee-open[data-profile="babu"]').click();
 assert.equal(await page.locator("#trusteeDialogPlaceholder").isVisible(),true,"Missing trustee photo must use an honest placeholder");
 await page.locator("#trusteeDialog [data-dialog-close]").click();
+for(let i=0;i<4;i++)await trusteeCarousel.locator('[data-dir="-1"]').click();
 await page.locator("#festivals .fest-open").first().click();assert.equal(await page.locator("#festivalDialog").evaluate(d=>d.open),true,"Festival details did not open");
 assert.ok(await page.locator("#festivalDialogTitle").innerText());await page.locator("#festivalDialog [data-dialog-close]").click();
 await page.locator("#gallery .slide img").first().click();assert.equal(await page.locator("#galleryDialog").evaluate(d=>d.open),true,"Gallery lightbox did not open");
-assert.ok(await page.locator("#galleryDialogImage").evaluate(i=>i.complete&&i.naturalWidth>0),"Gallery lightbox image failed");await page.locator("#galleryDialog [data-dialog-close]").click();
+await page.waitForFunction(()=>{const i=document.getElementById("galleryDialogImage");return i.complete&&i.naturalWidth>0;},null,{timeout:10000});assert.ok(await page.locator("#galleryDialogImage").evaluate(i=>i.complete&&i.naturalWidth>0),"Gallery lightbox image failed");await page.locator("#galleryDialog [data-dialog-close]").click();
 assert.equal(await page.locator("#stories .story-open").first().getAttribute("href"),"./seva-abhilekh.html");
 const car=page.locator("#carousel"),before=await car.evaluate(e=>e.style.transform);
 await page.locator(".carousel-btn.next").click();
