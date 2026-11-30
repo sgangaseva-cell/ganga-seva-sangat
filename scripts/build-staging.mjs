@@ -39,7 +39,7 @@ const rootPhotoFiles = [
   "1000221006.jpg",
   "1000221010.jpg",
 ];
-const requiredFiles = [...htmlFiles, ...pdfFiles, ...rootFiles, ...rootPhotoFiles, "assets/css/redesign-2026.css", "assets/css/gss-glass-alignment.css", "db/trust-migrations/trust_20261130_core.sql", "db/trust-migrations/trust_20261201_trustees.sql", "assets/js/trust-forms.js", "assets/js/trust-admin.js", "assets/js/trust-admin-entry.js", "assets/js/trust-updates.js"];
+const requiredFiles = [...htmlFiles, ...pdfFiles, ...rootFiles, ...rootPhotoFiles, "assets/css/redesign-2026.css", "assets/css/gss-glass-alignment.css", "db/trust-migrations/trust_20261130_core.sql", "db/trust-migrations/trust_20261201_trustees.sql", "db/trust-migrations/trust_20261202_trustee_profiles_and_photos.sql", "assets/js/trust-forms.js", "assets/js/trust-admin.js", "assets/js/trust-admin-entry.js", "assets/js/trust-updates.js"];
 
 const missing = requiredFiles.filter((file) => !existsSync(path.join(root, file)));
 if (!existsSync(path.join(root, "assets")) || missing.length) {
