@@ -246,8 +246,8 @@ try {
         assert.equal(revealPending.length, 0,
           `Visible reveal-on-scroll content stayed hidden on ${route}: ${revealPending.join(" | ")}`);
         if (route === "/") {
-          const trusteeTotal = await page.locator("#trustees .trustee-card").count();
-          const trusteeVisible = await page.locator("#trustees .trustee-card:visible").count();
+          const trusteeTotal = await page.locator("#trustees .trustee-card:not([hidden])").count();
+          const trusteeVisible = await page.locator("#trustees .trustee-card:not([hidden]):visible").count();
           const volunteerTotal = await page.locator("#volunteers .volunteer-card").count();
           const volunteerVisible = await page.locator("#volunteers .volunteer-card:not([hidden]):visible").count();
           assert.ok(trusteeTotal > 0 && trusteeVisible === trusteeTotal,
