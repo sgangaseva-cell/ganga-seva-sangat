@@ -28,7 +28,41 @@ await page.reload({waitUntil:"domcontentloaded"});await page.waitForSelector("#t
 assert.equal(await page.locator('html').getAttribute("lang"),"hi","Selected language should persist after reload");
 assert.equal(await page.locator('[data-gss-lang="hi"]').getAttribute("aria-pressed"),"true");
 }
-const car=page.locator("#carousel"),before=await car.evaluate(e=>e.style.transform);await page.locator(".carousel-btn.next").click();assert.notEqual(await car.evaluate(e=>e.style.transform),before,"Carousel did not advance");const card=page.locator("#acard");assert.equal(await card.isVisible(),false);await page.locator(".fab button").evaluate(el=>el.click());assert.equal(await card.isVisible(),true);await page.locator(".fab button").evaluate(el=>el.click());assert.equal(await card.isVisible(),false);assert.ok(await page.locator("#contact form").count())}
+
+// Card destinations and profile/photo interactions must be real, not decorative.
+assert.equal(await page.locator("#seva .card-open").count(),4,"All four Seva cards need a visible destination");
+assert.equal(await page.locator("#stories .story-open").count(),7,"All seven Seva story cards need an archive action");
+assert.equal(await page.locator("#festivals .fest-open").count(),12,"All twelve festival cards need a details action");
+assert.equal(await page.locator("#trustees .trustee-open").count(),6,"All trustee/community cards need a profile action");
+assert.equal(await page.locator("#trustees .av img").count(),4,"Four available trustee portraits must be mapped");
+const portraits=await page.locator("#trustees .av img").evaluateAll(es=>es.map(i=>({src:i.getAttribute("src"),loaded:i.complete&&i.naturalWidth>0})));
+assert.deepEqual(portraits.map(p=>p.loaded),[true,true,true,true],"Trustee portrait files must load");
+const destinations=await page.locator("#seva .card-open").evaluateAll(es=>es.map(a=>a.getAttribute("href")));
+for(const destination of destinations){const response=await page.request.get(new URL(destination,base).href);assert.equal(response.status(),200,"Seva card destination failed: "+destination)}
+const profileButton=page.locator('#trustees .trustee-open[data-profile="gajanand"]');
+await profileButton.click();assert.equal(await page.locator("#trusteeDialog").evaluate(d=>d.open),true,"Trustee profile did not open");
+assert.match(await page.locator("#trusteeDialogTitle").innerText(),/गजानंद|Gajanand/);
+assert.ok(await page.locator("#trusteeDialogPhoto").evaluate(i=>i.complete&&i.naturalWidth>0),"Profile portrait did not load");
+await page.locator("#trusteeDialog [data-dialog-close]").click();assert.equal(await page.locator("#trusteeDialog").evaluate(d=>d.open),false);
+await page.locator('#trustees .trustee-open[data-profile="babu"]').click();
+assert.equal(await page.locator("#trusteeDialogPlaceholder").isVisible(),true,"Missing trustee photo must use an honest placeholder");
+await page.locator("#trusteeDialog [data-dialog-close]").click();
+await page.locator("#festivals .fest-open").first().click();assert.equal(await page.locator("#festivalDialog").evaluate(d=>d.open),true,"Festival details did not open");
+assert.ok(await page.locator("#festivalDialogTitle").innerText());await page.locator("#festivalDialog [data-dialog-close]").click();
+await page.locator("#gallery .slide img").first().click();assert.equal(await page.locator("#galleryDialog").evaluate(d=>d.open),true,"Gallery lightbox did not open");
+assert.ok(await page.locator("#galleryDialogImage").evaluate(i=>i.complete&&i.naturalWidth>0),"Gallery lightbox image failed");await page.locator("#galleryDialog [data-dialog-close]").click();
+assert.equal(await page.locator("#stories .story-open").first().getAttribute("href"),"./seva-abhilekh.html");
+const car=page.locator("#carousel"),before=await car.evaluate(e=>e.style.transform);
+await page.locator(".carousel-btn.next").click();
+assert.notEqual(await car.evaluate(e=>e.style.transform),before,"Carousel arrow did not advance");
+const card=page.locator("#acard");assert.equal(await card.isVisible(),false);
+await page.locator(".verify").scrollIntoViewIfNeeded();await page.waitForTimeout(250);
+assert.equal(await page.locator(".fab").evaluate(e=>e.classList.contains("gss-fab-hidden")),true,"Assistant should not cover registration details");
+await page.locator("#seva").scrollIntoViewIfNeeded();await page.waitForTimeout(250);
+assert.equal(await page.locator(".fab").evaluate(e=>e.classList.contains("gss-fab-hidden")),false,"Assistant should return outside protected details");
+await page.locator(".fab button").click();assert.equal(await card.isVisible(),true);
+await page.locator(".fab button").click();assert.equal(await card.isVisible(),false);
+assert.ok(await page.locator("#contact form").count())}
 await page.evaluate(async()=>{const root=document.documentElement;root.style.scrollBehavior="auto";const step=Math.max(240,Math.floor(innerHeight*.7));for(let y=0;y<=root.scrollHeight;y+=step){scrollTo(0,y);await new Promise(r=>setTimeout(r,90))}scrollTo(0,0);await new Promise(r=>setTimeout(r,200))});
 const pending=await page.locator(".reveal:not(.visible)").evaluateAll(es=>es.filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=="none"&&s.visibility!=="hidden"}).length);assert.equal(pending,0,"Reveal elements stayed hidden");
 const broken=await page.evaluate(()=>[...document.images].filter(i=>i.hasAttribute("src")&&i.complete&&i.naturalWidth===0).map(i=>i.currentSrc||i.src));assert.deepEqual(broken,[],"Broken images");assert.deepEqual(bad,[],"Failed same-origin assets");assert.deepEqual(errors,[],"Runtime JS errors");
