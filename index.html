@@ -319,6 +319,9 @@ const mobileMenu=document.getElementById("mnav");
 const hamburger=document.querySelector(".ham");
 const languageCopy=[
 ["#mnav > a",["सेवा","गैलरी","पर्व","संपर्क"],["Seva","Gallery","Festivals","Contact"]],
+[".hd > a.btn",["सेवा से जुड़ें"],["Join Seva"]],
+[".brand-txt span:last-child",["काशी • वाराणसी • पंजीकरण संख्या 44"],["KASHI • VARANASI • REG. NO. 44"]],
+[".fab span",["सेवा सहायक"],["Seva Assistant"]],
 ["header nav a",["सेवा","गैलरी","पर्व","न्यासी मंडल","संपर्क"],["Seva","Gallery","Festivals","Trustees","Contact"]],
 [".mnav-lang span",["भाषा चुनें"],["Choose language"]],
 [".marquee-in span",["🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • पंजीकरण संख्या 44","🌊 शुद्धि • सेवा • संगत","🪔 हर हर गंगे • राधे राधे","🍲 अन्नपूर्णा सेवा • काशी","🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • पंजीकरण संख्या 44","🌊 शुद्धि • सेवा • संगत","🪔 हर हर गंगे • राधे राधे","🍲 अन्नपूर्णा सेवा • काशी"],["🪔 Ganga Seva Sangat Trust • Kashi, Varanasi • Reg. No. 44","🌊 Purity • Service • Community","🪔 Har Har Gange • Radhe Radhe","🍲 Annapurna Seva • Kashi","🪔 Ganga Seva Sangat Trust • Kashi, Varanasi • Reg. No. 44","🌊 Purity • Service • Community","🪔 Har Har Gange • Radhe Radhe","🍲 Annapurna Seva • Kashi"]],
@@ -423,6 +426,10 @@ function applyLanguage(lang){
  renderForm(code);
  document.querySelectorAll(".slide img").forEach((img,i)=>{const hi=["घाट पर सेवा में सहभागी संगत","घाट पर यात्रियों के लिए जल सेवा","गंगा तट पर पारंपरिक पूजा","अन्नदान और प्रसाद वितरण सेवा"];const en=["Community members participating in ghat service","Drinking-water service for visitors at the ghats","Traditional worship beside the Ganga","Food and prasad distribution service"];img.alt=(code==="en"?en:hi)[i]||img.alt;});
  
+ const brandName=document.querySelector(".brand-txt b");if(brandName)brandName.textContent=code==="en"?"Ganga Seva Sangat Trust":"गंगा सेवा संगत ट्रस्ट";
+ const brandSecondary=document.querySelector(".brand-txt .hindi");if(brandSecondary)brandSecondary.style.display="none";
+ const footerBrand=document.querySelector("footer .wrap:first-child > div:first-child > b");if(footerBrand)footerBrand.textContent=code==="en"?"Ganga Seva Sangat Trust":"गंगा सेवा संगत ट्रस्ट";
+ const footerBrandHindi=document.querySelector("footer .wrap:first-child > div:first-child > .hindi");if(footerBrandHindi)footerBrandHindi.style.display="none";
  const trustActions=document.querySelectorAll(".acard button");
  if(trustActions[0])trustActions[0].onclick=()=>alert(code==="en"?"Registration No. 44 • 13 March 2026 • Kashi, Varanasi • PAN AAFTG3662H • NGO Darpan UP/2026/1112939 • 12A/80G pending verification":"पंजीकरण संख्या 44 • 13 मार्च 2026 • काशी, वाराणसी • PAN AAFTG3662H • NGO दर्पण UP/2026/1112939 • 12A/80G सत्यापन लंबित");
  if(trustActions[1])trustActions[1].onclick=()=>alert(code==="en"?"Kashi festivals follow the Hindu calendar. Please confirm dates with the relevant temple or official source.":"काशी के पर्व हिंदू पंचांग के अनुसार होते हैं। कृपया अंतिम तिथि संबंधित मंदिर या आधिकारिक स्रोत से सुनिश्चित करें।");
