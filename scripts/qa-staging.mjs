@@ -57,6 +57,10 @@ await galleryWrap.scrollIntoViewIfNeeded();
 const galleryAutoBefore=await galleryTrack.evaluate(e=>e.style.transform);
 await page.waitForTimeout(4900);
 assert.notEqual(await galleryTrack.evaluate(e=>e.style.transform),galleryAutoBefore,"Gallery photo autoplay did not advance");
+const sevaImageMap=await page.locator("#seva .cute-card").evaluateAll(es=>es.map(e=>e.style.getPropertyValue("--card-image").trim()));
+assert.equal(sevaImageMap.length,4,"All four service cards must remain present");
+assert.ok(sevaImageMap.slice(0,3).every(Boolean),"Food, water and Kashi Ghat cards need matching photos");
+assert.equal(sevaImageMap[3],"","Education and Welfare must not borrow an unrelated photo until a matching photo is available");
 const imageGroups=await page.evaluate(()=>{
  const urls=[];
  document.querySelectorAll("#seva .cute-card").forEach(e=>urls.push(e.style.getPropertyValue("--card-image")));
