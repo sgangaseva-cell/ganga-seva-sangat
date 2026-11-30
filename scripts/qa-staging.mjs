@@ -61,12 +61,16 @@ const car=page.locator("#carousel"),before=await car.evaluate(e=>e.style.transfo
 await page.locator(".carousel-btn.next").click();
 assert.notEqual(await car.evaluate(e=>e.style.transform),before,"Carousel arrow did not advance");
 const card=page.locator("#acard");assert.equal(await card.isVisible(),false);
-await page.locator(".verify").scrollIntoViewIfNeeded();await page.waitForTimeout(250);
+await page.locator(".verify").evaluate(e=>e.scrollIntoView({block:"end",behavior:"instant"}));
+await page.waitForFunction(()=>document.querySelector(".fab")?.classList.contains("gss-fab-hidden"),null,{timeout:5000});
+const protectedOverlap=await page.evaluate(()=>{const f=document.querySelector(".fab").getBoundingClientRect(),r=document.querySelector(".verify").getBoundingClientRect();return f.left<r.right&&f.right>r.left&&f.top<r.bottom&&f.bottom>r.top;});
+assert.equal(protectedOverlap,true,"Assistant should hide only when it physically overlaps registration details");
 assert.equal(await page.locator(".fab").evaluate(e=>e.classList.contains("gss-fab-hidden")),true,"Assistant should not cover registration details");
-await page.locator("#seva").scrollIntoViewIfNeeded();await page.waitForTimeout(250);
+await page.locator("#seva").evaluate(e=>e.scrollIntoView({block:"start",behavior:"instant"}));
+await page.waitForFunction(()=>!document.querySelector(".fab")?.classList.contains("gss-fab-hidden"),null,{timeout:5000});
 assert.equal(await page.locator(".fab").evaluate(e=>e.classList.contains("gss-fab-hidden")),false,"Assistant should return outside protected details");
-await page.locator(".fab button").click();assert.equal(await card.isVisible(),true);
-await page.locator(".fab button").click();assert.equal(await card.isVisible(),false);
+await page.locator(".fab button").click({timeout:5000});assert.equal(await card.isVisible(),true);
+await page.locator(".fab button").click({timeout:5000});assert.equal(await card.isVisible(),false);
 assert.ok(await page.locator("#contact form").count())}
 await page.evaluate(async()=>{const root=document.documentElement;root.style.scrollBehavior="auto";const step=Math.max(240,Math.floor(innerHeight*.7));for(let y=0;y<=root.scrollHeight;y+=step){scrollTo(0,y);await new Promise(r=>setTimeout(r,90))}scrollTo(0,0);await new Promise(r=>setTimeout(r,200))});
 const pending=await page.locator(".reveal:not(.visible)").evaluateAll(es=>es.filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=="none"&&s.visibility!=="hidden"}).length);assert.equal(pending,0,"Reveal elements stayed hidden");
