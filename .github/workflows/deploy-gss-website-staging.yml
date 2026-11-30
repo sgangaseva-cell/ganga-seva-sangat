@@ -1,4 +1,4 @@
-name: Validate GSS website isolated staging
+name: Build, deploy and smoke-test GSS isolated staging
 
 on:
   push:
@@ -80,13 +80,13 @@ jobs:
         run: npx wrangler deploy --dry-run --config wrangler.staging.toml
 
       - name: Deploy isolated staging only when explicitly approved
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes' }}
+        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx wrangler deploy --config wrangler.staging.toml
 
       - name: Smoke-test isolated staging
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes' }}
+        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
         shell: bash
         run: |
           set -euo pipefail
