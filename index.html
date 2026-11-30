@@ -318,7 +318,7 @@ const buttons=[...document.querySelectorAll("[data-gss-lang]")];
 const mobileMenu=document.getElementById("mnav");
 const hamburger=document.querySelector(".ham");
 const languageCopy=[
-["#mnav > a",["सेवा","गैलरी","पर्व","संपर्क"],["Seva","Gallery","Festivals","Contact"]],
+["#mnav > a, header nav a",["सेवा","गैलरी","पर्व","संपर्क","सेवा","गैलरी","पर्व","न्यासी मंडल","संपर्क"],["Seva","Gallery","Festivals","Contact","Seva","Gallery","Festivals","Trustees","Contact"]],
 [".mnav-lang span",["भाषा चुनें","Choose language"],["Choose language","Choose language"]],
 [".marquee-in span",["🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • पंजीकरण संख्या 44","🌊 शुद्धि • सेवा • संगत","🪔 हर हर गंगे • राधे राधे","🍲 अन्नपूर्णा सेवा • काशी","🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • पंजीकरण संख्या 44","🌊 शुद्धि • सेवा • संगत","🪔 हर हर गंगे • राधे राधे","🍲 अन्नपूर्णा सेवा • काशी"],["🪔 Ganga Seva Sangat Trust • Kashi, Varanasi • Reg. No. 44","🌊 Purity • Service • Community","🪔 Har Har Gange • Radhe Radhe","🍲 Annapurna Seva • Kashi","🪔 Ganga Seva Sangat Trust • Kashi, Varanasi • Reg. No. 44","🌊 Purity • Service • Community","🪔 Har Har Gange • Radhe Radhe","🍲 Annapurna Seva • Kashi"]],
 [".hero-cta .btn",["सेवा देखें →","काशी के पर्व देखें →"],["Explore Seva →","Explore Kashi Festivals →"]],
@@ -354,7 +354,8 @@ const languageCopy=[
 ["#aarti .eyebrow",["गंगा आरती • काशी"],["Ganga Aarti • Kashi"]],
 ["#aarti h2",["गंगा आरती — शांति की लौ"],["Ganga Aarti — A Flame of Peace"]],
 ["#aarti p",["काशी की भक्ति और सेवा का भाव। आरती में श्रद्धा और मर्यादा के साथ सहभागी बनें।"],["A space for devotion and service in Kashi. Join the aarti with reverence and respect."]],
-["#aarti > a",["आरती सेवा से जुड़ें →"],["Join Aarti Seva →"]],
+[".aarti > a",["आरती सेवा से जुड़ें →"],["Join Aarti Seva →"]],
+["#aarti .stage > div:last-child",["हर हर गंगे • राधे राधे"],["Har Har Gange • Radhe Radhe"]],
 ["#contact .eyebrow",["संपर्क • सेवा संगत से जुड़ें"],["Contact • Join the Seva Community"]],
 ["#contact h2",["सेवा से जुड़ें"],["Be Part of Seva"]],
 ["#contact .contact > div > p",["<b>काशी, वाराणसी, उत्तर प्रदेश</b>","ईमेल: <b>sgangaseva@gmail.com</b>","फ़ोन: <b>+91 85287 22524</b>","वेबसाइट: <b>gangasevasangat.com</b>","स्वयंसेवक बनने के लिए अपना नाम और रुचि का सेवा-क्षेत्र भेजें। ट्रस्ट की टीम आपसे संपर्क करेगी।","किसी अनधिकृत भुगतान लिंक पर दान न करें। 12A/80G की स्थिति सत्यापन लंबित है; दान-संबंधी विवरण ट्रस्ट से पुष्टि करके ही उपयोग करें।"],["<b>Kashi, Varanasi, Uttar Pradesh</b>","Email: <b>sgangaseva@gmail.com</b>","Phone: <b>+91 85287 22524</b>","Website: <b>gangasevasangat.com</b>","To volunteer, share your name and the area of service you are interested in. The Trust team will contact you.","Do not use unofficial payment links. The Trust’s 12A/80G status is pending verification; confirm donation details directly with the Trust before making a contribution."]],
@@ -403,7 +404,7 @@ function applyLanguage(lang){
  if(mobileMenu&&hamburgerOpen)mobileMenu.style.display="none";
  if(hamburger)hamburger.setAttribute("aria-expanded","false");
  document.querySelector(".hero .pill")?.replaceChildren(Object.assign(document.createElement("i"),{}),document.createTextNode(code==="en"?"Registered Trust • Kashi, Varanasi • Reg. No. 44":"पंजीकृत ट्रस्ट • काशी, वाराणसी • पंजीकरण संख्या 44"));
- const heroTitle=document.querySelector(".hero h1");if(heroTitle)heroTitle.innerHTML=code==="en"?"From the flow of the Ganga,<br>to the flow of service.":"गंगा की धारा से,<br>सेवा की धारा तक।";
+ const heroTitle=document.querySelector(".hero h1");if(heroTitle)heroTitle.innerHTML=code==="en"?"Inspired by the Ganga.<br>Dedicated to service.":"गंगा से प्रेरणा,<br>सेवा को समर्पण।";
  const heroPara=document.querySelector(".hero-in > p");if(heroPara)heroPara.textContent=code==="en"?"Purity, service and community — a registered Trust dedicated to Kashi, Varanasi. Every programme is planned, reviewed and documented.":"शुद्धि, सेवा और संगत — काशी, वाराणसी को समर्पित एक पंजीकृत ट्रस्ट। प्रत्येक सेवा-कार्य की योजना, समीक्षा और अभिलेख रखे जाते हैं।";
  const verifyHeading=document.querySelector(".verify h3");if(verifyHeading)verifyHeading.textContent=code==="en"?"A Registered Institution":"एक पंजीकृत संस्था";
  const verifyLead=document.querySelector(".verify > p");if(verifyLead)verifyLead.textContent=code==="en"?"Trust information and public records":"ट्रस्ट का विवरण और सार्वजनिक अभिलेख";
@@ -420,6 +421,12 @@ function applyLanguage(lang){
  }
  renderForm(code);
  document.querySelectorAll(".slide img").forEach((img,i)=>{const hi=["घाट पर सेवा में सहभागी संगत","घाट पर यात्रियों के लिए जल सेवा","गंगा तट पर पारंपरिक पूजा","अन्नदान और प्रसाद वितरण सेवा"];const en=["Community members participating in ghat service","Drinking-water service for visitors at the ghats","Traditional worship beside the Ganga","Food and prasad distribution service"];img.alt=(code==="en"?en:hi)[i]||img.alt;});
+ 
+ const trustActions=document.querySelectorAll(".acard button");
+ if(trustActions[0])trustActions[0].onclick=()=>alert(code==="en"?"Registration No. 44 • 13 March 2026 • Kashi, Varanasi • PAN AAFTG3662H • NGO Darpan UP/2026/1112939 • 12A/80G pending verification":"पंजीकरण संख्या 44 • 13 मार्च 2026 • काशी, वाराणसी • PAN AAFTG3662H • NGO दर्पण UP/2026/1112939 • 12A/80G सत्यापन लंबित");
+ if(trustActions[1])trustActions[1].onclick=()=>alert(code==="en"?"Kashi festivals follow the Hindu calendar. Please confirm dates with the relevant temple or official source.":"काशी के पर्व हिंदू पंचांग के अनुसार होते हैं। कृपया अंतिम तिथि संबंधित मंदिर या आधिकारिक स्रोत से सुनिश्चित करें।");
+ document.title=code==="en"?"Ganga Seva Sangat Trust | Kashi, Varanasi":"गंगा सेवा संगत ट्रस्ट — काशी, वाराणसी";
+ const description=document.querySelector('meta[name="description"]');if(description)description.content=code==="en"?"Ganga Seva Sangat Trust, Kashi, Varanasi — service, community programmes and verified public information.":"गंगा सेवा संगत ट्रस्ट, काशी, वाराणसी — सेवा, सामुदायिक कार्यक्रम और सत्यापित सार्वजनिक जानकारी।";
  document.dispatchEvent(new CustomEvent("gss-language-change",{detail:{language:code}}));
 }
 buttons.forEach(b=>b.addEventListener("click",()=>applyLanguage(b.dataset.gssLang)));
@@ -431,7 +438,7 @@ mobileMenu?.querySelectorAll(":scope > a").forEach(a=>a.addEventListener("click"
 document.addEventListener("click",e=>{if(mobileMenu&&mobileMenu.style.display==="flex"&&!e.target.closest("header")){mobileMenu.style.display="none";hamburger?.setAttribute("aria-expanded","false");}});
 let initial="hi";try{initial=localStorage.getItem("gss-language")==="en"?"en":"hi";}catch(e){}
 applyLanguage(initial);
-})(););
+})();
 (()=>{document.querySelectorAll('[data-gss-carousel]').forEach(root=>{const track=root.querySelector('.gss-track'),slides=[...track.children],dots=[...root.querySelectorAll('.gss-dots button')],count=root.querySelector('.gss-count');let index=0,timer,startX=0;const perView=()=>innerWidth<=600?1:2;const max=()=>Math.max(0,slides.length-perView());function update(){const w=slides[0].getBoundingClientRect().width+12;track.style.transform='translateX('+(-index*w)+'px)';dots.forEach((d,i)=>d.classList.toggle('active',i===index));count.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');root.querySelectorAll('[data-dir]').forEach(b=>b.disabled=(b.dataset.dir==='-1'?index===0:index>=max()));}function go(n){index=Math.max(0,Math.min(max(),n));update();restart()}function restart(){clearInterval(timer);timer=setInterval(()=>go(index>=max()?0:index+1),5200)}root.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>go(index+Number(b.dataset.dir))));dots.forEach((d,i)=>d.addEventListener('click',()=>go(i)));const vp=root.querySelector('.gss-viewport');vp.addEventListener('touchstart',e=>{startX=e.touches[0].clientX},{passive:true});vp.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>38)go(index+(dx<0?1:-1))},{passive:true});root.addEventListener('mouseenter',()=>clearInterval(timer));root.addEventListener('mouseleave',restart);addEventListener('resize',()=>{index=Math.min(index,max());update()});update();restart();});})();
 </script><script src="/assets/js/trust-forms.js" defer></script>
 <script src="/assets/js/trust-admin-entry.js" defer></script>
