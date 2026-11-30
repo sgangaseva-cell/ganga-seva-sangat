@@ -164,7 +164,7 @@ jobs:
           token = os.environ["CLOUDFLARE_API_TOKEN"]
           zone = "b4914b66a3fa479a1d9dc4d888392f18"
           base = f"https://api.cloudflare.com/client/v4/zones/{zone}/workers/routes"
-          hosts = ["gangasevasangat.com", "www.gangasevasangat.com", "site.gangasevasangat.com"]
+          hosts = ["gangasevasangat.com"]
           paths = [
               "/", "/index.html*", "/seva-vistar.html*", "/sangat-seva.html*",
               "/sahyog-kendra.html*", "/seva-abhilekh.html*", "/sahyog.html*",
@@ -219,7 +219,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          hosts=(gangasevasangat.com www.gangasevasangat.com site.gangasevasangat.com)
+          hosts=(gangasevasangat.com)
           paths=(
             /
             /index.html
