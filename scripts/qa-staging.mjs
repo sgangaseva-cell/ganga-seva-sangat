@@ -52,6 +52,18 @@ try {
             bodyX: document.body.scrollLeft,
             rootX: document.documentElement.scrollLeft,
             heroLeft: document.querySelector(".hero")?.getBoundingClientRect().left ?? null,
+            menu: (() => {
+              const el = document.getElementById("menu");
+              if (!el) return null;
+              const rect = el.getBoundingClientRect();
+              const style = getComputedStyle(el);
+              return {
+                left: rect.left, right: rect.right, width: rect.width,
+                top: rect.top, bottom: rect.bottom,
+                transform: style.transform, visibility: style.visibility,
+                position: style.position, open: el.classList.contains("open"),
+              };
+            })(),
           }));
           console.log(`SCROLL OFFSET ${viewport.name} ${stage} ${JSON.stringify(offsets)}`);
         };
@@ -100,6 +112,14 @@ try {
               await hamburger.click();
               await page.waitForTimeout(120);
               await logScrollOffset("nav-open");
+              const openMenuMetrics = await menu.evaluate((el) => {
+                const rect = el.getBoundingClientRect();
+                const style = getComputedStyle(el);
+                return { left: rect.left, right: rect.right, width: rect.width, visibility: style.visibility, transform: style.transform };
+              });
+              assert.ok(openMenuMetrics.left >= -2 && openMenuMetrics.right <= window.innerWidth + 2,
+                `Mobile drawer outside viewport: ${JSON.stringify(openMenuMetrics)}`);
+              assert.equal(openMenuMetrics.visibility, "visible", "Open mobile drawer is not visible");
               assert.ok(await menu.evaluate((el) => el.classList.contains("open")), "Mobile navigation did not open");
             }
           } else {
