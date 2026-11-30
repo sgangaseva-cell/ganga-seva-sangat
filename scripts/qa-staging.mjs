@@ -51,13 +51,27 @@ try {
           const menu = page.locator("#menu");
           const languageTrigger = page.locator("#languageTrigger");
           const languageMenu = page.locator("#languageMenu");
+          const connectTrigger = page.locator("#connectTrigger");
+          const connectDropdown = page.locator("#connectDropdown");
+          const connectLinks = page.locator(".connect-links");
 
           if (viewport.name === "mobile") {
+            assert.ok(await connectTrigger.isVisible(), "Mobile connect trigger is missing");
+            assert.equal(await connectLinks.isVisible(), false, "Desktop social links must be collapsed on mobile");
+            await connectTrigger.click();
+            assert.ok(await connectDropdown.isVisible(), "Mobile connect dropdown did not open");
+            assert.equal(await connectTrigger.getAttribute("aria-expanded"), "true");
+            await page.keyboard.press("Escape");
+            assert.equal(await connectDropdown.isVisible(), false, "Escape did not close connect dropdown");
+            assert.equal(await connectTrigger.getAttribute("aria-expanded"), "false");
             if (await hamburger.count()) {
               await hamburger.click();
               await page.waitForTimeout(120);
               assert.ok(await menu.evaluate((el) => el.classList.contains("open")), "Mobile navigation did not open");
             }
+          } else {
+            assert.ok(await connectLinks.isVisible(), "Desktop social links should be inline");
+            assert.equal(await connectTrigger.isVisible(), false, "Mobile connect trigger should be hidden on desktop");
           }
 
           assert.equal(await languageMenu.isVisible(), false, "Language menu must be closed on initial load");
@@ -132,6 +146,10 @@ try {
           h1Count: document.querySelectorAll("h1").length,
           viewportWidth: document.documentElement.clientWidth,
           documentWidth: document.documentElement.scrollWidth,
+          windowScrollX: window.scrollX,
+          bodyWidth: document.body.getBoundingClientRect().width,
+          bodyLeft: document.body.getBoundingClientRect().left,
+          headerHeight: document.querySelector("header")?.getBoundingClientRect().height || 0,
           brokenImages: [...document.images]
             .filter((img) => img.hasAttribute("src") && img.getAttribute("src").trim() && img.complete && img.naturalWidth === 0)
             .map((img) => img.currentSrc || img.src),
@@ -147,6 +165,12 @@ try {
         assert.equal(state.h1Count, 1, `Expected exactly one H1: ${route}`);
         assert.ok(state.documentWidth <= state.viewportWidth + 2,
           `Horizontal overflow at ${viewport.name} for ${route}: ${state.documentWidth}px > ${state.viewportWidth}px`);
+        assert.equal(state.windowScrollX, 0, `Page retained horizontal scroll offset on ${route}`);
+        assert.ok(state.bodyLeft >= -2 && state.bodyWidth <= state.viewportWidth + 2,
+          `Body shifted or wider than viewport on ${route}: left=${state.bodyLeft}, width=${state.bodyWidth}, viewport=${state.viewportWidth}`);
+        if (viewport.name === "mobile" && route === "/") {
+          assert.ok(state.headerHeight <= 100, `Mobile header too tall: ${state.headerHeight}px`);
+        }
         assert.deepEqual(state.brokenImages, [], `Broken images on ${route}`);
 
         const checked = new Set();
