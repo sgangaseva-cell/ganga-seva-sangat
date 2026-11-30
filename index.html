@@ -342,6 +342,33 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
  .cute-card[style*="--card-image"]::before,.story-row[style*="--card-image"]::before{transition:none!important}
  .fab,.acard{transition:none!important}
 }
+
+/* GSS complete photo/video seva archive */
+.gss-media-archive{margin:30px 0 8px;padding:24px 16px;border-radius:26px;border:1px solid rgba(189,150,80,.24);background:rgba(255,252,247,.46);box-shadow:inset 0 1px rgba(255,255,255,.75)}
+.gss-media-intro{max-width:780px;margin:0 auto 20px;text-align:center}
+.gss-media-intro h3{font:700 clamp(22px,4vw,32px)/1.25 Fraunces,'Tiro Devanagari Hindi',serif;margin:8px 0}
+.gss-media-intro p{color:var(--mut);font-size:14px;line-height:1.75}
+.gss-archive-link{display:inline-flex;margin-top:14px;color:#542633;background:rgba(255,255,255,.88);border-color:rgba(189,150,80,.35)}
+.gss-media-nav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:22px 0 28px}
+.gss-media-nav a{display:inline-flex;align-items:center;gap:5px;padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.86);border:1px solid rgba(189,150,80,.3);color:#542633;text-decoration:none;font-size:12px;font-weight:700}
+.gss-media-nav small{color:#8A6D1F}
+.gss-media-album{scroll-margin-top:110px;margin:28px 0}
+.gss-media-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:12px}
+.gss-media-heading h3{font:700 21px/1.3 Fraunces,'Tiro Devanagari Hindi',serif;color:#542633}
+.gss-media-heading p{font-size:13px;color:var(--mut);line-height:1.65}
+.gss-media-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gss-media-item{margin:0;min-width:0;overflow:hidden;border-radius:15px;background:rgba(255,255,255,.92);border:1px solid rgba(189,150,80,.22);box-shadow:0 5px 15px rgba(53,25,35,.07);transition:transform .24s ease,box-shadow .24s ease}
+.gss-media-item:hover{transform:translateY(-3px);box-shadow:0 12px 22px rgba(53,25,35,.12)}
+.gss-media-item img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;cursor:zoom-in;background:#e9dfd0}
+.gss-media-item figcaption{padding:9px 10px;font-size:12px;line-height:1.4;color:#46373b}
+.gss-video-item{max-width:760px;margin:0 auto;border-radius:20px;overflow:hidden;background:#241920;border:1px solid rgba(189,150,80,.28);box-shadow:0 14px 34px rgba(53,25,35,.14)}
+.gss-video-item video{display:block;width:100%;max-height:480px;aspect-ratio:16/9;object-fit:contain;background:#171317}
+.gss-video-item figcaption{padding:12px 15px;background:rgba(255,255,255,.94);font-size:13px;line-height:1.5}
+.gss-media-footnote{margin:20px auto 0;max-width:760px;text-align:center;color:var(--mut);font-size:12px;line-height:1.7}
+.gss-media-item img:focus-visible,.gss-media-nav a:focus-visible{outline:3px solid #8A6D1F;outline-offset:3px}
+@media(min-width:720px){.gss-media-archive{padding:32px 28px}.gss-media-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.gss-media-item figcaption{font-size:13px;padding:11px 12px}}
+@media(min-width:1080px){.gss-media-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.gss-media-archive{padding:38px 34px}}
+@media(prefers-reduced-motion:reduce){.gss-media-item{transition:none!important}}
 </style></head>
 <body>
 <header><div class="hd"><div class="brand" id="gssAdminTrigger" role="button" tabindex="0" aria-label="Ganga Seva Sangat Trust"><img class="seal" src="./assets/img/logo.jpg" alt="Ganga Seva Sangat Trust logo" width="40" height="40"><div class="brand-txt"><b>Ganga Seva Sangat Trust</b><span class="hindi">गंगा सेवा संगत ट्रस्ट</span><span>KASHI • VARANASI • REG. NO. 44</span></div></div><nav><a href="#seva">Seva</a><a href="#gallery">Gallery</a><a href="#festivals">Festivals</a><a href="#trustees">Trustees</a><a href="#contact">Contact</a></nav><a class="btn btn-gold" href="#contact">Join Seva</a><button class="ham" onclick="document.getElementById('mnav').style.display=document.getElementById('mnav').style.display=='flex'?'none':'flex'" aria-label="Menu">☰</button></div><div id="mnav" style="display:none;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px"><a href="#seva" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Seva</a><a href="#gallery" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Gallery</a><a href="#festivals" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Festivals</a><a href="#contact" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Contact</a><div class="mnav-lang" aria-label="Language"><span>Language / भाषा</span><button type="button" data-gss-lang="hi" aria-pressed="true">हिन्दी</button><button type="button" data-gss-lang="en" aria-pressed="false">English</button></div></div></header>
@@ -352,7 +379,477 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
 
 <section id="seva"><div class="wrap reveal"><span class="eyebrow">Seva • What We Do • सेवा</span><h2><span class="hindi">चारों सेवा।</span>Chaaro seva.<br><span class="hindi">एक ही मानक।</span> Ek hi manak.</h2><p class="lead"><span class="hindi">हर सेवा एक व्यवस्था है —</span> yojana, zimmedari aur record ke saath.</p><div class="gss-carousel" data-gss-carousel="seva"><button class="gss-arrow prev" type="button" aria-label="Previous" data-dir="-1">‹</button><div class="gss-viewport"><div class="gss-track"><div class="gss-slide"><div class="cute-card" style="--card-image:url('./assets/img/gallery/annadan-07.jpg')"><div class="cute-icon">🍲</div><h3><span class="hindi">अन्नपूर्णा सेवा</span>Annapurna Seva</h3><p><span class="hindi">महाप्रसाद, खीर, आलू दम।</span> Swachh, satvik, samman ke saath.</p><div class="foot"><span>Mahaprasad</span><span>महाप्रसाद</span><span>Kheer</span></div><a class="card-open" data-card-open href="./sahyog.html#programs" data-label-hi="सेवा कार्यक्रम देखें →" data-label-en="Explore seva programmes →">Explore seva programmes →</a></div></div><div class="gss-slide"><div class="cute-card" style="--card-image:url('./assets/img/gallery/jal-03.jpg')"><div class="cute-icon">🌊</div><h3><span class="hindi">गंगा व घाट सेवा</span>Ganga &amp; Ghat Seva</h3><p><span class="hindi">घाट शुद्धि, जल सेवा, यात्री सहयोग।</span> Ganga maa hai — seva usi bhav se.</p><div class="foot"><span>Jal Seva</span><span>Ghat Shuddhi</span><span>Visitor Support</span></div><a class="card-open" data-card-open href="./seva-vistar.html" data-label-hi="सेवा के आयाम देखें →" data-label-en="Explore service areas →">Explore service areas →</a></div></div><div class="gss-slide"><div class="cute-card" style="--card-image:url('./assets/img/gallery/ganga-ghat-01.jpg')"><div class="cute-icon">🪔</div><h3><span class="hindi">काशी हेरिटेज</span>Kashi Heritage</h3><p><span class="hindi">प्रसाद, संस्कार, आतिथ्य।</span> Kashi ki shanti, Vrindavan ka prem.</p><div class="foot"><span>Prasad</span><span>प्रसाद</span><span>Sanskar</span></div><a class="card-open" data-card-open href="./seva-vistar.html" data-label-hi="काशी सेवा देखें →" data-label-en="Explore Kashi services →">Explore Kashi services →</a></div></div><div class="gss-slide"><div class="cute-card" style="--card-image:url('./assets/img/gallery/community-01.jpg')"><div class="cute-icon">📚</div><h3><span class="hindi">शिक्षा व कल्याण</span>Education &amp; Welfare</h3><p><span class="hindi">दीर्घकालिक प्रभाव —</span> yojana, dastavej aur samiksha ke saath.</p><div class="foot"><span>Education</span><span>शिक्षा</span><span>Welfare</span></div><a class="card-open" data-card-open href="./sahyog.html#programs" data-label-hi="शिक्षा एवं कौशल कार्यक्रम →" data-label-en="Education and skills programmes →">Education and skills programmes →</a></div></div></div></div><button class="gss-arrow next" type="button" aria-label="Next" data-dir="1">›</button><div class="gss-carousel-meta"><span class="gss-count">01 / 04</span><div class="gss-dots"><button type="button" aria-label="Go to item 1" data-index="0" class="active"></button><button type="button" aria-label="Go to item 2" data-index="1" class=""></button><button type="button" aria-label="Go to item 3" data-index="2" class=""></button><button type="button" aria-label="Go to item 4" data-index="3" class=""></button></div></div></div></div></section>
 
-<section id="gallery" style="padding-top:0"><div class="wrap reveal"><span class="eyebrow">Gallery • Kashi, Varanasi • गैलरी</span><h2><span class="hindi">काशी — सेवा की भूमि।</span>Kashi — seva ki bhoomi.</h2><div class="carousel-wrap"><button class="carousel-btn prev" onclick="moveC(-1)">‹</button><button class="carousel-btn next" onclick="moveC(1)">›</button><div class="carousel" id="carousel"><div class="slide"><img src="./assets/img/gallery/community-01.jpg" alt="घाट पर सेवा में सहभागी संगत" loading="lazy" decoding="async"><div class="cap"><small>01 • GHAT SANGAT • KASHI</small><h3><span class="hindi">घाट पर संगत</span>Ghat Sangat</h3><p><span class="hindi">घाट पर सेवा में सहभागी संगत।</span></p></div></div><div class="slide"><img src="./assets/img/gallery/jal-03.jpg" alt="घाट पर यात्रियों के लिए जल सेवा" loading="lazy" decoding="async"><div class="cap"><small>02 • JAL SEVA • GHAT</small><h3><span class="hindi">जल सेवा</span>Jal Seva</h3><p><span class="hindi">घाट पर यात्रियों के लिए स्वच्छ पेयजल सेवा।</span></p></div></div><div class="slide"><img src="./assets/img/gallery/ganga-ghat-01.jpg" alt="गंगा तट पर परिवार की पूजा-अर्चना" loading="lazy" decoding="async"><div class="cap"><small>03 • GHAT PUJA • KASHI</small><h3><span class="hindi">घाट पर पूजा-अर्चना</span>Ghat Puja</h3><p><span class="hindi">गंगा तट पर परिवार की पारंपरिक पूजा।</span></p></div></div><div class="slide"><img src="./assets/img/gallery/annadan-07.jpg" alt="अन्नदान और प्रसाद वितरण सेवा" loading="lazy" decoding="async"><div class="cap"><small>04 • ANNADAN • SEVA</small><h3><span class="hindi">अन्नदान सेवा</span>Annadan Seva</h3><p><span class="hindi">प्रसाद वितरण में सम्मान और सहभागिता।</span></p></div></div></div></div><div class="dots" id="dots"><button class="active" onclick="goC(0)"></button><button onclick="goC(1)"></button><button onclick="goC(2)"></button><button onclick="goC(3)"></button></div></div></section>
+<section id="gallery" style="padding-top:0"><div class="wrap reveal"><span class="eyebrow">Gallery • Kashi, Varanasi • गैलरी</span><h2><span class="hindi">काशी — सेवा की भूमि।</span>Kashi — seva ki bhoomi.</h2><div class="carousel-wrap"><button class="carousel-btn prev" onclick="moveC(-1)">‹</button><button class="carousel-btn next" onclick="moveC(1)">›</button><div class="carousel" id="carousel"><div class="slide"><img src="./assets/img/gallery/community-01.jpg" alt="घाट पर सेवा में सहभागी संगत" loading="lazy" decoding="async"><div class="cap"><small>01 • GHAT SANGAT • KASHI</small><h3><span class="hindi">घाट पर संगत</span>Ghat Sangat</h3><p><span class="hindi">घाट पर सेवा में सहभागी संगत।</span></p></div></div><div class="slide"><img src="./assets/img/gallery/jal-03.jpg" alt="घाट पर यात्रियों के लिए जल सेवा" loading="lazy" decoding="async"><div class="cap"><small>02 • JAL SEVA • GHAT</small><h3><span class="hindi">जल सेवा</span>Jal Seva</h3><p><span class="hindi">घाट पर यात्रियों के लिए स्वच्छ पेयजल सेवा।</span></p></div></div><div class="slide"><img src="./assets/img/gallery/ganga-ghat-01.jpg" alt="गंगा तट पर परिवार की पूजा-अर्चना" loading="lazy" decoding="async"><div class="cap"><small>03 • GHAT PUJA • KASHI</small><h3><span class="hindi">घाट पर पूजा-अर्चना</span>Ghat Puja</h3><p><span class="hindi">गंगा तट पर परिवार की पारंपरिक पूजा।</span></p></div></div><div class="slide"><img src="./assets/img/gallery/annadan-07.jpg" alt="अन्नदान और प्रसाद वितरण सेवा" loading="lazy" decoding="async"><div class="cap"><small>04 • ANNADAN • SEVA</small><h3><span class="hindi">अन्नदान सेवा</span>Annadan Seva</h3><p><span class="hindi">प्रसाद वितरण में सम्मान और सहभागिता।</span></p></div></div></div></div><div class="dots" id="dots"><button class="active" onclick="goC(0)"></button><button onclick="goC(1)"></button><button onclick="goC(2)"></button><button onclick="goC(3)"></button></div></div>
+<div id="gss-media-archive" class="gss-media-archive">
+ <div class="gss-media-intro">
+  <span class="eyebrow"><span class="hindi">सेवा की स्मृतियाँ</span><span class="eng">THE SEVA ARCHIVE</span></span>
+  <h3><span class="hindi">हमारी सेवाएँ — तस्वीरों और वीडियो में।</span><span class="eng">Our Seva, in Photos &amp; Video.</span></h3>
+  <p><span class="hindi">अब तक repository में उपलब्ध सभी 48 सेवा एवं कार्यक्रम तस्वीरें और उपलब्ध वीडियो यहाँ व्यवस्थित हैं। जहाँ सेवा अभिलेख में तिथि की पुष्टि है, वही तिथि अभिलेख में दी गई है; अन्य तस्वीरों पर कोई अनुमानित तारीख नहीं लगाई गई है।</span><span class="eng">All 48 seva and event photographs currently available in the repository, along with the available video, are organised here. Dates are shown only where confirmed by the seva archive; no dates have been inferred for the remaining photographs.</span></p>
+  <a class="btn btn-white gss-archive-link" href="./seva-abhilekh.html"><span class="hindi">संपन्न सेवा आयोजनों का अभिलेख देखें →</span><span class="eng">View completed Seva event records →</span></a>
+ </div>
+ <nav class="gss-media-nav" aria-label="Gallery albums">
+ <a href="#gss-media-annadan"><span class="hindi">अन्नपूर्णा एवं अन्नदान सेवा</span><span class="eng">Annapurna & Food Distribution Seva</span> <small>(9)</small></a><a href="#gss-media-ganga-jal"><span class="hindi">गंगा, घाट एवं जल सेवा</span><span class="eng">Ganga, Ghat & Water Seva</span> <small>(12)</small></a><a href="#gss-media-events"><span class="hindi">पूर्व आयोजन एवं पर्व स्मृतियाँ</span><span class="eng">Past Events & Festival Memories</span> <small>(6)</small></a><a href="#gss-media-collaboration"><span class="hindi">सहयोग एवं स्थानीय सहभागिता</span><span class="eng">Partnerships & Local Participation</span> <small>(5)</small></a><a href="#gss-media-memories"><span class="hindi">अन्य सेवा-स्मृतियाँ</span><span class="eng">Other Seva Memories</span> <small>(16)</small></a>
+ <a href="#gss-media-video"><span class="hindi">वीडियो</span><span class="eng">Video</span> <small>(1)</small></a>
+ </nav>
+ <section class="gss-media-album" id="gss-media-annadan">
+  <div class="gss-media-heading"><h3><span class="hindi">अन्नपूर्णा एवं अन्नदान सेवा</span><span class="eng">Annapurna & Food Distribution Seva</span></h3>
+  <p><span class="hindi">अन्नदान, महाप्रसाद, भंडारा और गुरु पूर्णिमा की उपलब्ध तस्वीरें।</span><span class="eng">Available photographs from annadan, mahaprasad, bhandara and Guru Purnima food seva.</span></p></div>
+  <div class="gss-media-grid"><figure class="gss-media-item">
+  <img src="./assets/img/annadan.jpg" alt="अन्नदान सेवा" data-alt-hi="अन्नदान सेवा" data-alt-en="Annadan Seva" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Annadan Seva">
+  <figcaption><strong data-label-hi="अन्नदान सेवा" data-label-en="Annadan Seva">अन्नदान सेवा</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/gallery/annadan-01.jpg" alt="अन्न सेवा — फोटो 01" data-alt-hi="अन्न सेवा — फोटो 01" data-alt-en="Food Seva — Photo 01" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Food Seva — Photo 01">
+  <figcaption><strong data-label-hi="अन्न सेवा — फोटो 01" data-label-en="Food Seva — Photo 01">अन्न सेवा — फोटो 01</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/gallery/annadan-02.jpg" alt="अन्न सेवा — फोटो 02" data-alt-hi="अन्न सेवा — फोटो 02" data-alt-en="Food Seva — Photo 02" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Food Seva — Photo 02">
+  <figcaption><strong data-label-hi="अन्न सेवा — फोटो 02" data-label-en="Food Seva — Photo 02">अन्न सेवा — फोटो 02</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/gallery/annadan-03.jpg" alt="अन्न सेवा — फोटो 03" data-alt-hi="अन्न सेवा — फोटो 03" data-alt-en="Food Seva — Photo 03" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Food Seva — Photo 03">
+  <figcaption><strong data-label-hi="अन्न सेवा — फोटो 03" data-label-en="Food Seva — Photo 03">अन्न सेवा — फोटो 03</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/gallery/annadan-04.jpg" alt="अन्न सेवा — फोटो 04" data-alt-hi="अन्न सेवा — फोटो 04" data-alt-en="Food Seva — Photo 04" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Food Seva — Photo 04">
+  <figcaption><strong data-label-hi="अन्न सेवा — फोटो 04" data-label-en="Food Seva — Photo 04">अन्न सेवा — फोटो 04</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/gallery/annadan-05.jpg" alt="अन्न सेवा — फोटो 05" data-alt-hi="अन्न सेवा — फोटो 05" data-alt-en="Food Seva — Photo 05" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Food Seva — Photo 05">
+  <figcaption><strong data-label-hi="अन्न सेवा — फोटो 05" data-label-en="Food Seva — Photo 05">अन्न सेवा — फोटो 05</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/gallery/annadan-06.jpg" alt="अन्न सेवा — फोटो 06" data-alt-hi="अन्न सेवा — फोटो 06" data-alt-en="Food Seva — Photo 06" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Food Seva — Photo 06">
+  <figcaption><strong data-label-hi="अन्न सेवा — फोटो 06" data-label-en="Food Seva — Photo 06">अन्न सेवा — फोटो 06</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/gallery/annadan-07.jpg" alt="अन्न सेवा — फोटो 07" data-alt-hi="अन्न सेवा — फोटो 07" data-alt-en="Food Seva — Photo 07" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Food Seva — Photo 07">
+  <figcaption><strong data-label-hi="अन्न सेवा — फोटो 07" data-label-en="Food Seva — Photo 07">अन्न सेवा — फोटो 07</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/guru-purnima-bhandara.jpg" alt="गुरु पूर्णिमा भंडारा" data-alt-hi="गुरु पूर्णिमा भंडारा" data-alt-en="Guru Purnima Bhandara" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Guru Purnima Bhandara">
+  <figcaption><strong data-label-hi="गुरु पूर्णिमा भंडारा" data-label-en="Guru Purnima Bhandara">गुरु पूर्णिमा भंडारा</strong></figcaption>
+ </figure></div>
+ </section>
+<section class="gss-media-album" id="gss-media-ganga-jal">
+  <div class="gss-media-heading"><h3><span class="hindi">गंगा, घाट एवं जल सेवा</span><span class="eng">Ganga, Ghat & Water Seva</span></h3>
+  <p><span class="hindi">घाट, जल सेवा, तर्पण, प्रातःकालीन सेवा और संगत की तस्वीरें।</span><span class="eng">Photographs of the ghats, water seva, tarpan, morning seva and community participation.</span></p></div>
+  <div class="gss-media-grid"><figure class="gss-media-item">
+  <img src="./assets/img/hero-kashi.jpg" alt="काशी के गंगा घाट" data-alt-hi="काशी के गंगा घाट" data-alt-en="Kashi Ganga Ghats" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Kashi Ganga Ghats">
+  <figcaption><strong data-label-hi="काशी के गंगा घाट" data-label-en="Kashi Ganga Ghats">काशी के गंगा घाट</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/gallery/community-01.jpg" alt="घाट पर सेवा संगत" data-alt-hi="घाट पर सेवा संगत" data-alt-en="Seva Community at the Ghat" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Seva Community at the Ghat">
+  <figcaption><strong data-label-hi="घाट पर सेवा संगत" data-label-en="Seva Community at the Ghat">घाट पर सेवा संगत</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/gallery/ganga-ghat-01.jpg" alt="गंगा घाट — दृश्य 01" data-alt-hi="गंगा घाट — दृश्य 01" data-alt-en="Ganga Ghat — View 01" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Ganga Ghat — View 01">
+  <figcaption><strong data-label-hi="गंगा घाट — दृश्य 01" data-label-en="Ganga Ghat — View 01">गंगा घाट — दृश्य 01</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/gallery/ganga-ghat-02.jpg" alt="गंगा घाट — दृश्य 02" data-alt-hi="गंगा घाट — दृश्य 02" data-alt-en="Ganga Ghat — View 02" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Ganga Ghat — View 02">
+  <figcaption><strong data-label-hi="गंगा घाट — दृश्य 02" data-label-en="Ganga Ghat — View 02">गंगा घाट — दृश्य 02</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/gallery/jal-01.jpg" alt="जल सेवा — फोटो 01" data-alt-hi="जल सेवा — फोटो 01" data-alt-en="Water Seva — Photo 01" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Water Seva — Photo 01">
+  <figcaption><strong data-label-hi="जल सेवा — फोटो 01" data-label-en="Water Seva — Photo 01">जल सेवा — फोटो 01</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/gallery/jal-02.jpg" alt="जल सेवा — फोटो 02" data-alt-hi="जल सेवा — फोटो 02" data-alt-en="Water Seva — Photo 02" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Water Seva — Photo 02">
+  <figcaption><strong data-label-hi="जल सेवा — फोटो 02" data-label-en="Water Seva — Photo 02">जल सेवा — फोटो 02</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/gallery/jal-03.jpg" alt="जल सेवा — फोटो 03" data-alt-hi="जल सेवा — फोटो 03" data-alt-en="Water Seva — Photo 03" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Water Seva — Photo 03">
+  <figcaption><strong data-label-hi="जल सेवा — फोटो 03" data-label-en="Water Seva — Photo 03">जल सेवा — फोटो 03</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/gallery/jal-04.jpg" alt="जल सेवा — फोटो 04" data-alt-hi="जल सेवा — फोटो 04" data-alt-en="Water Seva — Photo 04" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Water Seva — Photo 04">
+  <figcaption><strong data-label-hi="जल सेवा — फोटो 04" data-label-en="Water Seva — Photo 04">जल सेवा — फोटो 04</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/gallery/jal-05.jpg" alt="जल सेवा — फोटो 05" data-alt-hi="जल सेवा — फोटो 05" data-alt-en="Water Seva — Photo 05" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Water Seva — Photo 05">
+  <figcaption><strong data-label-hi="जल सेवा — फोटो 05" data-label-en="Water Seva — Photo 05">जल सेवा — फोटो 05</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/gallery/jal-06.jpg" alt="जल सेवा — फोटो 06" data-alt-hi="जल सेवा — फोटो 06" data-alt-en="Water Seva — Photo 06" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Water Seva — Photo 06">
+  <figcaption><strong data-label-hi="जल सेवा — फोटो 06" data-label-en="Water Seva — Photo 06">जल सेवा — फोटो 06</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/jal-tarpan.jpg" alt="जल तर्पण सेवा" data-alt-hi="जल तर्पण सेवा" data-alt-en="Water Tarpan Seva" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Water Tarpan Seva">
+  <figcaption><strong data-label-hi="जल तर्पण सेवा" data-label-en="Water Tarpan Seva">जल तर्पण सेवा</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/suprabhat-seva.jpg" alt="प्रातःकालीन सेवा" data-alt-hi="प्रातःकालीन सेवा" data-alt-en="Morning Seva" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Morning Seva">
+  <figcaption><strong data-label-hi="प्रातःकालीन सेवा" data-label-en="Morning Seva">प्रातःकालीन सेवा</strong></figcaption>
+ </figure></div>
+ </section>
+<section class="gss-media-album" id="gss-media-events">
+  <div class="gss-media-heading"><h3><span class="hindi">पूर्व आयोजन एवं पर्व स्मृतियाँ</span><span class="eng">Past Events & Festival Memories</span></h3>
+  <p><span class="hindi">अमावस्या, गुरु पूर्णिमा, निर्जला एकादशी और अन्य उपलब्ध कार्यक्रम सामग्री।</span><span class="eng">Available material from Amavasya, Guru Purnima, Nirjala Ekadashi and other events.</span></p></div>
+  <div class="gss-media-grid"><figure class="gss-media-item">
+  <img src="./assets/img/ashadh-amavasya.jpg" alt="आषाढ़ अमावस्या" data-alt-hi="आषाढ़ अमावस्या" data-alt-en="Ashadha Amavasya" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Ashadha Amavasya">
+  <figcaption><strong data-label-hi="आषाढ़ अमावस्या" data-label-en="Ashadha Amavasya">आषाढ़ अमावस्या</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/sawan-amavasya.jpg" alt="सावन अमावस्या" data-alt-hi="सावन अमावस्या" data-alt-en="Sawan Amavasya" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Sawan Amavasya">
+  <figcaption><strong data-label-hi="सावन अमावस्या" data-label-en="Sawan Amavasya">सावन अमावस्या</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/guru-purnima-wishes.jpg" alt="गुरु पूर्णिमा" data-alt-hi="गुरु पूर्णिमा" data-alt-en="Guru Purnima" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Guru Purnima">
+  <figcaption><strong data-label-hi="गुरु पूर्णिमा" data-label-en="Guru Purnima">गुरु पूर्णिमा</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/independence.jpg" alt="स्वतंत्रता दिवस सेवा" data-alt-hi="स्वतंत्रता दिवस सेवा" data-alt-en="Independence Day Seva" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Independence Day Seva">
+  <figcaption><strong data-label-hi="स्वतंत्रता दिवस सेवा" data-label-en="Independence Day Seva">स्वतंत्रता दिवस सेवा</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/nirjala-ekadashi.jpg" alt="निर्जला एकादशी सेवा" data-alt-hi="निर्जला एकादशी सेवा" data-alt-en="Nirjala Ekadashi Seva" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Nirjala Ekadashi Seva">
+  <figcaption><strong data-label-hi="निर्जला एकादशी सेवा" data-label-en="Nirjala Ekadashi Seva">निर्जला एकादशी सेवा</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/services.jpg" alt="सेवा कार्यक्रम" data-alt-hi="सेवा कार्यक्रम" data-alt-en="Seva Programmes" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Seva Programmes">
+  <figcaption><strong data-label-hi="सेवा कार्यक्रम" data-label-en="Seva Programmes">सेवा कार्यक्रम</strong></figcaption>
+ </figure></div>
+ </section>
+<section class="gss-media-album" id="gss-media-collaboration">
+  <div class="gss-media-heading"><h3><span class="hindi">सहयोग एवं स्थानीय सहभागिता</span><span class="eng">Partnerships & Local Participation</span></h3>
+  <p><span class="hindi">अन्नपूर्णा किचन, भंडारा, परिवार और स्थानीय सहयोग से जुड़ी तस्वीरें।</span><span class="eng">Photographs related to Annapurna Kitchen, bhandara, families and local collaboration.</span></p></div>
+  <div class="gss-media-grid"><figure class="gss-media-item">
+  <img src="./assets/img/collaboration/annapurna-kitchen.jpg" alt="अन्नपूर्णा किचन सहयोग" data-alt-hi="अन्नपूर्णा किचन सहयोग" data-alt-en="Annapurna Kitchen Collaboration" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Annapurna Kitchen Collaboration">
+  <figcaption><strong data-label-hi="अन्नपूर्णा किचन सहयोग" data-label-en="Annapurna Kitchen Collaboration">अन्नपूर्णा किचन सहयोग</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/collaboration/bhandara-action.jpg" alt="भंडारा सेवा" data-alt-hi="भंडारा सेवा" data-alt-en="Bhandara Seva" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Bhandara Seva">
+  <figcaption><strong data-label-hi="भंडारा सेवा" data-label-en="Bhandara Seva">भंडारा सेवा</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/collaboration/ghat-family-namaste.jpg" alt="घाट पर परिवार की सहभागिता" data-alt-hi="घाट पर परिवार की सहभागिता" data-alt-en="Family Participation at the Ghat" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Family Participation at the Ghat">
+  <figcaption><strong data-label-hi="घाट पर परिवार की सहभागिता" data-label-en="Family Participation at the Ghat">घाट पर परिवार की सहभागिता</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/collaboration/laxmi-bhawan-pool.jpg" alt="स्थानीय सहयोग — लक्ष्मी भवन" data-alt-hi="स्थानीय सहयोग — लक्ष्मी भवन" data-alt-en="Local Collaboration — Laxmi Bhawan" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Local Collaboration — Laxmi Bhawan">
+  <figcaption><strong data-label-hi="स्थानीय सहयोग — लक्ष्मी भवन" data-label-en="Local Collaboration — Laxmi Bhawan">स्थानीय सहयोग — लक्ष्मी भवन</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./assets/img/collaboration/taste-of-kashi.jpg" alt="काशी का स्वाद" data-alt-hi="काशी का स्वाद" data-alt-en="The Taste of Kashi" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="The Taste of Kashi">
+  <figcaption><strong data-label-hi="काशी का स्वाद" data-label-en="The Taste of Kashi">काशी का स्वाद</strong></figcaption>
+ </figure></div>
+ </section>
+<section class="gss-media-album" id="gss-media-memories">
+  <div class="gss-media-heading"><h3><span class="hindi">अन्य सेवा-स्मृतियाँ</span><span class="eng">Other Seva Memories</span></h3>
+  <p><span class="hindi">इन 16 तस्वीरों के file names में आयोजन या तारीख दर्ज नहीं है। इसलिए इनके साथ कोई तारीख या विशेष आयोजन अनुमान से नहीं जोड़ा गया है।</span><span class="eng">These 16 photographs have no event name or date in their filenames. No event or date has been inferred for them.</span></p></div>
+  <div class="gss-media-grid"><figure class="gss-media-item">
+  <img src="./1000220813.jpg" alt="अन्य सेवा स्मृति — फोटो 01" data-alt-hi="अन्य सेवा स्मृति — फोटो 01" data-alt-en="Other Seva Memory — Photo 01" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Other Seva Memory — Photo 01">
+  <figcaption><strong data-label-hi="अन्य सेवा स्मृति — फोटो 01" data-label-en="Other Seva Memory — Photo 01">अन्य सेवा स्मृति — फोटो 01</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./1000220844.jpg" alt="अन्य सेवा स्मृति — फोटो 02" data-alt-hi="अन्य सेवा स्मृति — फोटो 02" data-alt-en="Other Seva Memory — Photo 02" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Other Seva Memory — Photo 02">
+  <figcaption><strong data-label-hi="अन्य सेवा स्मृति — फोटो 02" data-label-en="Other Seva Memory — Photo 02">अन्य सेवा स्मृति — फोटो 02</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./1000220854.jpg" alt="अन्य सेवा स्मृति — फोटो 03" data-alt-hi="अन्य सेवा स्मृति — फोटो 03" data-alt-en="Other Seva Memory — Photo 03" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Other Seva Memory — Photo 03">
+  <figcaption><strong data-label-hi="अन्य सेवा स्मृति — फोटो 03" data-label-en="Other Seva Memory — Photo 03">अन्य सेवा स्मृति — फोटो 03</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./1000220880.jpg" alt="अन्य सेवा स्मृति — फोटो 04" data-alt-hi="अन्य सेवा स्मृति — फोटो 04" data-alt-en="Other Seva Memory — Photo 04" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Other Seva Memory — Photo 04">
+  <figcaption><strong data-label-hi="अन्य सेवा स्मृति — फोटो 04" data-label-en="Other Seva Memory — Photo 04">अन्य सेवा स्मृति — फोटो 04</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./1000220882.jpg" alt="अन्य सेवा स्मृति — फोटो 05" data-alt-hi="अन्य सेवा स्मृति — फोटो 05" data-alt-en="Other Seva Memory — Photo 05" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Other Seva Memory — Photo 05">
+  <figcaption><strong data-label-hi="अन्य सेवा स्मृति — फोटो 05" data-label-en="Other Seva Memory — Photo 05">अन्य सेवा स्मृति — फोटो 05</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./1000220922.jpg" alt="अन्य सेवा स्मृति — फोटो 06" data-alt-hi="अन्य सेवा स्मृति — फोटो 06" data-alt-en="Other Seva Memory — Photo 06" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Other Seva Memory — Photo 06">
+  <figcaption><strong data-label-hi="अन्य सेवा स्मृति — फोटो 06" data-label-en="Other Seva Memory — Photo 06">अन्य सेवा स्मृति — फोटो 06</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./1000220924.jpg" alt="अन्य सेवा स्मृति — फोटो 07" data-alt-hi="अन्य सेवा स्मृति — फोटो 07" data-alt-en="Other Seva Memory — Photo 07" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Other Seva Memory — Photo 07">
+  <figcaption><strong data-label-hi="अन्य सेवा स्मृति — फोटो 07" data-label-en="Other Seva Memory — Photo 07">अन्य सेवा स्मृति — फोटो 07</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./1000220926.jpg" alt="अन्य सेवा स्मृति — फोटो 08" data-alt-hi="अन्य सेवा स्मृति — फोटो 08" data-alt-en="Other Seva Memory — Photo 08" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Other Seva Memory — Photo 08">
+  <figcaption><strong data-label-hi="अन्य सेवा स्मृति — फोटो 08" data-label-en="Other Seva Memory — Photo 08">अन्य सेवा स्मृति — फोटो 08</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./1000220944.jpg" alt="अन्य सेवा स्मृति — फोटो 09" data-alt-hi="अन्य सेवा स्मृति — फोटो 09" data-alt-en="Other Seva Memory — Photo 09" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Other Seva Memory — Photo 09">
+  <figcaption><strong data-label-hi="अन्य सेवा स्मृति — फोटो 09" data-label-en="Other Seva Memory — Photo 09">अन्य सेवा स्मृति — फोटो 09</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./1000220946.jpg" alt="अन्य सेवा स्मृति — फोटो 10" data-alt-hi="अन्य सेवा स्मृति — फोटो 10" data-alt-en="Other Seva Memory — Photo 10" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Other Seva Memory — Photo 10">
+  <figcaption><strong data-label-hi="अन्य सेवा स्मृति — फोटो 10" data-label-en="Other Seva Memory — Photo 10">अन्य सेवा स्मृति — फोटो 10</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./1000220974.jpg" alt="अन्य सेवा स्मृति — फोटो 11" data-alt-hi="अन्य सेवा स्मृति — फोटो 11" data-alt-en="Other Seva Memory — Photo 11" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Other Seva Memory — Photo 11">
+  <figcaption><strong data-label-hi="अन्य सेवा स्मृति — फोटो 11" data-label-en="Other Seva Memory — Photo 11">अन्य सेवा स्मृति — फोटो 11</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./1000220980.jpg" alt="अन्य सेवा स्मृति — फोटो 12" data-alt-hi="अन्य सेवा स्मृति — फोटो 12" data-alt-en="Other Seva Memory — Photo 12" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Other Seva Memory — Photo 12">
+  <figcaption><strong data-label-hi="अन्य सेवा स्मृति — फोटो 12" data-label-en="Other Seva Memory — Photo 12">अन्य सेवा स्मृति — फोटो 12</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./1000220982.jpg" alt="अन्य सेवा स्मृति — फोटो 13" data-alt-hi="अन्य सेवा स्मृति — फोटो 13" data-alt-en="Other Seva Memory — Photo 13" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Other Seva Memory — Photo 13">
+  <figcaption><strong data-label-hi="अन्य सेवा स्मृति — फोटो 13" data-label-en="Other Seva Memory — Photo 13">अन्य सेवा स्मृति — फोटो 13</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./1000220986.jpg" alt="अन्य सेवा स्मृति — फोटो 14" data-alt-hi="अन्य सेवा स्मृति — फोटो 14" data-alt-en="Other Seva Memory — Photo 14" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Other Seva Memory — Photo 14">
+  <figcaption><strong data-label-hi="अन्य सेवा स्मृति — फोटो 14" data-label-en="Other Seva Memory — Photo 14">अन्य सेवा स्मृति — फोटो 14</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./1000221006.jpg" alt="अन्य सेवा स्मृति — फोटो 15" data-alt-hi="अन्य सेवा स्मृति — फोटो 15" data-alt-en="Other Seva Memory — Photo 15" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Other Seva Memory — Photo 15">
+  <figcaption><strong data-label-hi="अन्य सेवा स्मृति — फोटो 15" data-label-en="Other Seva Memory — Photo 15">अन्य सेवा स्मृति — फोटो 15</strong></figcaption>
+ </figure><figure class="gss-media-item">
+  <img src="./1000221010.jpg" alt="अन्य सेवा स्मृति — फोटो 16" data-alt-hi="अन्य सेवा स्मृति — फोटो 16" data-alt-en="Other Seva Memory — Photo 16" loading="lazy" decoding="async" width="800" height="600" tabindex="0" role="button" aria-label="Other Seva Memory — Photo 16">
+  <figcaption><strong data-label-hi="अन्य सेवा स्मृति — फोटो 16" data-label-en="Other Seva Memory — Photo 16">अन्य सेवा स्मृति — फोटो 16</strong></figcaption>
+ </figure></div>
+ </section>
+ <section class="gss-media-album" id="gss-media-video">
+  <div class="gss-media-heading"><h3><span class="hindi">सेवा एवं काशी — वीडियो</span><span class="eng">Seva &amp; Kashi — Video</span></h3>
+  <p><span class="hindi">एक ही वीडियो की WebM और MP4 format files उपलब्ध हैं; browser compatibility के लिए दोनों source दिए गए हैं।</span><span class="eng">One video is available in WebM and MP4 formats; both sources are provided for browser compatibility.</span></p></div>
+  <figure class="gss-video-item">
+   <video controls playsinline preload="metadata" poster="./assets/img/hero-kashi.jpg" aria-label="Ganga Seva Sangat Trust — Kashi and Seva film">
+    <source src="./assets/video/GSS_Hero_Web_1600x900.webm" type="video/webm">
+    <source src="./assets/video/GSS_Hero_Web_1600x900.mp4" type="video/mp4">
+    Your browser does not support HTML5 video.
+   </video>
+   <figcaption><strong><span class="hindi">गंगा सेवा संगत ट्रस्ट — काशी एवं सेवा परिचय फिल्म</span><span class="eng">Ganga Seva Sangat Trust — Kashi &amp; Seva Film</span></strong></figcaption>
+  </figure>
+ </section>
+ <p class="gss-media-footnote"><span class="hindi">ध्यान दें: इस Gallery में वही media शामिल है जो वर्तमान वेबसाइट repository में उपलब्ध मिला। नए आयोजनों की तस्वीरें/वीडियो मिलने पर इसी अभिलेख में जोड़े जाएँगे।</span><span class="eng">Note: This gallery contains media currently available in the website repository. Photos and videos from additional events can be added to this archive when supplied.</span></p>
+</div></section>
+
+<section id="stories" style="padding-top:0"><div class="wrap reveal"><span class="eyebrow">Seva Stories • Kashi • सेवा कथाएँ</span><h2><span class="hindi">हर सेवा, एक याद।</span>Har seva, ek yaad.</h2><div class="gss-carousel" data-gss-carousel="stories"><button class="gss-arrow prev" type="button" aria-label="Previous" data-dir="-1">‹</button><div class="gss-viewport"><div class="gss-track"><div class="gss-slide"><div class="story-row" style="--card-image:url('./assets/img/gallery/community-01.jpg')"><div class="ic">🪔</div><div><b><span class="hindi">सावन अमावस्या</span> • Sawan Amavasya</b><span>Aloo Dum + Jal Seva</span></div><span class="date">12 Aug 2026</span><a class="story-open" href="./seva-abhilekh.html" data-label-hi="अभिलेख देखें" data-label-en="View record">View record</a></div></div><div class="gss-slide"><div class="story-row" style="--card-image:url('./assets/img/gallery/annadan-07.jpg')"><div class="ic">🍲</div><div><b><span class="hindi">पूर्णिमा प्रसाद</span> • Purnima Prasad</b><span>Mahaprasad</span></div><span class="date">29 July 2026</span><a class="story-open" href="./seva-abhilekh.html" data-label-hi="अभिलेख देखें" data-label-en="View record">View record</a></div></div><div class="gss-slide"><div class="story-row" style="--card-image:url('./assets/img/gallery/ganga-ghat-01.jpg')"><div class="ic">🙏</div><div><b><span class="hindi">गुरु पूर्णिमा</span> • Guru Purnima</b><span>Rudrabhishek</span></div><span class="date">29 July 2026</span><a class="story-open" href="./seva-abhilekh.html" data-label-hi="अभिलेख देखें" data-label-en="View record">View record</a></div></div><div class="gss-slide"><div class="story-row" style="--card-image:url('./assets/img/gallery/jal-03.jpg')"><div class="ic">🥭</div><div><b><span class="hindi">आषाढ़ अमावस्या</span> • Ashadh Amavasya</b><span>Panna Seva</span></div><span class="date">14 July 2026</span><a class="story-open" href="./seva-abhilekh.html" data-label-hi="अभिलेख देखें" data-label-en="View record">View record</a></div></div><div class="gss-slide"><div class="story-row" style="--card-image:url('./assets/img/gallery/community-01.jpg')"><div class="ic">🇮🇳</div><div><b><span class="hindi">स्वतंत्रता दिवस</span> • Swatantrata Diwas</b><span>Seva Sankalp</span></div><span class="date">15 Aug 2026</span><a class="story-open" href="./seva-abhilekh.html" data-label-hi="अभिलेख देखें" data-label-en="View record">View record</a></div></div><div class="gss-slide"><div class="story-row" style="--card-image:url('./assets/img/gallery/annadan-07.jpg')"><div class="ic">🥣</div><div><b><span class="hindi">श्रावण पूर्णिमा</span> • Shravan Purnima</b><span>Kheer Prasad</span></div><span class="date">28 Aug 2026</span><a class="story-open" href="./seva-abhilekh.html" data-label-hi="अभिलेख देखें" data-label-en="View record">View record</a></div></div><div class="gss-slide"><div class="story-row" style="--card-image:url('./assets/img/gallery/jal-03.jpg')"><div class="ic">💧</div><div><b><span class="hindi">निर्जला एकादशी</span> • Nirjala Ekadashi</b><span>Jal Seva • Ganga Tat</span></div><span class="date">Kashi</span><a class="story-open" href="./seva-abhilekh.html" data-label-hi="अभिलेख देखें" data-label-en="View record">View record</a></div></div></div></div><button class="gss-arrow next" type="button" aria-label="Next" data-dir="1">›</button><div class="gss-carousel-meta"><span class="gss-count">01 / 07</span><div class="gss-dots"><button type="button" aria-label="Go to item 1" data-index="0" class="active"></button><button type="button" aria-label="Go to item 2" data-index="1" class=""></button><button type="button" aria-label="Go to item 3" data-index="2" class=""></button><button type="button" aria-label="Go to item 4" data-index="3" class=""></button><button type="button" aria-label="Go to item 5" data-index="4" class=""></button><button type="button" aria-label="Go to item 6" data-index="5" class=""></button><button type="button" aria-label="Go to item 7" data-index="6" class=""></button></div></div></div><p style="font-size:12px;color:var(--mut);margin-top:8px"><span class="hindi">सभी कथाएँ आधिकारिक पोस्टर के आधार पर।</span> • Sabhi stories official poster ke aadhar par. Kashi, Varanasi.</p></div></section>
+
+<section id="festivals" style="padding-top:0"><div class="wrap reveal"><span class="eyebrow">Kashi Festivals • Tithi Anusaar • काशी पर्व • Only Kashi</span><h2><span class="hindi">काशी के मुख्य पर्व।</span>Kashi ke mukhya parv.</h2><p class="lead"><span class="hindi">तिथि हिंदू पंचांग अनुसार बदल सकती है।</span> Antim tithi ke liye mandir / official source se pushti karein.</p><div class="gss-carousel" data-gss-carousel="festivals"><button class="gss-arrow prev" type="button" aria-label="Previous" data-dir="-1">‹</button><div class="gss-viewport"><div class="gss-track"><div class="gss-slide"><div class="fest-row"><div class="fe">🪔</div><div class="mid"><h3><span class="hindi">महाशिवरात्रि</span> • Mahashivratri — Kashi Vishwanath</h3><p>Darshan, jalabhishek, jagran</p></div><div class="tithi">Maagh<small>Chaturdashi</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🎨</div><div class="mid"><h3><span class="hindi">होली</span> • Holi — Kashi</h3><p>Rang, bhakti, paramparik Holi</p></div><div class="tithi">Phalgun<small>Purnima</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🏹</div><div class="mid"><h3><span class="hindi">राम नवमी</span> • Ram Navami — Kashi</h3><p>Shri Ram janmotsav</p></div><div class="tithi">Chaitra<small>Navami</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🌊</div><div class="mid"><h3><span class="hindi">गंगा दशहरा</span> • Ganga Dussehra — Kashi</h3><p>Ganga avtaran parv • Snan, aarti</p></div><div class="tithi">Jyeshtha<small>Dashami</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🙏</div><div class="mid"><h3><span class="hindi">गुरु पूर्णिमा</span> • Guru Purnima — Kashi</h3><p>Guru vandan, Rudrabhishek</p></div><div class="tithi">Ashadh<small>Purnima</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🪔</div><div class="mid"><h3><span class="hindi">श्रावण मास</span> • Shravan Maas — Kashi</h3><p>Shiv bhakti, somvar vrat</p></div><div class="tithi">Shravan<small>Poora Maas</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🧵</div><div class="mid"><h3><span class="hindi">रक्षा बंधन</span> • Raksha Bandhan — Kashi</h3><p>Raksha sutra, Kheer Seva</p></div><div class="tithi">Shravan<small>Purnima</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🦚</div><div class="mid"><h3><span class="hindi">जन्माष्टमी</span> • Janmashtami — Kashi</h3><p>Krishna janmotsav, jhanki</p></div><div class="tithi">Bhadrapad<small>Ashtami</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🌺</div><div class="mid"><h3><span class="hindi">नवरात्रि</span> • Navratri — Kashi</h3><p>9 din Devi pujan</p></div><div class="tithi">Ashwin<small>Navratri</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🏹</div><div class="mid"><h3><span class="hindi">दशहरा</span> • Dussehra — Kashi</h3><p>Vijayadashami, shobha yatra</p></div><div class="tithi">Ashwin<small>Dashami</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🪔</div><div class="mid"><h3><span class="hindi">दीपावली</span> • Deepawali — Kashi</h3><p>Deepotsav, Lakshmi pujan</p></div><div class="tithi">Kartik<small>Amavasya</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row" style="border:1.5px solid #E8C86A;background:#FFFBE6"><div class="fe">✨</div><div class="mid"><h3><span class="hindi">देव दीपावली</span> • Dev Deepawali — Kashi</h3><p>Kashi ka sabse bada ghat parv</p></div><div class="tithi">Kartik<small>Purnima</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div></div></div><button class="gss-arrow next" type="button" aria-label="Next" data-dir="1">›</button><div class="gss-carousel-meta"><span class="gss-count">01 / 12</span><div class="gss-dots"><button type="button" aria-label="Go to item 1" data-index="0" class="active"></button><button type="button" aria-label="Go to item 2" data-index="1" class=""></button><button type="button" aria-label="Go to item 3" data-index="2" class=""></button><button type="button" aria-label="Go to item 4" data-index="3" class=""></button><button type="button" aria-label="Go to item 5" data-index="4" class=""></button><button type="button" aria-label="Go to item 6" data-index="5" class=""></button><button type="button" aria-label="Go to item 7" data-index="6" class=""></button><button type="button" aria-label="Go to item 8" data-index="7" class=""></button><button type="button" aria-label="Go to item 9" data-index="8" class=""></button><button type="button" aria-label="Go to item 10" data-index="9" class=""></button><button type="button" aria-label="Go to item 11" data-index="10" class=""></button><button type="button" aria-label="Go to item 12" data-index="11" class=""></button></div></div></div></div></section>
+
+<section id="trustees" style="padding-top:0"><div class="wrap reveal"><span class="eyebrow">Governance • Board • Kashi • शासन</span><h2><span class="hindi">एक व्यक्ति नहीं,</span>Ek vyakti nahi,<br><span class="hindi">एक बोर्ड चलाता है।</span>ek Board chalata hai.</h2><div class="gss-carousel" data-gss-carousel="trustees"><button class="gss-arrow prev" type="button" aria-label="Previous" data-dir="-1">‹</button><div class="gss-viewport"><div class="gss-track"><div class="gss-slide"><div class="trustee"><div class="av"><img src="./assets/img/gajanand.jpg" width="72" height="72" alt="Gajanand Pandey" loading="eager" decoding="async"></div><b><span class="hindi">गजानंद पांडेय (गौरव)</span>Gajanand Pandey (Gaurav)</b><span>अध्यक्ष / President</span><button class="trustee-open" type="button" data-profile="gajanand" data-label-hi="प्रोफ़ाइल देखें" data-label-en="View profile">View profile</button></div></div><div class="gss-slide"><div class="trustee"><div class="av"><img src="./assets/img/abhishek.jpg" width="72" height="72" alt="Abhishek Jaiswal" loading="eager" decoding="async"></div><b><span class="hindi">अभिषेक जायसवाल</span>Abhishek Jaiswal</b><span>सचिव / Secretary</span><button class="trustee-open" type="button" data-profile="abhishek" data-label-hi="प्रोफ़ाइल देखें" data-label-en="View profile">View profile</button></div></div><div class="gss-slide"><div class="trustee"><div class="av"><img src="./assets/img/shivam.jpg" width="72" height="72" alt="Shivam Chaurasia" loading="eager" decoding="async"></div><b><span class="hindi">शिवम् चौरसिया</span>Shivam Chaurasia</b><span>कोषाध्यक्ष / Treasurer</span><button class="trustee-open" type="button" data-profile="shivam" data-label-hi="प्रोफ़ाइल देखें" data-label-en="View profile">View profile</button></div></div><div class="gss-slide"><div class="trustee"><div class="av"><img src="./assets/img/vishal.jpg" width="72" height="72" alt="Vishal Jaiswal" loading="eager" decoding="async"></div><b><span class="hindi">विशाल जायसवाल</span>Vishal Jaiswal</b><span>मीडिया प्रमुख / Media Lead</span><button class="trustee-open" type="button" data-profile="vishal" data-label-hi="प्रोफ़ाइल देखें" data-label-en="View profile">View profile</button></div></div><div class="gss-slide"><div class="trustee"><div class="av">👤</div><b><span class="hindi">बाबू यादव</span>Babu Yadav</b><span>ट्रस्टी • Trustee • Kashi</span><button class="trustee-open" type="button" data-profile="babu" data-label-hi="प्रोफ़ाइल देखें" data-label-en="View profile">View profile</button></div></div><div class="gss-slide"><div class="trustee"><div class="av">🤝</div><b><span class="hindi">अमन राय व गौरव केशरी</span>Aman Rai &amp; Gaurav Keshri</b><span>सेवा सहयोगी / Seva Volunteers</span><button class="trustee-open" type="button" data-profile="seva-volunteers" data-label-hi="विवरण देखें" data-label-en="View details">View details</button></div></div></div></div><button class="gss-arrow next" type="button" aria-label="Next" data-dir="1">›</button><div class="gss-carousel-meta"><span class="gss-count">01 / 06</span><div class="gss-dots"><button type="button" aria-label="Go to item 1" data-index="0" class="active"></button><button type="button" aria-label="Go to item 2" data-index="1" class=""></button><button type="button" aria-label="Go to item 3" data-index="2" class=""></button><button type="button" aria-label="Go to item 4" data-index="3" class=""></button><button type="button" aria-label="Go to item 5" data-index="4" class=""></button><button type="button" aria-label="Go to item 6" data-index="5" class=""></button></div></div></div><div class="parivar"><b>Seva Parivar • सेवा परिवार:</b> <span class="hindi">रवि यादव • प्रकाश तिवारी • विष्णु गुप्ता • आचार्य पवन पाण्डेय • जीत शर्मा • पंकज पाठक • हर्षित कुमार (रिशु) • पिंटू वर्मा • अन्नपूर्णा किचन</span> <br>Ravi Yadav • Prakash Tiwari • Vishnu Gupta • Acharya Pawan Pandey • Jeet Sharma • Pankaj Pathak • Harshit Kumar (Rishu) • Pintu Verma • Annapurna Kitchen</div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><a class="btn btn-dark" href="/pdf/trust-deed.pdf" target="_blank">Trust Deed (PDF)</a><a class="btn btn-gold" href="/pdf/registration.pdf" target="_blank">Registration (PDF)</a><a class="btn btn-white" href="/pdf/80g-12a.pdf" target="_blank">80G / 12A • Lambit</a></div></div></section>
+
+
+<dialog class="gss-dialog trustee-dialog" id="trusteeDialog" aria-labelledby="trusteeDialogTitle">
+ <button class="gss-dialog-close" type="button" data-dialog-close aria-label="Close">×</button>
+ <img class="trustee-dialog-photo" id="trusteeDialogPhoto" alt="" hidden>
+ <div class="trustee-dialog-placeholder" id="trusteeDialogPlaceholder" hidden>👤</div>
+ <h3 id="trusteeDialogTitle"></h3><p id="trusteeDialogRole"></p>
+ <p class="dialog-meta" id="trusteeDialogNote"></p>
+</dialog>
+<dialog class="gss-dialog festival-dialog" id="festivalDialog" aria-labelledby="festivalDialogTitle">
+ <button class="gss-dialog-close" type="button" data-dialog-close aria-label="Close">×</button>
+ <h3 id="festivalDialogTitle"></h3><p id="festivalDialogBody"></p><div class="dialog-meta dialog-tithi" id="festivalDialogTithi"></div>
+</dialog>
+<dialog class="gss-dialog gallery-dialog" id="galleryDialog" aria-labelledby="galleryDialogCaption">
+ <button class="gss-dialog-close" type="button" data-dialog-close aria-label="Close">×</button>
+ <img id="galleryDialogImage" alt=""><p id="galleryDialogCaption"></p>
+</dialog>
+
+<section id="aarti" style="padding-top:0"><div class="wrap"><div class="aarti reveal"><span class="eyebrow" style="color:#F2D98A">Ganga Aarti • Kashi • गंगा आरती</span><h2 style="color:#fff;font-size:24px"><span class="hindi" style="font-family:'Tiro Devanagari Hindi',serif;font-size:26px;display:block">गंगा आरती — शांति की लौ।</span>Ganga Aarti — shanti ki lau.</h2><p><span class="hindi">काशी का भाव, ट्रस्ट का संरचना।</span> Dheemi thali, dheemi lau.</p><a class="btn btn-gold" href="#contact" style="margin-top:12px">Aarti Seva me Judein →</a><div class="stage"><div class="thali"><div class="flame"></div><div class="plate"></div></div><div style="position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:11px;opacity:.8;letter-spacing:.08em;font-family:'Baloo 2',sans-serif">हर हर गंगे • राधे राधे • HAR HAR GANGE</div></div></div></div></section>
+
+<section id="contact" style="padding-top:0"><div class="wrap reveal"><span class="eyebrow">Contact • Join Sangat • Kashi • संपर्क</span><h2><span class="hindi">सेवा का हिस्सा बनें।</span>Seva ka hissa banein.</h2><div class="contact"><div><p><b>Kashi, Varanasi, UP • <span class="hindi">काशी, वाराणसी</span></b></p><p style="margin-top:8px">Email: <b>sgangaseva@gmail.com</b></p><p>Phone: <b>+91 85287 22524</b></p><p>Website: <b>gangasevasangat.com</b></p><p style="font-size:13px;color:var(--mut);margin-top:10px"><span class="hindi">स्वयंसेवक:</span> Community se judein → Seva kshetra chunein → Team se samanvay → Seva me sahabhagi banein.</p><p style="font-size:12px;color:var(--mut);margin-top:8px">Donation ke liye koi fake payment link nahi. <span class="hindi">सत्यापित विवरण के लिए केवल आधिकारिक ईमेल से पुष्टि करें।</span> 12A/80G lambit hai.</p></div><form id="trustContactForm" data-trust-form="enquiries">
+<label><span class="hindi" style="font-family:'Baloo 2',sans-serif">पूरा नाम *</span> • Poora Naam *<input name="full_name" autocomplete="name" required minlength="2" maxlength="120" placeholder="Aapka naam • आपका नाम"></label><br><br>
+<label>Mobile * • <span class="hindi" style="font-family:'Baloo 2',sans-serif">मोबाइल *</span><input name="mobile" type="tel" inputmode="tel" autocomplete="tel" required minlength="10" maxlength="20" placeholder="98765 43210"></label><br><br>
+<label>Email • ईमेल<input name="email" type="email" autocomplete="email" maxlength="160" placeholder="name@example.com"></label><br><br>
+<label>Vishay • <span class="hindi" style="font-family:'Baloo 2',sans-serif">विषय</span><select name="topic"><option value="VOLUNTEER_JOIN">Volunteer Join • स्वयंसेवक</option><option value="SEVA_PROGRAM">Seva Program</option><option value="MATERIAL_SKILL">Samagri / Kaushal</option><option value="DOCUMENT_VERIFICATION">Document Verification</option><option value="GENERAL">Other / सामान्य</option></select></label><br><br>
+<label>Message • संदेश<textarea name="message" required minlength="5" maxlength="3000" placeholder="Apna sandesh likhein • अपना संदेश लिखें" style="width:100%;min-height:90px"></textarea></label><br><br>
+<label style="display:flex;gap:9px;align-items:flex-start"><input type="checkbox" name="consent" required style="width:auto;margin-top:4px"><span class="hindi">मैं सहमति देता/देती हूँ कि ट्रस्ट इस अनुरोध के संबंध में मुझसे संपर्क कर सकता है।</span></label>
+<input name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px">
+<button class="btn btn-gold" type="submit" style="width:100%">Submit to Trust → <span class="hindi" style="font-family:'Baloo 2',sans-serif">भेजें</span></button>
+<p class="trust-form-status" data-trust-status role="status" aria-live="polite"></p>
+</form></div></div></section>
+
+<footer><div class="wrap"><div><b style="font-size:16px;font-family:Fraunces,serif">Ganga Seva Sangat Trust</b><br><span class="hindi" style="font-family:'Baloo 2',sans-serif;font-size:14px;color:#F2D98A">गंगा सेवा संगत ट्रस्ट</span><br><span style="font-size:11.5px;opacity:.8">Reg. No. 44 • Kashi, Varanasi • <span class="hindi">शुद्धि • सेवा • संगत</span></span><p style="font-size:12px;opacity:.6;margin-top:6px">Staging Preview — Branch website-redesign-2026-11-23 • Production deploy prohibited without separate final approval.</p></div><div><h4>Trust</h4><a href="#seva">Seva</a><a href="#gallery">Gallery</a><a href="#trustees">Trustees</a></div><div><h4>Explore</h4><a href="#festivals">Kashi Festivals</a><a href="#contact">Volunteer</a><a href="#trustees">Documents</a></div><div><h4>Contact</h4><a href="#contact">sgangaseva@gmail.com</a><a href="#contact">+91 85287 22524</a><a href="#contact">Kashi, Varanasi</a></div></div><div class="wrap"><div class="copy"><span>© 2026 Ganga Seva Sangat Trust • <span class="hindi">गंगा सेवा संगत ट्रस्ट</span> • Reg. No. 44 • 13 March 2026 • Kashi, Varanasi</span><span>PAN AAFTG3662H • NGO Darpan UP/2026/1112939 • 12A/80G Satyapan Lambit • <span class="hindi">हर हर गंगे • राधे राधे</span></span></div></div></footer>
+<div style="height:48px"></div>
+<div class="acard" id="acard"><b>Seva Assistant • <span class="hindi" style="font-family:'Baloo 2',sans-serif">सेवा सहायक</span> • Kashi</b><p style="font-size:13px;color:var(--mut)">Keval verified jaankari. <span class="hindi">केवल सत्यापित जानकारी।</span></p><div style="display:grid;gap:6px;margin-top:10px"><button class="btn btn-dark" style="justify-content:flex-start" onclick="alert('Reg. No. 44 • 13 Mar 2026 • Kashi, Varanasi • PAN AAFTG3662H • NGO Darpan UP/2026/1112939 • 12A/80G Lambit')">Trust Verify</button><button class="btn btn-white" style="justify-content:flex-start" onclick="alert('Kashi Festivals: Mahashivratri, Holi, Ganga Dussehra, Guru Purnima, Shravan, Janmashtami, Navratri, Dussehra, Deepawali, Dev Deepawali — sab tithi anusaar')">Kashi Festivals</button></div></div>
+<div class="fab"><span>🪔 Seva Assistant</span><button onclick="document.getElementById('acard').classList.toggle('open')">Chat →</button></div>
+<script>
+(()=>{const img=document.querySelector('.hero img.bg');if(!img)return;const photos=[{src:'./assets/img/hero-kashi.jpg',alt:'वाराणसी के गंगा घाटों का दृश्य'},{src:'./assets/img/gallery/ganga-ghat-01.jpg',alt:'गंगा तट और काशी के घाट'},{src:'./assets/img/gallery/jal-03.jpg',alt:'काशी के घाट पर जल सेवा'},{src:'./assets/img/gallery/community-01.jpg',alt:'घाट पर सेवा में सहभागी संगत'},{src:'./assets/img/gallery/annadan-07.jpg',alt:'अन्नदान और प्रसाद वितरण सेवा'}];if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;let i=0,busy=false;photos.slice(1).forEach(p=>{const pre=new Image();pre.src=p.src;});function next(){if(busy)return;busy=true;const n=(i+1)%photos.length;img.classList.add('is-photo-fading');window.setTimeout(()=>{img.src=photos[n].src;img.alt=photos[n].alt;const done=()=>{img.classList.remove('is-photo-fading');i=n;busy=false;};if(img.complete)done();else{img.addEventListener('load',done,{once:true});img.addEventListener('error',done,{once:true});}},850);}window.setInterval(next,6500);})();const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+let cur=0,total=4,timer;function upd(){document.getElementById('carousel').style.transform=`translateX(-${cur*100}%)`;document.querySelectorAll('#dots button').forEach((d,i)=>d.classList.toggle('active',i===cur))}function moveC(d){cur=(cur+d+total)%total;upd();restart()}function goC(i){cur=i;upd();restart()}function restart(){clearInterval(timer)}restart();
+let sx=0;const cw=document.querySelector('.carousel-wrap');cw.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});cw.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx;if(dx>42)moveC(-1);if(dx<-42)moveC(1)},{passive:true});
+</script>
+<script>
+(()=>{
+"use strict";
+const buttons=[...document.querySelectorAll("[data-gss-lang]")];
+const mobileMenu=document.getElementById("mnav");
+const hamburger=document.querySelector(".ham");
+const languageCopy=[
+["#mnav > a",["सेवा","गैलरी","पर्व","संपर्क"],["Seva","Gallery","Festivals","Contact"]],
+[".hd > a.btn",["सेवा से जुड़ें"],["Join Seva"]],
+[".brand-txt span:last-child",["काशी • वाराणसी • पंजीकरण संख्या 44"],["KASHI • VARANASI • REG. NO. 44"]],
+[".fab span",["सेवा सहायक"],["Seva Assistant"]],
+["header nav a",["सेवा","गैलरी","पर्व","न्यासी मंडल","संपर्क"],["Seva","Gallery","Festivals","Trustees","Contact"]],
+[".mnav-lang span",["भाषा चुनें"],["Choose language"]],
+[".marquee-in span",["🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • पंजीकरण संख्या 44","🌊 शुद्धि • सेवा • संगत","🪔 हर हर गंगे • राधे राधे","🍲 अन्नपूर्णा सेवा • काशी","🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • पंजीकरण संख्या 44","🌊 शुद्धि • सेवा • संगत","🪔 हर हर गंगे • राधे राधे","🍲 अन्नपूर्णा सेवा • काशी"],["🪔 Ganga Seva Sangat Trust • Kashi, Varanasi • Reg. No. 44","🌊 Purity • Service • Community","🪔 Har Har Gange • Radhe Radhe","🍲 Annapurna Seva • Kashi","🪔 Ganga Seva Sangat Trust • Kashi, Varanasi • Reg. No. 44","🌊 Purity • Service • Community","🪔 Har Har Gange • Radhe Radhe","🍲 Annapurna Seva • Kashi"]],
+[".hero-cta .btn",["सेवा देखें →","काशी के पर्व देखें →"],["Explore Seva →","Explore Kashi Festivals →"]],
+[".verify-row small",["पंजीकरण संख्या","PAN","NGO दर्पण","12A / 80G","ईमेल","फ़ोन","स्थान","वेबसाइट"],["Registration No.","PAN","NGO Darpan","12A / 80G","Email","Phone","Location","Website"]],
+[".verify-row:nth-child(4) b",["सत्यापन लंबित","Pending verification"],["Pending verification","Pending verification"]],
+[".verify-row:nth-child(7) b",["काशी, वाराणसी, उत्तर प्रदेश"],["Kashi, Varanasi, Uttar Pradesh"]],
+["#seva .eyebrow",["सेवा • हमारा कार्य"],["Seva • What We Do"]],
+["#seva .lead",["हर सेवा की योजना, ज़िम्मेदारी और अभिलेख स्पष्ट रखे जाते हैं।"],["Every service follows a clear plan, accountable ownership and documented records."]],
+["#seva .cute-card h3",["अन्नपूर्णा सेवा","गंगा एवं घाट सेवा","काशी की विरासत","शिक्षा एवं जनकल्याण"],["Annapurna Seva","Ganga and Ghat Seva","Kashi Heritage","Education and Welfare"]],
+["#seva .cute-card p",["महाप्रसाद, खीर और सात्त्विक भोजन सेवा।","घाटों की स्वच्छता, जल सेवा और यात्रियों को सहयोग।","काशी की परंपराओं, दर्शन और जीवंत सांस्कृतिक विरासत से परिचय।","शिक्षा और जनकल्याण के लिए दीर्घकालिक, अभिलेख-आधारित पहल।"],["Mahaprasad, kheer and thoughtfully prepared vegetarian meals.","Ghat cleanliness, drinking-water service and assistance for visitors.","An introduction to Kashi’s traditions, darshan and living cultural heritage.","Long-term education and welfare initiatives, supported by clear records."]],
+["#seva .cute-card .foot span",["महाप्रसाद","खीर","भोजन सेवा","जल सेवा","घाट स्वच्छता","यात्री सहयोग","दर्शन","प्रसाद","संस्कार","शिक्षा","कौशल","कल्याण"],["Mahaprasad","Kheer","Meal Seva","Water Seva","Ghat Cleanliness","Visitor Assistance","Darshan","Prasad","Traditions","Education","Skills","Welfare"]],
+["#gallery .eyebrow",["गैलरी • काशी, वाराणसी"],["Gallery • Kashi, Varanasi"]],
+["#gallery h2",["काशी में सेवा के कुछ दृश्य"],["Scenes from Seva in Kashi"]],
+["#gallery .slide .cap small",["01 • घाट संगत • काशी","02 • जल सेवा • घाट","03 • घाट पूजा • काशी","04 • अन्नदान • सेवा"],["01 • GHAT COMMUNITY • KASHI","02 • WATER SERVICE • GHAT","03 • GHAT WORSHIP • KASHI","04 • FOOD DISTRIBUTION • SEVA"]],
+["#gallery .slide .cap h3",["घाट पर संगत","जल सेवा","घाट पर पूजा","अन्नदान सेवा"],["Ghat Community","Water Service","Prayer at the Ghat","Food Distribution"]],
+["#gallery .slide .cap p",["घाट पर सेवा में सहभागी संगत।","घाट पर यात्रियों के लिए स्वच्छ पेयजल सेवा।","गंगा तट पर परिवार की पारंपरिक पूजा।","प्रसाद वितरण में सम्मान और सहभागिता।"],["Community members taking part in service at the ghats.","Safe drinking-water service for visitors at the ghats.","A family performing traditional worship beside the Ganga.","Prasad distribution carried out with dignity and care."]],
+["#stories .eyebrow",["सेवा कथाएँ • काशी"],["Seva Stories • Kashi"]],
+["#stories h2",["हर सेवा, एक स्मृति।"],["Every act of service leaves a memory."]],
+["#stories .story-row b",["सावन अमावस्या","पूर्णिमा प्रसाद सेवा","गुरु पूर्णिमा","आषाढ़ अमावस्या","स्वतंत्रता दिवस","श्रावण पूर्णिमा","निर्जला एकादशी"],["Sawan Amavasya","Purnima Prasad Seva","Guru Purnima","Ashadha Amavasya","Independence Day","Shravana Purnima","Nirjala Ekadashi"]],
+["#stories .story-row > div:nth-child(2) > span",["आलू दम एवं जल सेवा","महाप्रसाद वितरण","रुद्राभिषेक","पन्ना जल सेवा","सेवा संकल्प","खीर प्रसाद","गंगा तट पर जल सेवा"],["Aloo Dum and Water Service","Mahaprasad Distribution","Rudrabhishek","Panna Water Service","Seva Pledge","Kheer Prasad","Water Service at the Ganga Ghat"]],
+["#stories > .wrap > p",["सभी विवरण ट्रस्ट के प्रकाशित कार्यक्रमों और अभिलेखों के अनुसार।"],["Details are based on the Trust’s published programmes and records."]],
+["#festivals .eyebrow",["काशी के पर्व • तिथि अनुसार"],["Kashi Festivals • According to the Hindu Calendar"]],
+["#festivals h2",["काशी के प्रमुख पर्व"],["Major Festivals of Kashi"]],
+["#festivals .lead",["पर्वों की तिथियाँ पंचांग के अनुसार बदल सकती हैं। अंतिम पुष्टि स्थानीय मंदिर या आधिकारिक स्रोत से करें।"],["Festival dates may vary according to the Hindu calendar. Confirm final dates with the local temple or an official source."]],
+["#festivals .fest-row h3",["महाशिवरात्रि • काशी विश्वनाथ","होली • काशी","राम नवमी • काशी","गंगा दशहरा • काशी","गुरु पूर्णिमा • काशी","श्रावण मास • काशी","रक्षा बंधन • काशी","जन्माष्टमी • काशी","नवरात्रि • काशी","विजयादशमी • काशी","दीपावली • काशी","देव दीपावली • काशी"],["Mahashivratri • Kashi Vishwanath","Holi • Kashi","Ram Navami • Kashi","Ganga Dussehra • Kashi","Guru Purnima • Kashi","Shravana Month • Kashi","Raksha Bandhan • Kashi","Janmashtami • Kashi","Navratri • Kashi","Vijayadashami • Kashi","Deepawali • Kashi","Dev Deepawali • Kashi"]],
+["#festivals .fest-row p",["दर्शन, जलाभिषेक और रात्रि जागरण","रंग, भक्ति और पारंपरिक होली","श्रीराम जन्मोत्सव","गंगा अवतरण पर्व • स्नान और आरती","गुरु वंदन और रुद्राभिषेक","शिवभक्ति और सोमवार व्रत","रक्षा सूत्र और खीर सेवा","श्रीकृष्ण जन्मोत्सव और झाँकी","नौ दिनों तक देवी पूजन","विजय और धर्म की स्थापना का पर्व","दीपोत्सव और लक्ष्मी पूजन","काशी के घाटों का दीपोत्सव"],["Darshan, ritual bathing and night-long devotion","Colours, devotion and traditional Holi celebrations","The birth festival of Lord Rama","Celebrating the descent of the Ganga • ritual bathing and aarti","Honouring the Guru and Rudrabhishek","Devotion to Shiva and Monday observances","Sacred thread ceremony and kheer service","Celebrating the birth of Lord Krishna","Nine days of worship of the Goddess","The festival celebrating the victory of dharma","Festival of lights and Lakshmi worship","The grand illumination of Kashi’s riverfront ghats"]],
+["#festivals .fest-row .tithi",["माघ • चतुर्दशी","फाल्गुन • पूर्णिमा","चैत्र • नवमी","ज्येष्ठ • दशमी","आषाढ़ • पूर्णिमा","श्रावण • पूरा मास","श्रावण • पूर्णिमा","भाद्रपद • अष्टमी","आश्विन • नवरात्रि","आश्विन • दशमी","कार्तिक • अमावस्या","कार्तिक • पूर्णिमा"],["Magha • Chaturdashi","Phalguna • Purnima","Chaitra • Navami","Jyeshtha • Dashami","Ashadha • Purnima","Shravana • Full month","Shravana • Purnima","Bhadrapada • Ashtami","Ashwin • Navratri","Ashwin • Dashami","Kartika • Amavasya","Kartika • Purnima"]],
+["#trustees .eyebrow",["शासन • न्यासी मंडल • काशी"],["Governance • Board of Trustees • Kashi"]],
+["#trustees h2",["संस्था सामूहिक नेतृत्व से चलती है।"],["The Trust is guided by collective leadership."]],
+["#trustees .trustee b",["गजानंद पांडेय (गौरव)","अभिषेक जायसवाल","शिवम चौरसिया","विशाल जायसवाल","बाबू यादव","अमन राय एवं गौरव केशरी"],["Gajanand Pandey (Gaurav)","Abhishek Jaiswal","Shivam Chaurasia","Vishal Jaiswal","Babu Yadav","Aman Rai and Gaurav Keshri"]],
+["#trustees .trustee > span",["अध्यक्ष","सचिव","कोषाध्यक्ष","मीडिया प्रमुख","न्यासी","सेवा सहयोगी"],["President","Secretary","Treasurer","Media Lead","Trustee","Seva Volunteers"]],
+["#trustees .parivar",["सेवा परिवार: रवि यादव • प्रकाश तिवारी • विष्णु गुप्ता • आचार्य पवन पाण्डेय • जीत शर्मा • पंकज पाठक • हर्षित कुमार (रिशु) • पिंटू वर्मा • अन्नपूर्णा किचन"],["Seva family: Ravi Yadav • Prakash Tiwari • Vishnu Gupta • Acharya Pawan Pandey • Jeet Sharma • Pankaj Pathak • Harshit Kumar (Rishu) • Pintu Verma • Annapurna Kitchen"]],
+["#trustees a.btn",["ट्रस्ट डीड (PDF)","पंजीकरण प्रमाणपत्र (PDF)","80G / 12A • सत्यापन लंबित"],["Trust Deed (PDF)","Registration Certificate (PDF)","80G / 12A • Verification pending"]],
+["#aarti .eyebrow",["गंगा आरती • काशी"],["Ganga Aarti • Kashi"]],
+["#aarti h2",["गंगा आरती — शांति की लौ"],["Ganga Aarti — A Flame of Peace"]],
+["#aarti p",["काशी की भक्ति और सेवा का भाव। आरती में श्रद्धा और मर्यादा के साथ सहभागी बनें।"],["A space for devotion and service in Kashi. Join the aarti with reverence and respect."]],
+[".aarti > a",["आरती सेवा से जुड़ें →"],["Join Aarti Seva →"]],
+["#aarti .stage > div:last-child",["हर हर गंगे • राधे राधे"],["Har Har Gange • Radhe Radhe"]],
+["#contact .eyebrow",["संपर्क • सेवा संगत से जुड़ें"],["Contact • Join the Seva Community"]],
+["#contact h2",["सेवा से जुड़ें"],["Be Part of Seva"]],
+["#contact .contact > div > p",["<b>काशी, वाराणसी, उत्तर प्रदेश</b>","ईमेल: <b>sgangaseva@gmail.com</b>","फ़ोन: <b>+91 85287 22524</b>","वेबसाइट: <b>gangasevasangat.com</b>","स्वयंसेवक बनने के लिए अपना नाम और रुचि का सेवा-क्षेत्र भेजें। ट्रस्ट की टीम आपसे संपर्क करेगी।","किसी अनधिकृत भुगतान लिंक पर दान न करें। 12A/80G की स्थिति सत्यापन लंबित है; दान-संबंधी विवरण ट्रस्ट से पुष्टि करके ही उपयोग करें।"],["<b>Kashi, Varanasi, Uttar Pradesh</b>","Email: <b>sgangaseva@gmail.com</b>","Phone: <b>+91 85287 22524</b>","Website: <b>gangasevasangat.com</b>","To volunteer, share your name and the area of service you are interested in. The Trust team will contact you.","Do not use unofficial payment links. The Trust’s 12A/80G status is pending verification; confirm donation details directly with the Trust before making a contribution."]],
+["footer .wrap:first-child > div:nth-child(2) h4, footer .wrap:first-child > div:nth-child(3) h4, footer .wrap:first-child > div:nth-child(4) h4",["ट्रस्ट","अन्वेषण","संपर्क"],["Trust","Explore","Contact"]],
+["footer .wrap:first-child > div:nth-child(2) a",["सेवा","गैलरी","न्यासी मंडल"],["Seva","Gallery","Trustees"]],
+["footer .wrap:first-child > div:nth-child(3) a",["काशी के पर्व","स्वयंसेवक बनें","दस्तावेज़"],["Kashi Festivals","Volunteer","Documents"]],
+["footer .wrap:first-child > div:nth-child(4) a",["sgangaseva@gmail.com","+91 85287 22524","काशी, वाराणसी"],["sgangaseva@gmail.com","+91 85287 22524","Kashi, Varanasi"]],
+["footer .copy > span",["© 2026 गंगा सेवा संगत ट्रस्ट • पंजीकरण संख्या 44 • 13 मार्च 2026 • काशी, वाराणसी","PAN AAFTG3662H • NGO दर्पण UP/2026/1112939 • 12A/80G सत्यापन लंबित • हर हर गंगे • राधे राधे"],["© 2026 Ganga Seva Sangat Trust • Reg. No. 44 • 13 March 2026 • Kashi, Varanasi","PAN AAFTG3662H • NGO Darpan UP/2026/1112939 • 12A/80G verification pending • Har Har Gange • Radhe Radhe"]],
+[".acard b",["सेवा सहायक • काशी"],["Seva Assistant • Kashi"]],
+[".acard p",["केवल सत्यापित जानकारी।"],["Verified information only."]],
+[".acard button",["ट्रस्ट विवरण जाँचें","काशी के पर्व"],["View Trust Details","Kashi Festivals"]],
+[".fab button",["चैट →"],["Chat →"]]
+];
+function put(selector,hi,en,useHTML=false){
+ const nodes=document.querySelectorAll(selector);
+ if(nodes.length!==hi.length||hi.length!==en.length) console.warn("GSS language count",selector,nodes.length,hi.length,en.length);
+ nodes.forEach((node,i)=>{const value=(document.documentElement.lang==="en"?en:hi)[i];if(value===undefined)return;if(useHTML)node.innerHTML=value;else node.textContent=value;});
+}
+function renderForm(lang){
+ const form=document.getElementById("trustContactForm");if(!form)return;
+ const labels=[...form.querySelectorAll("label")];
+ const fields=lang==="en"
+ ?["Full name *","Mobile number *","Email address","Topic","Message","I agree that the Trust may contact me about this enquiry."]
+ :["पूरा नाम *","मोबाइल नंबर *","ईमेल पता","विषय","संदेश","मैं सहमति देता/देती हूँ कि ट्रस्ट इस अनुरोध के संबंध में मुझसे संपर्क कर सकता है।"];
+ labels.forEach((label,i)=>{
+  if(i===5){const checkbox=label.querySelector('input[type="checkbox"]');if(checkbox)label.replaceChildren(checkbox,document.createTextNode(fields[i]));return;}
+  const control=label.querySelector("input,select,textarea");if(!control)return;
+  label.replaceChildren(document.createTextNode(fields[i]),control);
+ });
+ const placeholders=lang==="en"
+ ?["Your full name","10-digit mobile number","name@example.com",null,"Write your message here",null]
+ :["अपना पूरा नाम लिखें","10 अंकों का मोबाइल नंबर","name@example.com",null,"अपना संदेश लिखें",null];
+ labels.forEach((label,i)=>{const c=label.querySelector("input,select,textarea");if(c&&c.tagName!=="SELECT"&&placeholders[i])c.placeholder=placeholders[i];});
+ const options=form.querySelectorAll('select[name="topic"] option');
+ const hiOptions=["स्वयंसेवक बनना","सेवा कार्यक्रम","सामग्री / कौशल सहयोग","दस्तावेज़ सत्यापन","अन्य"];
+ const enOptions=["Join as a volunteer","Seva programme","Materials / skills support","Document verification","Other"];
+ options.forEach((o,i)=>o.textContent=(lang==="en"?enOptions:hiOptions)[i]||o.textContent);
+ const submit=form.querySelector('button[type="submit"]');if(submit)submit.textContent=lang==="en"?"Send enquiry to the Trust →":"ट्रस्ट को अनुरोध भेजें →";
+}
+function applyLanguage(lang){
+ const code=lang==="en"?"en":"hi";
+ document.documentElement.lang=code;document.body.classList.toggle("lang-en",code==="en");document.body.classList.toggle("lang-hi",code==="hi");
+ try{localStorage.setItem("gss-language",code);}catch(e){}
+ buttons.forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.gssLang===code)));
+ const hamburgerOpen=mobileMenu&&mobileMenu.style.display==="flex";
+ if(mobileMenu&&hamburgerOpen)mobileMenu.style.display="none";
+ if(hamburger)hamburger.setAttribute("aria-expanded","false");
+ document.querySelector(".hero .pill")?.replaceChildren(Object.assign(document.createElement("i"),{}),document.createTextNode(code==="en"?"Registered Trust • Kashi, Varanasi • Reg. No. 44":"पंजीकृत ट्रस्ट • काशी, वाराणसी • पंजीकरण संख्या 44"));
+ const heroTitle=document.querySelector(".hero h1");if(heroTitle)heroTitle.innerHTML=code==="en"?"Inspired by the Ganga.<br>Dedicated to service.":"गंगा से प्रेरणा,<br>सेवा को समर्पण।";
+ const heroPara=document.querySelector(".hero-in > p");if(heroPara)heroPara.textContent=code==="en"?"Purity, service and community — a registered Trust dedicated to Kashi, Varanasi. Every programme is planned, reviewed and documented.":"शुद्धि, सेवा और संगत — काशी, वाराणसी को समर्पित एक पंजीकृत ट्रस्ट। प्रत्येक सेवा-कार्य की योजना, समीक्षा और अभिलेख रखे जाते हैं।";
+ const verifyHeading=document.querySelector(".verify h3");if(verifyHeading)verifyHeading.textContent=code==="en"?"A Registered Institution":"एक पंजीकृत संस्था";
+ const verifyLead=document.querySelector(".verify > p");if(verifyLead)verifyLead.textContent=code==="en"?"Trust information and public records":"ट्रस्ट का विवरण और सार्वजनिक अभिलेख";
+ const copySets=languageCopy;
+ copySets.forEach(([s,hi,en])=>put(s,hi,en,s==="#contact .contact > div > p"));
+ if(code==="en"){
+  const title=document.querySelector("#seva h2");if(title)title.innerHTML="Four service areas.<br>One consistent standard.";
+  const title2=document.querySelector("#trustees h2");if(title2)title2.textContent="The Trust is guided by collective leadership.";
+  const parivar=document.querySelector("#trustees .parivar");if(parivar)parivar.textContent="Seva family: Ravi Yadav • Prakash Tiwari • Vishnu Gupta • Acharya Pawan Pandey • Jeet Sharma • Pankaj Pathak • Harshit Kumar (Rishu) • Pintu Verma • Annapurna Kitchen";
+ }else{
+  const title=document.querySelector("#seva h2");if(title)title.textContent="चार सेवा-क्षेत्र। एक समान मानक।";
+  const title2=document.querySelector("#trustees h2");if(title2)title2.textContent="संस्था सामूहिक नेतृत्व से चलती है।";
+  const parivar=document.querySelector("#trustees .parivar");if(parivar)parivar.textContent="सेवा परिवार: रवि यादव • प्रकाश तिवारी • विष्णु गुप्ता • आचार्य पवन पाण्डेय • जीत शर्मा • पंकज पाठक • हर्षित कुमार (रिशु) • पिंटू वर्मा • अन्नपूर्णा किचन";
+ }
+ renderForm(code);
+ document.querySelectorAll(".slide img").forEach((img,i)=>{const hi=["घाट पर सेवा में सहभागी संगत","घाट पर यात्रियों के लिए जल सेवा","गंगा तट पर पारंपरिक पूजा","अन्नदान और प्रसाद वितरण सेवा"];const en=["Community members participating in ghat service","Drinking-water service for visitors at the ghats","Traditional worship beside the Ganga","Food and prasad distribution service"];img.alt=(code==="en"?en:hi)[i]||img.alt;});
+ 
+ const brandName=document.querySelector(".brand-txt b");if(brandName)brandName.textContent=code==="en"?"Ganga Seva Sangat Trust":"गंगा सेवा संगत ट्रस्ट";
+ const brandSecondary=document.querySelector(".brand-txt .hindi");if(brandSecondary)brandSecondary.style.display="none";
+ const footerBrand=document.querySelector("footer .wrap:first-child > div:first-child > b");if(footerBrand)footerBrand.textContent=code==="en"?"Ganga Seva Sangat Trust":"गंगा सेवा संगत ट्रस्ट";
+ const footerBrandHindi=document.querySelector("footer .wrap:first-child > div:first-child > .hindi");if(footerBrandHindi)footerBrandHindi.style.display="none";
+ const trustActions=document.querySelectorAll(".acard button");
+ if(trustActions[0])trustActions[0].onclick=()=>alert(code==="en"?"Registration No. 44 • 13 March 2026 • Kashi, Varanasi • PAN AAFTG3662H • NGO Darpan UP/2026/1112939 • 12A/80G pending verification":"पंजीकरण संख्या 44 • 13 मार्च 2026 • काशी, वाराणसी • PAN AAFTG3662H • NGO दर्पण UP/2026/1112939 • 12A/80G सत्यापन लंबित");
+ if(trustActions[1])trustActions[1].onclick=()=>alert(code==="en"?"Kashi festivals follow the Hindu calendar. Please confirm dates with the relevant temple or official source.":"काशी के पर्व हिंदू पंचांग के अनुसार होते हैं। कृपया अंतिम तिथि संबंधित मंदिर या आधिकारिक स्रोत से सुनिश्चित करें।");
+ document.title=code==="en"?"Ganga Seva Sangat Trust | Kashi, Varanasi":"गंगा सेवा संगत ट्रस्ट — काशी, वाराणसी";
+ const description=document.querySelector('meta[name="description"]');if(description)description.content=code==="en"?"Ganga Seva Sangat Trust, Kashi, Varanasi — service, community programmes and verified public information.":"गंगा सेवा संगत ट्रस्ट, काशी, वाराणसी — सेवा, सामुदायिक कार्यक्रम और सत्यापित सार्वजनिक जानकारी।";
+ document.dispatchEvent(new CustomEvent("gss-language-change",{detail:{language:code}}));
+}
+buttons.forEach(b=>b.addEventListener("click",()=>applyLanguage(b.dataset.gssLang)));
+if(hamburger&&mobileMenu){
+ hamburger.removeAttribute("onclick");
+ hamburger.addEventListener("click",()=>{const open=mobileMenu.style.display!=="flex";mobileMenu.style.display=open?"flex":"none";hamburger.setAttribute("aria-expanded",String(open));});
+}
+mobileMenu?.querySelectorAll(":scope > a").forEach(a=>a.addEventListener("click",()=>{mobileMenu.style.display="none";hamburger?.setAttribute("aria-expanded","false");}));
+document.addEventListener("click",e=>{if(mobileMenu&&mobileMenu.style.display==="flex"&&!e.target.closest("header")){mobileMenu.style.display="none";hamburger?.setAttribute("aria-expanded","false");}});
+let initial="hi";try{initial=localStorage.getItem("gss-language")==="en"?"en":"hi";}catch(e){}
+applyLanguage(initial);
+})();
+(()=>{document.querySelectorAll('[data-gss-carousel]').forEach(root=>{const track=root.querySelector('.gss-track'),slides=[...track.children],dots=[...root.querySelectorAll('.gss-dots button')],count=root.querySelector('.gss-count');let index=0,timer,startX=0;const perView=()=>innerWidth<=600?1:2;const max=()=>Math.max(0,slides.length-perView());function update(){const w=slides[0].getBoundingClientRect().width+12;track.style.transform='translateX('+(-index*w)+'px)';dots.forEach((d,i)=>d.classList.toggle('active',i===index));count.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');root.querySelectorAll('[data-dir]').forEach(b=>b.disabled=(b.dataset.dir==='-1'?index===0:index>=max()));}function go(n){index=Math.max(0,Math.min(max(),n));update();restart()}function restart(){clearInterval(timer)}root.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>go(index+Number(b.dataset.dir))));dots.forEach((d,i)=>d.addEventListener('click',()=>go(i)));const vp=root.querySelector('.gss-viewport');vp.addEventListener('touchstart',e=>{startX=e.touches[0].clientX},{passive:true});vp.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>38)go(index+(dx<0?1:-1))},{passive:true});root.addEventListener('mouseenter',()=>clearInterval(timer));root.addEventListener('mouseleave',restart);addEventListener('resize',()=>{index=Math.min(index,max());update()});update();restart();});})();
+</script>
+<script id="gss-card-interactions">
+(()=>{
+"use strict";
+const lang=()=>document.documentElement.lang==="en"?"en":"hi";
+const labelButtons=()=>{
+ document.querySelectorAll("[data-label-hi][data-label-en]").forEach(el=>{el.textContent=lang()==="en"?el.dataset.labelEn:el.dataset.labelHi;});
+ document.querySelectorAll("[data-alt-hi][data-alt-en]").forEach(el=>{el.alt=lang()==="en"?el.dataset.altEn:el.dataset.altHi;});
+};
+document.addEventListener("gss-language-change",labelButtons);
+labelButtons();
+
+const trustees={
+ gajanand:{hi:"गजानंद पांडेय (गौरव)",en:"Gajanand Pandey (Gaurav)",roleHi:"अध्यक्ष",roleEn:"President",photo:"./assets/img/gajanand.jpg"},
+ abhishek:{hi:"अभिषेक जायसवाल",en:"Abhishek Jaiswal",roleHi:"सचिव",roleEn:"Secretary",photo:"./assets/img/abhishek.jpg"},
+ shivam:{hi:"शिवम चौरसिया",en:"Shivam Chaurasia",roleHi:"कोषाध्यक्ष",roleEn:"Treasurer",photo:"./assets/img/shivam.jpg"},
+ vishal:{hi:"विशाल जायसवाल",en:"Vishal Jaiswal",roleHi:"मीडिया प्रमुख",roleEn:"Media Lead",photo:"./assets/img/vishal.jpg"},
+ babu:{hi:"बाबू यादव",en:"Babu Yadav",roleHi:"न्यासी",roleEn:"Trustee",photo:""},
+ "seva-volunteers":{hi:"अमन राय एवं गौरव केशरी",en:"Aman Rai and Gaurav Keshri",roleHi:"सेवा सहयोगी",roleEn:"Seva Volunteers",photo:""}
+};
+const profileDialog=document.getElementById("trusteeDialog");
+const profilePhoto=document.getElementById("trusteeDialogPhoto");
+const profilePlaceholder=document.getElementById("trusteeDialogPlaceholder");
+function openProfile(id){
+ const p=trustees[id];if(!p||!profileDialog)return;
+ document.getElementById("trusteeDialogTitle").textContent=lang()==="en"?p.en:p.hi;
+ document.getElementById("trusteeDialogRole").textContent=lang()==="en"?p.roleEn:p.roleHi;
+ document.getElementById("trusteeDialogNote").textContent=p.photo?"":(lang()==="en"?"Photograph not yet provided.":"फोटो अभी उपलब्ध नहीं है।");
+ profilePhoto.hidden=!p.photo;profilePlaceholder.hidden=!!p.photo;
+ if(p.photo){profilePhoto.src=p.photo;profilePhoto.alt=lang()==="en"?p.en:p.hi;}
+ if(typeof profileDialog.showModal==="function")profileDialog.showModal();else profileDialog.setAttribute("open","");
+}
+document.querySelectorAll(".trustee-open").forEach(b=>b.addEventListener("click",()=>openProfile(b.dataset.profile)));
+document.addEventListener("gss-language-change",()=>{
+ const open=profileDialog&&profileDialog.open;
+ if(open){const active=document.querySelector(".trustee-open:focus")?.dataset.profile;if(active)openProfile(active);}
+});
+
+// Festival cards open a compact, readable detail view using their own published title, copy and tithi.
+const festivalDialog=document.getElementById("festivalDialog");
+document.querySelectorAll(".fest-open").forEach(button=>button.addEventListener("click",()=>{
+ const row=button.closest(".fest-row");if(!row)return;
+ document.getElementById("festivalDialogTitle").textContent=row.querySelector("h3")?.innerText.trim()||"";
+ document.getElementById("festivalDialogBody").textContent=row.querySelector("p")?.innerText.trim()||"";
+ document.getElementById("festivalDialogTithi").textContent=row.querySelector(".tithi")?.innerText.trim()||"";
+ if(typeof festivalDialog.showModal==="function")festivalDialog.showModal();else festivalDialog.setAttribute("open","");
+}));
+
+// Gallery images open a focused lightbox instead of requiring pinch-zoom.
+const galleryDialog=document.getElementById("galleryDialog");
+const galleryImage=document.getElementById("galleryDialogImage");
+document.querySelectorAll("#gallery .slide img, #gss-media-archive .gss-media-item img").forEach(img=>{img.tabIndex=0;img.setAttribute("role","button");img.setAttribute("aria-label",lang()==="en"?"Open larger photo":"बड़ी तस्वीर देखें");
+ const open=()=>{galleryImage.src=img.currentSrc||img.src;galleryImage.alt=img.alt;document.getElementById("galleryDialogCaption").textContent=img.closest(".slide")?.querySelector(".cap")?.innerText.trim()||img.closest(".gss-media-item")?.querySelector("figcaption")?.innerText.trim()||img.alt;if(typeof galleryDialog.showModal==="function")galleryDialog.showModal();else galleryDialog.setAttribute("open","");};
+ img.addEventListener("click",open);img.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();open();}});
+});
+
+// Close controls and backdrop clicks for every native dialog.
+document.querySelectorAll("dialog.gss-dialog").forEach(dialog=>{
+ dialog.querySelector("[data-dialog-close]")?.addEventListener("click",()=>dialog.close?.());
+ dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close?.();});
+});
+
+// Hide the assistant only when its fixed button physically overlaps protected content.
+const fab=document.querySelector(".fab"),assistantCard=document.querySelector(".acard");
+const protectedRegions=[document.querySelector(".verify"),document.querySelector("#contact .contact form")].filter(Boolean);
+let assistantFrame=0;
+const syncAssistantVisibility=()=>{
+ if(assistantFrame)return;
+ assistantFrame=requestAnimationFrame(()=>{
+  assistantFrame=0;
+  if(!fab)return;
+  const f=fab.getBoundingClientRect();
+  const overlaps=protectedRegions.some(el=>{
+   const r=el.getBoundingClientRect();
+   return f.width>0&&f.height>0&&r.width>0&&r.height>0&&
+    f.left<r.right&&f.right>r.left&&f.top<r.bottom&&f.bottom>r.top;
+  });
+  [fab,assistantCard].forEach(el=>el?.classList.toggle("gss-fab-hidden",overlaps));
+  if(overlaps)assistantCard?.classList.remove("open");
+ });
+};
+window.addEventListener("scroll",syncAssistantVisibility,{passive:true});
+window.addEventListener("resize",syncAssistantVisibility,{passive:true});
+window.addEventListener("orientationchange",syncAssistantVisibility,{passive:true});
+syncAssistantVisibility();
+})();
+</script>
+<script src="/assets/js/trust-forms.js" defer></script>
+<script src="/assets/js/trust-admin-entry.js" defer></script>
+<script src="/assets/js/trust-updates.js" defer></script>
+</body></html></section>
 
 <section id="stories" style="padding-top:0"><div class="wrap reveal"><span class="eyebrow">Seva Stories • Kashi • सेवा कथाएँ</span><h2><span class="hindi">हर सेवा, एक याद।</span>Har seva, ek yaad.</h2><div class="gss-carousel" data-gss-carousel="stories"><button class="gss-arrow prev" type="button" aria-label="Previous" data-dir="-1">‹</button><div class="gss-viewport"><div class="gss-track"><div class="gss-slide"><div class="story-row" style="--card-image:url('./assets/img/gallery/community-01.jpg')"><div class="ic">🪔</div><div><b><span class="hindi">सावन अमावस्या</span> • Sawan Amavasya</b><span>Aloo Dum + Jal Seva</span></div><span class="date">12 Aug 2026</span><a class="story-open" href="./seva-abhilekh.html" data-label-hi="अभिलेख देखें" data-label-en="View record">View record</a></div></div><div class="gss-slide"><div class="story-row" style="--card-image:url('./assets/img/gallery/annadan-07.jpg')"><div class="ic">🍲</div><div><b><span class="hindi">पूर्णिमा प्रसाद</span> • Purnima Prasad</b><span>Mahaprasad</span></div><span class="date">29 July 2026</span><a class="story-open" href="./seva-abhilekh.html" data-label-hi="अभिलेख देखें" data-label-en="View record">View record</a></div></div><div class="gss-slide"><div class="story-row" style="--card-image:url('./assets/img/gallery/ganga-ghat-01.jpg')"><div class="ic">🙏</div><div><b><span class="hindi">गुरु पूर्णिमा</span> • Guru Purnima</b><span>Rudrabhishek</span></div><span class="date">29 July 2026</span><a class="story-open" href="./seva-abhilekh.html" data-label-hi="अभिलेख देखें" data-label-en="View record">View record</a></div></div><div class="gss-slide"><div class="story-row" style="--card-image:url('./assets/img/gallery/jal-03.jpg')"><div class="ic">🥭</div><div><b><span class="hindi">आषाढ़ अमावस्या</span> • Ashadh Amavasya</b><span>Panna Seva</span></div><span class="date">14 July 2026</span><a class="story-open" href="./seva-abhilekh.html" data-label-hi="अभिलेख देखें" data-label-en="View record">View record</a></div></div><div class="gss-slide"><div class="story-row" style="--card-image:url('./assets/img/gallery/community-01.jpg')"><div class="ic">🇮🇳</div><div><b><span class="hindi">स्वतंत्रता दिवस</span> • Swatantrata Diwas</b><span>Seva Sankalp</span></div><span class="date">15 Aug 2026</span><a class="story-open" href="./seva-abhilekh.html" data-label-hi="अभिलेख देखें" data-label-en="View record">View record</a></div></div><div class="gss-slide"><div class="story-row" style="--card-image:url('./assets/img/gallery/annadan-07.jpg')"><div class="ic">🥣</div><div><b><span class="hindi">श्रावण पूर्णिमा</span> • Shravan Purnima</b><span>Kheer Prasad</span></div><span class="date">28 Aug 2026</span><a class="story-open" href="./seva-abhilekh.html" data-label-hi="अभिलेख देखें" data-label-en="View record">View record</a></div></div><div class="gss-slide"><div class="story-row" style="--card-image:url('./assets/img/gallery/jal-03.jpg')"><div class="ic">💧</div><div><b><span class="hindi">निर्जला एकादशी</span> • Nirjala Ekadashi</b><span>Jal Seva • Ganga Tat</span></div><span class="date">Kashi</span><a class="story-open" href="./seva-abhilekh.html" data-label-hi="अभिलेख देखें" data-label-en="View record">View record</a></div></div></div></div><button class="gss-arrow next" type="button" aria-label="Next" data-dir="1">›</button><div class="gss-carousel-meta"><span class="gss-count">01 / 07</span><div class="gss-dots"><button type="button" aria-label="Go to item 1" data-index="0" class="active"></button><button type="button" aria-label="Go to item 2" data-index="1" class=""></button><button type="button" aria-label="Go to item 3" data-index="2" class=""></button><button type="button" aria-label="Go to item 4" data-index="3" class=""></button><button type="button" aria-label="Go to item 5" data-index="4" class=""></button><button type="button" aria-label="Go to item 6" data-index="5" class=""></button><button type="button" aria-label="Go to item 7" data-index="6" class=""></button></div></div></div><p style="font-size:12px;color:var(--mut);margin-top:8px"><span class="hindi">सभी कथाएँ आधिकारिक पोस्टर के आधार पर।</span> • Sabhi stories official poster ke aadhar par. Kashi, Varanasi.</p></div></section>
 
