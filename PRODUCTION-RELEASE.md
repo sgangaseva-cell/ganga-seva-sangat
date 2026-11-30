@@ -1,6 +1,7 @@
 # GSS Trust Website Production Release
 
 Release date: 30 November 2026
+Diagnostic rerun: includes direct workers.dev and custom-domain HTTP response inspection before release verification.
 
 Release authorization: User explicitly approved production deployment in the active conversation.
 
