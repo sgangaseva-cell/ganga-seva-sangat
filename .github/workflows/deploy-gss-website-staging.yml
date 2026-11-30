@@ -37,7 +37,7 @@ jobs:
           node-version: "22"
 
       - name: Install Wrangler without changing lockfiles
-        run: npm install --no-save --no-package-lock wrangler@4.160.1
+        run: npm install --no-save --no-package-lock --legacy-peer-deps wrangler@4.160.1
 
       - name: Build canonical static site
         run: npm run build:staging
