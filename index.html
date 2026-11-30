@@ -791,8 +791,42 @@ document.addEventListener("click",e=>{if(mobileMenu&&mobileMenu.style.display===
 let initial="hi";try{initial=localStorage.getItem("gss-language")==="en"?"en":"hi";}catch(e){}
 applyLanguage(initial);
 })();
-(()=>{document.querySelectorAll('[data-gss-carousel]').forEach(root=>{const track=root.querySelector('.gss-track'),slides=[...track.children],dots=[...root.querySelectorAll('.gss-dots button')],count=root.querySelector('.gss-count');let index=0,timer,startX=0;const perView=()=>innerWidth<=600?1:2;const max=()=>Math.max(0,slides.length-perView());function update(){const w=slides[0].getBoundingClientRect().width+12;track.style.transform='translateX('+(-index*w)+'px)';dots.forEach((d,i)=>d.classList.toggle('active',i===index));count.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');root.querySelectorAll('[data-dir]').forEach(b=>b.disabled=(b.dataset.dir==='-1'?index===0:index>=max()));}function go(n){index=Math.max(0,Math.min(max(),n));update();restart()}function restart(){clearInterval(timer)}root.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>go(index+Number(b.dataset.dir))));dots.forEach((d,i)=>d.addEventListener('click',()=>go(i)));const vp=root.querySelector('.gss-viewport');vp.addEventListener('touchstart',e=>{startX=e.touches[0].clientX},{passive:true});vp.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>38)go(index+(dx<0?1:-1))},{passive:true});root.addEventListener('mouseenter',()=>clearInterval(timer));root.addEventListener('mouseleave',restart);addEventListener('resize',()=>{index=Math.min(index,max());update()});update();restart();});})();
-</script>
+(()=>{document.querySelectorAll('[data-gss-carousel]').forEach(root=>{
+ const track=root.querySelector('.gss-track'),count=root.querySelector('.gss-count'),dotsWrap=root.querySelector('.gss-dots');
+ let slides=[...track.children],dots=[],index=0,timer,startX=0;
+ const perView=()=>innerWidth<=600?1:2;
+ const max=()=>Math.max(0,slides.length-perView());
+ function update(){
+  if(!slides.length){track.style.transform='';if(count)count.textContent='00 / 00';return}
+  const w=slides[0].getBoundingClientRect().width+12;
+  track.style.transform='translateX('+(-index*w)+'px)';
+  dots.forEach((d,i)=>d.classList.toggle('active',i===index));
+  if(count)count.textContent=String(index+1).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');
+  root.querySelectorAll('[data-dir]').forEach(btn=>btn.disabled=(btn.dataset.dir==='-1'?index===0:index>=max()));
+ }
+ function go(n){index=Math.max(0,Math.min(max(),n));update();restart()}
+ function restart(){clearInterval(timer)}
+ function refresh(){
+  slides=[...track.children];index=Math.min(index,max());
+  if(dotsWrap){
+   dotsWrap.replaceChildren();
+   for(let i=0;i<Math.max(1,max()+1);i++){
+    const d=document.createElement('button');d.type='button';d.setAttribute('aria-label','Go to item '+(i+1));
+    d.addEventListener('click',()=>go(i));dotsWrap.append(d);
+   }
+   dots=[...dotsWrap.querySelectorAll('button')];
+  }
+  update();
+ }
+ root._gssRefresh=refresh;
+ root.querySelectorAll('[data-dir]').forEach(btn=>btn.addEventListener('click',()=>go(index+Number(btn.dataset.dir))));
+ const vp=root.querySelector('.gss-viewport');
+ vp.addEventListener('touchstart',e=>{startX=e.touches[0].clientX},{passive:true});
+ vp.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-startX;if(Math.abs(dx)>38)go(index+(dx<0?1:-1))},{passive:true});
+ root.addEventListener('mouseenter',()=>clearInterval(timer));root.addEventListener('mouseleave',restart);
+ addEventListener('resize',()=>{slides=[...track.children];index=Math.min(index,max());update()});
+ refresh();restart();
+});})();</script>
 <script id="gss-card-interactions">
 (()=>{
 "use strict";
