@@ -1,7 +1,15 @@
 name = "gss-website-staging"
+main = "./worker/index.js"
 compatibility_date = "2026-11-29"
 workers_dev = true
 
 [assets]
 directory = "./dist"
+binding = "ASSETS"
 html_handling = "none"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gss_ksa_phase2_staging"
+database_id = "d7703aea-4a65-418f-bb58-754235485ad3"
