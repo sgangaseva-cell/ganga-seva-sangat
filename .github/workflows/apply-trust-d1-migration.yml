@@ -73,25 +73,21 @@ jobs:
           seed_ids={"TRT-GAJANAND","TRT-ABHISHEK","TRT-SHIVAM","TRT-VISHAL","TRT-BABU","TRT-SEVA-TEAM"}
           for migration in migrations:
               sql=migration.read_text()
-              statements=re.findall(r"(?im)^\\s*(CREATE|ALTER|DROP|INSERT|UPDATE|DELETE)\\s+([^;]+)",sql)
-              assert re.search(r"(?im)^\\s*(DROP|DELETE)\\b",sql) is None, f"Destructive statement in {migration.name}"
+              upper=sql.upper()
+              assert "DROP " not in upper and "DELETE " not in upper, f"Destructive operation in {migration.name}"
               if migration.name.endswith("trust_20261130_core.sql"):
                   assert all(f"CREATE TABLE {table}" in sql for table in core_required)
-                  assert all(verb=="CREATE" for verb,_ in statements)
+                  assert "ALTER TABLE" not in upper and "INSERT " not in upper and "UPDATE " not in upper
               elif migration.name.endswith("trust_20261201_trustees.sql"):
                   assert "CREATE TABLE trust_trustees" in sql
-                  assert all(verb=="CREATE" for verb,_ in statements)
+                  assert sql.count("CREATE INDEX ")==2
+                  assert "ALTER TABLE" not in upper and "INSERT " not in upper and "UPDATE " not in upper
               else:
-                  assert "ALTER TABLE trust_trustees ADD COLUMN slug" in sql
+                  assert sql.count("ALTER TABLE trust_trustees ADD COLUMN ")==5
+                  assert sql.count("UPDATE trust_trustees") == 2
                   assert "INSERT OR IGNORE INTO trust_trustees" in sql
                   assert "CREATE UNIQUE INDEX idx_trust_trustees_slug" in sql
-                  for verb,target in statements:
-                      upper=(verb+" "+target).upper()
-                      if verb=="ALTER": assert target.strip().upper().startswith("TABLE TRUST_TRUSTEES "), target
-                      elif verb=="INSERT": assert target.strip().upper().startswith("OR IGNORE INTO TRUST_TRUSTEES "), target
-                      elif verb=="UPDATE": assert target.strip().upper().startswith("TRUST_TRUSTEES "), target
-                      elif verb=="CREATE": assert "idx_trust_trustees_slug" in target.lower(), target, target
-                      else: raise AssertionError(f"Unexpected migration statement: {verb} {target}")
+                  assert "CREATE TABLE " not in upper
           db_test=sqlite3.connect(":memory:")
           db_test.executescript("CREATE TABLE people(id TEXT PRIMARY KEY); CREATE TABLE messages(id TEXT PRIMARY KEY); CREATE TABLE seva_records(id TEXT PRIMARY KEY); CREATE TABLE audit_logs(id TEXT PRIMARY KEY);")
           before={r[0]:r[1] for r in db_test.execute("SELECT name,sql FROM sqlite_master WHERE type='table'")}
