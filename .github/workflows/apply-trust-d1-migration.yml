@@ -74,7 +74,7 @@ jobs:
               assert verb.upper()=="CREATE", f"Non-additive migration statement: {verb}"
               assert not any(x in upper for x in ["TABLE PEOPLE","TABLE MESSAGES","TABLE SEVA_RECORDS","TABLE BOOKINGS","TABLE PAYMENTS","TABLE USERS","TABLE ADMINS"])
           assert "ALTER TABLE" not in sql.upper() and "DROP " not in sql.upper()
-          assert not any(re.search(r"(?im)^\\s*(ALTER|DROP|INSERT|UPDATE|DELETE)\\b", sql)), "Migration contains non-additive statement"
+          assert re.search(r"(?im)^\s*(ALTER|DROP|INSERT|UPDATE|DELETE)\b", sql) is None, "Migration contains non-additive statement"
           db_test=sqlite3.connect(":memory:")
           db_test.executescript("CREATE TABLE people(id TEXT PRIMARY KEY); CREATE TABLE messages(id TEXT PRIMARY KEY); CREATE TABLE seva_records(id TEXT PRIMARY KEY); CREATE TABLE audit_logs(id TEXT PRIMARY KEY);")
           before={r[0]:r[1] for r in db_test.execute("SELECT name,sql FROM sqlite_master WHERE type='table'")}
