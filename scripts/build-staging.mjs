@@ -18,7 +18,7 @@ const pdfFiles = [
   "assets/docs/CLOUD-KITCHEN.pdf",
   "assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf",
 ];
-const rootFiles = ["sitemap.xml", "robots.txt"];
+const rootFiles = ["sitemap.xml", "robots.txt", "_redirects"];
 const requiredFiles = [...htmlFiles, ...pdfFiles, ...rootFiles, "assets/css/redesign-2026.css", "assets/css/gss-glass-alignment.css"];
 
 const missing = requiredFiles.filter((file) => !existsSync(path.join(root, file)));
