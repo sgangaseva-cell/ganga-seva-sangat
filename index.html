@@ -719,8 +719,37 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
 <div class="fab"><span>🪔 Seva Assistant</span><button onclick="document.getElementById('acard').classList.toggle('open')">Chat →</button></div>
 <script>
 (()=>{const img=document.querySelector('.hero img.bg');if(!img)return;const photos=[{src:'./assets/img/hero-kashi.jpg',alt:'वाराणसी के गंगा घाटों का दृश्य'},{src:'./assets/img/gallery/ganga-ghat-01.jpg',alt:'गंगा तट और काशी के घाट'},{src:'./assets/img/gallery/jal-03.jpg',alt:'काशी के घाट पर जल सेवा'},{src:'./assets/img/gallery/community-01.jpg',alt:'घाट पर सेवा में सहभागी संगत'},{src:'./assets/img/gallery/annadan-07.jpg',alt:'अन्नदान और प्रसाद वितरण सेवा'}];if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;let i=0,busy=false;photos.slice(1).forEach(p=>{const pre=new Image();pre.src=p.src;});function next(){if(busy)return;busy=true;const n=(i+1)%photos.length;img.classList.add('is-photo-fading');window.setTimeout(()=>{img.src=photos[n].src;img.alt=photos[n].alt;const done=()=>{img.classList.remove('is-photo-fading');i=n;busy=false;};if(img.complete)done();else{img.addEventListener('load',done,{once:true});img.addEventListener('error',done,{once:true});}},850);}window.setInterval(next,6500);})();const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
-let cur=0,total=4,timer;function upd(){document.getElementById('carousel').style.transform=`translateX(-${cur*100}%)`;document.querySelectorAll('#dots button').forEach((d,i)=>d.classList.toggle('active',i===cur))}function moveC(d){cur=(cur+d+total)%total;upd();restart()}function goC(i){cur=i;upd();restart()}function restart(){clearInterval(timer)}restart();
-let sx=0;const cw=document.querySelector('.carousel-wrap');cw.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});cw.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx;if(dx>42)moveC(-1);if(dx<-42)moveC(1)},{passive:true});
+let cur=0,total=document.querySelectorAll('#carousel .slide').length||4,timer=0,sx=0,galleryInView=false,galleryHovered=false,galleryFocused=false;
+const galleryReducedMotion=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches===true;
+const cw=document.querySelector('.carousel-wrap');
+function upd(){
+ const slider=document.getElementById('carousel');if(!slider)return;
+ slider.style.transform=`translateX(-${cur*100}%)`;
+ document.querySelectorAll('#dots button').forEach((d,i)=>d.classList.toggle('active',i===cur));
+}
+function stopGalleryAuto(){if(timer){clearInterval(timer);timer=0}}
+function restart(){
+ stopGalleryAuto();
+ if(galleryReducedMotion||document.hidden||!galleryInView||galleryHovered||galleryFocused||total<2)return;
+ timer=window.setInterval(()=>{cur=(cur+1)%total;upd()},5200);
+}
+function moveC(d){cur=(cur+d+total)%total;upd();restart()}
+function goC(i){cur=(i+total)%total;upd();restart()}
+if(cw){
+ cw.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+ cw.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(dx>42)moveC(-1);if(dx<-42)moveC(1)},{passive:true});
+ cw.addEventListener('mouseenter',()=>{galleryHovered=true;stopGalleryAuto()});
+ cw.addEventListener('mouseleave',()=>{galleryHovered=false;restart()});
+ cw.addEventListener('focusin',()=>{galleryFocused=true;stopGalleryAuto()});
+ cw.addEventListener('focusout',e=>{if(!cw.contains(e.relatedTarget)){galleryFocused=false;restart()}});
+ if('IntersectionObserver' in window){
+  const galleryObserver=new IntersectionObserver(entries=>{galleryInView=entries.some(e=>e.isIntersecting);restart()},{threshold:.08});
+  galleryObserver.observe(cw);
+ }else galleryInView=true;
+ document.addEventListener('visibilitychange',restart);
+ window.addEventListener('resize',upd,{passive:true});
+}
+upd();restart();
 </script>
 <script>
 (()=>{
