@@ -145,6 +145,35 @@ jobs:
           ! grep -Eq 'FROM (people|messages|seva_records|booking_requests|booking_partners|payments|users)' worker/index.js
           echo "PASS: Trust Worker uses only Trust-namespaced APIs and no Assistance hostname or table queries."
 
+      - name: Validate Trust migration SQL against isolated SQLite memory database
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          db=sqlite3.connect(":memory:")
+          db.executescript("""
+          CREATE TABLE people(id TEXT PRIMARY KEY);
+          CREATE TABLE messages(id TEXT PRIMARY KEY);
+          CREATE TABLE seva_records(id TEXT PRIMARY KEY);
+          CREATE TABLE audit_logs(id TEXT PRIMARY KEY);
+          """)
+          before={r[0]:r[1] for r in db.execute("SELECT name,sql FROM sqlite_master WHERE type='table'")}
+          sql=Path("db/trust-migrations/trust_20261130_core.sql").read_text()
+          db.executescript(sql)
+          after={r[0]:r[1] for r in db.execute("SELECT name,sql FROM sqlite_master WHERE type='table'")}
+          expected={"trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates"}
+          assert set(after)-set(before)==expected, set(after)-set(before)
+          for name,definition in before.items():
+              assert after.get(name)==definition, f"Pre-existing table changed: {name}"
+          indexes=[r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%'")]
+          assert len(indexes)==6, indexes
+          assert all(name.startswith("idx_trust_") for name in indexes), indexes
+          print("PASS: five Trust tables and six Trust indexes created in isolated SQLite.")
+          print("PASS: people, messages, seva_records and audit_logs schema definitions unchanged.")
+          PY
+
       - name: Wrangler staging dry-run
         run: npx wrangler deploy --dry-run --config wrangler.staging.toml
 
