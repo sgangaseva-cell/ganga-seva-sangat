@@ -19,7 +19,7 @@ const text=await page.locator(selector).innerText();const leaked=text.match(/[\u
 }
 assert.match(await page.locator("#seva h2").innerText(),/Four service areas/);
 assert.equal(await page.locator("#contact h2").innerText(),"Be Part of Seva");
-const englishCardHref=await page.locator("#trustees .trustee-card-link").first().getAttribute("href");assert.match(englishCardHref,/trustee-profile\\.html\\?slug=/);
+const englishCardHref=await page.locator("#trustees .trustee-card-link").first().getAttribute("href");assert.match(englishCardHref,/trustee-profile\.html\?slug=/);
 await toggle.click();assert.equal(await menu.isVisible(),true);await page.locator('[data-gss-lang="hi"]').click();assert.equal(await menu.isVisible(),false);
 assert.equal(await page.locator('html').getAttribute("lang"),"hi");assert.equal(await page.locator('body').evaluate(e=>e.classList.contains("lang-hi")),true);
 assert.equal(await page.locator('[data-gss-lang="hi"]').getAttribute("aria-pressed"),"true");
@@ -33,9 +33,10 @@ assert.equal(await page.locator('[data-gss-lang="hi"]').getAttribute("aria-press
 // Card destinations and profile/photo interactions must be real, not decorative.
 // Confirm root-level archive images are published by the staging bundle.
 for(const filename of ["1000220813.jpg","1000220844.jpg","1000220854.jpg","1000220880.jpg","1000220882.jpg","1000220922.jpg","1000220924.jpg","1000220926.jpg","1000220944.jpg","1000220946.jpg","1000220974.jpg","1000220980.jpg","1000220982.jpg","1000220986.jpg","1000221006.jpg","1000221010.jpg"]){const response=await page.request.get(base+"/"+filename);assert.equal(response.status(),200,"Archive image missing from staging: "+filename)}
-const gridColumns=await page.locator("#gss-media-archive .gss-media-grid").first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
-if(v.name==="mobile")assert.equal(gridColumns,2,"Gallery must use two columns on mobile");
-if(v.name==="desktop")assert.equal(gridColumns,4,"Gallery must use four columns on desktop");
+const gridMetrics=await page.locator("#gss-media-archive .gss-media-grid").first().evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns,tracks:getComputedStyle(el).gridTemplateColumns.split(/\\s+/).length,viewport:innerWidth,client:document.documentElement.clientWidth,min1080:matchMedia("(min-width:1080px)").matches,coarse:matchMedia("(pointer:coarse)").matches,archiveWidth:Math.round(el.parentElement.getBoundingClientRect().width)}));
+const gridColumns=gridMetrics.tracks;
+if(v.name==="mobile")assert.equal(gridColumns,2,"Gallery must use two columns on mobile: "+JSON.stringify(gridMetrics));
+if(v.name==="desktop")assert.equal(gridColumns,4,"Gallery must use four columns on desktop: "+JSON.stringify(gridMetrics));
 // Force lazy Gallery images to load and decode before the broken-image assertion.
 // Photo albums start collapsed; category buttons open exactly one section. Video stays open.
 assert.equal(await page.locator("#gss-media-archive .gss-media-item").count(),48,"All 48 available seva photos must remain in the Gallery archive");
