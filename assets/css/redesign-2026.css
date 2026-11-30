@@ -191,3 +191,32 @@ body.sv-page .sv-foot,body.sg-page .sg-foot,body.sk-page .sk-foot,body.ar-page .
  .gss-sub-brand img{width:40px;height:40px;flex-basis:40px}
  .gss-sub-brand small{font-size:8px;letter-spacing:.04em}
 }
+
+/* Contact panels are dark: links must retain accessible light contrast. */
+body.sv-page .sv-contact a,
+body.sg-page .sg-contact a,
+body.sk-page .sk-contact a,
+body.ar-page .ar-policy a,
+body.ar-page .ar-link{
+  color:var(--ivory);
+  text-decoration:underline;
+  text-decoration-color:rgba(201,164,93,.72);
+  text-underline-offset:3px;
+}
+body.sv-page .sv-contact a:hover,
+body.sg-page .sg-contact a:hover,
+body.sk-page .sk-contact a:hover,
+body.ar-page .ar-policy a:hover,
+body.ar-page .ar-link:hover{
+  color:#fff;
+  text-decoration-color:var(--gold);
+}
+body.sv-page .sv-contact a:focus-visible,
+body.sg-page .sg-contact a:focus-visible,
+body.sk-page .sk-contact a:focus-visible,
+body.ar-page .ar-policy a:focus-visible,
+body.ar-page .ar-link:focus-visible{
+  outline:3px solid rgba(242,236,223,.7);
+  outline-offset:3px;
+  border-radius:3px;
+}
