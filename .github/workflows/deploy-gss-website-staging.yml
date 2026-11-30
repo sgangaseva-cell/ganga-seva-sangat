@@ -1,6 +1,10 @@
 name: Validate and deploy GSS main website staging
 
 on:
+  # Run full validation on staging-branch commits, but never auto-deploy.
+  push:
+    branches:
+      - website-redesign-2026-11-23
   workflow_dispatch:
     inputs:
       confirm_staging_deploy:
