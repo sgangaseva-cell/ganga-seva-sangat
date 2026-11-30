@@ -20,7 +20,25 @@ const pdfFiles = [
   "assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf",
 ];
 const rootFiles = ["sitemap.xml", "robots.txt", "_redirects"];
-const requiredFiles = [...htmlFiles, ...pdfFiles, ...rootFiles, "assets/css/redesign-2026.css", "assets/css/gss-glass-alignment.css", "db/trust-migrations/trust_20261130_core.sql", "assets/js/trust-forms.js", "assets/js/trust-admin.js", "assets/js/trust-admin-entry.js", "assets/js/trust-updates.js"];
+const rootPhotoFiles = [
+  "1000220813.jpg",
+  "1000220844.jpg",
+  "1000220854.jpg",
+  "1000220880.jpg",
+  "1000220882.jpg",
+  "1000220922.jpg",
+  "1000220924.jpg",
+  "1000220926.jpg",
+  "1000220944.jpg",
+  "1000220946.jpg",
+  "1000220974.jpg",
+  "1000220980.jpg",
+  "1000220982.jpg",
+  "1000220986.jpg",
+  "1000221006.jpg",
+  "1000221010.jpg",
+];
+const requiredFiles = [...htmlFiles, ...pdfFiles, ...rootFiles, ...rootPhotoFiles, "assets/css/redesign-2026.css", "assets/css/gss-glass-alignment.css", "db/trust-migrations/trust_20261130_core.sql", "assets/js/trust-forms.js", "assets/js/trust-admin.js", "assets/js/trust-admin-entry.js", "assets/js/trust-updates.js"];
 
 const missing = requiredFiles.filter((file) => !existsSync(path.join(root, file)));
 if (!existsSync(path.join(root, "assets")) || missing.length) {
@@ -41,9 +59,12 @@ for (const file of pdfFiles) {
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 await cp(path.join(root, "assets"), path.join(out, "assets"), { recursive: true });
-for (const file of [...htmlFiles, ...rootFiles]) {
+for (const file of [...htmlFiles, ...rootFiles, ...rootPhotoFiles]) {
   await cp(path.join(root, file), path.join(out, file));
 }
+
+const copiedRootPhotos = rootPhotoFiles.filter((file) => existsSync(path.join(out, file)));
+if (copiedRootPhotos.length !== 16) throw new Error(`Staging output contains ${copiedRootPhotos.length}/16 Gallery photos.`);
 
 const copiedPdfs = pdfFiles.filter((file) => existsSync(path.join(out, file)));
 if (copiedPdfs.length !== 4) throw new Error("Staging output does not contain all four service PDFs.");
@@ -51,4 +72,5 @@ if (copiedPdfs.length !== 4) throw new Error("Staging output does not contain al
 console.log("PASS: isolated staging bundle assembled.");
 console.log("HTML pages: " + htmlFiles.join(", "));
 console.log("Service PDFs: " + pdfFiles.map((file) => path.basename(file)).join(", "));
+console.log("Root Gallery photos: " + copiedRootPhotos.length + "/16 copied.");
 console.log("Output: dist/ (static assets only; no Worker source, secrets, routes, or D1 bindings)");
