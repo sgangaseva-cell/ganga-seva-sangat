@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f2e7d5">
+<meta name="robots" content="index,follow">
+<meta name="description" content="Ganga Seva Sangat Trust trustee profile, Kashi, Varanasi.">
+<title>Trustee Profile | Ganga Seva Sangat Trust</title>
+<style>
+:root{--paper:#f3e8d7;--cream:#fffaf0;--wine:#542633;--gold:#c7a352;--ink:#38282c;--muted:#776a61;--line:rgba(174,139,75,.32)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 15% 5%,#fffaf0 0,transparent 45%),linear-gradient(145deg,#f7eddf,#eadbc6);color:var(--ink);font:16px/1.65 Inter,system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+a{color:inherit}.top{position:sticky;top:10px;z-index:3;width:min(1080px,calc(100% - 24px));margin:10px auto;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;border:1px solid rgba(255,255,255,.85);border-radius:24px;background:rgba(255,250,240,.82);backdrop-filter:blur(20px);box-shadow:0 12px 36px rgba(55,32,36,.12)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;min-width:0}.brand img{width:48px;height:48px;object-fit:contain;border-radius:50%;padding:3px;background:#fff7df;border:1px solid var(--gold)}.brand strong{display:block;font:700 17px/1.2 Georgia,serif;color:var(--wine)}.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:.08em}
+.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:10px 16px;background:#fffaf0;color:var(--wine);font-weight:750;white-space:nowrap}.btn.primary{background:linear-gradient(120deg,#f1dda1,#d4ae60);border-color:#dfc27f}
+main{width:min(900px,calc(100% - 28px));margin:38px auto 60px}.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8c7037;font-weight:850}.profile-card{position:relative;overflow:hidden;margin-top:14px;padding:clamp(22px,5vw,46px);border:1px solid rgba(255,255,255,.9);border-radius:30px;background:linear-gradient(145deg,rgba(255,252,244,.92),rgba(244,231,207,.9));box-shadow:0 22px 60px rgba(67,43,39,.13),inset 0 0 0 5px rgba(255,255,255,.23)}
+.profile-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:center}.portrait-wrap{width:200px;height:200px;border-radius:50%;display:grid;place-items:center;margin:auto;background:linear-gradient(145deg,#f8e9bc,#e3c26f);padding:7px;box-shadow:0 12px 32px rgba(91,60,42,.16)}.portrait{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#f1e8d7;border:5px solid #fffaf0}.placeholder{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:#f3ead9;font-size:78px;border:5px solid #fffaf0}
+h1{font:700 clamp(30px,6vw,48px)/1.15 Georgia,"Noto Serif Devanagari",serif;color:var(--wine);margin:7px 0 12px}.name-hi{display:block;font-family:"Noto Serif Devanagari",serif;font-size:.67em;line-height:1.5;color:#8b6a35;margin-bottom:6px}.role{display:inline-flex;padding:8px 14px;border:1px solid rgba(176,141,66,.35);border-radius:999px;background:#f8efd9;color:#684e2d;font-weight:800}.identity-meta{margin-top:18px;color:var(--muted);font-size:13px}
+.detail-panel{margin-top:30px;padding:20px 22px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.45)}.detail-panel h2{font:700 22px Georgia,serif;color:var(--wine);margin:0 0 8px}.detail-panel p{margin:0;color:#615650;white-space:pre-wrap}.note{margin-top:22px;color:#786d62;font-size:13px}
+.status{padding:30px;text-align:center;color:var(--muted)}.hide{display:none!important}
+@media(max-width:640px){.top{padding:9px 10px}.brand img{width:42px;height:42px}.brand strong{font-size:14px}.btn{padding:9px 12px;font-size:12px}main{margin-top:24px}.profile-grid{grid-template-columns:1fr;gap:20px;text-align:center}.portrait-wrap{width:164px;height:164px}.identity-meta{text-align:center}.detail-panel{text-align:left;padding:16px}}
+@media(prefers-reduced-motion:no-preference){.profile-card{animation:pageIn .55s ease both}@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="/"><img src="./assets/img/logo.jpg" alt="Ganga Seva Sangat Trust"><span><strong>Ganga Seva Sangat Trust</strong><small>KASHI • VARANASI • REG. NO. 44</small></span></a>
+<a class="btn primary" href="/#trustees">सभी न्यासी</a>
+</header>
+<main>
+<div class="eyebrow">Ganga Seva Sangat Trust • Kashi</div>
+<section class="profile-card" aria-live="polite">
+<div id="loading" class="status">प्रोफ़ाइल लोड हो रही है…</div>
+<div id="profile" class="hide">
+<div class="profile-grid">
+<div class="portrait-wrap"><img id="photo" class="portrait hide" alt=""><div id="placeholder" class="placeholder">👤</div></div>
+<div>
+<div id="profileType" class="eyebrow"></div>
+<span id="nameHi" class="name-hi"></span>
+<h1 id="nameEn"></h1>
+<div id="role" class="role"></div>
+<div class="identity-meta">Ganga Seva Sangat Trust • Kashi, Varanasi</div>
+</div>
+</div>
+<div class="detail-panel"><h2 id="detailsTitle">परिचय • Profile details</h2><p id="bio"></p></div>
+<p class="note">केवल ट्रस्ट द्वारा उपलब्ध कराई गई और स्वीकृत जानकारी यहाँ प्रदर्शित की जाती है।</p>
+</div>
+<div id="notFound" class="status hide"><strong>प्रोफ़ाइल उपलब्ध नहीं है।</strong><br>यह प्रोफ़ाइल प्रकाशित नहीं है या लिंक सही नहीं है।<br><a class="btn" href="/#trustees" style="margin-top:14px">न्यासी सूची पर लौटें</a></div>
+</section>
+</main>
+<script>
+(()=>{"use strict";
+const params=new URLSearchParams(location.search),slug=params.get("slug")||"";
+const $=id=>document.getElementById(id);
+const lang=localStorage.getItem("gss-language")==="en"?"en":"hi";
+function field(item,hi,en){return lang==="en"?(item[en]||item[hi]||""):(item[hi]||item[en]||"")}
+function notFound(){$("loading").classList.add("hide");$("notFound").classList.remove("hide")}
+if(!slug){notFound();return}
+fetch("/api/trust/trustees",{headers:{Accept:"application/json"},cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{
+ const item=(data?.items||[]).find(row=>row.slug===slug);
+ if(!item){notFound();return}
+ $("loading").classList.add("hide");$("profile").classList.remove("hide");
+ const hi=item.full_name_hi||"",en=item.full_name_en||"";
+ $("nameHi").textContent=hi;$("nameEn").textContent=en||hi;
+ $("role").textContent=field(item,"role_hi","role_en");
+ $("profileType").textContent=item.profile_type==="SEVA_TEAM"?(lang==="en"?"SEVA TEAM":"सेवा सहयोगी"):(lang==="en"?"TRUSTEE / OFFICE BEARER":"न्यासी / पदाधिकारी");
+ const bio=field(item,"bio_hi","bio_en");
+ $("bio").textContent=bio||(lang==="en"?"A detailed introduction has not yet been provided by the Trust.":"ट्रस्ट की ओर से विस्तृत परिचय अभी उपलब्ध नहीं कराया गया है।");
+ $("detailsTitle").textContent=lang==="en"?"Profile details":"परिचय • Profile details";
+ if(item.photo_url){$("photo").src=item.photo_url;$("photo").alt=en||hi;$("photo").classList.remove("hide");$("placeholder").classList.add("hide");$("photo").onerror=()=>{$("photo").classList.add("hide");$("placeholder").classList.remove("hide")}}
+ document.title=(en||hi)+" | Ganga Seva Sangat Trust";
+ document.querySelector('meta[name="description"]').content=(en||hi)+" — "+field(item,"role_hi","role_en")+" at Ganga Seva Sangat Trust, Kashi.";
+}).catch(notFound);
+})();
+</script>
+</body></html>
