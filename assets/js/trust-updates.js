@@ -42,6 +42,9 @@
       grid.querySelectorAll(".trust-update-link").forEach(link => {
         link.textContent = en ? "Read details →" : "विस्तार से देखें →";
       });
+      grid.querySelectorAll("[data-date-value]").forEach(date => {
+        date.textContent = dateLabel(date.dataset.dateValue);
+      });
       const state = grid.querySelector(".trust-update-state");
       if (state) {
         const stateType = state.dataset.updateState || "loading";
@@ -81,7 +84,7 @@
         const card = make("article", "trust-update-card");
         const meta = make("div", "trust-update-meta");
         const eventDate = dateLabel(item.event_date || item.published_at);
-        if (eventDate) meta.append(make("span", "", eventDate));
+        if (eventDate) { const date = make("span", "", eventDate); date.dataset.dateValue = item.event_date || item.published_at; meta.append(date); }
         if (item.event_time) meta.append(make("span", "", item.event_time));
         if (item.location) meta.append(make("span", "", item.location));
         const poster = safeUrl(item.poster_url);
