@@ -110,14 +110,14 @@ try {
             assert.equal(await connectTrigger.getAttribute("aria-expanded"), "false");
             if (await hamburger.count()) {
               await hamburger.click();
-              await page.waitForTimeout(120);
+              await page.waitForTimeout(400);
               await logScrollOffset("nav-open");
               const openMenuMetrics = await menu.evaluate((el) => {
                 const rect = el.getBoundingClientRect();
                 const style = getComputedStyle(el);
                 return { left: rect.left, right: rect.right, width: rect.width, visibility: style.visibility, transform: style.transform };
               });
-              assert.ok(openMenuMetrics.left >= -2 && openMenuMetrics.right <= window.innerWidth + 2,
+              assert.ok(openMenuMetrics.left >= -2 && openMenuMetrics.right <= viewport.width + 2,
                 `Mobile drawer outside viewport: ${JSON.stringify(openMenuMetrics)}`);
               assert.equal(openMenuMetrics.visibility, "visible", "Open mobile drawer is not visible");
               assert.ok(await menu.evaluate((el) => el.classList.contains("open")), "Mobile navigation did not open");
