@@ -307,6 +307,19 @@ jobs:
           non_trust_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/members")"
           test "$non_trust_code" = "404" || { echo "Non-Trust API must remain unavailable: $non_trust_code"; exit 1; }
           echo "PASS: Trust pages, Admin login, D1 API and API isolation."
+          for host in gangasevasangat.com www.gangasevasangat.com; do
+            root_html="$(curl --silent --show-error --fail --compressed --max-time 30 "https://$host/")"
+            printf '%s' "$root_html" | grep -Fq 'seva ki dhara tak.' || {
+              echo "Main-domain homepage is not the current staging HTML: $host/"
+              exit 1
+            }
+            root_headers="$(curl --silent --show-error --head --max-time 30 "https://$host/")"
+            printf '%s' "$root_headers" | grep -Eiq '^cache-control: no-store' || {
+              echo "Homepage cache-control is not no-store: $host/"
+              exit 1
+            }
+          done
+          echo "PASS: root and WWW homepage serve the current HTML without query strings and return no-store headers."
 
       - name: Run mobile and desktop browser QA
         if: ${{ inputs.confirm_staging_deploy == 'yes' }}

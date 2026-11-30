@@ -451,7 +451,28 @@ export default {
     const path = url.pathname;
 
     if (!path.startsWith("/api/")) {
-      return env.ASSETS ? env.ASSETS.fetch(request) : new Response("Not Found", { status: 404 });
+      if (!env.ASSETS) return new Response("Not Found", { status: 404 });
+      const isHtmlDocument = path === "/" || path.endsWith("/") || path.endsWith(".html");
+      if (!isHtmlDocument) return env.ASSETS.fetch(request);
+
+      // Serve HTML through this Worker version and prevent old conditional/cache entries
+      // from reusing a previous homepage representation.
+      const assetHeaders = new Headers(request.headers);
+      assetHeaders.delete("If-None-Match");
+      assetHeaders.delete("If-Modified-Since");
+      const assetRequest = new Request(request, { headers: assetHeaders });
+      const assetResponse = await env.ASSETS.fetch(assetRequest);
+      const responseHeaders = new Headers(assetResponse.headers);
+      responseHeaders.set("Cache-Control", "no-store");
+      responseHeaders.set("CDN-Cache-Control", "no-store");
+      responseHeaders.set("Cloudflare-CDN-Cache-Control", "no-store");
+      responseHeaders.delete("ETag");
+      responseHeaders.delete("Last-Modified");
+      return new Response(assetResponse.body, {
+        status: assetResponse.status,
+        statusText: assetResponse.statusText,
+        headers: responseHeaders
+      });
     }
 
     if (path !== "/api/trust/health" && !path.startsWith("/api/trust/")) {
