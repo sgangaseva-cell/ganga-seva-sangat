@@ -126,6 +126,25 @@ jobs:
       - name: Wrangler production Worker dry-run
         run: npx wrangler deploy --dry-run --config wrangler.gss-homepage.toml
 
+      - name: Diagnose direct Worker and current production responses
+        shell: bash
+        run: |
+          set -u
+          for url in \
+            "https://gss-homepage.sgangaseva.workers.dev/" \
+            "https://gss-homepage.sgangaseva.workers.dev/seva-vistar.html" \
+            "https://gss-homepage.sgangaseva.workers.dev/assets/css/gss-glass-alignment.css" \
+            "https://gangasevasangat.com/" \
+            "https://gangasevasangat.com/seva-vistar.html" \
+            "https://gangasevasangat.com/seva-vistar.html?diag=1" \
+            "https://gangasevasangat.com/seva-vistar"; do
+            echo "===== $url"
+            curl --silent --show-error --max-time 20 -D - -o /tmp/gss-diag-body "$url" | head -n 20 || true
+            echo "--- body preview"
+            head -c 220 /tmp/gss-diag-body 2>/dev/null || true
+            echo
+          done
+
       - name: Verify Cloudflare credentials
         if: ${{ (github.event_name == 'push' && github.event.head_commit.message == 'Deploy GSS Trust website to production') || (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') }}
         env:
