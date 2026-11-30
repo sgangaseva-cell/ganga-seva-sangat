@@ -20,7 +20,7 @@ concurrency:
 
 jobs:
   trust-migration:
-    if: ${" + "{" + "{ inputs.confirm_trust_d1_migration == 'yes' }" + "}" + "}
+    if: ${{ inputs.confirm_trust_d1_migration == 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: staging
@@ -52,7 +52,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import tomllib
+          import tomllib, re
           from pathlib import Path
           c=tomllib.loads(Path("wrangler.staging.toml").read_text())
           assert c.get("name")=="gss-website-staging"
@@ -67,14 +67,19 @@ jobs:
           required=["trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates"]
           for table in required:
               assert f"CREATE TABLE {table}" in sql, f"Missing Trust table: {table}"
-          for forbidden in ["DROP TABLE","ALTER TABLE","DELETE FROM","UPDATE people","UPDATE messages","UPDATE seva_records","CREATE TABLE people","CREATE TABLE messages","CREATE TABLE seva_records"]:
-              assert forbidden not in sql.upper(), f"Forbidden migration statement: {forbidden}"
-          print("PASS: exact shared staging D1 target; migration adds Trust-namespaced tables only.")
+          statements=re.findall(r"(?im)^\s*(CREATE|ALTER|DROP|INSERT|UPDATE|DELETE)\s+([^;]+)",sql)
+          allowed=("CREATE","INDEX")
+          for verb, target in statements:
+              upper=(verb+" "+target).upper()
+              assert verb.upper()=="CREATE", f"Non-additive migration statement: {verb}"
+              assert not any(x in upper for x in ["TABLE PEOPLE","TABLE MESSAGES","TABLE SEVA_RECORDS","TABLE BOOKINGS","TABLE PAYMENTS","TABLE USERS","TABLE ADMINS"])
+          assert "ALTER TABLE" not in sql.upper() and "DROP " not in sql.upper()
+          print("PASS: exact shared staging D1; migration creates only Trust-namespaced tables and indexes.")
           PY
 
       - name: Verify Cloudflare token and GSS account
         env:
-          CLOUDFLARE_API_TOKEN: ${" + "{" + "{ secrets.CLOUDFLARE_API_TOKEN }" + "}" + "}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
@@ -90,7 +95,7 @@ jobs:
 
       - name: Inspect Trust table and migration ledger state
         env:
-          CLOUDFLARE_API_TOKEN: ${" + "{" + "{ secrets.CLOUDFLARE_API_TOKEN }" + "}" + "}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
@@ -100,7 +105,7 @@ jobs:
           applied="$(printf '%s' "$result" | jq -r '.[0].results[0].migration_applied')"
           echo "Trust tables=$tables; migration ledger rows=$applied"
           if [ "$tables" = "5" ] && [ "$applied" = "1" ]; then
-            echo "Already applied; no action needed."
+            echo "Already applied; no schema write needed."
             echo "TRUST_MIGRATION_ALREADY_APPLIED=true" >> "$GITHUB_ENV"
           elif [ "$tables" = "0" ] && [ "$applied" = "0" ]; then
             echo "Clean pre-migration state confirmed."
@@ -111,14 +116,14 @@ jobs:
           fi
 
       - name: Apply the single Trust-only migration
-        if: ${" + "{" + "{ env.TRUST_MIGRATION_ALREADY_APPLIED == 'false' }" + "}" + "}
+        if: ${{ env.TRUST_MIGRATION_ALREADY_APPLIED == 'false' }}
         env:
-          CLOUDFLARE_API_TOKEN: ${" + "{" + "{ secrets.CLOUDFLARE_API_TOKEN }" + "}" + "}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx wrangler d1 migrations apply gss_ksa_phase2_staging --remote --config wrangler.staging.toml --yes
 
       - name: Verify five Trust tables and migration ledger
         env:
-          CLOUDFLARE_API_TOKEN: ${" + "{" + "{ secrets.CLOUDFLARE_API_TOKEN }" + "}" + "}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
@@ -127,9 +132,5 @@ jobs:
           tables="$(printf '%s' "$result" | jq -r '.[0].results[0].trust_tables')"
           applied="$(printf '%s' "$result" | jq -r '.[0].results[0].migration_applied')"
           test "$tables" = "5" && test "$applied" = "1"
-          echo "PASS: five Trust tables and one migration ledger row."
-          echo "No KSA tables, Worker code, Assistance UI or Production resources were changed."
-
-      - name: No-approval notice
-        if: ${" + "{" + "{ inputs.confirm_trust_d1_migration != 'yes' }" + "}" + "}
-        run: echo "No approval given. No D1 SQL was executed."
+          echo "PASS: five Trust tables and one Trust migration ledger row."
+          echo "No KSA tables, Assistance Worker, Assistance UI, or Production resources were changed."
