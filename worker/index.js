@@ -26,6 +26,35 @@ function constantTimeEqual(left, right) {
   return diff === 0;
 }
 
+function safePhotoUrl(value) {
+  const photo = clean(value, 1000);
+  if (!photo) return "";
+  if (/^(?:\.\/|\/)assets\/[A-Za-z0-9._/-]+$/.test(photo) && !photo.includes("..")) return photo;
+  try {
+    const parsed = new URL(photo);
+    if (parsed.protocol === "https:" && parsed.hostname && !parsed.username && !parsed.password) return parsed.href;
+  } catch {}
+  throw new Error("INVALID_PHOTO_URL");
+}
+
+function trusteeFields(data) {
+  const fullNameHi = clean(data.full_name_hi, 120);
+  const fullNameEn = clean(data.full_name_en, 120);
+  const roleHi = clean(data.role_hi, 120);
+  const roleEn = clean(data.role_en, 120);
+  const bioHi = clean(data.bio_hi, 800);
+  const bioEn = clean(data.bio_en, 800);
+  const photoUrl = safePhotoUrl(data.photo_url);
+  const sortOrder = Number(data.sort_order ?? 100);
+  if ((!fullNameHi && !fullNameEn) || (!roleHi && !roleEn)) {
+    throw new Error("TRUSTEE_NAME_AND_ROLE_REQUIRED");
+  }
+  if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 9999) {
+    throw new Error("INVALID_SORT_ORDER");
+  }
+  return { fullNameHi, fullNameEn, roleHi, roleEn, bioHi, bioEn, photoUrl, sortOrder };
+}
+
 function hex(bytes) {
   return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
@@ -170,6 +199,13 @@ async function handleTrustApi(request, env, url) {
     return json({ success: true, token: await makeToken(secret), expires_in: TOKEN_TTL_SECONDS });
   }
 
+  if (path === "/api/trust/trustees" && method === "GET") {
+    const result = await env.DB.prepare(
+      "SELECT id,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en,photo_url,sort_order,published_at FROM trust_trustees WHERE status='PUBLISHED' ORDER BY sort_order ASC,full_name_en ASC LIMIT 100"
+    ).all();
+    return json({ success: true, items: result.results || [] });
+  }
+
   const admin = path.startsWith("/api/trust/admin/");
   if (admin && !(await isAdmin(request, env))) {
     return json({ success: false, error: "UNAUTHORIZED" }, 401);
@@ -185,6 +221,77 @@ async function handleTrustApi(request, env, url) {
       "SELECT id,title,body,event_date,event_time,location,poster_url,external_url,published_at FROM trust_updates WHERE status='PUBLISHED' ORDER BY published_at DESC,created_at DESC LIMIT ?"
     ).bind(limit).all();
     return json({ success: true, items: result.results || [] });
+  }
+
+  if (path === "/api/trust/admin/trustees" && method === "GET") {
+    const result = await env.DB.prepare(
+      "SELECT * FROM trust_trustees ORDER BY sort_order ASC,updated_at DESC LIMIT 300"
+    ).all();
+    return json({ success: true, items: result.results || [] });
+  }
+
+  if (path === "/api/trust/admin/trustees" && method === "POST") {
+    const data = await readBody(request, 12000);
+    const fields = trusteeFields(data);
+    const now = new Date().toISOString();
+    const trusteeId = id("TRT");
+    await env.DB.batch([
+      env.DB.prepare(
+        "INSERT INTO trust_trustees (id,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en,photo_url,sort_order,status,approved_by,approved_at,published_at,created_by,updated_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,'DRAFT','','',NULL,'TRUST_ADMIN','TRUST_ADMIN',?,?)"
+      ).bind(trusteeId, fields.fullNameHi, fields.fullNameEn, fields.roleHi, fields.roleEn, fields.bioHi, fields.bioEn, fields.photoUrl, fields.sortOrder, now, now),
+      auditStatement(env, "CREATE", "trust_trustee", trusteeId, "TRUST_ADMIN", { status: "DRAFT", sort_order: fields.sortOrder })
+    ]);
+    return json({ success: true, id: trusteeId, status: "DRAFT" }, 201);
+  }
+
+  if (path.startsWith("/api/trust/admin/trustees/")) {
+    const parts = path.split("/").filter(Boolean);
+    const trusteeId = decodeURIComponent(parts[4] || "");
+    const action = parts[5] || "";
+    if (!trusteeId) return json({ success: false, error: "TRUSTEE_ID_REQUIRED" }, 400);
+
+    if (parts.length === 5 && method === "PUT") {
+      const data = await readBody(request, 12000);
+      const fields = trusteeFields(data);
+      const old = await env.DB.prepare("SELECT id,status FROM trust_trustees WHERE id=?").bind(trusteeId).first();
+      if (!old) return json({ success: false, error: "NOT_FOUND" }, 404);
+      const now = new Date().toISOString();
+      await env.DB.batch([
+        env.DB.prepare(
+          "UPDATE trust_trustees SET full_name_hi=?,full_name_en=?,role_hi=?,role_en=?,bio_hi=?,bio_en=?,photo_url=?,sort_order=?,status='DRAFT',approved_by='',approved_at=NULL,published_at=NULL,updated_by='TRUST_ADMIN',updated_at=? WHERE id=?"
+        ).bind(fields.fullNameHi, fields.fullNameEn, fields.roleHi, fields.roleEn, fields.bioHi, fields.bioEn, fields.photoUrl, fields.sortOrder, now, trusteeId),
+        auditStatement(env, "UPDATE", "trust_trustee", trusteeId, "TRUST_ADMIN", { from: old.status, to: "DRAFT", reapproval_required: true })
+      ]);
+      return json({ success: true, id: trusteeId, status: "DRAFT", reapproval_required: true });
+    }
+
+    if (parts.length === 6 && method === "POST" && ["approve","publish","archive"].includes(action)) {
+      const old = await env.DB.prepare("SELECT id,status FROM trust_trustees WHERE id=?").bind(trusteeId).first();
+      if (!old) return json({ success: false, error: "NOT_FOUND" }, 404);
+      const now = new Date().toISOString();
+      if (action === "approve") {
+        if (old.status !== "DRAFT") return json({ success: false, error: "ONLY_DRAFT_CAN_BE_APPROVED" }, 409);
+        await env.DB.batch([
+          env.DB.prepare("UPDATE trust_trustees SET status='APPROVED',approved_by='TRUST_ADMIN',approved_at=?,updated_by='TRUST_ADMIN',updated_at=? WHERE id=?").bind(now, now, trusteeId),
+          auditStatement(env, "APPROVE", "trust_trustee", trusteeId, "TRUST_ADMIN", { from: old.status, to: "APPROVED" })
+        ]);
+        return json({ success: true, id: trusteeId, status: "APPROVED" });
+      }
+      if (action === "publish") {
+        if (old.status !== "APPROVED") return json({ success: false, error: "ONLY_APPROVED_CAN_BE_PUBLISHED" }, 409);
+        await env.DB.batch([
+          env.DB.prepare("UPDATE trust_trustees SET status='PUBLISHED',published_at=?,updated_by='TRUST_ADMIN',updated_at=? WHERE id=?").bind(now, now, trusteeId),
+          auditStatement(env, "PUBLISH", "trust_trustee", trusteeId, "TRUST_ADMIN", { from: old.status, to: "PUBLISHED" })
+        ]);
+        return json({ success: true, id: trusteeId, status: "PUBLISHED" });
+      }
+      if (old.status === "ARCHIVED") return json({ success: true, id: trusteeId, status: "ARCHIVED" });
+      await env.DB.batch([
+        env.DB.prepare("UPDATE trust_trustees SET status='ARCHIVED',updated_by='TRUST_ADMIN',updated_at=? WHERE id=?").bind(now, trusteeId),
+        auditStatement(env, "ARCHIVE", "trust_trustee", trusteeId, "TRUST_ADMIN", { from: old.status, to: "ARCHIVED" })
+      ]);
+      return json({ success: true, id: trusteeId, status: "ARCHIVED" });
+    }
   }
 
   if (path === "/api/trust/admin/enquiries" && method === "GET") {
@@ -309,6 +416,7 @@ export default {
     } catch (error) {
       if (error?.message === "REQUEST_TOO_LARGE") return json({ success: false, error: "REQUEST_TOO_LARGE" }, 413);
       if (error?.message === "INVALID_JSON") return json({ success: false, error: "INVALID_JSON" }, 400);
+      if (["INVALID_PHOTO_URL","TRUSTEE_NAME_AND_ROLE_REQUIRED","INVALID_SORT_ORDER"].includes(error?.message)) return json({ success: false, error: error.message }, 400);
       console.error("GSS Trust API failed", error);
       return json({ success: false, error: "INTERNAL_SERVER_ERROR" }, 500);
     }
