@@ -266,6 +266,46 @@ body{color:var(--ink);background:var(--paper)}
 
 <link rel="stylesheet" href="./assets/css/gss-glass-alignment.css">
 
+<style id="gss-step1-mobile-layout-final">
+/* Step 1: mobile layout repair based on the supplied Android screenshots. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:clip}
+img,video,iframe{max-width:100%}
+.wrap,.sv-wrap,.sg-wrap,.sk-wrap,.ar-wrap{max-width:100%;min-width:0}
+section,.section,.wrap,.hero,.hero-content,.about-grid,.field-report,.seva-grid,.story-grid,.trustee-grid,.gov-grid,.contact-grid{min-width:0}
+h1,h2,h3,p,a,li{overflow-wrap:anywhere}
+@media(max-width:680px){
+  body{font-size:16px}
+  .section{padding-inline:0;overflow:clip}
+  .wrap,.sv-wrap,.sg-wrap,.sk-wrap,.ar-wrap{width:calc(100% - 32px);margin-inline:auto}
+  .section-heading,.center{width:100%;padding-inline:0}
+  .section-heading h2,.center h2,.head{max-width:100%;font-size:clamp(1.8rem,8vw,2.45rem);line-height:1.22;letter-spacing:0}
+  .section-heading .lede,.center .lede{max-width:100%;font-size:1.02rem;line-height:1.8}
+  /* Do not leave a clipped neighbouring card visible on narrow screens. */
+  .gss-auto-carousel{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-columns:auto!important;grid-auto-flow:row!important;gap:14px!important;overflow:visible!important;overflow-x:visible!important;overflow-y:visible!important;scroll-snap-type:none!important;padding:4px 0 10px!important;width:100%;max-width:100%}
+  .gss-auto-carousel>*{width:100%!important;min-width:0!important;max-width:100%!important;flex:none!important;grid-column:1/-1;scroll-snap-align:none}
+  .gss-auto-carousel .gallery-tile{height:auto;min-height:210px}
+  .pillar-card,.about-info-card,.gss-main-update-card,.purnima-home-card,.upcoming-seva-card,.seva-card,.process-step,.story-card,.trustee-card,.volunteer-card,.gov-card,.vision-card,.join-card,.info-card,.help-card,.gss-institution-card{width:100%;min-width:0;max-width:100%;margin-inline:0}
+  .gss-institution-grid{grid-template-columns:minmax(0,1fr)!important}
+  .hero-content{width:100%;max-width:100%;padding-inline:20px}
+  .hero-content h1{font-size:clamp(2.25rem,10vw,3.15rem);line-height:1.2}
+  .hero-cta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .hero-cta>*{min-width:0}
+  .hero-cta>*:last-child:nth-child(odd){grid-column:1/-1}
+  .footer .f-grid{grid-template-columns:minmax(0,1fr)!important}
+  .gss-institution-note{min-width:0}
+  .service-card,.service-group,.service-grid,.gallery-masonry{min-width:0;max-width:100%}
+  .service-grid,.seva-grid,.story-grid,.trustee-grid,.gov-grid,.contact-grid{grid-template-columns:minmax(0,1fr)!important}
+  #seva .service-group.service-vision .service-card.service-card-skill h3,
+  #seva .service-group.service-vision .service-card.service-card-skill p,
+  #seva .service-group.service-vision .service-card.service-card-skill .seva-join{text-shadow:0 2px 8px rgba(0,0,0,.45)!important}
+}
+@media(max-width:380px){
+  .hero-cta{grid-template-columns:minmax(0,1fr)}
+  .hero-cta>*{grid-column:1/-1}
+  .section-heading h2,.center h2,.head{font-size:1.75rem}
+}
+</style>
 </head>
 <body>
 <a class="skip-link" href="#main-content">मुख्य सामग्री पर जाएँ</a>
