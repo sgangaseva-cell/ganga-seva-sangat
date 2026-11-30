@@ -13,8 +13,8 @@ const routes = [
   "/sahyog.html",
 ];
 const viewports = [
-  { name: "mobile", width: 390, height: 844 },
-  { name: "desktop", width: 1440, height: 960 },
+  { name: "mobile", width: 390, height: 844, deviceScaleFactor: 2 },
+  { name: "desktop", width: 1440, height: 960, deviceScaleFactor: 1 },
 ];
 
 const browser = await chromium.launch({ headless: true });
@@ -24,7 +24,7 @@ try {
   for (const viewport of viewports) {
     const context = await browser.newContext({
       viewport: { width: viewport.width, height: viewport.height },
-      deviceScaleFactor: viewport.name === "mobile" ? 2 : 1,
+      deviceScaleFactor: viewport.deviceScaleFactor,
     });
 
     await mkdir(`qa-screenshots/${viewport.name}`, { recursive: true });
@@ -44,7 +44,56 @@ try {
       try {
         const response = await page.goto(base + route, { waitUntil: "domcontentloaded", timeout: 45000 });
         assert.ok(response && response.status() === 200, `HTTP response failed for ${route}`);
-        await page.waitForTimeout(700);
+        await page.waitForTimeout(500);
+
+        if (route === "/") {
+          const hamburger = page.locator("#hamburger");
+          const menu = page.locator("#menu");
+          const languageTrigger = page.locator("#languageTrigger");
+          const languageMenu = page.locator("#languageMenu");
+
+          if (viewport.name === "mobile") {
+            if (await hamburger.count()) {
+              await hamburger.click();
+              await page.waitForTimeout(120);
+              assert.ok(await menu.evaluate((el) => el.classList.contains("open")), "Mobile navigation did not open");
+            }
+          }
+
+          assert.equal(await languageMenu.isVisible(), false, "Language menu must be closed on initial load");
+          await languageTrigger.click();
+          assert.ok(await languageMenu.isVisible(), "Language menu did not open");
+          assert.equal(await languageTrigger.getAttribute("aria-expanded"), "true");
+          await page.keyboard.press("Escape");
+          assert.equal(await languageMenu.isVisible(), false, "Escape did not close language menu");
+          assert.equal(await languageTrigger.getAttribute("aria-expanded"), "false");
+
+          if (viewport.name === "mobile" && await hamburger.count()) {
+            const close = page.locator("#menuClose");
+            if (await close.count()) await close.click();
+            else await hamburger.click();
+            await page.waitForTimeout(350);
+            assert.ok(!(await menu.evaluate((el) => el.classList.contains("open"))), "Mobile navigation did not close");
+          }
+        }
+
+        // Simulate real scrolling so reveal-on-scroll content is actually made visible
+        // before the full-page screenshot and hidden-content assertion.
+        const revealPending = await page.evaluate(async () => {
+          const step = Math.max(240, Math.floor(window.innerHeight * 0.65));
+          const max = document.documentElement.scrollHeight;
+          for (let y = 0; y <= max; y += step) {
+            window.scrollTo(0, y);
+            await new Promise((resolve) => setTimeout(resolve, 90));
+          }
+          window.scrollTo(0, max);
+          await new Promise((resolve) => setTimeout(resolve, 250));
+          const pending = document.querySelectorAll(".reveal:not(.in)").length;
+          window.scrollTo(0, 0);
+          await new Promise((resolve) => setTimeout(resolve, 180));
+          return pending;
+        });
+        assert.equal(revealPending, 0, `Reveal-on-scroll content stayed hidden on ${route}: ${revealPending} element(s)`);
 
         const state = await page.evaluate(() => ({
           title: document.title.trim(),
@@ -72,7 +121,6 @@ try {
         for (const href of state.internalLinks) {
           const target = new URL(href);
           const key = target.pathname + target.search;
-          let html = "";
           if (checked.has(key)) {
             if (target.hash && target.pathname === new URL(page.url()).pathname) {
               const found = await page.evaluate((id) => !!document.getElementById(id), decodeURIComponent(target.hash.slice(1)));
@@ -85,7 +133,7 @@ try {
           const linkResponse = await page.request.get(target.toString(), { timeout: 25000 });
           assert.equal(linkResponse.status(), 200, `Broken internal link: ${href} returned ${linkResponse.status()}`);
           if (target.hash) {
-            html = await linkResponse.text();
+            const html = await linkResponse.text();
             const id = decodeURIComponent(target.hash.slice(1));
             const found = await page.evaluate(({ source, anchorId }) => {
               const doc = new DOMParser().parseFromString(source, "text/html");
@@ -99,29 +147,18 @@ try {
         assert.deepEqual(failedAssets, [], `Failed same-origin assets on ${route}`);
         assert.deepEqual(pageErrors, [], `JavaScript runtime errors on ${route}`);
 
-        if (route === "/" && viewport.name === "mobile") {
-          const hamburger = page.locator("#hamburger");
-          const menu = page.locator("#menu");
-          if (await hamburger.count()) {
-            await hamburger.click();
-            await page.waitForTimeout(150);
-            assert.ok(await menu.evaluate((el) => el.classList.contains("open")), "Mobile navigation did not open");
-            const close = page.locator("#menuClose");
-            if (await close.count()) await close.click();
-            else await hamburger.click();
-            await page.waitForTimeout(400);
-            assert.ok(!(await menu.evaluate((el) => el.classList.contains("open"))), "Mobile navigation did not close");
-          }
-        }
-
         const screenshotName = route === "/" ? "home" : route.slice(1).replace(/\.html$/, "");
-        await page.screenshot({
+        const screenshot = await page.screenshot({
           path: `qa-screenshots/${viewport.name}/${screenshotName}.png`,
           fullPage: true,
           animations: "disabled",
         });
+        const screenshotWidth = screenshot.readUInt32BE(16);
+        const expectedScreenshotWidth = viewport.width * viewport.deviceScaleFactor;
+        assert.equal(screenshotWidth, expectedScreenshotWidth,
+          `Screenshot width overflow on ${route}: ${screenshotWidth}px, expected ${expectedScreenshotWidth}px`);
 
-        console.log(`PASS ${viewport.name.padEnd(7)} ${route} — title, H1, layout, images, assets, internal links, anchors and JS`);
+        console.log(`PASS ${viewport.name.padEnd(7)} ${route} — layout, reveal, language menu, links, anchors, images and JS`);
       } catch (error) {
         failures.push(`${viewport.name} ${route}: ${error.message}`);
         console.error(`FAIL ${viewport.name} ${route}: ${error.message}`);
@@ -142,5 +179,6 @@ if (failures.length) {
   process.exitCode = 1;
 } else {
   console.log("\nPASS: all six Trust pages passed mobile and desktop browser QA.");
+  console.log("PASS: language menu, reveal-on-scroll, internal links, anchors and screenshot viewport widths verified.");
   console.log("PASS: screenshots saved under qa-screenshots/ for visual review.");
 }
