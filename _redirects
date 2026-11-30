@@ -1,0 +1,7 @@
+# Root document and extensionless compatibility redirects for the static Trust site
+/ /index.html 200
+/seva-vistar /seva-vistar.html 301
+/sangat-seva /sangat-seva.html 301
+/sahyog-kendra /sahyog-kendra.html 301
+/seva-abhilekh /seva-abhilekh.html 301
+/sahyog /sahyog.html 301
