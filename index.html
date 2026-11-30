@@ -389,18 +389,30 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
 .verify-paper:before{top:-3px}.verify-paper:after{bottom:-4px}.verify-paper .verify-lead{margin:0 0 8px;color:#77634f;font-size:12px;line-height:1.6}
 .verify-letter .verify-list{margin-top:0;border-top:1px solid rgba(189,150,80,.3)}.verify-letter .verify-row{padding:10px 2px;border-bottom:1px solid rgba(189,150,80,.22)}
 .verify-letter .verify-row small{color:#796b60;font-size:11px}.verify-letter .verify-row b{color:#4b3439;font-size:12px;line-height:1.5}
-.verify-letter:not([open]) .verify-paper{display:none}.verify-letter[open] .verify-paper{animation:gssLetterUnroll .62s cubic-bezier(.2,.8,.2,1) both;transform-origin:top center}
+.verify-letter .verify-paper{display:block;max-height:0;overflow:hidden;margin:0 13px;padding:0 14px;opacity:0;transform:perspective(900px) rotateX(-88deg);transform-origin:top center;border-color:transparent;transition:max-height .72s cubic-bezier(.2,.8,.2,1),opacity .35s ease,transform .68s cubic-bezier(.2,.8,.2,1),padding .68s ease,margin .68s ease}
+.verify-letter[open] .verify-paper{max-height:1100px;margin:0 13px 14px;padding:14px 14px 10px;opacity:1;transform:perspective(900px) rotateX(0);border-color:rgba(189,150,80,.45)}
+.verify-letter[open] .verify-paper:before,.verify-letter[open] .verify-paper:after{opacity:1}
+.verify-letter:not([open]) .verify-paper:before,.verify-letter:not([open]) .verify-paper:after{opacity:0}
 @keyframes gssLetterUnroll{0%{opacity:0;clip-path:inset(0 0 92% 0);transform:translateY(-10px) scaleY(.92)}100%{opacity:1;clip-path:inset(0 0 0 0);transform:translateY(0) scaleY(1)}}
 .verify-letter>.verify-brand:focus-visible{outline:3px solid #8a6d1f;outline-offset:-4px;border-radius:20px}
 @media(max-width:520px){.footer-identity{gap:12px}.footer-seal{width:58px;height:58px;flex-basis:58px}.verify-letter>.verify-brand{padding:14px 13px}.verify-paper{margin:0 10px 11px;padding:12px 11px 8px}}
-@media(prefers-reduced-motion:reduce){.verify-letter[open] .verify-paper{animation:none}.verify-toggle{transition:none}}
+@media(prefers-reduced-motion:reduce){.verify-letter .verify-paper,.verify-toggle{transition:none;transform:none}}
+
+.trustee-card-link{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:100%;height:100%;min-height:178px;padding:12px 9px 13px;text-align:center;text-decoration:none;color:inherit;border-radius:18px;transition:transform .22s ease,background .22s ease,box-shadow .22s ease}
+.trustee-card-link:hover,.trustee-card-link:focus-visible{transform:translateY(-3px);background:rgba(255,255,255,.55);box-shadow:0 10px 24px rgba(84,38,51,.09);outline:2px solid rgba(185,151,63,.5);outline-offset:2px}
+.trustee-card-link .av{width:64px;height:64px;flex:0 0 64px;overflow:hidden;border:2px solid #d5b35f;box-shadow:0 4px 12px rgba(50,31,25,.12)}
+.trustee-card-link .av img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.trustee-card-link b{font-size:13px;line-height:1.3}.trustee-card-link b .hindi{font-size:13px}.trustee-card-link .trustee-role{display:block;font-weight:700;color:#6f5230}
+.trustee-card-meta{display:block;font-size:10px;color:#88745d;line-height:1.35}.trustee-card-link .trustee-open{margin-top:5px;pointer-events:none}
+.verify-letter:not([open]) .verify-paper{visibility:hidden}.verify-letter[open] .verify-paper{visibility:visible}
+@media(prefers-reduced-motion:reduce){.trustee-card-link{transition:none}}
 </style></head>
 <body>
 <header><div class="hd"><div class="brand" id="gssAdminTrigger" role="button" tabindex="0" aria-label="Ganga Seva Sangat Trust"><img class="seal" src="./assets/img/logo.jpg" alt="Ganga Seva Sangat Trust logo" width="40" height="40"><div class="brand-txt"><b>Ganga Seva Sangat Trust</b><span class="hindi">गंगा सेवा संगत ट्रस्ट</span><span>KASHI • VARANASI • REG. NO. 44</span></div></div><nav><a href="#seva">Seva</a><a href="#gallery">Gallery</a><a href="#festivals">Festivals</a><a href="#trustees">Trustees</a><a href="#contact">Contact</a></nav><a class="btn btn-gold" href="#contact">Join Seva</a><button class="ham" onclick="document.getElementById('mnav').style.display=document.getElementById('mnav').style.display=='flex'?'none':'flex'" aria-label="Menu">☰</button></div><div id="mnav" style="display:none;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px"><a href="#seva" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Seva</a><a href="#gallery" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Gallery</a><a href="#festivals" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Festivals</a><a href="#contact" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Contact</a><div class="mnav-lang" aria-label="Language"><span>Language / भाषा</span><button type="button" data-gss-lang="hi" aria-pressed="true">हिन्दी</button><button type="button" data-gss-lang="en" aria-pressed="false">English</button></div></div></header>
 
 <div class="marquee"><div class="marquee-in"><span>🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • Reg. No. 44</span><span>🌊 शुद्धि • सेवा • संगत</span><span>🪔 हर हर गंगे • राधे राधे</span><span>🍲 अन्नपूर्णा सेवा • Kashi</span><span>🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • Reg. No. 44</span><span>🌊 शुद्धि • सेवा • संगत</span><span>🪔 हर हर गंगे • राधे राधे</span><span>🍲 अन्नपूर्णा सेवा • Kashi</span></div></div>
 
-<section style="padding-top:10px;padding-bottom:0"><div class="hero"><img class="bg" src="./assets/img/hero-kashi.jpg" alt="वाराणसी के गंगा घाटों का दृश्य" fetchpriority="high"><img class="diya hero-trust-logo" src="./assets/img/logo.jpg" alt="Ganga Seva Sangat Trust logo" width="48" height="48"><span class="diya" style="left:12%;bottom:14%">🌸</span><span class="diya" style="right:18%;bottom:16%">✨</span><div class="hero-in"><span class="pill anim-fadeUp"><i></i> Registered Trust • Kashi, Varanasi • Reg. No. 44</span><h1><span class="hindi anim-fadeUp delay1">गंगा की धारा से,</span><span class="eng anim-fadeUp delay2">seva ki dhara tak.</span></h1><p class="anim-fadeUp delay3"><span class="hindi">शुद्धि • सेवा • संगत —</span> Kashi, Varanasi ko samarpit ek registered Trust. <span class="hindi">हर सेवा योजना, सत्यापन और दस्तावेज़ीकरण के साथ।</span></p><div class="hero-cta"><a class="btn btn-gold" href="#seva">Seva Dekhein →</a><a class="btn btn-white" href="#festivals">Kashi Festivals →</a></div><details class="verify verify-letter" id="trust-verification" open>
+<section style="padding-top:10px;padding-bottom:0"><div class="hero"><img class="bg" src="./assets/img/hero-kashi.jpg" alt="वाराणसी के गंगा घाटों का दृश्य" fetchpriority="high"><img class="diya hero-trust-logo" src="./assets/img/logo.jpg" alt="Ganga Seva Sangat Trust logo" width="48" height="48"><span class="diya" style="left:12%;bottom:14%">🌸</span><span class="diya" style="right:18%;bottom:16%">✨</span><div class="hero-in"><span class="pill anim-fadeUp"><i></i> Registered Trust • Kashi, Varanasi • Reg. No. 44</span><h1><span class="hindi anim-fadeUp delay1">गंगा की धारा से,</span><span class="eng anim-fadeUp delay2">seva ki dhara tak.</span></h1><p class="anim-fadeUp delay3"><span class="hindi">शुद्धि • सेवा • संगत —</span> Kashi, Varanasi ko samarpit ek registered Trust. <span class="hindi">हर सेवा योजना, सत्यापन और दस्तावेज़ीकरण के साथ।</span></p><div class="hero-cta"><a class="btn btn-gold" href="#seva">Seva Dekhein →</a><a class="btn btn-white" href="#festivals">Kashi Festivals →</a></div><details class="verify verify-letter" id="trust-verification">
 <summary class="verify-brand"><img src="./assets/img/logo.jpg" alt="Ganga Seva Sangat Trust logo" width="56" height="56" loading="lazy" decoding="async"><span class="verify-heading"><h3><span class="hindi">एक पंजीकृत संस्था</span> • Ek Registered Institution</h3><span class="verify-summary-copy">सार्वजनिक विवरण और पंजीकरण अभिलेख</span></span><span class="verify-toggle" aria-hidden="true">⌄</span></summary>
 <div class="verify-paper"><p class="verify-lead">ट्रस्ट का विवरण और सार्वजनिक अभिलेख • Trust information and public records</p><div class="verify-list">
 <div class="verify-row"><small>Reg. No. / पंजीकरण</small><b>44 • 13 Mar 2026</b></div><div class="verify-row"><small>PAN</small><b>AAFTG3662H</b></div><div class="verify-row"><small>NGO Darpan</small><b>UP/2026/1112939 • Active</b></div><div class="verify-row"><small>12A / 80G</small><b>सत्यापन लंबित • Verification pending</b></div><div class="verify-row"><small>Email / ईमेल</small><b>sgangaseva@gmail.com</b></div><div class="verify-row"><small>Phone / फ़ोन</small><b>+91 85287 22524</b></div><div class="verify-row"><small>Location / स्थान</small><b>Kashi, Varanasi, Uttar Pradesh • काशी, वाराणसी, उत्तर प्रदेश</b></div><div class="verify-row"><small>Website / वेबसाइट</small><b>gangasevasangat.com</b></div>
@@ -944,41 +956,33 @@ syncAssistantVisibility();
  const track=root.querySelector(".gss-track");
  const lang=()=>document.documentElement.lang==="en"?"en":"hi";
  const field=(item,hi,en)=>lang()==="en"?(item[en]||item[hi]||""):(item[hi]||item[en]||"");
- function openRecord(item){
-  const dialog=document.getElementById("trusteeDialog"),photo=document.getElementById("trusteeDialogPhoto"),placeholder=document.getElementById("trusteeDialogPlaceholder");
-  if(!dialog)return;
-  document.getElementById("trusteeDialogTitle").textContent=field(item,"full_name_hi","full_name_en");
-  document.getElementById("trusteeDialogRole").textContent=field(item,"role_hi","role_en");
-  document.getElementById("trusteeDialogNote").textContent=field(item,"bio_hi","bio_en");
-  const src=String(item.photo_url||"");
-  photo.hidden=!src;placeholder.hidden=!!src;
-  if(src){photo.src=src;photo.alt=field(item,"full_name_hi","full_name_en");}
-  if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
- }
  function makeCard(item){
   const slide=document.createElement("div");slide.className="gss-slide";
-  const article=document.createElement("div");article.className="trustee";
+  const link=document.createElement("a");link.className="trustee trustee-card-link";
+  const slug=item.slug||item.id;
+  link.href="/trustee-profile.html?slug="+encodeURIComponent(slug);
+  link.setAttribute("aria-label",(field(item,"full_name_hi","full_name_en")||"Trustee")+" · "+(field(item,"role_hi","role_en")||"")+" · View profile");
   const avatar=document.createElement("div");avatar.className="av";
   if(item.photo_url){
-   const img=document.createElement("img");img.src=item.photo_url;img.alt=field(item,"full_name_hi","full_name_en");img.loading="lazy";img.width=144;img.height=144;
+   const img=document.createElement("img");img.src=item.photo_url;img.alt=field(item,"full_name_hi","full_name_en");img.loading="lazy";img.width=72;img.height=72;img.decoding="async";
    img.onerror=()=>{img.remove();avatar.textContent="👤"};avatar.append(img);
-  }else avatar.textContent="👤";
+  }else avatar.textContent=item.profile_type==="SEVA_TEAM"?"🤝":"👤";
   const name=document.createElement("b");
   const hi=document.createElement("span");hi.className="hindi";hi.textContent=item.full_name_hi||item.full_name_en||"";
   const en=document.createTextNode(item.full_name_en||item.full_name_hi||"");name.append(hi,en);
-  const role=document.createElement("span");role.textContent=field(item,"role_hi","role_en");
-  const button=document.createElement("button");button.type="button";button.className="trustee-open";button.textContent=lang()==="en"?"View profile":"प्रोफ़ाइल देखें";button.addEventListener("click",()=>openRecord(item));
-  article.append(avatar,name,role,button);slide.append(article);return slide;
+  const role=document.createElement("span");role.className="trustee-role";role.textContent=field(item,"role_hi","role_en");
+  const context=document.createElement("small");context.className="trustee-card-meta";
+  context.textContent=item.profile_type==="SEVA_TEAM"?(lang()==="en"?"Ganga Seva Sangat Trust · Kashi":"गंगा सेवा संगत ट्रस्ट • काशी"):(lang()==="en"?"Ganga Seva Sangat Trust · Kashi":"गंगा सेवा संगत ट्रस्ट • काशी");
+  const cta=document.createElement("span");cta.className="trustee-open";cta.textContent=lang()==="en"?"View full profile →":"पूरा परिचय देखें →";
+  link.append(avatar,name,role,context,cta);slide.append(link);return slide;
  }
- fetch("/api/trust/trustees",{headers:{Accept:"application/json"},cache:"no-store"}).then(response=>response.ok?response.json():null).then(data=>{
-  const items=Array.isArray(data?.items)?data.items:[];
-  if(!items.length)return;
-  track.replaceChildren(...items.map(makeCard));
-  root._gssRefresh?.();
+ function render(items){track.replaceChildren(...items.map(makeCard));root._gssRefresh?.();}
+ let currentItems=[];
+ fetch("/api/trust/trustees",{headers:{Accept:"application/json"},cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{
+  currentItems=Array.isArray(data?.items)?data.items:[];
+  if(currentItems.length)render(currentItems);
  }).catch(()=>{});
- document.addEventListener("gss-language-change",()=>{
-  track.querySelectorAll(".trustee-open").forEach(button=>button.textContent=lang()==="en"?"View profile":"प्रोफ़ाइल देखें");
- });
+ document.addEventListener("gss-language-change",()=>{if(currentItems.length)render(currentItems)});
 })();
 </script>
 <script src="/assets/js/trust-forms.js" defer></script>
