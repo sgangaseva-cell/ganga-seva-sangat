@@ -1,0 +1,1 @@
+(()=>{const brand=document.querySelector("#gssAdminTrigger");if(!brand)return;let taps=0,timer;const tap=()=>{taps++;clearTimeout(timer);if(taps>=5){taps=0;location.assign("/trust-admin.html");return}timer=setTimeout(()=>taps=0,1800)};brand.addEventListener("click",tap);brand.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();tap()}})})();
