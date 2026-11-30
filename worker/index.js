@@ -1,11 +1,14 @@
-const APP_ORIGIN = "https://gss-website-staging.sgangaseva.workers.dev";
+const APP_ORIGINS = new Set([
+  "https://gss-website-staging.sgangaseva.workers.dev",
+  "https://ksa-staging-rc.sgangaseva.workers.dev"
+]);
 const TOKEN_TTL = 15 * 60;
 const JSON_HEADERS = { "Content-Type": "application/json", "Cache-Control": "no-store" };
 
 function cors(origin = "") {
-  if (origin !== APP_ORIGIN) return {};
+  if (!APP_ORIGINS.has(origin)) return {};
   return {
-    "Access-Control-Allow-Origin": APP_ORIGIN,
+    "Access-Control-Allow-Origin": origin,
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
     "Vary": "Origin"
