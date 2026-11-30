@@ -275,11 +275,11 @@ async function handleTrustApi(request, env, url) {
     const old = await env.DB.prepare("SELECT status FROM trust_updates WHERE id=?").bind(updateId).first();
     if (!old) return json({ success: false, error: "NOT_FOUND" }, 404);
     const now = new Date().toISOString();
-    const publishedAt = status === "PUBLISHED" ? (old.status === "PUBLISHED" ? undefined : now) : null;
+    const publishedAt = status === "PUBLISHED" ? (old.status === "PUBLISHED" ? (old.published_at || now) : now) : null;
     await env.DB.batch([
       env.DB.prepare(
         "UPDATE trust_updates SET title=?,body=?,event_date=?,event_time=?,location=?,poster_url=?,external_url=?,status=?,updated_at=?,published_at=? WHERE id=?"
-      ).bind(title, body, clean(data.event_date, 80), clean(data.event_time, 40), clean(data.location, 160), clean(data.poster_url, 1000), clean(data.external_url, 1000), status, now, publishedAt ?? old.published_at ?? now, updateId),
+      ).bind(title, body, clean(data.event_date, 80), clean(data.event_time, 40), clean(data.location, 160), clean(data.poster_url, 1000), clean(data.external_url, 1000), status, now, publishedAt, updateId),
       auditStatement(env, "UPDATE", "trust_update", updateId, "TRUST_ADMIN", { from: old.status, to: status })
     ]);
     return json({ success: true, status });
