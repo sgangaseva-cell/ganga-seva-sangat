@@ -301,7 +301,7 @@ jobs:
           trustee_admin_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/trust/admin/trustees")"
           test "$trustee_admin_code" = "401" || { echo "Trustee Admin API must require auth: $trustee_admin_code"; exit 1; }
           trustees_public="$(curl --silent --show-error --fail "$base/api/trust/trustees")"
-          echo "$trustees_public" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and len(d.get("items",[])) == 6, "expected six seeded Trustee/Seva Team cards"; assert all(x.get("slug") and x.get("profile_type") for x in d["items"]); print("PASS: six published Trustee/Seva Team cards")'
+          echo "$trustees_public" | python3 -c 'import json,sys; d=json.load(sys.stdin); items=d.get("items",[]); assert d.get("success") and len(items) == 3, "expected three currently published Trustee/Seva Team cards; archived records must remain excluded"; assert len({x.get("id") for x in items}) == 3; assert all(x.get("slug") and x.get("profile_type") for x in items); print("PASS: three currently published Trustee/Seva Team cards; archived records excluded")'
           upload_anon_code="$(curl --silent --output /dev/null --write-out "%{http_code}" -X POST "$base/api/trust/admin/trustees/TRT-GAJANAND/photo")"
           test "$upload_anon_code" = "401" || { echo "Photo upload must require Trust Admin authentication: $upload_anon_code"; exit 1; }
           non_trust_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/members")"
