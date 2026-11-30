@@ -101,6 +101,9 @@ jobs:
             code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base$path")"
             test "$code" = "200" || { echo "Staging path failed: $path ($code)"; exit 1; }
           done
+          health="$(curl --silent --show-error --fail --max-time 30 "$base/api/health")"
+          echo "$health" | grep -q '"database":"gss_ksa_phase2_staging"'
+          echo "PASS: staging API health endpoint responds and identifies the Phase-2 staging D1."
           extensionless_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/seva-vistar")"
           extensionless_target="$(curl --silent --output /dev/null --write-out "%{redirect_url}" "$base/seva-vistar")"
           test "$extensionless_code" = "301"
