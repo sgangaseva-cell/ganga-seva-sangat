@@ -81,18 +81,10 @@ await page.waitForFunction(()=>[...document.querySelectorAll("#trustees .av img"
 assert.deepEqual(portraits.map(p=>p.loaded),[true,true,true,true],"Trustee portrait files must load");
 const destinations=await page.locator("#seva .card-open").evaluateAll(es=>es.map(a=>a.getAttribute("href")));
 for(const destination of destinations){const response=await page.request.get(new URL(destination,base).href);assert.equal(response.status(),200,"Seva card destination failed: "+destination)}
-const profileButton=page.locator('#trustees .trustee-open[data-profile="gajanand"]');
-await profileButton.click();assert.equal(await page.locator("#trusteeDialog").evaluate(d=>d.open),true,"Trustee profile did not open");
-assert.match(await page.locator("#trusteeDialogTitle").innerText(),/गजानंद|Gajanand/);
-await page.waitForFunction(()=>{const i=document.getElementById("trusteeDialogPhoto");return i.complete&&i.naturalWidth>0;},null,{timeout:10000});
-assert.ok(await page.locator("#trusteeDialogPhoto").evaluate(i=>i.complete&&i.naturalWidth>0),"Profile portrait did not load");
-await page.locator("#trusteeDialog [data-dialog-close]").click();assert.equal(await page.locator("#trusteeDialog").evaluate(d=>d.open),false);
-const trusteeCarousel=page.locator('[data-gss-carousel="trustees"]');
-for(let i=0;i<4;i++)await trusteeCarousel.locator('[data-dir="1"]').click();
-await page.locator('#trustees .trustee-open[data-profile="babu"]').click();
-assert.equal(await page.locator("#trusteeDialogPlaceholder").isVisible(),true,"Missing trustee photo must use an honest placeholder");
-await page.locator("#trusteeDialog [data-dialog-close]").click();
-for(let i=0;i<4;i++)await trusteeCarousel.locator('[data-dir="-1"]').click();
+const gajanandHref=await page.locator("#trustees .trustee-card-link").first().getAttribute("href");assert.match(gajanandHref,/trustee-profile\.html\?slug=/,"Entire Trustee card must link to its profile page");
+const profileTab=await ctx.newPage();const profileResponse=await profileTab.goto(new URL(gajanandHref,base).href,{waitUntil:"domcontentloaded"});assert.equal(profileResponse.status(),200);await profileTab.waitForSelector("#profile:not(.hide)",{timeout:10000});assert.match(await profileTab.locator("#nameEn").innerText(),/Gajanand Pandey/);assert.ok((await profileTab.locator("#role").innerText()).trim());assert.ok((await profileTab.title()).includes("Ganga Seva Sangat Trust"));await profileTab.close();
+const babuHref=await page.locator('#trustees .trustee-card-link[href*="babu-yadav"]').getAttribute("href");assert.ok(babuHref,"Babu Yadav profile must exist");
+const babuTab=await ctx.newPage();await babuTab.goto(new URL(babuHref,base).href,{waitUntil:"domcontentloaded"});await babuTab.waitForSelector("#profile:not(.hide)",{timeout:10000});assert.equal(await babuTab.locator("#placeholder").isVisible(),true,"No-photo profile should show placeholder");assert.match(await babuTab.locator("#nameEn").innerText(),/Babu Yadav/);await babuTab.close();
 await page.locator("#festivals .fest-open").first().click();assert.equal(await page.locator("#festivalDialog").evaluate(d=>d.open),true,"Festival details did not open");
 assert.ok(await page.locator("#festivalDialogTitle").innerText());await page.locator("#festivalDialog [data-dialog-close]").click();
 await page.locator("#gallery .slide img").first().click();assert.equal(await page.locator("#galleryDialog").evaluate(d=>d.open),true,"Gallery lightbox did not open");
