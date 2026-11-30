@@ -97,7 +97,7 @@ jobs:
             /assets/docs/ACCOMMODATION-HOSPITALITY.pdf \
             /assets/docs/CLOUD-KITCHEN.pdf \
             /assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf; do
-            code=$(curl --silent --location --output /dev/null --write-out "%{http_code}" "$base$path")
+            code=$(curl --silent --output /dev/null --write-out "%{http_code}" "$base$path")
             test "$code" = "200" || { echo "Staging path failed: $path ($code)"; exit 1; }
           done
           echo "PASS: all six Trust pages, both theme stylesheets, and all four PDFs respond HTTP 200."
