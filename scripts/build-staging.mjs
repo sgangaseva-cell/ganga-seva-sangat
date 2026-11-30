@@ -12,6 +12,7 @@ const htmlFiles = [
   "seva-abhilekh.html",
   "sahyog.html", // legacy support route retained until redirects are verified
   "trust-admin.html", // separate Trust-only Admin Desk
+  "trustee-profile.html", // public, slug-based Trustee profile page
 ];
 const pdfFiles = [
   "assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf",
