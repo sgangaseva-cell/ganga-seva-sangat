@@ -56,7 +56,26 @@ try {
           const connectLinks = page.locator(".connect-links");
 
           if (viewport.name === "mobile") {
-            assert.ok(await connectTrigger.isVisible(), "Mobile connect trigger is missing");
+            const connectInfo = await page.evaluate(() => {
+              const el = document.getElementById("connectTrigger");
+              const wrap = document.getElementById("connectWrap");
+              const style = el ? getComputedStyle(el) : null;
+              const rect = el ? el.getBoundingClientRect() : null;
+              return {
+                exists: !!el,
+                viewportWidth: window.innerWidth,
+                mobileMedia: matchMedia("(max-width: 980px)").matches,
+                display: style?.display || null,
+                visibility: style?.visibility || null,
+                width: rect?.width || 0,
+                height: rect?.height || 0,
+                left: rect?.left || null,
+                right: rect?.right || null,
+                parentDisplay: wrap ? getComputedStyle(wrap).display : null,
+                stylesheets: [...document.styleSheets].map((sheet) => sheet.href).filter(Boolean),
+              };
+            });
+            assert.ok(await connectTrigger.isVisible(), `Mobile connect trigger is missing: ${JSON.stringify(connectInfo)}`);
             assert.equal(await connectLinks.isVisible(), false, "Desktop social links must be collapsed on mobile");
             await connectTrigger.click();
             assert.ok(await connectDropdown.isVisible(), "Mobile connect dropdown did not open");
