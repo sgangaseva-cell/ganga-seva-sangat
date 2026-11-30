@@ -91,7 +91,7 @@ jobs:
           done
           test "$(find dist -maxdepth 1 -type f -name '*.html' | wc -l | tr -d ' ')" = "7"
           test "$(find dist/assets/docs -maxdepth 1 -type f -name '*.pdf' | wc -l | tr -d ' ')" = "4"
-          for file in assets/css/style.css assets/css/redesign-2026.css assets/css/gss-glass-alignment.css assets/js/main.js assets/js/trust-forms.js assets/js/trust-admin.js assets/js/trust-admin-entry.js assets/img/logo.jpg sitemap.xml robots.txt _redirects; do
+          for file in assets/css/style.css assets/css/redesign-2026.css assets/css/gss-glass-alignment.css assets/js/main.js assets/js/trust-forms.js assets/js/trust-admin.js assets/js/trust-admin-entry.js assets/js/trust-updates.js assets/img/logo.jpg sitemap.xml robots.txt _redirects; do
             test -s "dist/$file" || { echo "Missing required asset: $file"; exit 1; }
           done
           grep -Fxq '/ /index.html 200' dist/_redirects
@@ -102,7 +102,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in dist/assets/js/main.js dist/assets/js/trust-forms.js dist/assets/js/trust-admin.js dist/assets/js/trust-admin-entry.js worker/index.js; do
+          for file in dist/assets/js/main.js dist/assets/js/trust-forms.js dist/assets/js/trust-admin.js dist/assets/js/trust-admin-entry.js dist/assets/js/trust-updates.js worker/index.js; do
             node --check "$file"
           done
           python3 - <<'PY'
