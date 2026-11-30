@@ -93,6 +93,60 @@
     });
   }
 
+  // ---- Volunteer directory: live search and profession filter ----
+  var volunteerSearch = document.getElementById('gssVolSearch');
+  var volunteerProfession = document.getElementById('gssVolProfession');
+  var volunteerGrid = document.getElementById('gssVolGrid');
+  var volunteerCount = document.getElementById('gssVolCount');
+  var volunteerEmpty = document.getElementById('gssVolEmpty');
+
+  if (volunteerSearch && volunteerProfession && volunteerGrid) {
+    var volunteerCards = Array.prototype.slice.call(volunteerGrid.querySelectorAll('.volunteer-card'));
+    var volunteerProfessions = Array.from(new Set(volunteerCards.map(function(card) {
+      return (card.dataset.profession || '').trim();
+    }).filter(Boolean))).sort(function(a, b) {
+      return a.localeCompare(b, 'hi-IN');
+    });
+
+    volunteerProfessions.forEach(function(profession) {
+      var option = document.createElement('option');
+      option.value = profession;
+      option.textContent = profession;
+      volunteerProfession.appendChild(option);
+    });
+
+    function normalizeVolunteerText(value) {
+      return String(value || '').trim().toLocaleLowerCase('hi-IN');
+    }
+
+    function filterVolunteerDirectory() {
+      var query = normalizeVolunteerText(volunteerSearch.value);
+      var selectedProfession = volunteerProfession.value;
+      var visibleCount = 0;
+
+      volunteerCards.forEach(function(card) {
+        var name = normalizeVolunteerText(card.dataset.name);
+        var role = normalizeVolunteerText(card.dataset.role);
+        var profession = normalizeVolunteerText(card.dataset.profession);
+        var searchable = normalizeVolunteerText(card.textContent);
+        var queryMatch = !query || [name, role, profession, searchable].some(function(value) {
+          return value.indexOf(query) !== -1;
+        });
+        var professionMatch = !selectedProfession || card.dataset.profession === selectedProfession;
+        var visible = queryMatch && professionMatch;
+        card.hidden = !visible;
+        if (visible) visibleCount++;
+      });
+
+      if (volunteerCount) volunteerCount.textContent = visibleCount + ' साथी';
+      if (volunteerEmpty) volunteerEmpty.hidden = visibleCount !== 0;
+    }
+
+    volunteerSearch.addEventListener('input', filterVolunteerDirectory);
+    volunteerProfession.addEventListener('change', filterVolunteerDirectory);
+    filterVolunteerDirectory();
+  }
+
   // ---- Accessible language dropdown (external Google Translate, no embedded tracker) ----
   var languageDropdown = document.getElementById('languageDropdown');
   var languageTrigger = document.getElementById('languageTrigger');
