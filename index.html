@@ -386,7 +386,27 @@ body[data-language="hi"] .eng:not([data-en]){display:none!important}
 #langToggle:focus-visible{outline:3px solid rgba(23,107,104,.35);outline-offset:3px}
 #mnav{align-items:center}
 @media(min-width:860px){#mnav{max-width:760px;margin:8px auto 0!important}}
-</style></head>
+</style>
+<style id="gss-header-name-and-verification-card-spacing">
+/* Keep the Trust identity typographically correct in both languages. */
+body[data-language="hi"] .brand-txt b{
+  font-family:'Baloo 2','Tiro Devanagari Hindi','Noto Sans Devanagari',sans-serif;
+  font-weight:800;letter-spacing:0;line-height:1.25;
+}
+body[data-language="en"] .brand-txt b{
+  font-family:'Fraunces',serif;font-weight:700;letter-spacing:-.02em;
+}
+/* Give the verification details consistent breathing room on narrow screens. */
+@media(max-width:680px){
+  .verify-list{row-gap:10px;column-gap:14px}
+  .verify-row{padding:9px 0 11px;min-height:58px}
+}
+@media(max-width:380px){
+  .verify-list{row-gap:8px}
+  .verify-row{min-height:0;padding:8px 0}
+}
+</style>
+</head>
 <body>
 <header><div class="hd"><div class="brand"><div class="seal">🪔</div><div class="brand-txt"><b data-hi="गंगा सेवा संगत ट्रस्ट" data-en="Ganga Seva Sangat Trust">गंगा सेवा संगत ट्रस्ट</b><span data-hi="काशी • वाराणसी • पंजीकरण सं. 44" data-en="KASHI • VARANASI • REG. NO. 44">काशी • वाराणसी • पंजीकरण सं. 44</span></div></div><nav><a href="#seva" data-hi="सेवाएँ" data-en="Seva">सेवाएँ</a><a href="#gallery" data-hi="चित्रावली" data-en="Gallery">चित्रावली</a><a href="#festivals" data-hi="पर्व" data-en="Festivals">पर्व</a><a href="#trustees" data-hi="न्यास मंडल" data-en="Trustees">न्यास मंडल</a><a href="#contact" data-hi="संपर्क" data-en="Contact">संपर्क</a></nav><a class="btn btn-gold" href="#contact" data-hi="सेवा से जुड़ें" data-en="Join Seva">सेवा से जुड़ें</a>
 <div class="header-social" id="connectWrap">
