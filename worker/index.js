@@ -246,7 +246,7 @@ async function handleTrustApi(request, env, url) {
     const fields = trusteeFields(data);
     const now = new Date().toISOString();
     const trusteeId = id("TRT");
-    const slug = trusteeSlug(fields.fullNameEn || fields.fullNameHi, trusteeId);
+    const slug = trusteeSlug(fields.fullNameEn || fields.fullNameHi, trusteeId) + "-" + trusteeId.slice(-5).toLowerCase();
     await env.DB.batch([
       env.DB.prepare(
         "INSERT INTO trust_trustees (id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en,photo_url,photo_data,photo_content_type,photo_size,sort_order,status,approved_by,approved_at,published_at,created_by,updated_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,'',NULL,NULL,0,?,'DRAFT','',NULL,NULL,'TRUST_ADMIN','TRUST_ADMIN',?,?)"
