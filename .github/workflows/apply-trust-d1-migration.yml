@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_trust_d1_migration:
-        description: "Apply only db/trust-migrations/trust_20261130_core.sql to gss_ksa_phase2_staging"
+        description: "Apply the additive Trust core and Trustee Directory migrations to gss_ksa_phase2_staging"
         required: true
         type: choice
         options:
@@ -63,31 +63,38 @@ jobs:
           assert db.get("database_name")=="gss_ksa_phase2_staging"
           assert db.get("database_id")=="d7703aea-4a65-418f-bb58-754235485ad3"
           assert db.get("migrations_dir")=="db/trust-migrations"
-          sql=Path("db/trust-migrations/trust_20261130_core.sql").read_text()
-          required=["trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates"]
-          for table in required:
-              assert f"CREATE TABLE {table}" in sql, f"Missing Trust table: {table}"
-          statements=re.findall(r"(?im)^\s*(CREATE|ALTER|DROP|INSERT|UPDATE|DELETE)\s+([^;]+)",sql)
-          allowed=("CREATE","INDEX")
-          for verb, target in statements:
-              upper=(verb+" "+target).upper()
-              assert verb.upper()=="CREATE", f"Non-additive migration statement: {verb}"
-              assert not any(x in upper for x in ["TABLE PEOPLE","TABLE MESSAGES","TABLE SEVA_RECORDS","TABLE BOOKINGS","TABLE PAYMENTS","TABLE USERS","TABLE ADMINS"])
-          assert "ALTER TABLE" not in sql.upper() and "DROP " not in sql.upper()
-          assert re.search(r"(?im)^\s*(ALTER|DROP|INSERT|UPDATE|DELETE)\b", sql) is None, "Migration contains non-additive statement"
+          migrations=[
+              Path("db/trust-migrations/trust_20261130_core.sql"),
+              Path("db/trust-migrations/trust_20261201_trustees.sql")
+          ]
+          required={"trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates","trust_trustees"}
+          core_required={"trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates"}
+          for migration in migrations:
+              sql=migration.read_text()
+              if migration.name.endswith("trust_20261130_core.sql"):
+                  assert all(f"CREATE TABLE {table}" in sql for table in core_required)
+              else:
+                  assert "CREATE TABLE trust_trustees" in sql
+              assert re.search(r"(?im)^\\s*(ALTER|DROP|INSERT|UPDATE|DELETE)\\b",sql) is None, f"Non-additive statement in {migration.name}"
+              statements=re.findall(r"(?im)^\\s*(CREATE|ALTER|DROP|INSERT|UPDATE|DELETE)\\s+([^;]+)",sql)
+              for verb,target in statements:
+                  upper=(verb+" "+target).upper()
+                  assert verb.upper()=="CREATE", f"Non-additive migration statement: {verb}"
+                  assert not any(x in upper for x in ["TABLE PEOPLE","TABLE MESSAGES","TABLE SEVA_RECORDS","TABLE BOOKINGS","TABLE PAYMENTS","TABLE USERS","TABLE ADMINS"])
           db_test=sqlite3.connect(":memory:")
           db_test.executescript("CREATE TABLE people(id TEXT PRIMARY KEY); CREATE TABLE messages(id TEXT PRIMARY KEY); CREATE TABLE seva_records(id TEXT PRIMARY KEY); CREATE TABLE audit_logs(id TEXT PRIMARY KEY);")
           before={r[0]:r[1] for r in db_test.execute("SELECT name,sql FROM sqlite_master WHERE type='table'")}
-          db_test.executescript(sql)
+          for migration in migrations:
+              db_test.executescript(migration.read_text())
           after={r[0]:r[1] for r in db_test.execute("SELECT name,sql FROM sqlite_master WHERE type='table'")}
           for name, definition in before.items():
               assert after.get(name)==definition, f"Existing table changed: {name}"
           created=set(after)-set(before)
-          assert created==set(required), f"Unexpected created table set: {created}"
-          indexes={r[0] for r in db_test.execute("SELECT name FROM sqlite_master WHERE type='index'")}
-          assert all(name.startswith("idx_trust_") for name in indexes if name.startswith("idx_"))
-          print("PASS: migration SQL validated against SQLite; existing KSA-shaped tables remained byte-identical.")
-          print("PASS: exact shared staging D1 target; migration creates only Trust-namespaced tables and indexes.")
+          assert created==required, f"Unexpected created table set: {created}"
+          indexes={r[0] for r in db_test.execute("SELECT name FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%'")}
+          assert len(indexes)==8 and all(name.startswith("idx_trust_") for name in indexes), indexes
+          print("PASS: both Trust migrations validated against SQLite; pre-existing KSA-shaped tables unchanged.")
+          print("PASS: six Trust tables, eight Trust indexes, exact shared staging D1 target.")
           PY
 
       - name: Verify Cloudflare token and GSS account
@@ -108,37 +115,39 @@ jobs:
           echo "CLOUDFLARE_ACCOUNT_ID=$account_id" >> "$GITHUB_ENV"
           echo "PASS: exact GSS Cloudflare account resolved."
 
-      - name: Preflight and apply only the Trust migration
+      - name: Preflight and apply only the Trust migrations
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates')) AS trust_tables, (SELECT COUNT(*) FROM d1_migrations WHERE name='trust_20261130_core.sql') AS migration_applied;"
+          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates')) AS core_tables, (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='trust_trustees') AS trustee_table, (SELECT COUNT(*) FROM d1_migrations WHERE name='trust_20261130_core.sql') AS core_applied, (SELECT COUNT(*) FROM d1_migrations WHERE name='trust_20261201_trustees.sql') AS trustees_applied;"
           result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$sql" --json)"
-          tables="$(printf '%s' "$result" | jq -r '.[0].results[0].trust_tables')"
-          applied="$(printf '%s' "$result" | jq -r '.[0].results[0].migration_applied')"
-          echo "Trust tables=$tables; migration ledger rows=$applied"
-          if [ "$tables" = "5" ] && [ "$applied" = "1" ]; then
-            echo "Migration already applied; no SQL write needed."
-          elif [ "$tables" = "0" ] && [ "$applied" = "0" ]; then
-            echo "Clean state confirmed. Applying the single Trust-only migration."
+          core="$(printf '%s' "$result" | jq -r '.[0].results[0].core_tables')"
+          trustee="$(printf '%s' "$result" | jq -r '.[0].results[0].trustee_table')"
+          core_applied="$(printf '%s' "$result" | jq -r '.[0].results[0].core_applied')"
+          trustees_applied="$(printf '%s' "$result" | jq -r '.[0].results[0].trustees_applied')"
+          echo "Trust core tables=$core; Trustee table=$trustee; migration ledger=$core_applied/$trustees_applied"
+          if [ "$core" = "5" ] && [ "$trustee" = "1" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "1" ]; then
+            echo "Both Trust migrations are already applied; no SQL write needed."
+          elif { [ "$core" = "0" ] && [ "$trustee" = "0" ] && [ "$core_applied" = "0" ] && [ "$trustees_applied" = "0" ]; } || { [ "$core" = "5" ] && [ "$trustee" = "0" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "0" ]; }; then
+            echo "Safe additive Trust migration state confirmed. Applying only pending files from the exact Trust migrations directory."
             npx wrangler d1 migrations apply gss_ksa_phase2_staging --remote --config wrangler.staging.toml
           else
-            echo "::error::Unexpected partial/conflicting state. No migration will run."
+            echo "::error::Unexpected partial/conflicting Trust schema state. No migration will run."
             exit 1
           fi
 
-      - name: Verify five Trust tables and migration ledger
+      - name: Verify six Trust tables and migration ledger
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates')) AS trust_tables, (SELECT COUNT(*) FROM d1_migrations WHERE name='trust_20261130_core.sql') AS migration_applied;"
+          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','trust_trustees')) AS trust_tables, (SELECT COUNT(*) FROM d1_migrations WHERE name IN ('trust_20261130_core.sql','trust_20261201_trustees.sql')) AS migrations_applied;"
           result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$sql" --json)"
           tables="$(printf '%s' "$result" | jq -r '.[0].results[0].trust_tables')"
-          applied="$(printf '%s' "$result" | jq -r '.[0].results[0].migration_applied')"
-          test "$tables" = "5" && test "$applied" = "1"
-          echo "PASS: five Trust tables and one Trust migration ledger row."
+          applied="$(printf '%s' "$result" | jq -r '.[0].results[0].migrations_applied')"
+          test "$tables" = "6" && test "$applied" = "2"
+          echo "PASS: six Trust tables and both Trust migration ledger rows."
           echo "No KSA tables, Assistance Worker, Assistance UI, or Production resources were changed."
