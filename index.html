@@ -272,6 +272,7 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
 @media(prefers-reduced-motion:reduce){.hero img.bg{transition:none!important}.cute-card[style*="--card-image"]::before,.story-row[style*="--card-image"]::before{transition:none!important}}
 
 /* Trust card usability, portraits, dialogs and mobile-safe floating assistant */
+.slide:after{pointer-events:none}.slide img{cursor:zoom-in}
 .cute-card[style*="--card-image"]::before,.story-row[style*="--card-image"]::before{
  background-image:linear-gradient(110deg,rgba(255,251,240,.72),rgba(255,251,240,.46)),var(--card-image);
  background-size:cover;background-position:center;opacity:.68;
@@ -602,7 +603,8 @@ const hideAssistant=hide=>{
 };
 if("IntersectionObserver" in window){
  const targets=[document.querySelector(".verify"),document.querySelector("#contact .contact form")].filter(Boolean);
- const observer=new IntersectionObserver(entries=>hideAssistant(entries.some(e=>e.isIntersecting&&e.intersectionRatio>.08)),{threshold:[0,.08,.2]});
+ const activeTargets=new Set();
+ const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.08)activeTargets.add(e.target);else activeTargets.delete(e.target);});hideAssistant(activeTargets.size>0);},{threshold:[0,.08,.2]});
  targets.forEach(el=>observer.observe(el));
 }
 })();
