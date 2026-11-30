@@ -15,7 +15,7 @@ await page.locator('[data-gss-lang="en"]').click();assert.equal(await menu.isVis
 assert.equal(await page.locator('html').getAttribute("lang"),"en");assert.equal(await page.locator('body').evaluate(e=>e.classList.contains("lang-en")),true);
 assert.equal(await page.locator('[data-gss-lang="en"]').getAttribute("aria-pressed"),"true");
 for(const selector of ["#seva","#gallery","#stories","#festivals","#trustees","#aarti","#contact","#trust-updates",".hero",".verify"]){
-const text=await page.locator(selector).innerText();assert.ok(!/[\\u0900-\\u097F]/.test(text),"Hindi text leaked into English view: "+selector);
+const text=await page.locator(selector).innerText();assert.ok(!/[\u0900-\u097F]/.test(text),"Hindi text leaked into English view: "+selector);
 }
 assert.match(await page.locator("#seva h2").innerText(),/Four service areas/);
 assert.equal(await page.locator("#contact h2").innerText(),"Be Part of Seva");
