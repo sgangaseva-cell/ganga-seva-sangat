@@ -69,11 +69,30 @@ try {
           assert.equal(await languageTrigger.getAttribute("aria-expanded"), "false");
 
           if (viewport.name === "mobile" && await hamburger.count()) {
-            const close = page.locator("#menuClose");
-            if (await close.count()) await close.click();
-            else await hamburger.click();
-            await page.waitForTimeout(350);
-            assert.ok(!(await menu.evaluate((el) => el.classList.contains("open"))), "Mobile navigation did not close");
+            const stillOpen = await menu.evaluate((el) => el.classList.contains("open"));
+            if (stillOpen) {
+              const close = page.locator("#menuClose");
+              if (await close.isVisible()) await close.click();
+              else await hamburger.click();
+            }
+            await page.waitForTimeout(450);
+            const menuState = await page.evaluate(() => {
+              const el = document.getElementById("menu");
+              const rect = el.getBoundingClientRect();
+              return {
+                open: el.classList.contains("open"),
+                visibility: getComputedStyle(el).visibility,
+                pointerEvents: getComputedStyle(el).pointerEvents,
+                left: rect.left,
+                right: rect.right,
+                viewportWidth: window.innerWidth,
+                expanded: document.getElementById("hamburger").getAttribute("aria-expanded"),
+              };
+            });
+            assert.equal(menuState.open, false, "Mobile navigation did not close");
+            assert.equal(menuState.expanded, "false", "Hamburger aria-expanded was not reset");
+            assert.equal(menuState.visibility, "hidden", "Closed mobile navigation is still visible");
+            assert.equal(menuState.pointerEvents, "none", "Closed mobile navigation still receives pointer events");
           }
         }
 
