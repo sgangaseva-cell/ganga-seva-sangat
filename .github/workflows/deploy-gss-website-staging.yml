@@ -1,14 +1,13 @@
 name: Validate and deploy GSS main website staging
 
 on:
-  # Run full validation on staging-branch commits, but never auto-deploy.
   push:
     branches:
       - website-redesign-2026-11-23
   workflow_dispatch:
     inputs:
       confirm_staging_deploy:
-        description: "Deploy only gss-website-staging after all checks pass"
+        description: "Deploy only gss-website-staging after Trust D1 preflight passes"
         required: true
         type: choice
         options:
@@ -26,6 +25,7 @@ jobs:
   validate-and-deploy:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    environment: staging
     steps:
       - name: Guard approved working branch
         shell: bash
@@ -49,10 +49,10 @@ jobs:
       - name: Install pinned build tools without changing lockfiles
         run: npm install --no-save --no-package-lock --legacy-peer-deps wrangler@4.160.1 playwright
 
-      - name: Build static Trust website
+      - name: Build Trust website and separate Admin Desk
         run: npm run build:staging
 
-      - name: Validate exact static-only staging target
+      - name: Validate exact Trust staging Worker and D1 target
         shell: bash
         run: |
           set -euo pipefail
@@ -60,137 +60,148 @@ jobs:
           import tomllib
           from pathlib import Path
 
-          config = tomllib.loads(Path("wrangler.staging.toml").read_text())
-          assert config.get("name") == "gss-website-staging", "Unexpected Worker name"
-          assert config.get("main") == "./worker/index.js", "Unexpected Worker entrypoint"
-          assert config.get("workers_dev") is True, "workers.dev staging must remain enabled"
-          assets = config.get("assets", {})
-          assert assets.get("directory") == "./dist", "Unexpected asset directory"
-          assert assets.get("binding") == "ASSETS", "Unexpected assets binding"
-          assert assets.get("html_handling") == "none", "Unexpected HTML handling"
-          assert "d1_databases" not in config, "D1 must not be bound to Trust website staging"
-          assert "vars" not in config, "No external service variables are required"
+          c = tomllib.loads(Path("wrangler.staging.toml").read_text())
+          assert c.get("name") == "gss-website-staging"
+          assert c.get("main") == "./worker/index.js"
+          assert c.get("workers_dev") is True
+          assets = c.get("assets", {})
+          assert assets.get("directory") == "./dist"
+          assert assets.get("binding") == "ASSETS"
+          assert assets.get("html_handling") == "none"
+          dbs = c.get("d1_databases", [])
+          assert len(dbs) == 1
+          db = dbs[0]
+          assert db.get("binding") == "DB"
+          assert db.get("database_name") == "gss_ksa_phase2_staging"
+          assert db.get("database_id") == "d7703aea-4a65-418f-bb58-754235485ad3"
+          assert db.get("migrations_dir") == "db/trust-migrations"
           worker = Path("worker/index.js").read_text()
-          assert "static-only" in worker and 'pathname.startsWith("/api/")' in worker
-          assert "env.ASSETS.fetch(request)" in worker
-          print("PASS: gss-website-staging only; static assets only; no D1, API backend or secret bindings.")
+          assert "/api/trust/" in worker and "trust_enquiries" in worker
+          for forbidden in ["/api/members", "/api/pitra", "/api/bookings", "FROM people", "FROM messages", "FROM seva_records"]:
+              assert forbidden not in worker, f"Trust Worker must not expose/query Assistance resource: {forbidden}"
+          print("PASS: isolated Trust Worker; exact shared staging D1 ID; Trust-only API allowlist.")
           PY
 
-      - name: Validate all pages and required assets
+      - name: Validate all website pages, Admin Desk and assets
         shell: bash
         run: |
           set -euo pipefail
-          expected_pages=(index.html seva-vistar.html sangat-seva.html sahyog-kendra.html seva-abhilekh.html sahyog.html)
+          expected_pages=(index.html seva-vistar.html sangat-seva.html sahyog-kendra.html seva-abhilekh.html sahyog.html trust-admin.html)
           for page in "${expected_pages[@]}"; do
             test -s "dist/$page" || { echo "Missing page: $page"; exit 1; }
           done
-          test "$(find dist -maxdepth 1 -type f -name '*.html' | wc -l | tr -d ' ')" = "6"
+          test "$(find dist -maxdepth 1 -type f -name '*.html' | wc -l | tr -d ' ')" = "7"
           test "$(find dist/assets/docs -maxdepth 1 -type f -name '*.pdf' | wc -l | tr -d ' ')" = "4"
-          test -s dist/assets/css/style.css
-          test -s dist/assets/css/redesign-2026.css
-          test -s dist/assets/css/gss-glass-alignment.css
-          test -s dist/assets/js/main.js
-          test -s dist/assets/img/logo.jpg
-          test -s dist/sitemap.xml
-          test -s dist/robots.txt
-          test -s dist/_redirects
+          for file in assets/css/style.css assets/css/redesign-2026.css assets/css/gss-glass-alignment.css assets/js/main.js assets/js/trust-forms.js assets/js/trust-admin.js assets/js/trust-admin-entry.js assets/img/logo.jpg sitemap.xml robots.txt _redirects; do
+            test -s "dist/$file" || { echo "Missing required asset: $file"; exit 1; }
+          done
           grep -Fxq '/ /index.html 200' dist/_redirects
-          echo "PASS: six pages, CSS, JS, logo, four PDFs, sitemap, robots and redirects."
+          test -s db/trust-migrations/trust_20261130_core.sql
+          echo "PASS: seven pages, Trust Admin, three Trust scripts, four PDFs and required site assets."
 
       - name: Validate JavaScript syntax
         shell: bash
         run: |
           set -euo pipefail
-          node --check dist/assets/js/main.js
-          node --check worker/index.js
+          for file in dist/assets/js/main.js dist/assets/js/trust-forms.js dist/assets/js/trust-admin.js dist/assets/js/trust-admin-entry.js worker/index.js; do
+            node --check "$file"
+          done
           python3 - <<'PY'
           from html.parser import HTMLParser
           from pathlib import Path
           import subprocess, tempfile
-
           class Scripts(HTMLParser):
               def __init__(self):
-                  super().__init__()
-                  self.active = False
-                  self.external = False
-                  self.kind = ""
-                  self.parts = []
-                  self.items = []
+                  super().__init__(); self.active=False; self.external=False; self.kind=""; self.parts=[]; self.items=[]
               def handle_starttag(self, tag, attrs):
-                  if tag.lower() == "script":
-                      attrs = dict(attrs)
-                      self.active = True
-                      self.external = bool(attrs.get("src"))
-                      self.kind = attrs.get("type", "")
-                      self.parts = []
-              def handle_data(self, data):
-                  if self.active and not self.external and self.kind != "application/ld+json":
-                      self.parts.append(data)
-              def handle_endtag(self, tag):
-                  if tag.lower() == "script" and self.active:
-                      code = "".join(self.parts).strip()
-                      if code:
-                          self.items.append(code)
-                      self.active = False
-                      self.external = False
-                      self.kind = ""
-                      self.parts = []
-
-          parser = Scripts()
-          parser.feed(Path("dist/index.html").read_text(encoding="utf-8"))
-          if not parser.items:
-              raise SystemExit("No inline JavaScript found")
-          for number, code in enumerate(parser.items, 1):
-              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as handle:
-                  handle.write(code)
-                  temp_path = handle.name
-              result = subprocess.run(["node", "--check", temp_path], capture_output=True, text=True)
-              Path(temp_path).unlink(missing_ok=True)
-              if result.returncode:
-                  raise SystemExit(f"Inline script {number} failed: {result.stderr}")
-          print(f"PASS: {len(parser.items)} inline script block(s).")
+                  if tag.lower()=="script":
+                      a=dict(attrs); self.active=True; self.external=bool(a.get("src")); self.kind=a.get("type",""); self.parts=[]
+              def handle_data(self,data):
+                  if self.active and not self.external and self.kind!="application/ld+json": self.parts.append(data)
+              def handle_endtag(self,tag):
+                  if tag.lower()=="script" and self.active:
+                      code="".join(self.parts).strip()
+                      if code:self.items.append(code)
+                      self.active=False;self.external=False;self.kind="";self.parts=[]
+          for page in ["index.html","trust-admin.html"]:
+              parser=Scripts();parser.feed(Path("dist/"+page).read_text(encoding="utf-8"))
+              for number,code in enumerate(parser.items,1):
+                  with tempfile.NamedTemporaryFile("w",suffix=".js",encoding="utf-8",delete=False) as f:
+                      f.write(code);name=f.name
+                  result=subprocess.run(["node","--check",name],capture_output=True,text=True)
+                  Path(name).unlink(missing_ok=True)
+                  if result.returncode: raise SystemExit(f"{page} inline script {number}: {result.stderr}")
+          print("PASS: external and inline JavaScript syntax checks.")
           PY
 
-      - name: Validate static URL rules
+      - name: Validate static URL and Assistance isolation rules
         shell: bash
         run: |
           set -euo pipefail
           grep -q '^html_handling = "none"$' wrangler.staging.toml
-          ! grep -q 'd1_databases\|gss_ksa_phase2_staging\|assist\.gangasevasangat\.com' wrangler.staging.toml worker/index.js
-          echo "PASS: staging contains no Assistance database or API target."
+          ! grep -q 'assist.gangasevasangat.com' wrangler.staging.toml worker/index.js
+          ! grep -Eq 'FROM (people|messages|seva_records|booking_requests|booking_partners|payments|users)' worker/index.js
+          echo "PASS: Trust API does not query Assistance tables or its assist hostname."
 
       - name: Wrangler staging dry-run
         run: npx wrangler deploy --dry-run --config wrangler.staging.toml
 
-      - name: Deploy isolated Trust website staging
-        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+      - name: Verify Trust migration is applied before deployment
+        if: ${gh} inputs.confirm_staging_deploy == 'yes' ${end}
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${gh} secrets.CLOUDFLARE_API_TOKEN ${end}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sql="SELECT COUNT(*) AS ready_tables FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','audit_logs');"
+          result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$sql" --json)"
+          count="$(printf '%s' "$result" | jq -r '.[0].results[0].ready_tables')"
+          test "$count" = "6" || { echo "Trust D1 migration missing: expected five Trust tables plus shared audit_logs; got $count."; exit 1; }
+          echo "PASS: Trust schema is present in the shared staging D1."
+
+      - name: Configure separate Trust Admin secret
+        if: ${gh} inputs.confirm_staging_deploy == 'yes' ${end}
+        env:
+          CLOUDFLARE_API_TOKEN: ${gh} secrets.CLOUDFLARE_API_TOKEN ${end}
+          TRUST_ADMIN_KEY: ${gh} secrets.TRUST_ADMIN_KEY ${end}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$TRUST_ADMIN_KEY" || { echo "Add TRUST_ADMIN_KEY to the GitHub staging environment secrets. Do not reuse the Assistance key."; exit 1; }
+          printf '%s' "$TRUST_ADMIN_KEY" | npx wrangler secret put TRUST_ADMIN_KEY --config wrangler.staging.toml
+          echo "PASS: separate Trust Admin secret configured on gss-website-staging."
+
+      - name: Deploy isolated Trust website staging
+        if: ${gh} inputs.confirm_staging_deploy == 'yes' ${end}
+        env:
+          CLOUDFLARE_API_TOKEN: ${gh} secrets.CLOUDFLARE_API_TOKEN ${end}
         run: npx wrangler deploy --config wrangler.staging.toml
 
-      - name: Smoke-test static staging paths
-        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+      - name: Smoke-test Trust website and API
+        if: ${gh} inputs.confirm_staging_deploy == 'yes' ${end}
         shell: bash
         run: |
           set -euo pipefail
           base="https://gss-website-staging.sgangaseva.workers.dev"
-          paths=(/ /index.html /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /sahyog.html /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /sitemap.xml /robots.txt)
+          paths=(/ /index.html /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /sahyog.html /trust-admin.html /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /assets/js/trust-forms.js /assets/js/trust-admin.js /assets/js/trust-admin-entry.js /sitemap.xml /robots.txt)
           for path in "${paths[@]}"; do
             code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base$path")"
             test "$code" = "200" || { echo "Failed: $path ($code)"; exit 1; }
           done
+          health="$(curl --silent --show-error --fail --max-time 30 "$base/api/trust/health")"
+          echo "$health" | grep -q '"success":true' || { echo "Trust D1 health check failed."; exit 1; }
           api_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/health")"
-          test "$api_code" = "404" || { echo "Backend API should be disabled: $api_code"; exit 1; }
-          echo "PASS: static Trust pages respond; backend API remains disabled."
+          test "$api_code" = "404" || { echo "Non-Trust API routes must stay unavailable: $api_code"; exit 1; }
+          echo "PASS: Trust pages, forms, Admin Desk and D1 API are responding; Assistance API paths are not exposed."
 
       - name: Run mobile and desktop browser QA
-        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        if: ${gh} inputs.confirm_staging_deploy == 'yes' ${end}
         run: |
           npx playwright install --with-deps chromium
           node scripts/qa-staging.mjs
 
       - name: Upload visual QA screenshots
-        if: ${{ always() && inputs.confirm_staging_deploy == 'yes' }}
+        if: ${gh} always() && inputs.confirm_staging_deploy == 'yes' ${end}
         uses: actions/upload-artifact@v4
         with:
           name: gss-trust-staging-visual-qa
@@ -199,5 +210,5 @@ jobs:
           retention-days: 7
 
       - name: Validation-only notice
-        if: ${{ inputs.confirm_staging_deploy != 'yes' }}
+        if: ${gh} inputs.confirm_staging_deploy != 'yes' ${end}
         run: echo "Validation and dry-run only. No Cloudflare deployment was attempted."
