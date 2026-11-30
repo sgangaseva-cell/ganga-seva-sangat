@@ -338,3 +338,64 @@ button,a{touch-action:manipulation}
   .hero-cta .btn { white-space: normal; padding: .85em 1.1em; }
   .brand small { letter-spacing: .08em; }
 }
+
+
+/* Cross-page refinement pass: compact cards, balanced headings and mobile-safe grids. */
+:where(.sv-card,.sg-card,.ar-card,.sk-page .sk-card,.card,.doc,.event,
+.pillar-card,.about-info-card,.gss-main-update-card,.purnima-home-card,
+.upcoming-seva-card,.seva-card,.process-step,.story-card,.trustee-card,
+.volunteer-card,.gov-card,.support-way,.join-card,.info-card,.help-card,
+.contact-social-card,.field-report){
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+:where(.sv-card,.sg-card,.ar-card,.sk-page .sk-card,.card,.doc,.event,
+.pillar-card,.about-info-card,.gss-main-update-card,.purnima-home-card,
+.upcoming-seva-card,.seva-card,.process-step,.story-card,.trustee-card,
+.volunteer-card,.gov-card,.support-way,.join-card,.info-card,.help-card,
+.contact-social-card,.field-report) :where(h2,h3,h4,p,small,strong,b,a){
+  min-width:0;
+  overflow-wrap:anywhere;
+}
+:where(.section-title,.section-heading,.page-title,.sv-title,.sg-title,.ar-title,.sk-title){
+  max-width:100%;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+}
+@media(max-width:680px){
+  .pillar-card,.about-info-card,.gss-main-update-card,.purnima-home-card,
+  .upcoming-seva-card,.seva-card,.process-step,.story-card,.trustee-card,
+  .volunteer-card,.gov-card,.support-way,.join-card,.info-card,.help-card,
+  .contact-social-card,.field-report,.sv-card,.sg-card,.ar-card,
+  .sk-page .sk-card,.card,.doc,.event{
+    border-radius:17px;
+    padding:clamp(13px,4vw,18px);
+    box-shadow:0 9px 25px rgba(11,20,36,.075);
+  }
+  .story-media{aspect-ratio:16/10}
+  .story-body{padding:14px 15px 16px}
+  .story-body h4{font-size:1.02rem;line-height:1.45}
+  .story-meta{font-size:.78rem;gap:6px}
+  .trustee-card{padding:17px 13px}
+  .trustee-photo{width:70px;height:70px;margin-bottom:11px}
+  .trustee-photo.full-photo{width:88px;height:88px}
+  .trustee-bio{font-size:.78rem;line-height:1.6;margin-top:10px}
+  .trustee-duty{font-size:.74rem;line-height:1.5;padding:9px 10px;margin-top:9px}
+  .gss-profession{font-size:.72rem;line-height:1.45;margin-top:9px}
+  .gss-detail-link,.gss-contact-btn{font-size:.74rem}
+  .support-way{padding:16px 13px}
+  .support-way h4{font-size:1rem;line-height:1.4}
+  .support-way p{font-size:.8rem;line-height:1.55}
+  .contact-grid,.join-grid,.trustee-grid,.story-grid,.gov-grid{
+    grid-template-columns:minmax(0,1fr);
+    gap:12px;
+  }
+  .volunteer-grid{grid-template-columns:minmax(0,1fr);gap:10px}
+  .section h2,.section h3{overflow-wrap:anywhere;text-wrap:balance}
+  .btn,.gss-contact-btn,.gss-detail-link{max-width:100%;white-space:normal}
+}
+@media(min-width:681px) and (max-width:980px){
+  .trustee-grid,.story-grid,.gov-grid,.contact-grid,.join-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+}
