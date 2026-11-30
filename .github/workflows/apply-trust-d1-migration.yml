@@ -144,7 +144,7 @@ jobs:
           ledger_exists="$(printf '%s' "$state" | jq -r '.[0].results[0].ledger_table')"
           core_applied=0; trustees_applied=0; profiles_applied=0; seeds=0
           if [ "$ledger_exists" = "1" ]; then
-            ledger_sql="SELECT SUM(CASE WHEN name='trust_20261130_core.sql' THEN 1 ELSE 0 END) AS core, SUM(CASE WHEN name='trust_20261201_trustees.sql' THEN 1 ELSE 0 END) AS trustee, SUM(CASE WHEN name='trust_20261202_trustee_profiles_and_photos.sql' THEN 1 ELSE 0 END) AS profiles FROM d1_migrations;"
+            ledger_sql="SELECT COALESCE(SUM(CASE WHEN name='trust_20261130_core.sql' THEN 1 ELSE 0 END),0) AS core, COALESCE(SUM(CASE WHEN name='trust_20261201_trustees.sql' THEN 1 ELSE 0 END),0) AS trustee, COALESCE(SUM(CASE WHEN name='trust_20261202_trustee_profiles_and_photos.sql' THEN 1 ELSE 0 END),0) AS profiles FROM d1_migrations;"
             ledger="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$ledger_sql" --json)"
             core_applied="$(printf '%s' "$ledger" | jq -r '.[0].results[0].core // 0')"
             trustees_applied="$(printf '%s' "$ledger" | jq -r '.[0].results[0].trustee // 0')"
