@@ -19,7 +19,7 @@ permissions:
 
 concurrency:
   group: gss-website-isolated-staging
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   validate:
