@@ -148,6 +148,37 @@ jobs:
       - name: Wrangler staging dry-run
         run: npx wrangler deploy --dry-run --config wrangler.staging.toml
 
+      - name: Verify Cloudflare staging credentials and GSS zone
+        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            https://api.cloudflare.com/client/v4/user/tokens/verify \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and d.get("result",{}).get("status")=="active"; print("PASS: Cloudflare token active")'
+          zone_json="$(curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            https://api.cloudflare.com/client/v4/zones/b4914b66a3fa479a1d9dc4d888392f18)"
+          account_id="$(ZONE_JSON="$zone_json" python3 -c 'import json,os; d=json.loads(os.environ["ZONE_JSON"]); assert d.get("success"),d; print(d["result"]["account"]["id"])')"
+          test "$account_id" = "bbc6849ddd983e1ba61747f0a5984b02"
+          echo "CLOUDFLARE_ACCOUNT_ID=$account_id" >> "$GITHUB_ENV"
+          echo "PASS: exact GSS Cloudflare account and zone verified."
+
+      - name: Verify separate Trust Admin secret is configured
+        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        env:
+          TRUST_ADMIN_KEY: ${{ secrets.TRUST_ADMIN_KEY }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$TRUST_ADMIN_KEY" || {
+            echo "::error::Add TRUST_ADMIN_KEY to GitHub repository Environment 'staging'. Do not reuse the Assistance Admin key."
+            exit 1
+          }
+          echo "PASS: dedicated Trust Admin secret is configured."
+
       - name: Verify Trust migration is applied before deployment
         if: ${{ inputs.confirm_staging_deploy == 'yes' }}
         env:
@@ -161,7 +192,13 @@ jobs:
           test "$count" = "6" || { echo "Trust D1 migration missing: expected five Trust tables plus shared audit_logs; got $count."; exit 1; }
           echo "PASS: Trust schema is present in shared staging D1."
 
-      - name: Configure separate Trust Admin secret
+      - name: Deploy isolated Trust website staging
+        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: npx wrangler deploy --config wrangler.staging.toml
+
+      - name: Configure separate Trust Admin secret on deployed staging Worker
         if: ${{ inputs.confirm_staging_deploy == 'yes' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -169,15 +206,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$TRUST_ADMIN_KEY" || { echo "Add TRUST_ADMIN_KEY to GitHub staging environment secrets. Do not reuse Assistance Admin key."; exit 1; }
           printf '%s' "$TRUST_ADMIN_KEY" | npx wrangler secret put TRUST_ADMIN_KEY --config wrangler.staging.toml
-          echo "PASS: separate Trust Admin secret configured on gss-website-staging."
-
-      - name: Deploy isolated Trust website staging
-        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx wrangler deploy --config wrangler.staging.toml
+          echo "PASS: dedicated Trust Admin secret configured on gss-website-staging."
 
       - name: Smoke-test Trust website and API
         if: ${{ inputs.confirm_staging_deploy == 'yes' }}
