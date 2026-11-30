@@ -248,12 +248,13 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','trust_trustees','audit_logs')) AS ready_tables, (SELECT COUNT(*) FROM d1_migrations WHERE name IN ('trust_20261130_core.sql','trust_20261201_trustees.sql')) AS applied_migrations;"
+          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','trust_trustees','audit_logs')) AS ready_tables, (SELECT COUNT(*) FROM d1_migrations WHERE name IN ('trust_20261130_core.sql','trust_20261201_trustees.sql','trust_20261202_trustee_profiles_and_photos.sql')) AS applied_migrations, (SELECT COUNT(*) FROM trust_trustees WHERE id IN ('TRT-GAJANAND','TRT-ABHISHEK','TRT-SHIVAM','TRT-VISHAL','TRT-BABU','TRT-SEVA-TEAM')) AS trustee_seed_rows;"
           result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$sql" --json)"
           count="$(printf '%s' "$result" | jq -r '.[0].results[0].ready_tables')"
           applied="$(printf '%s' "$result" | jq -r '.[0].results[0].applied_migrations')"
-          test "$count" = "8" && test "$applied" = "2" || { echo "Trust D1 migrations missing: expected six Trust tables, audit_logs and two migration ledger rows; got tables=$count migrations=$applied."; exit 1; }
-          echo "PASS: complete Trust schema and both staging migration ledger rows are present."
+          seeds="$(printf '%s' "$result" | jq -r '.[0].results[0].trustee_seed_rows')"
+          test "$count" = "7" && test "$applied" = "3" && test "$seeds" = "6" || { echo "Trust D1 incomplete: tables=$count migrations=$applied seeded_profiles=$seeds."; exit 1; }
+          echo "PASS: complete Trust schema, all six imported cards and three staging migration rows."
 
       - name: Deploy isolated Trust website staging
         if: ${{ inputs.confirm_staging_deploy == 'yes' }}
