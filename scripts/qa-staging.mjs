@@ -37,19 +37,34 @@ const gridColumns=await page.locator("#gss-media-archive .gss-media-grid").first
 if(v.name==="mobile")assert.equal(gridColumns,2,"Gallery must use two columns on mobile");
 if(v.name==="desktop")assert.equal(gridColumns,4,"Gallery must use four columns on desktop");
 // Force lazy Gallery images to load and decode before the broken-image assertion.
-await page.locator("#gss-media-archive").evaluate(el=>{
- for(const img of el.querySelectorAll("img")) img.loading="eager";
-});
-await page.waitForFunction(()=>{
- const images=[...document.querySelectorAll("#gss-media-archive .gss-media-item img")];
- return images.length===48&&images.every(img=>img.complete&&img.naturalWidth>0);
-},null,{timeout:45000});
-// Complete public photo/video archive coverage.
-assert.equal(await page.locator("#gss-media-archive .gss-media-item").count(),48,"All 48 available seva photos must appear in the Gallery archive");
-assert.equal(await page.locator("#gss-media-archive .gss-media-album").count(),6,"Five photo albums and one video album must be visible");
+// Photo albums start collapsed; category buttons open exactly one section. Video stays open.
+assert.equal(await page.locator("#gss-media-archive .gss-media-item").count(),48,"All 48 available seva photos must remain in the Gallery archive");
+assert.equal(await page.locator("#gss-media-archive .gss-media-album").count(),6,"Five photo albums and one video album must remain present");
+assert.equal(await page.locator("#gss-media-archive .gss-media-nav button[data-gss-album]").count(),5,"Five photo category buttons are required");
+assert.equal(await page.locator("#gss-media-video").isVisible(),true,"Video section must stay open");
+for(const id of ["gss-media-annadan","gss-media-ganga-jal","gss-media-events","gss-media-collaboration","gss-media-memories"]){
+ assert.equal(await page.locator("#"+id).isVisible(),false,"Photo album should start closed: "+id);
+ const button=page.locator('[data-gss-album="'+id+'"]');
+ await button.click();
+ assert.equal(await page.locator("#"+id).isVisible(),true,"Selected photo album did not open: "+id);
+ assert.equal(await button.getAttribute("aria-expanded"),"true","Selected album button state not updated: "+id);
+ for(const other of ["gss-media-annadan","gss-media-ganga-jal","gss-media-events","gss-media-collaboration","gss-media-memories"]){
+  if(other!==id)assert.equal(await page.locator("#"+other).isVisible(),false,"More than one photo album is open");
+ }
+ assert.equal(await page.locator("#gss-media-video").isVisible(),true,"Video must remain open while photo album changes");
+ await page.locator("#"+id+" img").evaluateAll(es=>es.forEach(img=>img.loading="eager"));
+ await page.waitForFunction(id=>{const es=[...document.querySelectorAll("#"+id+" .gss-media-item img")];return es.length>0&&es.every(img=>img.complete&&img.naturalWidth>0)},id,{timeout:30000});
+}
+const lastAlbumButton=page.locator('[data-gss-album="gss-media-memories"]');
+await lastAlbumButton.click();
+assert.equal(await page.locator("#gss-media-memories").isVisible(),false,"Clicking the active category should collapse it");
+assert.equal(await page.locator("#gss-media-video").isVisible(),true,"Video must remain visible when all photo albums are closed");
+const albumGridColumns=await page.locator("#gss-media-ganga-jal .gss-media-grid").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
+if(v.name==="mobile")assert.equal(albumGridColumns,2,"Gallery must use two columns on mobile");
+if(v.name==="desktop")assert.equal(albumGridColumns,4,"Gallery must use four columns on desktop");
 assert.equal(await page.locator("#gss-media-video video[controls]").count(),1,"Gallery must have one playable video card");
 assert.equal(await page.locator("#gss-media-video video source").count(),2,"Video must offer WebM and MP4 fallbacks");
-assert.equal(await page.locator("#gss-media-archive .gss-media-nav a").count(),6,"All five photo albums and the video album need navigation");
+await page.locator("#gss-media-annadan").evaluate(el=>{el.hidden=false;el.setAttribute("aria-hidden","false")});
 await page.locator("#gss-media-archive .gss-media-item img").first().scrollIntoViewIfNeeded();
 await page.locator("#gss-media-archive .gss-media-item img").first().click();
 assert.equal(await page.locator("#galleryDialog").evaluate(d=>d.open),true,"Archive photo lightbox did not open");
