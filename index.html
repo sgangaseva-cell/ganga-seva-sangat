@@ -326,18 +326,68 @@ body{padding-bottom:env(safe-area-inset-bottom)}
   .cute-card,.cute-icon{animation:none!important;transition:none!important}
 }
 </style>
-</head>
+
+<style id="gss-firstfold-language-fix">
+.lang-toggle{flex:0 0 auto;min-height:38px;padding:8px 12px;border:1px solid rgba(185,151,63,.45);border-radius:999px;background:rgba(255,255,255,.92);color:#48232a;font:700 12px/1.2 Inter,'Noto Sans Devanagari',sans-serif;cursor:pointer;white-space:nowrap}
+.lang-toggle:focus-visible{outline:3px solid rgba(23,107,104,.35);outline-offset:2px}
+@media(max-width:859px){
+ .hd{flex-wrap:nowrap!important;gap:6px;padding:7px 8px}
+ .brand{flex:1 1 0;min-width:0}
+ .brand-txt b,.brand-txt span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;letter-spacing:0}
+ .brand-txt b{font-size:clamp(11px,3.1vw,14px);line-height:1.25}
+ .brand-txt span{font-size:8px;line-height:1.3}
+ .lang-toggle{padding:7px 9px;min-height:34px;font-size:11px}
+ .hd>.btn{padding:8px 9px;font-size:10px}
+ .connect-trigger{width:32px;min-width:32px;height:32px;min-height:32px}
+ .hd>.ham{width:34px;height:34px;flex:0 0 34px}
+}
+@media(max-width:390px){.seal{width:32px;height:32px}.brand-txt b{font-size:10px}.lang-toggle{padding:6px 7px;font-size:10px}.hd>.btn{padding:7px 7px;font-size:9px}}
+/* Ticker: mobile users should see complete words, not a moving clipped fragment. */
+@media(max-width:680px){
+ .marquee{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;padding:8px 0;min-height:42px}
+ .marquee::-webkit-scrollbar{display:none}
+ .marquee-in{animation:none!important;transform:none!important;padding:0 14px;gap:22px;align-items:center;line-height:1.65;width:max-content}
+ .marquee-in span{display:inline-flex;align-items:center;line-height:1.65;padding-block:2px;white-space:nowrap}
+}
+/* First-fold copy: separate language, preserve Devanagari ascenders/descenders. */
+.hero-in{min-width:0}
+.hero .pill{white-space:normal;overflow:visible;text-overflow:clip;line-height:1.5;overflow-wrap:anywhere}
+.hero h1{line-height:1.22}
+.hero h1 .hindi{line-height:1.35;padding-block:.06em .12em;overflow:visible}
+.hero h1 .eng{line-height:1.24;padding-block:.03em .08em}
+.hero p{line-height:1.85;overflow-wrap:anywhere}
+.verify h3{line-height:1.45;overflow-wrap:anywhere}
+.verify p{line-height:1.65}
+.verify-row{min-width:0}
+.verify-row small,.verify-row b{min-width:0;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.55}
+@media(max-width:680px){
+ .hero-in{padding:22px 14px 16px}
+ .hero h1{font-size:clamp(30px,8.5vw,38px);line-height:1.26}
+ .hero h1 .hindi{font-size:clamp(32px,9vw,40px);line-height:1.4}
+ .hero h1 .eng{font-size:clamp(27px,7.5vw,34px);line-height:1.3}
+ .hero p{font-size:14px;line-height:1.9}
+ .hero-cta .btn{white-space:normal;text-align:center;line-height:1.35}
+ .verify{padding:14px}
+ .verify-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
+ .verify-row{display:flex;flex-direction:column;align-items:stretch;gap:3px;padding:9px 0}
+ .verify-row small{font-size:10px}
+ .verify-row b{font-size:11px;text-align:left}
+}
+@media(max-width:380px){.verify-list{grid-template-columns:1fr}.verify-row{display:grid;grid-template-columns:minmax(75px,.75fr) minmax(0,1.25fr);gap:8px}.verify-row b{text-align:right}}
+body[data-language="en"] .hindi:not([data-hi]),
+body[data-language="hi"] .eng:not([data-en]){display:none!important}
+</style></head>
 <body>
-<header><div class="hd"><div class="brand"><div class="seal">🪔</div><div class="brand-txt"><b>Ganga Seva Sangat Trust</b><span class="hindi">गंगा सेवा संगत ट्रस्ट</span><span>KASHI • VARANASI • REG. NO. 44</span></div></div><nav><a href="#seva">Seva</a><a href="#gallery">Gallery</a><a href="#festivals">Festivals</a><a href="#trustees">Trustees</a><a href="#contact">Contact</a></nav><a class="btn btn-gold" href="#contact">Join Seva</a>
+<header><div class="hd"><div class="brand"><div class="seal">🪔</div><div class="brand-txt"><b data-hi="गंगा सेवा संगत ट्रस्ट" data-en="Ganga Seva Sangat Trust">गंगा सेवा संगत ट्रस्ट</b><span data-hi="काशी • वाराणसी • पंजीकरण सं. 44" data-en="KASHI • VARANASI • REG. NO. 44">काशी • वाराणसी • पंजीकरण सं. 44</span></div></div><nav><a href="#seva">Seva</a><a href="#gallery">Gallery</a><a href="#festivals">Festivals</a><a href="#trustees">Trustees</a><a href="#contact">Contact</a></nav><button class="lang-toggle" id="langToggle" type="button" aria-label="भाषा बदलें">English</button><a class="btn btn-gold" href="#contact" data-hi="सेवा से जुड़ें" data-en="Join Seva">सेवा से जुड़ें</a>
 <div class="header-social" id="connectWrap">
 <div class="connect-links"><a class="social-ic" href="https://www.instagram.com/ganga_seva_sangat/" target="_blank" rel="noopener noreferrer">Instagram</a><a class="social-ic" href="https://www.facebook.com/61583631028323" target="_blank" rel="noopener noreferrer">Facebook</a><a class="social-ic" href="https://whatsapp.com/channel/0029Vb8pYia2Jl8IM04hyf0C" target="_blank" rel="noopener noreferrer">WhatsApp</a></div>
 <button class="connect-trigger" id="connectTrigger" type="button" aria-label="जुड़ने के माध्यम देखें" aria-controls="connectDropdown" aria-expanded="false">•••</button>
 <div class="connect-dropdown" id="connectDropdown" hidden><a href="https://www.instagram.com/ganga_seva_sangat/" target="_blank" rel="noopener noreferrer">Instagram</a><a href="https://www.facebook.com/61583631028323" target="_blank" rel="noopener noreferrer">Facebook</a><a href="https://whatsapp.com/channel/0029Vb8pYia2Jl8IM04hyf0C" target="_blank" rel="noopener noreferrer">WhatsApp Channel</a></div></div>
 <button class="ham" id="mobileMenuToggle" onclick="toggleMobileNav()" aria-label="Menu" aria-controls="mnav" aria-expanded="false">☰</button></div><div id="mnav" role="navigation" aria-label="Mobile navigation" style="display:none;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px"><a href="#seva" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Seva</a><a href="#gallery" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Gallery</a><a href="#festivals" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Festivals</a><a href="#contact" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Contact</a></div></header>
 
-<div class="marquee"><div class="marquee-in"><span>🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • Reg. No. 44</span><span>🌊 शुद्धि • सेवा • संगत</span><span>🪔 हर हर गंगे • राधे राधे</span><span>🍲 अन्नपूर्णा सेवा • Kashi</span><span>🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • Reg. No. 44</span><span>🌊 शुद्धि • सेवा • संगत</span><span>🪔 हर हर गंगे • राधे राधे</span><span>🍲 अन्नपूर्णा सेवा • Kashi</span></div></div>
+<div class="marquee"><div class="marquee-in"><span data-hi="🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • पंजीकरण सं. 44" data-en="🪔 Ganga Seva Sangat Trust • Kashi, Varanasi • Reg. No. 44">🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • पंजीकरण सं. 44</span><span data-hi="🌊 शुद्धि • सेवा • संगत" data-en="🌊 Purity • Service • Togetherness">🌊 शुद्धि • सेवा • संगत</span><span data-hi="🪔 हर हर गंगे • राधे राधे" data-en="🪔 Har Har Gange • Radhe Radhe">🪔 हर हर गंगे • राधे राधे</span><span data-hi="🍲 अन्नपूर्णा सेवा • काशी" data-en="🍲 Annapurna Seva • Kashi">🍲 अन्नपूर्णा सेवा • काशी</span><span data-hi="🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • पंजीकरण सं. 44" data-en="🪔 Ganga Seva Sangat Trust • Kashi, Varanasi • Reg. No. 44">🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • पंजीकरण सं. 44</span><span data-hi="🌊 शुद्धि • सेवा • संगत" data-en="🌊 Purity • Service • Togetherness">🌊 शुद्धि • सेवा • संगत</span><span data-hi="🪔 हर हर गंगे • राधे राधे" data-en="🪔 Har Har Gange • Radhe Radhe">🪔 हर हर गंगे • राधे राधे</span><span data-hi="🍲 अन्नपूर्णा सेवा • काशी" data-en="🍲 Annapurna Seva • Kashi">🍲 अन्नपूर्णा सेवा • काशी</span></div></div>
 
-<section style="padding-top:10px;padding-bottom:0"><div class="hero"><img class="bg" src="https://images.unsplash.com/photo-1561361058-c24cecae35ca?w=1400&q=75" alt="Ganga Ghat, Kashi, Varanasi"><span class="diya" style="right:14%;top:16%">🪔</span><span class="diya" style="left:12%;bottom:14%">🌸</span><span class="diya" style="right:18%;bottom:16%">✨</span><div class="hero-in"><span class="pill anim-fadeUp"><i></i> Registered Trust • Kashi, Varanasi • Reg. No. 44</span><h1><span class="hindi anim-fadeUp delay1">गंगा की धारा से,</span><span class="eng anim-fadeUp delay2">seva ki dhara tak.</span></h1><p class="anim-fadeUp delay3"><span class="hindi">शुद्धि • सेवा • संगत —</span> Kashi, Varanasi ko samarpit ek registered Trust. <span class="hindi">हर सेवा योजना, सत्यापन और दस्तावेज़ीकरण के साथ।</span></p><div class="hero-cta"><a class="btn btn-gold" href="#seva">Seva Dekhein →</a><a class="btn btn-white" href="#festivals">Kashi Festivals →</a></div><div class="verify"><h3><span class="hindi">एक पंजीकृत संस्था</span> • Ek Registered Institution</h3><p>Keval verified jaankari. <span class="hindi">केवल सत्यापित जानकारी।</span></p><div class="verify-list"><div class="verify-row"><small>Reg. No. / पंजीकरण</small><b>44 • 13 Mar 2026</b></div><div class="verify-row"><small>PAN</small><b>AAFTG3662H</b></div><div class="verify-row"><small>NGO Darpan</small><b>UP/2026/1112939 • Active</b></div><div class="verify-row"><small>12A / 80G</small><b>सत्यापन लंबित • Satyapan Lambit</b></div><div class="verify-row"><small>Email</small><b>sgangaseva@gmail.com</b></div><div class="verify-row"><small>Phone / फ़ोन</small><b>+91 85287 22524</b></div><div class="verify-row"><small>Location / स्थान</small><b>Kashi, Varanasi, UP • काशी, वाराणसी</b></div><div class="verify-row"><small>Website</small><b>gangasevasangat.com</b></div></div></div></div></div></section>
+<section style="padding-top:10px;padding-bottom:0"><div class="hero"><img class="bg" src="https://images.unsplash.com/photo-1561361058-c24cecae35ca?w=1400&q=75" alt="Ganga Ghat, Kashi, Varanasi"><span class="diya" style="right:14%;top:16%">🪔</span><span class="diya" style="left:12%;bottom:14%">🌸</span><span class="diya" style="right:18%;bottom:16%">✨</span><div class="hero-in"><span class="pill anim-fadeUp"><i></i> <span data-hi="पंजीकृत संस्था • काशी, वाराणसी • पंजीकरण सं. 44" data-en="Registered Trust • Kashi, Varanasi • Reg. No. 44">पंजीकृत संस्था • काशी, वाराणसी • पंजीकरण सं. 44</span></span><h1><span class="hindi anim-fadeUp delay1" data-hi="गंगा की धारा से," data-en="From the flow of Ganga,">गंगा की धारा से,</span><span class="eng anim-fadeUp delay2" data-hi="सेवा की धारा तक।" data-en="to the stream of service.">सेवा की धारा तक।</span></h1><p class="anim-fadeUp delay3" data-hi="शुद्धि • सेवा • संगत — काशी, वाराणसी को समर्पित एक पंजीकृत न्यास। हर सेवा योजना, सत्यापन और दस्तावेज़ीकरण के साथ।" data-en="Purity • Service • Togetherness — a registered Trust dedicated to Kashi, Varanasi. Every service is planned, verified and documented.">शुद्धि • सेवा • संगत — काशी, वाराणसी को समर्पित एक पंजीकृत न्यास। हर सेवा योजना, सत्यापन और दस्तावेज़ीकरण के साथ।</p><div class="hero-cta"><a class="btn btn-gold" href="#seva" data-hi="सेवाएँ देखें →" data-en="Explore Seva →">सेवाएँ देखें →</a><a class="btn btn-white" href="#festivals" data-hi="काशी के पर्व →" data-en="Kashi Festivals →">काशी के पर्व →</a></div><div class="verify"><h3 data-hi="एक पंजीकृत संस्था" data-en="A Registered Institution">एक पंजीकृत संस्था</h3><p data-hi="केवल सत्यापित जानकारी।" data-en="Verified information only.">केवल सत्यापित जानकारी।</p><div class="verify-list"><div class="verify-row"><small>Reg. No. / पंजीकरण</small><b>44 • 13 Mar 2026</b></div><div class="verify-row"><small>PAN</small><b>AAFTG3662H</b></div><div class="verify-row"><small>NGO Darpan</small><b>UP/2026/1112939 • Active</b></div><div class="verify-row"><small>12A / 80G</small><b>सत्यापन लंबित • Satyapan Lambit</b></div><div class="verify-row"><small>Email</small><b>sgangaseva@gmail.com</b></div><div class="verify-row"><small>Phone / फ़ोन</small><b>+91 85287 22524</b></div><div class="verify-row"><small>Location / स्थान</small><b>Kashi, Varanasi, UP • काशी, वाराणसी</b></div><div class="verify-row"><small>Website</small><b>gangasevasangat.com</b></div></div></div></div></div></section>
 
 <section id="seva"><div class="wrap reveal"><span class="eyebrow">Seva • What We Do • सेवा</span><h2><span class="hindi">चारों सेवा।</span>Chaaro seva.<br><span class="hindi">एक ही मानक।</span> Ek hi manak.</h2><p class="lead"><span class="hindi">हर सेवा एक व्यवस्था है —</span> yojana, zimmedari aur record ke saath.</p><div class="cute-grid"><div class="cute-card"><div class="cute-icon">🍲</div><h3><span class="hindi">अन्नपूर्णा सेवा</span>Annapurna Seva</h3><p><span class="hindi">महाप्रसाद, खीर, आलू दम।</span> Swachh, satvik, samman ke saath.</p><div class="foot"><span>Mahaprasad</span><span>महाप्रसाद</span><span>Kheer</span></div></div><div class="cute-card"><div class="cute-icon">🌊</div><h3><span class="hindi">गंगा व घाट सेवा</span>Ganga &amp; Ghat Seva</h3><p><span class="hindi">घाट शुद्धि, जल सेवा, यात्री सहयोग।</span> Ganga maa hai — seva usi bhav se.</p><div class="foot"><span>Jal Seva</span><span>जल सेवा</span><span>Ghat Shuddhi</span></div></div><div class="cute-card"><div class="cute-icon">🪔</div><h3><span class="hindi">काशी हेरिटेज</span>Kashi Heritage</h3><p><span class="hindi">प्रसाद, संस्कार, आतिथ्य।</span> Kashi ki shanti, Vrindavan ka prem.</p><div class="foot"><span>Prasad</span><span>प्रसाद</span><span>Sanskar</span></div></div><div class="cute-card"><div class="cute-icon">📚</div><h3><span class="hindi">शिक्षा व कल्याण</span>Education &amp; Welfare</h3><p><span class="hindi">दीर्घकालिक प्रभाव —</span> yojana, dastavej aur samiksha ke saath.</p><div class="foot"><span>Education</span><span>शिक्षा</span><span>Welfare</span></div></div></div></div></section>
 
@@ -377,4 +427,16 @@ function toggleMobileNav(force){const menu=document.getElementById('mnav');const
 document.querySelectorAll('#mnav a').forEach(link=>link.addEventListener('click',()=>toggleMobileNav(false)));
 document.addEventListener('keydown',event=>{if(event.key==='Escape')toggleMobileNav(false)});
 let sx=0;const cw=document.querySelector('.carousel-wrap');cw.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});cw.addEventListener('touchend',e=>{let dx=e.changedTouches[0].clientX-sx;if(dx>42)moveC(-1);if(dx<-42)moveC(1)},{passive:true});
-(()=>{const t=document.getElementById('connectTrigger'),d=document.getElementById('connectDropdown');if(!t||!d)return;const close=()=>{d.hidden=true;t.setAttribute('aria-expanded','false')};t.addEventListener('click',()=>{d.hidden=!d.hidden;t.setAttribute('aria-expanded',String(!d.hidden))});document.addEventListener('click',e=>{if(!e.target.closest('#connectWrap'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();</script></body></html>
+(()=>{const t=document.getElementById('connectTrigger'),d=document.getElementById('connectDropdown');if(!t||!d)return;const close=()=>{d.hidden=true;t.setAttribute('aria-expanded','false')};t.addEventListener('click',()=>{d.hidden=!d.hidden;t.setAttribute('aria-expanded',String(!d.hidden))});document.addEventListener('click',e=>{if(!e.target.closest('#connectWrap'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()})})();</script>
+<script id="gss-language-switch">
+(()=>{const button=document.getElementById('langToggle');if(!button)return;
+const apply=lang=>{document.documentElement.lang=lang;document.body.dataset.language=lang;
+document.querySelectorAll('[data-hi][data-en]').forEach(el=>{el.textContent=el.dataset[lang]});
+button.textContent=lang==='hi'?'English':'हिन्दी';
+button.setAttribute('aria-label',lang==='hi'?'Switch language to English':'भाषा हिन्दी में बदलें');
+try{localStorage.setItem('gss-language',lang)}catch(e){}
+};
+let initial='hi';try{initial=localStorage.getItem('gss-language')||'hi'}catch(e){}
+apply(initial);button.addEventListener('click',()=>apply(document.body.dataset.language==='hi'?'en':'hi'));
+})();
+</script></body></html>
