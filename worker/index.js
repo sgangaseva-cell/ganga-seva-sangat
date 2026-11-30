@@ -236,7 +236,7 @@ async function handleTrustApi(request, env, url) {
 
   if (path === "/api/trust/admin/trustees" && method === "GET") {
     const result = await env.DB.prepare(
-      "SELECT id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en," + trusteePublicPhotoSql() + " AS photo_url,photo_size,sort_order,status,approved_by,approved_at,published_at,created_by,updated_by,created_at,updated_at FROM trust_trustees ORDER BY sort_order ASC,updated_at DESC LIMIT 300"
+      "SELECT id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en,CASE WHEN photo_data IS NOT NULL THEN '/api/trust/admin/trustees/' || id || '/photo' ELSE photo_url END AS photo_url,photo_size,sort_order,status,approved_by,approved_at,published_at,created_by,updated_by,created_at,updated_at FROM trust_trustees ORDER BY sort_order ASC,updated_at DESC LIMIT 300"
     ).all();
     return json({ success: true, items: result.results || [] });
   }
@@ -275,6 +275,19 @@ async function handleTrustApi(request, env, url) {
         auditStatement(env, "UPDATE", "trust_trustee", trusteeId, "TRUST_ADMIN", { from: old.status, to: "DRAFT", reapproval_required: true })
       ]);
       return json({ success: true, id: trusteeId, status: "DRAFT", reapproval_required: true });
+    }
+
+    if (parts.length === 6 && action === "photo" && method === "GET") {
+      const row = await env.DB.prepare("SELECT photo_data,photo_content_type,photo_size FROM trust_trustees WHERE id=?").bind(trusteeId).first();
+      if (!row || !row.photo_data) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+      const bytes = row.photo_data instanceof ArrayBuffer ? new Uint8Array(row.photo_data) : Uint8Array.from(row.photo_data);
+      return new Response(bytes, { headers: {
+        "Content-Type": row.photo_content_type,
+        "Content-Length": String(row.photo_size || bytes.byteLength),
+        "Cache-Control": "private, no-store",
+        "X-Content-Type-Options": "nosniff",
+        "Content-Disposition": "inline"
+      }});
     }
 
     if (parts.length === 6 && action === "photo" && method === "POST") {
