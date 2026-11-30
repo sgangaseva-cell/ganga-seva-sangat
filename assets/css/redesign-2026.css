@@ -220,3 +220,14 @@ body.ar-page .ar-link:focus-visible{
   outline-offset:3px;
   border-radius:3px;
 }
+
+/* Date and category pills use a light surface for reliable text contrast. */
+body.sv-page .sv-label,
+body.sg-page .sg-tag,
+body.sk-page .sk-tag,
+body.ar-page .ar-date{
+  background:rgba(201,164,93,.22);
+  color:#654916;
+  border:1px solid rgba(201,164,93,.55);
+  font-weight:700;
+}
