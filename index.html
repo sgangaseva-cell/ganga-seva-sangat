@@ -322,8 +322,8 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
 .fest-row .mid{min-width:0}
 .fest-row .fest-open{grid-column:3;grid-row:1}
 .fest-row .tithi{grid-column:2;grid-row:2;justify-self:start}
-.fab.gss-fab-hidden,.acard.gss-fab-hidden{opacity:0!important;visibility:hidden!important;pointer-events:none!important;transform:translateY(12px)}
-.fab,.acard{transition:opacity .2s ease,visibility .2s ease,transform .2s ease}
+.fab.gss-fab-hidden,.acard.gss-fab-hidden{opacity:0!important;visibility:hidden!important;pointer-events:none!important}
+.fab,.acard{transition:opacity .16s ease,visibility .16s ease}
 @media(max-width:600px){
  .trustee{min-height:190px;padding:16px 12px}
  .trustee .av{width:78px;height:78px}
@@ -595,18 +595,29 @@ document.querySelectorAll("dialog.gss-dialog").forEach(dialog=>{
  dialog.addEventListener("click",e=>{if(e.target===dialog)dialog.close?.();});
 });
 
-// Keep the floating assistant away from the registration details and contact form.
+// Hide the assistant only when its fixed button physically overlaps protected content.
 const fab=document.querySelector(".fab"),assistantCard=document.querySelector(".acard");
-const hideAssistant=hide=>{
- [fab,assistantCard].forEach(el=>el?.classList.toggle("gss-fab-hidden",hide));
- if(hide)assistantCard?.classList.remove("open");
+const protectedRegions=[document.querySelector(".verify"),document.querySelector("#contact .contact form")].filter(Boolean);
+let assistantFrame=0;
+const syncAssistantVisibility=()=>{
+ if(assistantFrame)return;
+ assistantFrame=requestAnimationFrame(()=>{
+  assistantFrame=0;
+  if(!fab)return;
+  const f=fab.getBoundingClientRect();
+  const overlaps=protectedRegions.some(el=>{
+   const r=el.getBoundingClientRect();
+   return f.width>0&&f.height>0&&r.width>0&&r.height>0&&
+    f.left<r.right&&f.right>r.left&&f.top<r.bottom&&f.bottom>r.top;
+  });
+  [fab,assistantCard].forEach(el=>el?.classList.toggle("gss-fab-hidden",overlaps));
+  if(overlaps)assistantCard?.classList.remove("open");
+ });
 };
-if("IntersectionObserver" in window){
- const targets=[document.querySelector(".verify"),document.querySelector("#contact .contact form")].filter(Boolean);
- const activeTargets=new Set();
- const observer=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.08)activeTargets.add(e.target);else activeTargets.delete(e.target);});hideAssistant(activeTargets.size>0);},{threshold:[0,.08,.2]});
- targets.forEach(el=>observer.observe(el));
-}
+window.addEventListener("scroll",syncAssistantVisibility,{passive:true});
+window.addEventListener("resize",syncAssistantVisibility,{passive:true});
+window.addEventListener("orientationchange",syncAssistantVisibility,{passive:true});
+syncAssistantVisibility();
 })();
 </script>
 <script src="/assets/js/trust-forms.js" defer></script>
