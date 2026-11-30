@@ -1,0 +1,103 @@
+name: Read-only audit shared KSA staging D1 for GSS Trust
+
+on:
+  push:
+    branches:
+      - website-redesign-2026-11-23
+    paths:
+      - ".github/workflows/audit-shared-d1-readonly.yml"
+      - "wrangler.d1-audit.toml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gss-trust-shared-d1-readonly-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    steps:
+      - name: Guard approved Trust website branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/website-redesign-2026-11-23" || {
+            echo "Blocked: audit may run only from website-redesign-2026-11-23."
+            exit 1
+          }
+
+      - name: Checkout Trust website staging branch
+        uses: actions/checkout@v4
+        with:
+          ref: website-redesign-2026-11-23
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate audit target is exactly the KSA staging D1
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import tomllib
+          from pathlib import Path
+          c = tomllib.loads(Path("wrangler.d1-audit.toml").read_text())
+          assert c.get("name") == "gss-trust-d1-readonly-audit"
+          db = c.get("d1_databases", [])
+          assert len(db) == 1
+          assert db[0].get("binding") == "DB"
+          assert db[0].get("database_name") == "gss_ksa_phase2_staging"
+          assert db[0].get("database_id") == "d7703aea-4a65-418f-bb58-754235485ad3"
+          assert "main" not in c and "assets" not in c
+          print("PASS: audit target is the isolated KSA staging D1; this config cannot deploy a Worker.")
+          PY
+
+      - name: Verify Cloudflare read access context
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          curl --fail --silent --show-error \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            https://api.cloudflare.com/client/v4/user/tokens/verify \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and d.get("result",{}).get("status")=="active"; print("PASS: Cloudflare token active")'
+          zone_json="$(curl --fail --silent --show-error \
+            -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            https://api.cloudflare.com/client/v4/zones/b4914b66a3fa479a1d9dc4d888392f18)"
+          account_id="$(ZONE_JSON="$zone_json" python3 -c 'import json,os; d=json.loads(os.environ["ZONE_JSON"]); assert d.get("success"), d; print(d["result"]["account"]["id"])')"
+          test -n "$account_id"
+          echo "CLOUDFLARE_ACCOUNT_ID=$account_id" >> "$GITHUB_ENV"
+          echo "PASS: account context resolved for the GSS zone."
+
+      - name: Install pinned Wrangler CLI
+        run: npm install --no-save --no-package-lock --legacy-peer-deps wrangler@4.160.1
+
+      - name: Read D1 schema only — no row data, no writes
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sql="SELECT type, name, sql FROM sqlite_master WHERE type IN ('table','index') AND name NOT LIKE 'sqlite_%' ORDER BY type, name;"
+          echo "Running a read-only sqlite_master schema query. No INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, or migration is included."
+          npx wrangler d1 execute gss_ksa_phase2_staging \
+            --remote \
+            --config wrangler.d1-audit.toml \
+            --command "$sql" \
+            --json
+          echo "PASS: shared staging D1 schema inspection completed."
+
+      - name: State read-only boundary
+        if: always()
+        run: |
+          echo "This workflow never deploys a Worker and never runs D1 migrations or writes."
+          echo "It reads table/index names and CREATE SQL only; it does not select personal records."
