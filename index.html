@@ -1026,10 +1026,29 @@ syncAssistantVisibility();
  const track=root.querySelector(".gss-track");
  const lang=()=>document.documentElement.lang==="en"?"en":"hi";
  const field=(item,hi,en)=>lang()==="en"?(item[en]||item[hi]||""):(item[hi]||item[en]||"");
+ const dutyVisuals={
+  president:"./assets/img/gallery/ganga-ghat-01.jpg",
+  secretary:"./assets/img/gallery/community-01.jpg",
+  treasurer:"./assets/img/gallery/annadan-03.jpg",
+  media:"./assets/img/collaboration/ghat-family-namaste.jpg",
+  trustee:"./assets/img/gallery/ganga-ghat-02.jpg",
+  volunteers:"./assets/img/gallery/annadan-07.jpg"
+ };
+ function dutyKey(item){
+  if(item.profile_type==="SEVA_TEAM")return "volunteers";
+  const role=(item.role_en||"").toLowerCase();
+  if(role.includes("president"))return "president";
+  if(role.includes("secretary"))return "secretary";
+  if(role.includes("treasurer"))return "treasurer";
+  if(role.includes("media"))return "media";
+  return "trustee";
+ }
  function makeCard(item){
   const slide=document.createElement("div");slide.className="gss-slide";
   const link=document.createElement("a");link.className="trustee trustee-card-link";
-  const slug=item.slug||item.id;
+  const slug=item.slug||item.id,duty=dutyKey(item);
+  link.dataset.duty=duty;
+  link.style.setProperty("--trustee-bg",'url("'+dutyVisuals[duty]+'")');
   link.href="/trustee-profile.html?slug="+encodeURIComponent(slug);
   link.setAttribute("aria-label",(field(item,"full_name_hi","full_name_en")||"Trustee")+" · "+(field(item,"role_hi","role_en")||"")+" · View profile");
   const avatar=document.createElement("div");avatar.className="av";
@@ -1039,10 +1058,11 @@ syncAssistantVisibility();
   }else avatar.textContent=item.profile_type==="SEVA_TEAM"?"🤝":"👤";
   const name=document.createElement("b");
   const hi=document.createElement("span");hi.className="hindi";hi.textContent=item.full_name_hi||item.full_name_en||"";
-  const en=document.createTextNode(item.full_name_en||item.full_name_hi||"");name.append(hi,en);
+  const en=document.createElement("span");en.className="eng";en.textContent=item.full_name_en||item.full_name_hi||"";
+  name.append(hi,en);
   const role=document.createElement("span");role.className="trustee-role";role.textContent=field(item,"role_hi","role_en");
   const context=document.createElement("small");context.className="trustee-card-meta";
-  context.textContent=item.profile_type==="SEVA_TEAM"?(lang()==="en"?"Ganga Seva Sangat Trust · Kashi":"गंगा सेवा संगत ट्रस्ट • काशी"):(lang()==="en"?"Ganga Seva Sangat Trust · Kashi":"गंगा सेवा संगत ट्रस्ट • काशी");
+  context.textContent=lang()==="en"?"Ganga Seva Sangat Trust · Kashi":"गंगा सेवा संगत ट्रस्ट • काशी";
   const cta=document.createElement("span");cta.className="trustee-open";cta.textContent=lang()==="en"?"View full profile →":"पूरा परिचय देखें →";
   link.append(avatar,name,role,context,cta);slide.append(link);return slide;
  }
