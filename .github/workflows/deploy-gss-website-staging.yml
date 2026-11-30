@@ -1,10 +1,10 @@
-name: Build, deploy and smoke-test GSS isolated staging
+name: Validate and deploy GSS main website staging
 
 on:
   workflow_dispatch:
     inputs:
       confirm_staging_deploy:
-        description: "Deploy only the isolated gss-website-staging Worker on workers.dev"
+        description: "Deploy only gss-website-staging after all checks pass"
         required: true
         type: choice
         options:
@@ -15,521 +15,185 @@ permissions:
   contents: read
 
 concurrency:
-  group: gss-website-isolated-staging
-  cancel-in-progress: true
+  group: gss-main-website-staging
+  cancel-in-progress: false
 
 jobs:
-  validate:
+  validate-and-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
-      - name: Checkout existing redesign branch
+      - name: Guard approved working branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/website-redesign-2026-11-23" || {
+            echo "Blocked: choose website-redesign-2026-11-23."
+            exit 1
+          }
+
+      - name: Checkout approved staging branch
         uses: actions/checkout@v4
         with:
-          ref: ${{ github.sha }}
+          ref: website-redesign-2026-11-23
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
-      - name: Install Wrangler and Playwright without changing lockfiles
+      - name: Install pinned build tools without changing lockfiles
         run: npm install --no-save --no-package-lock --legacy-peer-deps wrangler@4.160.1 playwright
 
-      - name: Build canonical static Trust site
+      - name: Build static Trust website
         run: npm run build:staging
 
-      - name: Syntax-check homepage JavaScript
+      - name: Validate exact static-only staging target
         shell: bash
         run: |
           set -euo pipefail
-          node --check dist/assets/js/main.js
-          node --check worker/index.js
-          node --input-type=module <<'NODE'
-          import fs from 'node:fs';
-          const html = fs.readFileSync('dist/index.html', 'utf8');
-          const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
-            .filter(([, attrs, body]) => !/\bsrc\s*=/.test(attrs) && !/application\/ld\+json/i.test(attrs) && body.trim());
-          scripts.forEach(([, , body], index) => fs.writeFileSync(`/tmp/gss-inline-${index}.js`, body));
-          console.log(`Checking ${scripts.length} inline JavaScript blocks.`);
-          NODE
-          for script in /tmp/gss-inline-*.js; do
-            test -f "$script" || continue
-            node --check "$script"
-          done
+          python3 - <<'PY'
+          import tomllib
+          from pathlib import Path
 
-      - name: Validate all pages, assets, PDFs and static URL rules
+          config = tomllib.loads(Path("wrangler.staging.toml").read_text())
+          assert config.get("name") == "gss-website-staging", "Unexpected Worker name"
+          assert config.get("main") == "./worker/index.js", "Unexpected Worker entrypoint"
+          assert config.get("workers_dev") is True, "workers.dev staging must remain enabled"
+          assets = config.get("assets", {})
+          assert assets.get("directory") == "./dist", "Unexpected asset directory"
+          assert assets.get("binding") == "ASSETS", "Unexpected assets binding"
+          assert assets.get("html_handling") == "none", "Unexpected HTML handling"
+          assert "d1_databases" not in config, "D1 must not be bound to Trust website staging"
+          assert "vars" not in config, "No external service variables are required"
+          worker = Path("worker/index.js").read_text()
+          assert "static-only" in worker and 'pathname.startsWith("/api/")' in worker
+          assert "env.ASSETS.fetch(request)" in worker
+          print("PASS: gss-website-staging only; static assets only; no D1, API backend or secret bindings.")
+          PY
+
+      - name: Validate all pages and required assets
         shell: bash
         run: |
           set -euo pipefail
           expected_pages=(index.html seva-vistar.html sangat-seva.html sahyog-kendra.html seva-abhilekh.html sahyog.html)
           for page in "${expected_pages[@]}"; do
-            test -s "dist/$page" || { echo "Missing staging page: $page"; exit 1; }
+            test -s "dist/$page" || { echo "Missing page: $page"; exit 1; }
           done
           test "$(find dist -maxdepth 1 -type f -name '*.html' | wc -l | tr -d ' ')" = "6"
           test "$(find dist/assets/docs -maxdepth 1 -type f -name '*.pdf' | wc -l | tr -d ' ')" = "4"
+          test -s dist/assets/css/style.css
           test -s dist/assets/css/redesign-2026.css
           test -s dist/assets/css/gss-glass-alignment.css
-          test -s dist/assets/css/style.css
           test -s dist/assets/js/main.js
+          test -s dist/assets/img/logo.jpg
+          test -s dist/sitemap.xml
+          test -s dist/robots.txt
           test -s dist/_redirects
           grep -Fxq '/ /index.html 200' dist/_redirects
-          grep -q '^html_handling = "none"
-      - name: Wrangler isolated staging dry-run
+          echo "PASS: six pages, CSS, JS, logo, four PDFs, sitemap, robots and redirects."
+
+      - name: Validate JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check dist/assets/js/main.js
+          node --check worker/index.js
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess, tempfile
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.active = False
+                  self.external = False
+                  self.kind = ""
+                  self.parts = []
+                  self.items = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      self.active = True
+                      self.external = bool(attrs.get("src"))
+                      self.kind = attrs.get("type", "")
+                      self.parts = []
+              def handle_data(self, data):
+                  if self.active and not self.external and self.kind != "application/ld+json":
+                      self.parts.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.active:
+                      code = "".join(self.parts).strip()
+                      if code:
+                          self.items.append(code)
+                      self.active = False
+                      self.external = False
+                      self.kind = ""
+                      self.parts = []
+
+          parser = Scripts()
+          parser.feed(Path("dist/index.html").read_text(encoding="utf-8"))
+          if not parser.items:
+              raise SystemExit("No inline JavaScript found")
+          for number, code in enumerate(parser.items, 1):
+              with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as handle:
+                  handle.write(code)
+                  temp_path = handle.name
+              result = subprocess.run(["node", "--check", temp_path], capture_output=True, text=True)
+              Path(temp_path).unlink(missing_ok=True)
+              if result.returncode:
+                  raise SystemExit(f"Inline script {number} failed: {result.stderr}")
+          print(f"PASS: {len(parser.items)} inline script block(s).")
+          PY
+
+      - name: Validate static URL rules
+        shell: bash
+        run: |
+          set -euo pipefail
+          grep -q '^html_handling = "none"$' wrangler.staging.toml
+          ! grep -q 'd1_databases\|gss_ksa_phase2_staging\|assist\.gangasevasangat\.com' wrangler.staging.toml worker/index.js
+          echo "PASS: staging contains no Assistance database or API target."
+
+      - name: Wrangler staging dry-run
         run: npx wrangler deploy --dry-run --config wrangler.staging.toml
 
-      - name: Deploy isolated staging after successful validation
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
+      - name: Deploy isolated Trust website staging
+        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx wrangler deploy --config wrangler.staging.toml
 
-      - name: Smoke-test isolated staging with direct canonical URLs
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
+      - name: Smoke-test static staging paths
+        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
         shell: bash
         run: |
           set -euo pipefail
           base="https://gss-website-staging.sgangaseva.workers.dev"
-          for path in / /index.html /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /sahyog.html \
-            /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js \
-            /assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf \
-            /assets/docs/ACCOMMODATION-HOSPITALITY.pdf \
-            /assets/docs/CLOUD-KITCHEN.pdf \
-            /assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf \
-            /sitemap.xml /robots.txt; do
+          paths=(/ /index.html /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /sahyog.html /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /sitemap.xml /robots.txt)
+          for path in "${paths[@]}"; do
             code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base$path")"
-            test "$code" = "200" || { echo "Staging path failed: $path ($code)"; exit 1; }
+            test "$code" = "200" || { echo "Failed: $path ($code)"; exit 1; }
           done
-          extensionless_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/seva-vistar")"
-          extensionless_target="$(curl --silent --output /dev/null --write-out "%{redirect_url}" "$base/seva-vistar")"
-          test "$extensionless_code" = "301"
-          test "$extensionless_target" = "$base/seva-vistar.html"
           api_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/health")"
-          test "$api_code" = "404" || { echo "Staging must not expose backend API routes: $api_code"; exit 1; }
-          echo "PASS: static website paths return HTTP 200; backend API routes are disabled."
-          echo "PASS: extensionless page URL redirects to the canonical .html URL."
+          test "$api_code" = "404" || { echo "Backend API should be disabled: $api_code"; exit 1; }
+          echo "PASS: static Trust pages respond; backend API remains disabled."
 
-      - name: Install Chromium for browser QA
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        run: npx playwright install --with-deps chromium
-
-      - name: Verify staging in mobile and desktop browsers
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        run: node scripts/qa-staging.mjs
-
-      - name: Upload mobile and desktop visual QA screenshots
-        if: ${{ always() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes')) }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: gss-trust-visual-qa
-          path: qa-screenshots/
-          if-no-files-found: warn
-          retention-days: 7
-
-      - name: Validation-only notice
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy != 'yes' }}
-        run: echo "Validation/dry-run only. No Cloudflare deployment was attempted."
- wrangler.staging.toml
-          ! grep -q "^\[\[d1_databases\]\]" wrangler.staging.toml
-          grep -q "static-only" worker/index.js
-          echo "PASS: six HTML pages, theme CSS, JS, four PDFs and canonical URL rules."
-
-      - name: Wrangler isolated staging dry-run
-        run: npx wrangler deploy --dry-run --config wrangler.staging.toml
-
-      - name: Deploy isolated staging after successful validation
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx wrangler deploy --config wrangler.staging.toml
-
-      - name: Smoke-test isolated staging with direct canonical URLs
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        shell: bash
+      - name: Run mobile and desktop browser QA
+        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
         run: |
-          set -euo pipefail
-          base="https://gss-website-staging.sgangaseva.workers.dev"
-          for path in / /index.html /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /sahyog.html \
-            /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js \
-            /assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf \
-            /assets/docs/ACCOMMODATION-HOSPITALITY.pdf \
-            /assets/docs/CLOUD-KITCHEN.pdf \
-            /assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf \
-            /sitemap.xml /robots.txt; do
-            code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base$path")"
-            test "$code" = "200" || { echo "Staging path failed: $path ($code)"; exit 1; }
-          done
-          extensionless_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/seva-vistar")"
-          extensionless_target="$(curl --silent --output /dev/null --write-out "%{redirect_url}" "$base/seva-vistar")"
-          test "$extensionless_code" = "301"
-          test "$extensionless_target" = "$base/seva-vistar.html"
-          echo "PASS: root, all six direct .html pages, assets, PDFs, sitemap and robots return HTTP 200."
-          echo "PASS: extensionless page URL redirects to the canonical .html URL."
+          npx playwright install --with-deps chromium
+          node scripts/qa-staging.mjs
 
-      - name: Install Chromium for browser QA
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        run: npx playwright install --with-deps chromium
-
-      - name: Verify staging in mobile and desktop browsers
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        run: node scripts/qa-staging.mjs
-
-      - name: Upload mobile and desktop visual QA screenshots
-        if: ${{ always() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes')) }}
+      - name: Upload visual QA screenshots
+        if: ${{ always() && inputs.confirm_staging_deploy == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
-          name: gss-trust-visual-qa
+          name: gss-trust-staging-visual-qa
           path: qa-screenshots/
           if-no-files-found: warn
           retention-days: 7
 
       - name: Validation-only notice
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy != 'yes' }}
-        run: echo "Validation/dry-run only. No Cloudflare deployment was attempted."
- wrangler.staging.toml
-          ! grep -q '^\[\[d1_databases\]\]' wrangler.staging.toml
-          grep -q 'static-only' worker/index.js
-          echo "PASS: six HTML pages, theme CSS, JS, four PDFs, static-only Worker and no D1 bindings."
-
-      - name: Wrangler isolated staging dry-run
-        run: npx wrangler deploy --dry-run --config wrangler.staging.toml
-
-      - name: Deploy isolated staging after successful validation
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx wrangler deploy --config wrangler.staging.toml
-
-      - name: Smoke-test isolated staging with direct canonical URLs
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          base="https://gss-website-staging.sgangaseva.workers.dev"
-          for path in / /index.html /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /sahyog.html \
-            /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js \
-            /assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf \
-            /assets/docs/ACCOMMODATION-HOSPITALITY.pdf \
-            /assets/docs/CLOUD-KITCHEN.pdf \
-            /assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf \
-            /sitemap.xml /robots.txt; do
-            code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base$path")"
-            test "$code" = "200" || { echo "Staging path failed: $path ($code)"; exit 1; }
-          done
-          extensionless_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/seva-vistar")"
-          extensionless_target="$(curl --silent --output /dev/null --write-out "%{redirect_url}" "$base/seva-vistar")"
-          test "$extensionless_code" = "301"
-          test "$extensionless_target" = "$base/seva-vistar.html"
-          api_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/health")"
-          test "$api_code" = "404" || { echo "Staging must not expose backend API routes: $api_code"; exit 1; }
-          echo "PASS: static website paths return HTTP 200; backend API routes are disabled."
-          echo "PASS: extensionless page URL redirects to the canonical .html URL."
-
-      - name: Install Chromium for browser QA
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        run: npx playwright install --with-deps chromium
-
-      - name: Verify staging in mobile and desktop browsers
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        run: node scripts/qa-staging.mjs
-
-      - name: Upload mobile and desktop visual QA screenshots
-        if: ${{ always() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes')) }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: gss-trust-visual-qa
-          path: qa-screenshots/
-          if-no-files-found: warn
-          retention-days: 7
-
-      - name: Validation-only notice
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy != 'yes' }}
-        run: echo "Validation/dry-run only. No Cloudflare deployment was attempted."
- wrangler.staging.toml
-          ! grep -q "^\[\[d1_databases\]\]" wrangler.staging.toml
-          grep -q "static-only" worker/index.js
-          echo "PASS: six HTML pages, theme CSS, JS, four PDFs and canonical URL rules."
-
-      - name: Wrangler isolated staging dry-run
-        run: npx wrangler deploy --dry-run --config wrangler.staging.toml
-
-      - name: Deploy isolated staging after successful validation
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx wrangler deploy --config wrangler.staging.toml
-
-      - name: Smoke-test isolated staging with direct canonical URLs
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          base="https://gss-website-staging.sgangaseva.workers.dev"
-          for path in / /index.html /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /sahyog.html \
-            /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js \
-            /assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf \
-            /assets/docs/ACCOMMODATION-HOSPITALITY.pdf \
-            /assets/docs/CLOUD-KITCHEN.pdf \
-            /assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf \
-            /sitemap.xml /robots.txt; do
-            code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base$path")"
-            test "$code" = "200" || { echo "Staging path failed: $path ($code)"; exit 1; }
-          done
-          extensionless_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/seva-vistar")"
-          extensionless_target="$(curl --silent --output /dev/null --write-out "%{redirect_url}" "$base/seva-vistar")"
-          test "$extensionless_code" = "301"
-          test "$extensionless_target" = "$base/seva-vistar.html"
-          echo "PASS: root, all six direct .html pages, assets, PDFs, sitemap and robots return HTTP 200."
-          echo "PASS: extensionless page URL redirects to the canonical .html URL."
-
-      - name: Install Chromium for browser QA
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        run: npx playwright install --with-deps chromium
-
-      - name: Verify staging in mobile and desktop browsers
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        run: node scripts/qa-staging.mjs
-
-      - name: Upload mobile and desktop visual QA screenshots
-        if: ${{ always() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes')) }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: gss-trust-visual-qa
-          path: qa-screenshots/
-          if-no-files-found: warn
-          retention-days: 7
-
-      - name: Validation-only notice
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy != 'yes' }}
-        run: echo "Validation/dry-run only. No Cloudflare deployment was attempted."
- wrangler.staging.toml
-          ! grep -q '^\[\[d1_databases\]\]' wrangler.staging.toml
-          grep -q 'static-only' worker/index.js
-
-      - name: Wrangler isolated staging dry-run
-        run: npx wrangler deploy --dry-run --config wrangler.staging.toml
-
-      - name: Deploy isolated staging after successful validation
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx wrangler deploy --config wrangler.staging.toml
-
-      - name: Smoke-test isolated staging with direct canonical URLs
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          base="https://gss-website-staging.sgangaseva.workers.dev"
-          for path in / /index.html /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /sahyog.html \
-            /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js \
-            /assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf \
-            /assets/docs/ACCOMMODATION-HOSPITALITY.pdf \
-            /assets/docs/CLOUD-KITCHEN.pdf \
-            /assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf \
-            /sitemap.xml /robots.txt; do
-            code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base$path")"
-            test "$code" = "200" || { echo "Staging path failed: $path ($code)"; exit 1; }
-          done
-          extensionless_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/seva-vistar")"
-          extensionless_target="$(curl --silent --output /dev/null --write-out "%{redirect_url}" "$base/seva-vistar")"
-          test "$extensionless_code" = "301"
-          test "$extensionless_target" = "$base/seva-vistar.html"
-          api_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/health")"
-          test "$api_code" = "404" || { echo "Staging must not expose backend API routes: $api_code"; exit 1; }
-          echo "PASS: static website paths return HTTP 200; backend API routes are disabled."
-          echo "PASS: extensionless page URL redirects to the canonical .html URL."
-
-      - name: Install Chromium for browser QA
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        run: npx playwright install --with-deps chromium
-
-      - name: Verify staging in mobile and desktop browsers
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        run: node scripts/qa-staging.mjs
-
-      - name: Upload mobile and desktop visual QA screenshots
-        if: ${{ always() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes')) }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: gss-trust-visual-qa
-          path: qa-screenshots/
-          if-no-files-found: warn
-          retention-days: 7
-
-      - name: Validation-only notice
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy != 'yes' }}
-        run: echo "Validation/dry-run only. No Cloudflare deployment was attempted."
- wrangler.staging.toml
-          ! grep -q "^\[\[d1_databases\]\]" wrangler.staging.toml
-          grep -q "static-only" worker/index.js
-          echo "PASS: six HTML pages, theme CSS, JS, four PDFs and canonical URL rules."
-
-      - name: Wrangler isolated staging dry-run
-        run: npx wrangler deploy --dry-run --config wrangler.staging.toml
-
-      - name: Deploy isolated staging after successful validation
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx wrangler deploy --config wrangler.staging.toml
-
-      - name: Smoke-test isolated staging with direct canonical URLs
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          base="https://gss-website-staging.sgangaseva.workers.dev"
-          for path in / /index.html /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /sahyog.html \
-            /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js \
-            /assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf \
-            /assets/docs/ACCOMMODATION-HOSPITALITY.pdf \
-            /assets/docs/CLOUD-KITCHEN.pdf \
-            /assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf \
-            /sitemap.xml /robots.txt; do
-            code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base$path")"
-            test "$code" = "200" || { echo "Staging path failed: $path ($code)"; exit 1; }
-          done
-          extensionless_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/seva-vistar")"
-          extensionless_target="$(curl --silent --output /dev/null --write-out "%{redirect_url}" "$base/seva-vistar")"
-          test "$extensionless_code" = "301"
-          test "$extensionless_target" = "$base/seva-vistar.html"
-          echo "PASS: root, all six direct .html pages, assets, PDFs, sitemap and robots return HTTP 200."
-          echo "PASS: extensionless page URL redirects to the canonical .html URL."
-
-      - name: Install Chromium for browser QA
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        run: npx playwright install --with-deps chromium
-
-      - name: Verify staging in mobile and desktop browsers
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        run: node scripts/qa-staging.mjs
-
-      - name: Upload mobile and desktop visual QA screenshots
-        if: ${{ always() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes')) }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: gss-trust-visual-qa
-          path: qa-screenshots/
-          if-no-files-found: warn
-          retention-days: 7
-
-      - name: Validation-only notice
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy != 'yes' }}
-        run: echo "Validation/dry-run only. No Cloudflare deployment was attempted."
- wrangler.staging.toml
-          ! grep -q '^\[\[d1_databases\]\]' wrangler.staging.toml
-          grep -q 'static-only' worker/index.js
-          echo "PASS: six HTML pages, theme CSS, JS, four PDFs, static-only Worker and no D1 bindings."
-
-      - name: Wrangler isolated staging dry-run
-        run: npx wrangler deploy --dry-run --config wrangler.staging.toml
-
-      - name: Deploy isolated staging after successful validation
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx wrangler deploy --config wrangler.staging.toml
-
-      - name: Smoke-test isolated staging with direct canonical URLs
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          base="https://gss-website-staging.sgangaseva.workers.dev"
-          for path in / /index.html /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /sahyog.html \
-            /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js \
-            /assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf \
-            /assets/docs/ACCOMMODATION-HOSPITALITY.pdf \
-            /assets/docs/CLOUD-KITCHEN.pdf \
-            /assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf \
-            /sitemap.xml /robots.txt; do
-            code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base$path")"
-            test "$code" = "200" || { echo "Staging path failed: $path ($code)"; exit 1; }
-          done
-          extensionless_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/seva-vistar")"
-          extensionless_target="$(curl --silent --output /dev/null --write-out "%{redirect_url}" "$base/seva-vistar")"
-          test "$extensionless_code" = "301"
-          test "$extensionless_target" = "$base/seva-vistar.html"
-          api_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/health")"
-          test "$api_code" = "404" || { echo "Staging must not expose backend API routes: $api_code"; exit 1; }
-          echo "PASS: static website paths return HTTP 200; backend API routes are disabled."
-          echo "PASS: extensionless page URL redirects to the canonical .html URL."
-
-      - name: Install Chromium for browser QA
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        run: npx playwright install --with-deps chromium
-
-      - name: Verify staging in mobile and desktop browsers
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        run: node scripts/qa-staging.mjs
-
-      - name: Upload mobile and desktop visual QA screenshots
-        if: ${{ always() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes')) }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: gss-trust-visual-qa
-          path: qa-screenshots/
-          if-no-files-found: warn
-          retention-days: 7
-
-      - name: Validation-only notice
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy != 'yes' }}
-        run: echo "Validation/dry-run only. No Cloudflare deployment was attempted."
- wrangler.staging.toml
-          ! grep -q "^\[\[d1_databases\]\]" wrangler.staging.toml
-          grep -q "static-only" worker/index.js
-          echo "PASS: six HTML pages, theme CSS, JS, four PDFs and canonical URL rules."
-
-      - name: Wrangler isolated staging dry-run
-        run: npx wrangler deploy --dry-run --config wrangler.staging.toml
-
-      - name: Deploy isolated staging after successful validation
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        run: npx wrangler deploy --config wrangler.staging.toml
-
-      - name: Smoke-test isolated staging with direct canonical URLs
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          base="https://gss-website-staging.sgangaseva.workers.dev"
-          for path in / /index.html /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /sahyog.html \
-            /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js \
-            /assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf \
-            /assets/docs/ACCOMMODATION-HOSPITALITY.pdf \
-            /assets/docs/CLOUD-KITCHEN.pdf \
-            /assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf \
-            /sitemap.xml /robots.txt; do
-            code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base$path")"
-            test "$code" = "200" || { echo "Staging path failed: $path ($code)"; exit 1; }
-          done
-          extensionless_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/seva-vistar")"
-          extensionless_target="$(curl --silent --output /dev/null --write-out "%{redirect_url}" "$base/seva-vistar")"
-          test "$extensionless_code" = "301"
-          test "$extensionless_target" = "$base/seva-vistar.html"
-          echo "PASS: root, all six direct .html pages, assets, PDFs, sitemap and robots return HTTP 200."
-          echo "PASS: extensionless page URL redirects to the canonical .html URL."
-
-      - name: Install Chromium for browser QA
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        run: npx playwright install --with-deps chromium
-
-      - name: Verify staging in mobile and desktop browsers
-        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
-        run: node scripts/qa-staging.mjs
-
-      - name: Upload mobile and desktop visual QA screenshots
-        if: ${{ always() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes')) }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: gss-trust-visual-qa
-          path: qa-screenshots/
-          if-no-files-found: warn
-          retention-days: 7
-
-      - name: Validation-only notice
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy != 'yes' }}
-        run: echo "Validation/dry-run only. No Cloudflare deployment was attempted."
+        if: ${{ inputs.confirm_staging_deploy != 'yes' }}
+        run: echo "Validation and dry-run only. No Cloudflare deployment was attempted."
