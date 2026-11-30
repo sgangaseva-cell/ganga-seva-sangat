@@ -106,6 +106,9 @@ jobs:
           health="$(curl --silent --show-error --fail --max-time 30 "$base/api/health")"
           echo "$health" | grep -q '"database":"gss_ksa_phase2_staging"'
           echo "PASS: staging API health endpoint responds and identifies the Phase-2 staging D1."
+          updates="$(curl --silent --show-error --fail --max-time 30 "$base/api/updates?limit=1")"
+          echo "$updates" | grep -q '"success":true' || { echo "Public Trust Updates API did not return success."; exit 1; }
+          echo "PASS: public Trust Updates API responds against the shared staging D1."
           unauth_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/seva-requests")"
           test "$unauth_code" = "401" || { echo "Unauthenticated seva-record read was not blocked: $unauth_code"; exit 1; }
           echo "PASS: unauthenticated seva-record reads are blocked."
