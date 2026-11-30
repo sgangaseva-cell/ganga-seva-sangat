@@ -208,6 +208,15 @@ try {
 
         // Simulate real scrolling so reveal-on-scroll content is actually made visible
         // before the full-page screenshot and hidden-content assertion.
+        if (route === "/") {
+          const trusteeGrid = page.locator("#trustees .trustee-grid");
+          const volunteerGrid = page.locator("#volunteers .volunteer-grid");
+          assert.equal(await trusteeGrid.evaluate((el) => el.classList.contains("gss-auto-carousel")), false,
+            "Trustee directory should not hide entries in an auto-carousel");
+          assert.equal(await volunteerGrid.evaluate((el) => el.classList.contains("gss-auto-carousel")), false,
+            "Volunteer directory should not hide entries in an auto-carousel");
+        }
+
         const revealPending = await page.evaluate(async () => {
           const root = document.documentElement;
           const previousBehavior = root.style.scrollBehavior;
@@ -236,6 +245,16 @@ try {
         });
         assert.equal(revealPending.length, 0,
           `Visible reveal-on-scroll content stayed hidden on ${route}: ${revealPending.join(" | ")}`);
+        if (route === "/") {
+          const trusteeTotal = await page.locator("#trustees .trustee-card").count();
+          const trusteeVisible = await page.locator("#trustees .trustee-card:visible").count();
+          const volunteerTotal = await page.locator("#volunteers .volunteer-card").count();
+          const volunteerVisible = await page.locator("#volunteers .volunteer-card:not([hidden]):visible").count();
+          assert.ok(trusteeTotal > 0 && trusteeVisible === trusteeTotal,
+            `Not all trustee entries are visible: ${trusteeVisible}/${trusteeTotal}`);
+          assert.ok(volunteerTotal > 0 && volunteerVisible === volunteerTotal,
+            `Not all volunteer entries are visible: ${volunteerVisible}/${volunteerTotal}`);
+        }
 
         const state = await page.evaluate(() => ({
           title: document.title.trim(),
