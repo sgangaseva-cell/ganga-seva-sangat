@@ -128,7 +128,7 @@ html.js .reveal-delay-3.in{transition-delay:.24s}
 .hamburger.open span::after{transform:rotate(-45deg);top:0}
 .nav-overlay{display:none}
 @media(max-width:980px){
-  .nav-links{position:fixed;inset:78px 0 auto auto;width:min(88vw,380px);height:calc(100dvh - 78px);background:var(--paper);flex-direction:column;align-items:flex-start;padding:30px 26px;gap:4px;transform:translateX(100%);visibility:hidden;pointer-events:none;transition:transform .35s ease,visibility 0s linear .35s;overflow:auto;box-shadow:var(--shadow-lg)}
+  .nav-links{position:fixed;inset:78px 0 auto auto;width:min(88vw,380px);height:calc(100dvh - 78px);background:rgba(255,253,248,.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-left:1px solid rgba(201,164,93,.38);flex-direction:column;align-items:flex-start;padding:30px 26px;gap:4px;transform:translateX(100%);visibility:hidden;pointer-events:none;transition:transform .35s ease,visibility 0s linear .35s;overflow:auto;box-shadow:0 22px 60px rgba(11,20,36,.2)}
   .nav-links.open{transform:translateX(0);visibility:visible;pointer-events:auto;transition:transform .35s ease,visibility 0s}
   .nav-links a{padding:15px 0;width:100%;border-bottom:1px solid var(--line-soft);font-size:1.02rem}
   .hamburger{display:grid}
