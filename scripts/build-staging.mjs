@@ -4,7 +4,14 @@ import path from "node:path";
 
 const root = process.cwd();
 const out = path.join(root, "dist");
-const htmlFiles = ["index.html", "seva-abhilekh.html", "sahyog.html"];
+const htmlFiles = [
+  "index.html",
+  "seva-vistar.html",
+  "sangat-seva.html",
+  "sahyog-kendra.html",
+  "seva-abhilekh.html",
+  "sahyog.html", // legacy support route retained until redirects are verified
+];
 const pdfFiles = [
   "assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf",
   "assets/docs/ACCOMMODATION-HOSPITALITY.pdf",
