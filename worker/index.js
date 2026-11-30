@@ -301,6 +301,11 @@ async function handleTrustApi(request, env, url) {
       const bytes = await file.arrayBuffer();
       // D1 maximum row/BLOB size is 2,000,000 bytes; keep margin for row metadata.
       if (bytes.byteLength > 1_850_000) return json({ success: false, error: "PHOTO_MUST_BE_COMPRESSED_BELOW_1_85MB" }, 413);
+      const signature = new Uint8Array(bytes);
+      const isJpeg = file.type === "image/jpeg" && signature.length >= 3 && signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff;
+      const isPng = file.type === "image/png" && signature.length >= 8 && signature[0] === 0x89 && signature[1] === 0x50 && signature[2] === 0x4e && signature[3] === 0x47 && signature[4] === 0x0d && signature[5] === 0x0a && signature[6] === 0x1a && signature[7] === 0x0a;
+      const isWebp = file.type === "image/webp" && signature.length >= 12 && String.fromCharCode(...signature.slice(0,4)) === "RIFF" && String.fromCharCode(...signature.slice(8,12)) === "WEBP";
+      if (!(isJpeg || isPng || isWebp)) return json({ success: false, error: "INVALID_IMAGE_CONTENT" }, 415);
       const now = new Date().toISOString();
       await env.DB.batch([
         env.DB.prepare("UPDATE trust_trustees SET photo_url='',photo_data=?,photo_content_type=?,photo_size=?,status='DRAFT',approved_by='',approved_at=NULL,published_at=NULL,updated_by='TRUST_ADMIN',updated_at=? WHERE id=?")
