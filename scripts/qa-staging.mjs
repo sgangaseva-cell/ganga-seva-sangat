@@ -223,6 +223,8 @@ try {
             `Mobile hero width mismatch: ${state.heroWidth}px vs ${state.viewportWidth}px`);
           assert.ok(Math.abs(state.heroLeft) <= 2,
             `Mobile hero is horizontally shifted: left=${state.heroLeft}px; parents=${JSON.stringify(state.heroParents)}`);
+          assert.equal(state.bodyScrollLeft, 0, `Body retained horizontal scroll offset: ${state.bodyScrollLeft}px`);
+          assert.equal(state.rootScrollLeft, 0, `Root retained horizontal scroll offset: ${state.rootScrollLeft}px`);
         }
         assert.deepEqual(state.brokenImages, [], `Broken images on ${route}`);
 
