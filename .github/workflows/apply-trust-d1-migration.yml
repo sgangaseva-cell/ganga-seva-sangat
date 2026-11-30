@@ -137,14 +137,24 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates')) AS core_tables, (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='trust_trustees') AS trustee_table, (SELECT COUNT(*) FROM trust_trustees WHERE id IN ('TRT-GAJANAND','TRT-ABHISHEK','TRT-SHIVAM','TRT-VISHAL','TRT-BABU','TRT-SEVA-TEAM')) AS seed_rows, (SELECT COUNT(*) FROM d1_migrations WHERE name='trust_20261130_core.sql') AS core_applied, (SELECT COUNT(*) FROM d1_migrations WHERE name='trust_20261201_trustees.sql') AS trustees_applied, (SELECT COUNT(*) FROM d1_migrations WHERE name='trust_20261202_trustee_profiles_and_photos.sql') AS profiles_applied;"
-          result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$sql" --json)"
-          core="$(printf '%s' "$result" | jq -r '.[0].results[0].core_tables')"
-          trustee="$(printf '%s' "$result" | jq -r '.[0].results[0].trustee_table')"
-          seeds="$(printf '%s' "$result" | jq -r '.[0].results[0].seed_rows')"
-          core_applied="$(printf '%s' "$result" | jq -r '.[0].results[0].core_applied')"
-          trustees_applied="$(printf '%s' "$result" | jq -r '.[0].results[0].trustees_applied')"
-          profiles_applied="$(printf '%s' "$result" | jq -r '.[0].results[0].profiles_applied')"
+          state_sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates')) AS core_tables, (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='trust_trustees') AS trustee_table, (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='d1_migrations') AS ledger_table;"
+          state="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$state_sql" --json)"
+          core="$(printf '%s' "$state" | jq -r '.[0].results[0].core_tables')"
+          trustee="$(printf '%s' "$state" | jq -r '.[0].results[0].trustee_table')"
+          ledger_exists="$(printf '%s' "$state" | jq -r '.[0].results[0].ledger_table')"
+          core_applied=0; trustees_applied=0; profiles_applied=0; seeds=0
+          if [ "$ledger_exists" = "1" ]; then
+            ledger_sql="SELECT SUM(CASE WHEN name='trust_20261130_core.sql' THEN 1 ELSE 0 END) AS core, SUM(CASE WHEN name='trust_20261201_trustees.sql' THEN 1 ELSE 0 END) AS trustee, SUM(CASE WHEN name='trust_20261202_trustee_profiles_and_photos.sql' THEN 1 ELSE 0 END) AS profiles FROM d1_migrations;"
+            ledger="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$ledger_sql" --json)"
+            core_applied="$(printf '%s' "$ledger" | jq -r '.[0].results[0].core // 0')"
+            trustees_applied="$(printf '%s' "$ledger" | jq -r '.[0].results[0].trustee // 0')"
+            profiles_applied="$(printf '%s' "$ledger" | jq -r '.[0].results[0].profiles // 0')"
+          fi
+          if [ "$trustee" = "1" ]; then
+            seeds_sql="SELECT COUNT(*) AS seeds FROM trust_trustees WHERE id IN ('TRT-GAJANAND','TRT-ABHISHEK','TRT-SHIVAM','TRT-VISHAL','TRT-BABU','TRT-SEVA-TEAM');"
+            seed_result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$seeds_sql" --json)"
+            seeds="$(printf '%s' "$seed_result" | jq -r '.[0].results[0].seeds')"
+          fi
           echo "Trust core=$core; trustee table=$trustee; imported profiles=$seeds; ledger=$core_applied/$trustees_applied/$profiles_applied"
           if [ "$core" = "5" ] && [ "$trustee" = "1" ] && [ "$seeds" = "6" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "1" ] && [ "$profiles_applied" = "1" ]; then
             echo "Trust core, Trustee directory and six imported profiles already applied; no SQL write needed."
