@@ -31,6 +31,11 @@ assert.equal(await page.locator('[data-gss-lang="hi"]').getAttribute("aria-press
 }
 
 // Card destinations and profile/photo interactions must be real, not decorative.
+// Confirm root-level archive images are published by the staging bundle.
+for(const filename of ["1000220813.jpg","1000220844.jpg","1000220854.jpg","1000220880.jpg","1000220882.jpg","1000220922.jpg","1000220924.jpg","1000220926.jpg","1000220944.jpg","1000220946.jpg","1000220974.jpg","1000220980.jpg","1000220982.jpg","1000220986.jpg","1000221006.jpg","1000221010.jpg"]){const response=await page.request.get(base+"/"+filename);assert.equal(response.status(),200,"Archive image missing from staging: "+filename)}
+const gridColumns=await page.locator("#gss-media-archive .gss-media-grid").first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
+if(v.name==="mobile")assert.equal(gridColumns,2,"Gallery must use two columns on mobile");
+if(v.name==="desktop")assert.equal(gridColumns,4,"Gallery must use four columns on desktop");
 // Complete public photo/video archive coverage.
 assert.equal(await page.locator("#gss-media-archive .gss-media-item").count(),48,"All 48 available seva photos must appear in the Gallery archive");
 assert.equal(await page.locator("#gss-media-archive .gss-media-album").count(),6,"Five photo albums and one video album must be visible");
