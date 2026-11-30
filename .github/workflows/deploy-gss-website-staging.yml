@@ -157,34 +157,48 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import sqlite3
+          import sqlite3,re
           from pathlib import Path
           db=sqlite3.connect(":memory:")
-          db.executescript("""
-          CREATE TABLE people(id TEXT PRIMARY KEY);
-          CREATE TABLE messages(id TEXT PRIMARY KEY);
-          CREATE TABLE seva_records(id TEXT PRIMARY KEY);
-          CREATE TABLE audit_logs(id TEXT PRIMARY KEY);
-          """)
+          db.executescript("CREATE TABLE people(id TEXT PRIMARY KEY); CREATE TABLE messages(id TEXT PRIMARY KEY); CREATE TABLE seva_records(id TEXT PRIMARY KEY); CREATE TABLE audit_logs(id TEXT PRIMARY KEY);")
           before={r[0]:r[1] for r in db.execute("SELECT name,sql FROM sqlite_master WHERE type='table'")}
-          migrations=[
-              Path("db/trust-migrations/trust_20261130_core.sql"),
-              Path("db/trust-migrations/trust_20261201_trustees.sql")
-          ]
+          migrations=[Path("db/trust-migrations/trust_20261130_core.sql"),Path("db/trust-migrations/trust_20261201_trustees.sql"),Path("db/trust-migrations/trust_20261202_trustee_profiles_and_photos.sql")]
+          required={"trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates","trust_trustees"}
+          core_required={"trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates"}
+          seed_ids={"TRT-GAJANAND","TRT-ABHISHEK","TRT-SHIVAM","TRT-VISHAL","TRT-BABU","TRT-SEVA-TEAM"}
           for migration in migrations:
               sql=migration.read_text()
-              assert "ALTER TABLE" not in sql.upper() and "DROP " not in sql.upper()
-              db.executescript(sql)
+              statements=re.findall(r"(?im)^\s*(CREATE|ALTER|DROP|INSERT|UPDATE|DELETE)\s+([^;]+)",sql)
+              assert re.search(r"(?im)^\s*(DROP|DELETE)\b",sql) is None
+              if migration.name.endswith("trust_20261130_core.sql"):
+                  assert all(f"CREATE TABLE {table}" in sql for table in core_required)
+                  assert all(v=="CREATE" for v,_ in statements)
+              elif migration.name.endswith("trust_20261201_trustees.sql"):
+                  assert "CREATE TABLE trust_trustees" in sql
+                  assert all(v=="CREATE" for v,_ in statements)
+              else:
+                  assert "ALTER TABLE trust_trustees ADD COLUMN slug" in sql and "INSERT OR IGNORE INTO trust_trustees" in sql
+                  for verb,target in statements:
+                      upper=(verb+" "+target).upper()
+                      if verb=="ALTER": assert target.strip().upper().startswith("TABLE TRUST_TRUSTEES ")
+                      elif verb=="INSERT": assert target.strip().upper().startswith("OR IGNORE INTO TRUST_TRUSTEES ")
+                      elif verb=="UPDATE": assert target.strip().upper().startswith("TRUST_TRUSTEES ")
+                      elif verb=="CREATE": assert "INDEX IDX_TRUST_TRUSTEES_SLUG" in upper
+                      else: raise AssertionError(f"Unexpected migration statement: {verb} {target}")
+          for migration in migrations: db.executescript(migration.read_text())
           after={r[0]:r[1] for r in db.execute("SELECT name,sql FROM sqlite_master WHERE type='table'")}
-          expected={"trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates","trust_trustees"}
-          assert set(after)-set(before)==expected, set(after)-set(before)
-          for name,definition in before.items():
-              assert after.get(name)==definition, f"Pre-existing table changed: {name}"
-          indexes=[r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%'")]
-          assert len(indexes)==8, indexes
-          assert all(name.startswith("idx_trust_") for name in indexes), indexes
-          print("PASS: six Trust tables and eight Trust indexes created in isolated SQLite.")
-          print("PASS: people, messages, seva_records and audit_logs definitions remain unchanged.")
+          for name,definition in before.items(): assert after.get(name)==definition, f"Pre-existing table changed: {name}"
+          assert set(after)-set(before)==required
+          columns={r[1] for r in db.execute("PRAGMA table_info(trust_trustees)")}
+          assert {"slug","profile_type","photo_data","photo_content_type","photo_size"}<=columns
+          assert {r[0] for r in db.execute("SELECT id FROM trust_trustees")}==seed_ids
+          assert db.execute("SELECT COUNT(*) FROM trust_trustees WHERE status='PUBLISHED' AND approved_by='EXISTING_SITE'").fetchone()[0]==6
+          assert db.execute("SELECT COUNT(*) FROM trust_trustees WHERE photo_url LIKE './assets/img/%'").fetchone()[0]==4
+          assert db.execute("SELECT COUNT(*) FROM trust_trustees WHERE profile_type='SEVA_TEAM'").fetchone()[0]==1
+          indexes={r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%'")}
+          assert len(indexes)==9 and all(name.startswith("idx_trust_") for name in indexes), indexes
+          print("PASS: three Trust migrations, six imported profiles and Trustee photo storage.")
+          print("PASS: Assistance-shaped tables and shared audit_logs schema remain unchanged.")
           PY
 
       - name: Validate manual Trust D1 migration workflow YAML
