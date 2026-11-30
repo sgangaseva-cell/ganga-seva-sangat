@@ -82,6 +82,7 @@
 
         if (localChoice === 'hi' || !selectedLang) {
           closeLanguageMenu(false);
+          if (window.innerWidth <= 980 && menu && menu.classList.contains('open')) closeMenu();
           return;
         }
 
@@ -94,6 +95,7 @@
         }
         window.open(translateUrl, '_blank', 'noopener,noreferrer');
         closeLanguageMenu(false);
+        if (window.innerWidth <= 980 && menu && menu.classList.contains('open')) closeMenu();
       });
     });
 
