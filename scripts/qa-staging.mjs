@@ -11,6 +11,11 @@ try{const response=await page.goto(base+route,{waitUntil:"domcontentloaded",time
 const s=await page.evaluate(()=>({title:document.title,h1:document.querySelectorAll("h1").length,w:document.documentElement.scrollWidth,v:document.documentElement.clientWidth,b:document.body.getBoundingClientRect().width}));assert.ok(s.title);assert.equal(s.h1,1);assert.ok(s.w<=s.v+2,"Horizontal overflow "+s.w+"/"+s.v);assert.ok(Math.abs(s.b-s.v)<=2,"Body width mismatch");
 if(route.startsWith("/trustee-profile.html")){await page.waitForSelector("#profile:not(.hide)",{timeout:10000});assert.match(await page.locator("#nameEn").innerText(),/Gajanand Pandey/)}if(route==="/sangat-seva.html"){assert.equal(await page.locator('form[data-trust-form="volunteers"]').count(),1,"Volunteer form missing")}if(route==="/seva-vistar.html"){assert.equal(await page.locator('form[data-trust-form="seva-requests"]').count(),1,"Seva request form missing")}if(route==="/trust-admin.html"){assert.equal(await page.locator("#loginForm").count(),1,"Trust Admin login missing");assert.equal(await page.locator("#loginView").isVisible(),true,"Trust Admin login should be visible before authentication");assert.equal(await page.locator("#appView").isVisible(),false,"Trust Admin data should remain hidden before authentication");assert.equal(await page.locator("#page-trustees").count(),1,"Trustee Directory admin page missing");assert.equal(await page.locator("#trusteeForm").count(),1,"Trustee edit form missing");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("type"),"file");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("accept"),"image/jpeg,image/png,image/webp")}if(route==="/"){const publicTrustees=await page.request.get(base+"/api/trust/trustees");assert.equal(publicTrustees.status(),200,"Public Trustee API must return 200");const publicTrusteeData=await publicTrustees.json();assert.equal(publicTrusteeData.success,true,"Public Trustee API response must be successful");assert.ok(Array.isArray(publicTrusteeData.items),"Public Trustee API must return an items array");assert.equal(publicTrusteeData.items.length,6,"All six current public cards must be preloaded");assert.equal(await page.locator("#trust-verification").evaluate(el=>el.open),false,"Registration letter must start closed");await page.locator("#trust-verification summary").click();assert.equal(await page.locator("#trust-verification").evaluate(el=>el.open),true,"Registration letter must roll open on tap");await page.locator("#trust-verification summary").click();assert.equal(await page.locator("#trust-verification").evaluate(el=>el.open),false,"Registration letter must close on second tap");await page.waitForFunction(()=>document.querySelectorAll("#trustees .trustee-card-link").length===6,null,{timeout:10000});
 const carouselRoots=page.locator("[data-gss-carousel]");assert.equal(await carouselRoots.count(),4,"All four homepage carousels must initialize");
+for(const carouselName of ["seva","stories","festivals","trustees"]){
+ const root=page.locator('[data-gss-carousel="'+carouselName+'"]'),track=root.locator(".gss-track"),next=root.locator('[data-dir="1"]');
+ const before=await track.evaluate(e=>e.style.transform);await next.click();assert.notEqual(await track.evaluate(e=>e.style.transform),before,"Manual next button failed: "+carouselName);
+}
+
 const dutyCards=await page.locator("#trustees .trustee-card-link").evaluateAll(es=>es.map(e=>({duty:e.dataset.duty,bg:getComputedStyle(e).getPropertyValue("--trustee-bg").trim()})));
 assert.deepEqual(dutyCards.map(x=>x.duty).sort(),["media","president","secretary","trustee","treasurer","volunteers"].sort(),"Each Trustee/Seva Team card must have its duty-specific visual");
 assert.ok(dutyCards.every(x=>x.bg.includes("assets/img/")),"Trustee cards must display their mapped GSS image backgrounds");
@@ -35,6 +40,18 @@ const beforeAuto=await sevaTrack.evaluate(e=>e.style.transform);
 await page.waitForTimeout(5200);
 const afterAuto=await sevaTrack.evaluate(e=>e.style.transform);
 assert.notEqual(afterAuto,beforeAuto,"Carousel autoplay did not advance after 4.8 seconds");
+const galleryWrap=page.locator("#gallery .carousel-wrap"),galleryTrack=page.locator("#gallery #carousel");
+assert.equal(await galleryTrack.locator(".slide").count(),4,"Gallery must keep four photo slides");
+const galleryBefore=await galleryTrack.evaluate(e=>e.style.transform);
+await galleryWrap.locator(".carousel-btn.next").click();
+const galleryAfter=await galleryTrack.evaluate(e=>e.style.transform);
+assert.notEqual(galleryAfter,galleryBefore,"Gallery manual arrow did not advance");
+await page.evaluate(()=>document.activeElement?.blur());await page.mouse.move(1,1);
+await galleryWrap.scrollIntoViewIfNeeded();
+const galleryAutoBefore=await galleryTrack.evaluate(e=>e.style.transform);
+await page.waitForTimeout(5500);
+assert.notEqual(await galleryTrack.evaluate(e=>e.style.transform),galleryAutoBefore,"Gallery photo autoplay did not advance");
+
 const protectedTrustees=await page.request.get(base+"/api/trust/admin/trustees");assert.equal(protectedTrustees.status(),401,"Trustee Admin API must reject unauthenticated requests");assert.equal(await page.locator("#trustContactForm").count(),1,"Trust contact form missing");assert.equal(await page.locator("#trustContactForm [name=consent]").count(),1,"Contact consent missing");await page.waitForSelector("#trust-updates",{timeout:10000});const menu=page.locator("#mnav"),toggle=page.locator(".ham");if(v.name==="mobile"){
 assert.equal(await menu.isVisible(),false);await toggle.click();assert.equal(await menu.isVisible(),true);
 await page.locator('[data-gss-lang="en"]').click();assert.equal(await menu.isVisible(),false,"Language selection should close the mobile menu");
