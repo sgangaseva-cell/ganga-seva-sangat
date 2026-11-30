@@ -4,3 +4,4 @@ workers_dev = true
 
 [assets]
 directory = "./dist"
+html_handling = "none"
