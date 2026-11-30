@@ -257,8 +257,20 @@ jobs:
           base="https://gss-website-staging.sgangaseva.workers.dev"
           paths=(/ /index.html /1000220813.jpg /1000220844.jpg /1000220854.jpg /1000220880.jpg /1000220882.jpg /1000220922.jpg /1000220924.jpg /1000220926.jpg /1000220944.jpg /1000220946.jpg /1000220974.jpg /1000220980.jpg /1000220982.jpg /1000220986.jpg /1000221006.jpg /1000221010.jpg /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /sahyog.html /trust-admin.html /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /assets/js/trust-forms.js /assets/js/trust-admin.js /assets/js/trust-admin-entry.js /sitemap.xml /robots.txt)
           for path in "${paths[@]}"; do
-            code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base$path")"
-            test "$code" = "200" || { echo "Failed: $path ($code)"; exit 1; }
+            code="000"
+            for attempt in 1 2 3 4 5; do
+              probe_url="$base$path"
+              case "$path" in
+                *.jpg) probe_url="$base$path?v=gss-gallery-20261130-2" ;;
+                /|/index.html|/seva-vistar.html|/sangat-seva.html|/sahyog-kendra.html|/seva-abhilekh.html|/sahyog.html|/trust-admin.html|/assets/*|/sitemap.xml|/robots.txt)
+                  probe_url="$base$path?gss_probe=$GITHUB_RUN_ID" ;;
+              esac
+              code="$(curl --silent --show-error --max-time 30 --header "Cache-Control: no-cache" --output /dev/null --write-out "%{http_code}" "$probe_url")"
+              if [ "$code" = "200" ]; then break; fi
+              echo "Retry $attempt/5 for $path: HTTP $code"
+              sleep 2
+            done
+            test "$code" = "200" || { echo "Failed after 5 attempts: $path ($code)"; exit 1; }
           done
           health="$(curl --silent --show-error --fail --max-time 30 "$base/api/trust/health")"
           echo "$health" | grep -q '"success":true' || { echo "Trust D1 health check failed."; exit 1; }
