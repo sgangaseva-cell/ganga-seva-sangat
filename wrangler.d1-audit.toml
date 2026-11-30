@@ -1,0 +1,7 @@
+name = "gss-trust-d1-readonly-audit"
+compatibility_date = "2026-11-29"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "gss_ksa_phase2_staging"
+database_id = "d7703aea-4a65-418f-bb58-754235485ad3"
