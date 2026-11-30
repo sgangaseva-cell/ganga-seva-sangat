@@ -119,6 +119,15 @@ jobs:
         if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
         run: node scripts/qa-staging.mjs
 
+      - name: Upload mobile and desktop visual QA screenshots
+        if: ${{ always() && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes')) }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gss-trust-visual-qa
+          path: qa-screenshots/
+          if-no-files-found: warn
+          retention-days: 7
+
       - name: Validation-only notice
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy != 'yes' }}
         run: echo "Validation/dry-run only. No Cloudflare deployment was attempted."
