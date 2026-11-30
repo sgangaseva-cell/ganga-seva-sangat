@@ -75,8 +75,8 @@ jobs:
                   assert all(f"CREATE TABLE {table}" in sql for table in core_required)
               else:
                   assert "CREATE TABLE trust_trustees" in sql
-              assert re.search(r"(?im)^\\s*(ALTER|DROP|INSERT|UPDATE|DELETE)\\b",sql) is None, f"Non-additive statement in {migration.name}"
-              statements=re.findall(r"(?im)^\\s*(CREATE|ALTER|DROP|INSERT|UPDATE|DELETE)\\s+([^;]+)",sql)
+              assert re.search(r"(?im)^\s*(ALTER|DROP|INSERT|UPDATE|DELETE)\b",sql) is None, f"Non-additive statement in {migration.name}"
+              statements=re.findall(r"(?im)^\s*(CREATE|ALTER|DROP|INSERT|UPDATE|DELETE)\s+([^;]+)",sql)
               for verb,target in statements:
                   upper=(verb+" "+target).upper()
                   assert verb.upper()=="CREATE", f"Non-additive migration statement: {verb}"
