@@ -82,6 +82,8 @@ assert.equal(await page.locator(".fab").evaluate(e=>e.classList.contains("gss-fa
 await page.locator("#seva").evaluate(e=>e.scrollIntoView({block:"start",behavior:"instant"}));
 await page.waitForFunction(()=>!document.querySelector(".fab")?.classList.contains("gss-fab-hidden"),null,{timeout:5000});
 assert.equal(await page.locator(".fab").evaluate(e=>e.classList.contains("gss-fab-hidden")),false,"Assistant should return outside protected details");
+const fabBoxBefore=await page.locator(".fab").boundingBox();await page.waitForTimeout(400);const fabBoxAfter=await page.locator(".fab").boundingBox();
+assert.ok(fabBoxBefore&&fabBoxAfter&&Math.abs(fabBoxAfter.x-fabBoxBefore.x)<0.5&&Math.abs(fabBoxAfter.y-fabBoxBefore.y)<0.5,"Assistant launcher must remain position-stable for touch/click");
 await page.locator(".fab button").click({timeout:5000});assert.equal(await card.isVisible(),true);
 await page.locator(".fab button").click({timeout:5000});assert.equal(await card.isVisible(),false);
 assert.ok(await page.locator("#contact form").count())}
