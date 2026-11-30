@@ -14,38 +14,51 @@ function table(tbId,records,cols,type){const tb=$(tbId);tb.replaceChildren();if(
 async function dashboard(){const [e,v,s,u]=await Promise.all([api("/api/trust/admin/enquiries?limit=300"),api("/api/trust/admin/volunteers?limit=300"),api("/api/trust/admin/seva-requests?limit=300"),api("/api/trust/admin/updates?limit=300")]);$("countEnquiries").textContent=(e.items||[]).length;$("countVolunteers").textContent=(v.items||[]).length;$("countSeva").textContent=(s.items||[]).length;$("countUpdates").textContent=(u.items||[]).length}
 async function loadPage(p){try{if(p==="enquiries"){const d=await api("/api/trust/admin/enquiries?limit=300");table("enquiryRows",d.items||[],["full_name","mobile","topic",r=>r.message,dateField("created_at")],"enquiries")}else if(p==="volunteers"){const d=await api("/api/trust/admin/volunteers?limit=300");table("volunteerRows",d.items||[],["full_name","mobile","city","seva_interest","availability"],"volunteers")}else if(p==="seva"){const d=await api("/api/trust/admin/seva-requests?limit=300");table("sevaRows",d.items||[],["full_name","mobile","seva_type","event_date","location"],"seva")}else if(p==="trustees"){const d=await api("/api/trust/admin/trustees?limit=300");renderTrustees(d.items||[])}else if(p==="updates"){const d=await api("/api/trust/admin/updates?limit=300");renderUpdates(d.items||[])}else if(p==="messages"){const d=await api("/api/trust/admin/messages?limit=500");table("messageRows",d.items||[],[r=>date(r.created_at),"record_type","subject","body","record_id"])}else if(p==="audit"){const d=await api("/api/trust/admin/audit?limit=500");table("auditRows",d.items||[],[r=>date(r.created_at),"actor","action","entity_type","entity_id","details_json"])}}catch(e){$("connectionTag").textContent="API issue";alert("डेटा लोड नहीं हुआ: "+e.message)}}
 function renderTrustees(items){
- const tb=$("trusteeRows");tb.replaceChildren();
- if(!items.length)return empty("trusteeRows",6);
+ const tb=$("trusteeRows");tb.replaceChildren();if(!items.length)return empty("trusteeRows",7);
+ const labels=["Photo","Name","Role","Type","Order","Status","Actions"];
  items.forEach(r=>{
-  const tr=document.createElement("tr"),photo=document.createElement("td");
+  const tr=document.createElement("tr"),photo=document.createElement("td");photo.dataset.label=labels[0];
   if(r.photo_url){const img=document.createElement("img");img.className="trustee-thumb";img.src=r.photo_url;img.alt=r.full_name_en||r.full_name_hi||"Trustee";img.loading="lazy";photo.append(img)}else photo.append(node("span","—","muted"));
-  tr.append(photo,node("td",[r.full_name_hi,r.full_name_en].filter(Boolean).join(" / ")||"—"),node("td",[r.role_hi,r.role_en].filter(Boolean).join(" / ")||"—"),node("td",r.sort_order),node("td",r.status));
-  const actions=document.createElement("td"),wrap=node("div","","trustee-actions");
-  const edit=node("button","Edit","btn mini");edit.type="button";edit.addEventListener("click",()=>{
-   const form=$("trusteeForm");
-   ["id","full_name_hi","full_name_en","role_hi","role_en","bio_hi","bio_en","photo_url","sort_order"].forEach(k=>{if(form.elements[k])form.elements[k].value=r[k]??(k==="sort_order"?100:"")});
-   $("saveTrusteeButton").textContent="परिवर्तन Draft में सुरक्षित करें";
-   $("trusteeStatus").textContent="Editing "+r.id+" · Save returns the profile to Draft.";
-   updateTrusteePreview(r.photo_url||"");
-   form.scrollIntoView({behavior:"smooth",block:"center"});
-  });wrap.append(edit);
-  const actionButton=(label,endpoint,cls)=>{
-   const b=node("button",label,"btn mini "+(cls||""));b.type="button";
-   b.addEventListener("click",async()=>{b.disabled=true;try{await api(endpoint,"POST",{});await loadPage("trustees");await loadPage("audit")}catch(e){alert("Trustee action failed: "+e.message)}finally{b.disabled=false}});
-   wrap.append(b);
-  };
+  const cells=[node("td",[r.full_name_hi,r.full_name_en].filter(Boolean).join(" / ")||"—"),node("td",[r.role_hi,r.role_en].filter(Boolean).join(" / ")||"—"),node("td",r.profile_type==="SEVA_TEAM"?"Seva Team":"Trustee"),node("td",r.sort_order),node("td",r.status)];
+  cells.forEach((cell,i)=>cell.dataset.label=labels[i+1]);tr.append(photo,...cells);
+  const actions=document.createElement("td"),wrap=node("div","","trustee-actions");actions.dataset.label=labels[6];
+  const edit=node("button","Edit","btn mini");edit.type="button";edit.addEventListener("click",()=>{const form=$("trusteeForm");["id","full_name_hi","full_name_en","role_hi","role_en","bio_hi","bio_en","profile_type","sort_order"].forEach(k=>{if(form.elements[k])form.elements[k].value=r[k]??(k==="sort_order"?100:"")});form.elements.photo_file.value="";$("saveTrusteeButton").textContent="परिवर्तन Draft में सुरक्षित करें";$("trusteeStatus").textContent="Editing "+r.id+" · Save returns to Draft.";updateTrusteePreview(r.photo_url||"");form.scrollIntoView({behavior:"smooth",block:"center"})});wrap.append(edit);
+  const upload=node("button","Upload photo","btn mini");upload.type="button";upload.addEventListener("click",()=>{const form=$("trusteeForm");form.elements.id.value=r.id;["full_name_hi","full_name_en","role_hi","role_en","bio_hi","bio_en","profile_type","sort_order"].forEach(k=>{if(form.elements[k])form.elements[k].value=r[k]??(k==="sort_order"?100:"")});form.elements.photo_file.click();form.scrollIntoView({behavior:"smooth",block:"center"})});wrap.append(upload);
+  const actionButton=(label,endpoint,cls)=>{const btn=node("button",label,"btn mini "+(cls||""));btn.type="button";btn.addEventListener("click",async()=>{btn.disabled=true;try{await api(endpoint,"POST",{});await loadPage("trustees");await loadPage("audit")}catch(e){alert("Trustee action failed: "+e.message)}finally{btn.disabled=false}});wrap.append(btn)};
   if(r.status==="DRAFT")actionButton("Approve","/api/trust/admin/trustees/"+encodeURIComponent(r.id)+"/approve","success-action");
   if(r.status==="APPROVED")actionButton("Publish","/api/trust/admin/trustees/"+encodeURIComponent(r.id)+"/publish","success-action");
   if(r.status!=="ARCHIVED")actionButton("Archive","/api/trust/admin/trustees/"+encodeURIComponent(r.id)+"/archive","warn-action");
   actions.append(wrap);tr.append(actions);tb.append(tr);
  });
 }
+let trusteePreviewObjectUrl="";
 function updateTrusteePreview(value){
  const img=$("trusteePhotoPreview");if(!img)return;
- const v=String(value||"").trim();
- const safe=/^(https:\/\/[^\s]+|\/?assets\/[A-Za-z0-9._/-]+|\.\/assets\/[A-Za-z0-9._/-]+)$/.test(v)&&!v.includes("..");
+ if(trusteePreviewObjectUrl){URL.revokeObjectURL(trusteePreviewObjectUrl);trusteePreviewObjectUrl=""}
+ const v=String(value||"").trim(),safe=(v.startsWith("/")&&!v.startsWith("//")&&!v.includes(".."))||(/^\.\/?assets\/[A-Za-z0-9._/-]+$/.test(v)&&!v.includes(".."));
  if(!safe){img.removeAttribute("src");img.classList.add("hidden");return}
  img.src=v;img.classList.remove("hidden");img.onerror=()=>{img.removeAttribute("src");img.classList.add("hidden")};
+}
+async function compressTrusteePhoto(file){
+ const MAX_INPUT=2*1024*1024,MAX_STORED=1850000;
+ if(!file||!file.size)throw Error("पहले फोटो चुनें।");
+ if(file.size>MAX_INPUT)throw Error("मूल फोटो 2 MB से बड़ी है। छोटी फोटो चुनें।");
+ if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("केवल JPG, PNG या WebP फोटो स्वीकार हैं।");
+ let bitmap;try{bitmap=await createImageBitmap(file)}catch{if(file.size<=MAX_STORED)return file;throw Error("यह फोटो optimize नहीं हो सकी। JPG या WebP चुनें।")}
+ const canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");if(!ctx){bitmap.close?.();if(file.size<=MAX_STORED)return file;throw Error("इस browser में image optimization उपलब्ध नहीं है।")}
+ let scale=Math.min(1,1800/Math.max(bitmap.width,bitmap.height)),best=null;
+ try{for(let resize=0;resize<6;resize++){canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);for(const quality of [0.9,0.84,0.78,0.7,0.62]){const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/webp",quality));if(blob&&blob.size<=MAX_STORED){best=blob;break}}if(best)break;scale*=0.82}}finally{bitmap.close?.()}
+ if(!best)throw Error("फोटो 2 MB के अंदर optimize नहीं हुई। छोटी फोटो चुनें।");
+ return new File([best],(file.name||"trustee-photo").replace(/\.[^.]+$/,"")+".webp",{type:"image/webp",lastModified:Date.now()});
+}
+async function uploadTrusteePhoto(trusteeId,file){
+ const fd=new FormData();fd.append("photo",file,file.name||"trustee-photo.webp");
+ const headers={Accept:"application/json"};if(token)headers.Authorization="Bearer "+token;
+ const response=await fetch("/api/trust/admin/trustees/"+encodeURIComponent(trusteeId)+"/photo",{method:"POST",headers,body:fd,cache:"no-store",credentials:"same-origin"});
+ let data={};try{data=await response.json()}catch{}
+ if(response.status===401){token="";sessionStorage.removeItem(tokenKey);loginView("Session समाप्त हुई। फिर से प्रवेश करें।")}
+ if(!response.ok||data.success===false)throw Error(data.error||("Upload "+response.status));
+ return data;
 }
 function dateField(key){return r=>date(r[key])}
 function renderUpdates(items){const tb=$("updateRows");tb.replaceChildren();if(!items.length)return empty("updateRows",5);items.forEach(r=>{const tr=document.createElement("tr");[r.title,r.event_date,r.location,r.status].forEach(v=>tr.append(node("td",v)));const td=document.createElement("td"),b=node("button","Edit","btn mini");b.type="button";b.addEventListener("click",()=>{const f=$("updateForm");["id","title","body","event_date","event_time","location","poster_url","external_url","status"].forEach(k=>{if(f.elements[k])f.elements[k].value=r[k]||""});$("saveUpdateButton").textContent="परिवर्तन सुरक्षित करें";$("updateStatus").textContent="Editing "+r.id;f.scrollIntoView({behavior:"smooth",block:"center"})});td.append(b);tr.append(td);tb.append(tr)})}
@@ -54,21 +67,13 @@ $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginBu
 $("nav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});$("menuButton").addEventListener("click",()=>$("sidebar").classList.toggle("open"));$("refreshButton").addEventListener("click",refresh);$("logoutButton").addEventListener("click",()=>{token="";sessionStorage.removeItem(tokenKey);loginView("आप सुरक्षित रूप से लॉग आउट हो गए हैं।")});
 $("resetUpdateButton").addEventListener("click",()=>{$("updateForm").reset();$("saveUpdateButton").textContent="सूचना सुरक्षित करें";$("updateStatus").textContent=""});
 $("updateForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f).entries()),id=d.id;delete d.id;$("saveUpdateButton").disabled=true;$("updateStatus").textContent="सुरक्षित किया जा रहा है…";try{await api(id?"/api/trust/admin/updates/"+encodeURIComponent(id):"/api/trust/admin/updates",id?"PUT":"POST",d);f.reset();$("saveUpdateButton").textContent="सूचना सुरक्षित करें";$("updateStatus").textContent="सूचना सुरक्षित हो गई।";await loadPage("updates");await dashboard()}catch(e){$("updateStatus").textContent="सुरक्षित नहीं हुआ: "+e.message;$("updateStatus").className="status error"}finally{$("saveUpdateButton").disabled=false}});
-$("resetTrusteeButton").addEventListener("click",()=>{
- $("trusteeForm").reset();$("trusteeForm").elements.id.value="";$("trusteeForm").elements.sort_order.value="100";
- $("saveTrusteeButton").textContent="न्यासी सुरक्षित करें • Save draft";$("trusteeStatus").textContent="";$("trusteeStatus").className="status";updateTrusteePreview("");
-});
-$("trusteeForm").elements.photo_url.addEventListener("input",e=>updateTrusteePreview(e.target.value));
+$("resetTrusteeButton").addEventListener("click",()=>{const f=$("trusteeForm");f.reset();f.elements.id.value="";f.elements.sort_order.value="100";f.elements.profile_type.value="TRUSTEE";$("saveTrusteeButton").textContent="न्यासी सुरक्षित करें • Save draft";$("trusteeStatus").textContent="";$("trusteeStatus").className="status";updateTrusteePreview("")});
+$("trusteePhotoFile").addEventListener("change",e=>{const file=e.target.files?.[0];if(!file){updateTrusteePreview("");return}if(file.size>2*1024*1024){e.target.value="";$("trusteeStatus").textContent="फोटो 2 MB से बड़ी है।";$("trusteeStatus").className="status error";return}if(!["image/jpeg","image/png","image/webp"].includes(file.type)){e.target.value="";$("trusteeStatus").textContent="केवल JPG, PNG या WebP चुनें।";$("trusteeStatus").className="status error";return}if(trusteePreviewObjectUrl)URL.revokeObjectURL(trusteePreviewObjectUrl);trusteePreviewObjectUrl=URL.createObjectURL(file);const img=$("trusteePhotoPreview");img.src=trusteePreviewObjectUrl;img.classList.remove("hidden")});
 $("trusteeForm").addEventListener("submit",async e=>{
- e.preventDefault();const f=e.currentTarget,data=Object.fromEntries(new FormData(f).entries()),id=data.id;delete data.id;
- data.sort_order=Number(data.sort_order||100);$("saveTrusteeButton").disabled=true;$("trusteeStatus").textContent="Draft सुरक्षित किया जा रहा है…";$("trusteeStatus").className="status";
- try{
-  await api(id?"/api/trust/admin/trustees/"+encodeURIComponent(id):"/api/trust/admin/trustees",id?"PUT":"POST",data);
-  f.reset();f.elements.id.value="";f.elements.sort_order.value="100";$("saveTrusteeButton").textContent="न्यासी सुरक्षित करें • Save draft";
-  $("trusteeStatus").textContent="Draft सुरक्षित हो गया। Approval के बाद ही सार्वजनिक होगा।";$("trusteeStatus").className="status success";
-  updateTrusteePreview("");await loadPage("trustees");await loadPage("audit");
- }catch(err){$("trusteeStatus").textContent="सुरक्षित नहीं हुआ: "+err.message;$("trusteeStatus").className="status error"}
- finally{$("saveTrusteeButton").disabled=false}
+ e.preventDefault();const f=e.currentTarget,fd=new FormData(f),id=fd.get("id"),photo=fd.get("photo_file"),data=Object.fromEntries(fd.entries());delete data.id;delete data.photo_file;data.sort_order=Number(data.sort_order||100);
+ $("saveTrusteeButton").disabled=true;$("trusteeStatus").textContent="Draft सुरक्षित किया जा रहा है…";$("trusteeStatus").className="status";
+ try{const optimized=photo&&photo.size?await compressTrusteePhoto(photo):null;const saved=await api(id?"/api/trust/admin/trustees/"+encodeURIComponent(id):"/api/trust/admin/trustees",id?"PUT":"POST",data);const trusteeId=saved.id||id;if(optimized){$("trusteeStatus").textContent="फोटो optimize और upload हो रही है…";await uploadTrusteePhoto(trusteeId,optimized)}f.reset();f.elements.id.value="";f.elements.sort_order.value="100";f.elements.profile_type.value="TRUSTEE";$("saveTrusteeButton").textContent="न्यासी सुरक्षित करें • Save draft";$("trusteeStatus").textContent=optimized?"प्रोफ़ाइल और फोटो सुरक्षित। Approve करके Publish करें।":"प्रोफ़ाइल Draft में सुरक्षित।";$("trusteeStatus").className="status success";updateTrusteePreview("");await loadPage("trustees");await loadPage("audit")}
+ catch(err){$("trusteeStatus").textContent="सुरक्षित नहीं हुआ: "+err.message;$("trusteeStatus").className="status error"}finally{$("saveTrusteeButton").disabled=false}
 });
 if(token){appView();refresh()}else loginView();
 })();
