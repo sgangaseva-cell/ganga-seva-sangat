@@ -184,8 +184,9 @@ footer .wrap{display:grid;grid-template-columns:1fr;gap:14px}
 footer h4{color:#F2D98A;font-size:11px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
 footer a{display:block;padding:2px 0;font-size:13px}
 .copy{border-top:1px solid rgba(255,255,255,.14);margin-top:10px;padding-top:10px;font-size:11px;display:flex;flex-direction:column;gap:3px}
-.fab{position:fixed;right:10px;bottom:10px;z-index:80;background:var(--g);color:#fff;border:1px solid rgba(242,217,138,.3);border-radius:999px;padding:6px 6px 6px 11px;display:flex;align-items:center;gap:7px;box-shadow:0 8px 18px rgba(0,0,0,.25);font-size:12px;font-weight:700;animation:floatY 3.5s ease-in-out infinite}
+.fab{position:fixed;right:10px;bottom:10px;z-index:80;background:var(--g);color:#fff;border:1px solid rgba(242,217,138,.3);border-radius:999px;padding:6px 6px 6px 11px;display:flex;align-items:center;gap:7px;box-shadow:0 8px 18px rgba(0,0,0,.25);font-size:12px;font-weight:700;animation:none!important;transform:none!important;will-change:auto}
 .fab button{background:#E8C86A;border:0;padding:6px 10px;border-radius:999px;font-weight:800;font-size:12px;cursor:pointer}
+.fab button{animation:none!important;transform:none!important;transition:none!important}
 .acard{position:fixed;right:10px;bottom:54px;z-index:79;background:#fff;border-radius:16px;box-shadow:0 14px 28px rgba(0,0,0,.22);padding:14px;width:calc(100vw - 20px);max-width:320px;display:none;border:1px solid var(--line);animation:popIn .35s ease both}
 .acard.open{display:block}
 .reveal{opacity:0;transform:translateY(14px);transition:.85s ease}.reveal.visible{opacity:1;transform:none}
@@ -843,6 +844,9 @@ const syncAssistantVisibility=()=>{
 window.addEventListener("scroll",syncAssistantVisibility,{passive:true});
 window.addEventListener("resize",syncAssistantVisibility,{passive:true});
 window.addEventListener("orientationchange",syncAssistantVisibility,{passive:true});
+window.addEventListener("load",syncAssistantVisibility,{once:true});
+window.addEventListener("pageshow",syncAssistantVisibility);
+document.addEventListener("gss-language-change",syncAssistantVisibility);
 syncAssistantVisibility();
 })();
 </script>
