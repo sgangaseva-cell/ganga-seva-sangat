@@ -99,7 +99,11 @@ jobs:
             code=$(curl --silent --output /dev/null --write-out "%{http_code}" "$base$path")
             test "$code" = "200" || { echo "Staging path failed: $path ($code)"; exit 1; }
           done
-          echo "PASS: all six Trust pages, both theme stylesheets, and all four PDFs respond HTTP 200."
+          extensionless_code=$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/seva-vistar")
+          extensionless_target=$(curl --silent --output /dev/null --write-out "%{redirect_url}" "$base/seva-vistar")
+          test "$extensionless_code" = "301"
+          test "$extensionless_target" = "$base/seva-vistar.html"
+          echo "PASS: root, all six direct .html pages, assets and PDFs respond HTTP 200; extensionless URL redirects to canonical .html."
 
       - name: Install Chromium for browser QA
         if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
