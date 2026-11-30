@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_staging_deploy:
-        description: "Deploy only gss-website-staging after Trust D1 preflight passes"
+        description: "Deploy only gss-website-staging after Trust D1 and secret checks pass"
         required: true
         type: choice
         options:
@@ -59,7 +59,6 @@ jobs:
           python3 - <<'PY'
           import tomllib
           from pathlib import Path
-
           c = tomllib.loads(Path("wrangler.staging.toml").read_text())
           assert c.get("name") == "gss-website-staging"
           assert c.get("main") == "./worker/index.js"
@@ -134,22 +133,25 @@ jobs:
           print("PASS: external and inline JavaScript syntax checks.")
           PY
 
-      - name: Validate static URL and Assistance isolation rules
+      - name: Validate Trust route and D1 configuration
         shell: bash
         run: |
           set -euo pipefail
           grep -q '^html_handling = "none"$' wrangler.staging.toml
-          ! grep -q 'assist.gangasevasangat.com' wrangler.staging.toml worker/index.js
+          grep -q '^database_name = "gss_ksa_phase2_staging"$' wrangler.staging.toml
+          grep -q '^database_id = "d7703aea-4a65-418f-bb58-754235485ad3"$' wrangler.staging.toml
+          grep -q '^migrations_dir = "db/trust-migrations"$' wrangler.staging.toml
+          ! grep -q 'assist\.gangasevasangat\.com' wrangler.staging.toml worker/index.js
           ! grep -Eq 'FROM (people|messages|seva_records|booking_requests|booking_partners|payments|users)' worker/index.js
-          echo "PASS: Trust API does not query Assistance tables or its assist hostname."
+          echo "PASS: Trust Worker uses only Trust-namespaced APIs and no Assistance hostname or table queries."
 
       - name: Wrangler staging dry-run
         run: npx wrangler deploy --dry-run --config wrangler.staging.toml
 
       - name: Verify Trust migration is applied before deployment
-        if: ${gh} inputs.confirm_staging_deploy == 'yes' ${end}
+        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
         env:
-          CLOUDFLARE_API_TOKEN: ${gh} secrets.CLOUDFLARE_API_TOKEN ${end}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
@@ -157,28 +159,28 @@ jobs:
           result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$sql" --json)"
           count="$(printf '%s' "$result" | jq -r '.[0].results[0].ready_tables')"
           test "$count" = "6" || { echo "Trust D1 migration missing: expected five Trust tables plus shared audit_logs; got $count."; exit 1; }
-          echo "PASS: Trust schema is present in the shared staging D1."
+          echo "PASS: Trust schema is present in shared staging D1."
 
       - name: Configure separate Trust Admin secret
-        if: ${gh} inputs.confirm_staging_deploy == 'yes' ${end}
+        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
         env:
-          CLOUDFLARE_API_TOKEN: ${gh} secrets.CLOUDFLARE_API_TOKEN ${end}
-          TRUST_ADMIN_KEY: ${gh} secrets.TRUST_ADMIN_KEY ${end}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          TRUST_ADMIN_KEY: ${{ secrets.TRUST_ADMIN_KEY }}
         shell: bash
         run: |
           set -euo pipefail
-          test -n "$TRUST_ADMIN_KEY" || { echo "Add TRUST_ADMIN_KEY to the GitHub staging environment secrets. Do not reuse the Assistance key."; exit 1; }
+          test -n "$TRUST_ADMIN_KEY" || { echo "Add TRUST_ADMIN_KEY to GitHub staging environment secrets. Do not reuse Assistance Admin key."; exit 1; }
           printf '%s' "$TRUST_ADMIN_KEY" | npx wrangler secret put TRUST_ADMIN_KEY --config wrangler.staging.toml
           echo "PASS: separate Trust Admin secret configured on gss-website-staging."
 
       - name: Deploy isolated Trust website staging
-        if: ${gh} inputs.confirm_staging_deploy == 'yes' ${end}
+        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
         env:
-          CLOUDFLARE_API_TOKEN: ${gh} secrets.CLOUDFLARE_API_TOKEN ${end}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx wrangler deploy --config wrangler.staging.toml
 
       - name: Smoke-test Trust website and API
-        if: ${gh} inputs.confirm_staging_deploy == 'yes' ${end}
+        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
         shell: bash
         run: |
           set -euo pipefail
@@ -190,18 +192,20 @@ jobs:
           done
           health="$(curl --silent --show-error --fail --max-time 30 "$base/api/trust/health")"
           echo "$health" | grep -q '"success":true' || { echo "Trust D1 health check failed."; exit 1; }
-          api_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/health")"
-          test "$api_code" = "404" || { echo "Non-Trust API routes must stay unavailable: $api_code"; exit 1; }
-          echo "PASS: Trust pages, forms, Admin Desk and D1 API are responding; Assistance API paths are not exposed."
+          admin_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/trust/admin/enquiries")"
+          test "$admin_code" = "401" || { echo "Trust Admin API must require auth: $admin_code"; exit 1; }
+          non_trust_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/members")"
+          test "$non_trust_code" = "404" || { echo "Non-Trust API must remain unavailable: $non_trust_code"; exit 1; }
+          echo "PASS: Trust pages, Admin login, D1 API and API isolation."
 
       - name: Run mobile and desktop browser QA
-        if: ${gh} inputs.confirm_staging_deploy == 'yes' ${end}
+        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
         run: |
           npx playwright install --with-deps chromium
           node scripts/qa-staging.mjs
 
       - name: Upload visual QA screenshots
-        if: ${gh} always() && inputs.confirm_staging_deploy == 'yes' ${end}
+        if: ${{ always() && inputs.confirm_staging_deploy == 'yes' }}
         uses: actions/upload-artifact@v4
         with:
           name: gss-trust-staging-visual-qa
@@ -210,5 +214,5 @@ jobs:
           retention-days: 7
 
       - name: Validation-only notice
-        if: ${gh} inputs.confirm_staging_deploy != 'yes' ${end}
+        if: ${{ inputs.confirm_staging_deploy != 'yes' }}
         run: echo "Validation and dry-run only. No Cloudflare deployment was attempted."
