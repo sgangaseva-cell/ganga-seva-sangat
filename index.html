@@ -262,6 +262,70 @@ footer{background:linear-gradient(120deg,#351923,#174d55);color:#fff}
 .fab button{touch-action:manipulation}
 body{padding-bottom:env(safe-area-inset-bottom)}
 </style>
+
+<style id="gss-mobile-content-refinement">
+/* Mobile content refinement: compact service cards, readable verification details, no clipped words. */
+@media(max-width:859px){
+  .hd{gap:6px;padding:8px 8px}
+  .brand{gap:7px;flex:1 1 0;max-width:none}
+  .brand-txt{flex:1 1 0;min-width:0}
+  .brand-txt b{font-size:clamp(10px,3.1vw,12px);white-space:normal;overflow:visible;text-overflow:clip;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-height:1.08}
+  .brand-txt .hindi{font-size:10px;white-space:normal;overflow:visible;text-overflow:clip}
+  .brand-txt span:last-child{font-size:7px;letter-spacing:.045em}
+  .hd>.btn{padding:8px 9px;font-size:10px}
+  .hero-in{padding:22px 14px 16px}
+  .hero h1{font-size:32px;line-height:1.12;margin:12px 0 9px}
+  .hero h1 .hindi{font-size:34px;line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+  .hero h1 .eng{font-size:29px;line-height:1.18}
+  .hero p{font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+  .verify{padding:13px;border-radius:17px;margin-top:13px}
+  .verify h3{font-size:15px;line-height:1.3}
+  .verify h3 .hindi{font-size:16px}
+  .verify p{font-size:11.5px;line-height:1.5}
+  .verify-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;margin-top:9px}
+  .verify-row{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:2px;min-width:0;padding:8px 0}
+  .verify-row small{font-size:10px;white-space:normal;line-height:1.35}
+  .verify-row b{font-size:11px;line-height:1.4;text-align:left;overflow-wrap:anywhere;word-break:normal;min-width:0}
+  #seva h2{font-size:25px;line-height:1.14;margin:6px 0}
+  #seva h2 .hindi{font-size:27px;line-height:1.22}
+  #seva .lead{font-size:12.5px;line-height:1.55}
+  .cute-grid{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;padding:2px 2px 12px;margin:10px -2px 0;scroll-snap-type:x mandatory;scroll-padding:2px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+  .cute-grid::-webkit-scrollbar{height:4px}
+  .cute-card{flex:0 0 min(82vw,320px);min-width:0;min-height:0;padding:13px;gap:6px;border-radius:17px;scroll-snap-align:start;scroll-snap-stop:always}
+  .cute-icon{width:44px;height:44px;border-radius:13px;font-size:22px}
+  .cute-card h3{font-size:16px;line-height:1.22;overflow-wrap:anywhere}
+  .cute-card h3 .hindi{font-size:17px;line-height:1.25}
+  .cute-card p{font-size:12px;line-height:1.5;overflow-wrap:anywhere}
+  .cute-card p .hindi{font-size:12.5px}
+  .cute-card .foot{gap:5px;margin-top:1px}
+  .cute-card .foot span{font-size:10px;padding:4px 8px}
+  .cute-card:after{font-size:15px;right:10px;top:7px}
+  .slide{height:215px}
+  .story-row{min-width:0}
+  .story-row>div:nth-child(2){min-width:0;overflow-wrap:anywhere}
+  .story-row .date{font-size:10px;white-space:normal;text-align:right;max-width:82px}
+  .fab{right:8px;bottom:calc(8px + env(safe-area-inset-bottom));font-size:11px}
+  .fab span{max-width:42vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-width:380px){
+  .seal{width:33px;height:33px;font-size:16px}
+  .hd>.btn{padding:7px 7px;font-size:9px}
+  .connect-trigger{width:32px;min-width:32px;height:32px;min-height:32px}
+  .hd>.ham{width:33px;height:33px;flex-basis:33px}
+  .brand-txt b{font-size:10px}
+  .brand-txt .hindi{font-size:9px}
+  .verify-list{grid-template-columns:1fr}
+  .verify-row{display:grid;grid-template-columns:minmax(78px,.75fr) minmax(0,1.25fr);gap:8px}
+  .verify-row b{text-align:right}
+}
+@media(min-width:860px){
+  #seva .cute-card{min-height:230px}
+}
+@media(prefers-reduced-motion:reduce){
+  .cute-grid{scroll-behavior:auto}
+  .cute-card,.cute-icon{animation:none!important;transition:none!important}
+}
+</style>
 </head>
 <body>
 <header><div class="hd"><div class="brand"><div class="seal">🪔</div><div class="brand-txt"><b>Ganga Seva Sangat Trust</b><span class="hindi">गंगा सेवा संगत ट्रस्ट</span><span>KASHI • VARANASI • REG. NO. 44</span></div></div><nav><a href="#seva">Seva</a><a href="#gallery">Gallery</a><a href="#festivals">Festivals</a><a href="#trustees">Trustees</a><a href="#contact">Contact</a></nav><a class="btn btn-gold" href="#contact">Join Seva</a>
