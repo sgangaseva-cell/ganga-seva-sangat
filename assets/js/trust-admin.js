@@ -14,11 +14,11 @@ function table(tbId,records,cols,type){const tb=$(tbId);tb.replaceChildren();if(
 async function dashboard(){const [e,v,s,u]=await Promise.all([api("/api/trust/admin/enquiries?limit=300"),api("/api/trust/admin/volunteers?limit=300"),api("/api/trust/admin/seva-requests?limit=300"),api("/api/trust/admin/updates?limit=300")]);$("countEnquiries").textContent=(e.items||[]).length;$("countVolunteers").textContent=(v.items||[]).length;$("countSeva").textContent=(s.items||[]).length;$("countUpdates").textContent=(u.items||[]).length}
 async function loadPage(p){try{if(p==="enquiries"){const d=await api("/api/trust/admin/enquiries?limit=300");table("enquiryRows",d.items||[],["full_name","mobile","topic",r=>r.message,dateField("created_at")],"enquiries")}else if(p==="volunteers"){const d=await api("/api/trust/admin/volunteers?limit=300");table("volunteerRows",d.items||[],["full_name","mobile","city","seva_interest","availability"],"volunteers")}else if(p==="seva"){const d=await api("/api/trust/admin/seva-requests?limit=300");table("sevaRows",d.items||[],["full_name","mobile","seva_type","event_date","location"],"seva")}else if(p==="trustees"){const d=await api("/api/trust/admin/trustees?limit=300");renderTrustees(d.items||[])}else if(p==="updates"){const d=await api("/api/trust/admin/updates?limit=300");renderUpdates(d.items||[])}else if(p==="messages"){const d=await api("/api/trust/admin/messages?limit=500");table("messageRows",d.items||[],[r=>date(r.created_at),"record_type","subject","body","record_id"])}else if(p==="audit"){const d=await api("/api/trust/admin/audit?limit=500");table("auditRows",d.items||[],[r=>date(r.created_at),"actor","action","entity_type","entity_id","details_json"])}}catch(e){$("connectionTag").textContent="API issue";alert("डेटा लोड नहीं हुआ: "+e.message)}}
 function renderTrustees(items){
- const tb=$("trusteeRows");tb.replaceChildren();if(!items.length)return empty("trusteeRows",7);
+ const tb=$("trusteeRows");tb.querySelectorAll("img[data-gss-object-url]").forEach(img=>URL.revokeObjectURL(img.dataset.gssObjectUrl));tb.replaceChildren();if(!items.length)return empty("trusteeRows",7);
  const labels=["Photo","Name","Role","Type","Order","Status","Actions"];
  items.forEach(r=>{
   const tr=document.createElement("tr"),photo=document.createElement("td");photo.dataset.label=labels[0];
-  if(r.photo_url){const img=document.createElement("img");img.className="trustee-thumb";img.src=r.photo_url;img.alt=r.full_name_en||r.full_name_hi||"Trustee";img.loading="lazy";photo.append(img)}else photo.append(node("span","—","muted"));
+  if(r.photo_url){const img=document.createElement("img");img.className="trustee-thumb";img.alt=r.full_name_en||r.full_name_hi||"Trustee";img.loading="lazy";loadTrusteeAdminImage(img,r.photo_url);photo.append(img)}else photo.append(node("span","—","muted"));
   const cells=[node("td",[r.full_name_hi,r.full_name_en].filter(Boolean).join(" / ")||"—"),node("td",[r.role_hi,r.role_en].filter(Boolean).join(" / ")||"—"),node("td",r.profile_type==="SEVA_TEAM"?"Seva Team":"Trustee"),node("td",r.sort_order),node("td",r.status)];
   cells.forEach((cell,i)=>cell.dataset.label=labels[i+1]);tr.append(photo,...cells);
   const actions=document.createElement("td"),wrap=node("div","","trustee-actions");actions.dataset.label=labels[6];
@@ -32,12 +32,25 @@ function renderTrustees(items){
  });
 }
 let trusteePreviewObjectUrl="";
+function loadTrusteeAdminImage(img,url){
+ const value=String(url||"");
+ if(!value)return;
+ if(!value.startsWith("/api/trust/admin/trustees/")){img.src=value;img.classList.remove("hidden");return}
+ const headers={Accept:"image/*"};if(token)headers.Authorization="Bearer "+token;
+ fetch(value,{headers,cache:"no-store",credentials:"same-origin"}).then(response=>{if(!response.ok)throw Error("Photo preview "+response.status);return response.blob()}).then(blob=>{
+  const objectUrl=URL.createObjectURL(blob);
+  if(img.dataset.gssObjectUrl)URL.revokeObjectURL(img.dataset.gssObjectUrl);
+  img.dataset.gssObjectUrl=objectUrl;img.src=objectUrl;img.classList.remove("hidden");
+  if(img.id==="trusteePhotoPreview")trusteePreviewObjectUrl=objectUrl;
+ }).catch(()=>{img.removeAttribute("src");img.classList.add("hidden")});
+}
+
 function updateTrusteePreview(value){
  const img=$("trusteePhotoPreview");if(!img)return;
  if(trusteePreviewObjectUrl){URL.revokeObjectURL(trusteePreviewObjectUrl);trusteePreviewObjectUrl=""}
  const v=String(value||"").trim(),safe=(v.startsWith("/")&&!v.startsWith("//")&&!v.includes(".."))||(/^\.\/?assets\/[A-Za-z0-9._/-]+$/.test(v)&&!v.includes(".."));
  if(!safe){img.removeAttribute("src");img.classList.add("hidden");return}
- img.src=v;img.classList.remove("hidden");img.onerror=()=>{img.removeAttribute("src");img.classList.add("hidden")};
+ if(v.startsWith("/api/trust/admin/trustees/")){loadTrusteeAdminImage(img,v);return}img.src=v;img.classList.remove("hidden");img.onerror=()=>{img.removeAttribute("src");img.classList.add("hidden")};
 }
 async function compressTrusteePhoto(file){
  const MAX_INPUT=2*1024*1024,MAX_STORED=1850000;
