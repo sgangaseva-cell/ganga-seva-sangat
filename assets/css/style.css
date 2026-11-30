@@ -105,7 +105,7 @@ html.js .reveal-delay-3.in{transition-delay:.24s}
 .topbar strong{color:var(--saffron-soft);font-family:var(--font-en);font-weight:600;letter-spacing:.08em}
 
 /* ---------- HEADER ---------- */
-.site-header{position:sticky;top:0;z-index:80;background:rgba(255,252,247,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line-soft);transition:.3s}
+.site-header{position:sticky;top:0;z-index:100;background:rgba(255,252,247,.92);backdrop-filter:blur(14px);border-bottom:1px solid var(--line-soft);transition:.3s}
 .nav{display:flex;justify-content:space-between;align-items:center;min-height:80px;gap:20px}
 .brand{display:flex;gap:13px;align-items:center}
 .brand .mark{width:50px;height:50px;border-radius:50%;border:1.5px solid var(--gold);overflow:hidden;display:grid;place-items:center;background:var(--paper);flex:none}
