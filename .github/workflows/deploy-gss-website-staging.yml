@@ -279,7 +279,7 @@ jobs:
         run: |
           set -euo pipefail
           base="https://gss-website-staging.sgangaseva.workers.dev"
-          paths=(/ /index.html /1000220813.jpg /1000220844.jpg /1000220854.jpg /1000220880.jpg /1000220882.jpg /1000220922.jpg /1000220924.jpg /1000220926.jpg /1000220944.jpg /1000220946.jpg /1000220974.jpg /1000220980.jpg /1000220982.jpg /1000220986.jpg /1000221006.jpg /1000221010.jpg /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /sahyog.html /trust-admin.html /trustee-profile.html /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /assets/js/trust-forms.js /assets/js/trust-admin.js /assets/js/trust-admin-entry.js /sitemap.xml /robots.txt)
+          paths=(/ /index.html /1000220813.jpg /1000220844.jpg /1000220854.jpg /1000220880.jpg /1000220882.jpg /1000220922.jpg /1000220924.jpg /1000220926.jpg /1000220944.jpg /1000220946.jpg /1000220974.jpg /1000220980.jpg /1000220982.jpg /1000220986.jpg /1000221006.jpg /1000221010.jpg /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /sahyog.html /trust-admin.html /trustee-profile.html?slug=gajanand-pandey-gaurav /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /assets/js/trust-forms.js /assets/js/trust-admin.js /assets/js/trust-admin-entry.js /sitemap.xml /robots.txt)
           for path in "${paths[@]}"; do
             code="000"
             for attempt in 1 2 3 4 5; do
@@ -303,7 +303,9 @@ jobs:
           trustee_admin_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/trust/admin/trustees")"
           test "$trustee_admin_code" = "401" || { echo "Trustee Admin API must require auth: $trustee_admin_code"; exit 1; }
           trustees_public="$(curl --silent --show-error --fail "$base/api/trust/trustees")"
-          echo "$trustees_public" | grep -q '"success":true' || { echo "Public Trustee API failed."; exit 1; }
+          echo "$trustees_public" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and len(d.get("items",[])) == 6, "expected six seeded Trustee/Seva Team cards"; assert all(x.get("slug") and x.get("profile_type") for x in d["items"]); print("PASS: six published Trustee/Seva Team cards")'
+          upload_anon_code="$(curl --silent --output /dev/null --write-out "%{http_code}" -X POST "$base/api/trust/admin/trustees/TRT-GAJANAND/photo")"
+          test "$upload_anon_code" = "401" || { echo "Photo upload must require Trust Admin authentication: $upload_anon_code"; exit 1; }
           non_trust_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/members")"
           test "$non_trust_code" = "404" || { echo "Non-Trust API must remain unavailable: $non_trust_code"; exit 1; }
           echo "PASS: Trust pages, Admin login, D1 API and API isolation."
