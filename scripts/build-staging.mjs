@@ -19,7 +19,7 @@ const pdfFiles = [
   "assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf",
 ];
 const rootFiles = ["sitemap.xml", "robots.txt", "_redirects"];
-const requiredFiles = [...htmlFiles, ...pdfFiles, ...rootFiles, "assets/css/redesign-2026.css", "assets/css/gss-glass-alignment.css", "assets/js/trust-updates.js"];
+const requiredFiles = [...htmlFiles, ...pdfFiles, ...rootFiles, "assets/css/redesign-2026.css", "assets/css/gss-glass-alignment.css"];
 
 const missing = requiredFiles.filter((file) => !existsSync(path.join(root, file)));
 if (!existsSync(path.join(root, "assets")) || missing.length) {
