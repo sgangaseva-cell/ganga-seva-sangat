@@ -101,6 +101,7 @@ jobs:
           done
           grep -Fxq '/ /index.html 200' dist/_redirects
           test -s db/trust-migrations/trust_20261130_core.sql
+          test -s db/trust-migrations/trust_20261201_trustees.sql
           echo "PASS: seven pages, Trust Admin, Trust scripts, four PDFs, 16 root Gallery photos and required site assets."
 
       - name: Validate JavaScript syntax
@@ -165,18 +166,24 @@ jobs:
           CREATE TABLE audit_logs(id TEXT PRIMARY KEY);
           """)
           before={r[0]:r[1] for r in db.execute("SELECT name,sql FROM sqlite_master WHERE type='table'")}
-          sql=Path("db/trust-migrations/trust_20261130_core.sql").read_text()
-          db.executescript(sql)
+          migrations=[
+              Path("db/trust-migrations/trust_20261130_core.sql"),
+              Path("db/trust-migrations/trust_20261201_trustees.sql")
+          ]
+          for migration in migrations:
+              sql=migration.read_text()
+              assert "ALTER TABLE" not in sql.upper() and "DROP " not in sql.upper()
+              db.executescript(sql)
           after={r[0]:r[1] for r in db.execute("SELECT name,sql FROM sqlite_master WHERE type='table'")}
-          expected={"trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates"}
+          expected={"trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates","trust_trustees"}
           assert set(after)-set(before)==expected, set(after)-set(before)
           for name,definition in before.items():
               assert after.get(name)==definition, f"Pre-existing table changed: {name}"
           indexes=[r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%'")]
-          assert len(indexes)==6, indexes
+          assert len(indexes)==8, indexes
           assert all(name.startswith("idx_trust_") for name in indexes), indexes
-          print("PASS: five Trust tables and six Trust indexes created in isolated SQLite.")
-          print("PASS: people, messages, seva_records and audit_logs schema definitions unchanged.")
+          print("PASS: six Trust tables and eight Trust indexes created in isolated SQLite.")
+          print("PASS: people, messages, seva_records and audit_logs definitions remain unchanged.")
           PY
 
       - name: Validate manual Trust D1 migration workflow YAML
@@ -226,11 +233,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sql="SELECT COUNT(*) AS ready_tables FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','audit_logs');"
+          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','trust_trustees','audit_logs')) AS ready_tables, (SELECT COUNT(*) FROM d1_migrations WHERE name IN ('trust_20261130_core.sql','trust_20261201_trustees.sql')) AS applied_migrations;"
           result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$sql" --json)"
           count="$(printf '%s' "$result" | jq -r '.[0].results[0].ready_tables')"
-          test "$count" = "6" || { echo "Trust D1 migration missing: expected five Trust tables plus shared audit_logs; got $count."; exit 1; }
-          echo "PASS: Trust schema is present in shared staging D1."
+          applied="$(printf '%s' "$result" | jq -r '.[0].results[0].applied_migrations')"
+          test "$count" = "7" && test "$applied" = "2" || { echo "Trust D1 migrations missing: expected six Trust tables, audit_logs and two migration ledger rows; got tables=$count migrations=$applied."; exit 1; }
+          echo "PASS: complete Trust schema and both staging migration ledger rows are present."
 
       - name: Deploy isolated Trust website staging
         if: ${{ inputs.confirm_staging_deploy == 'yes' }}
@@ -276,6 +284,10 @@ jobs:
           echo "$health" | grep -q '"success":true' || { echo "Trust D1 health check failed."; exit 1; }
           admin_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/trust/admin/enquiries")"
           test "$admin_code" = "401" || { echo "Trust Admin API must require auth: $admin_code"; exit 1; }
+          trustee_admin_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/trust/admin/trustees")"
+          test "$trustee_admin_code" = "401" || { echo "Trustee Admin API must require auth: $trustee_admin_code"; exit 1; }
+          trustees_public="$(curl --silent --show-error --fail "$base/api/trust/trustees")"
+          echo "$trustees_public" | grep -q '"success":true' || { echo "Public Trustee API failed."; exit 1; }
           non_trust_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/members")"
           test "$non_trust_code" = "404" || { echo "Non-Trust API must remain unavailable: $non_trust_code"; exit 1; }
           echo "PASS: Trust pages, Admin login, D1 API and API isolation."
