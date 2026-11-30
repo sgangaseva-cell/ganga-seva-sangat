@@ -1,9 +1,6 @@
 name: Deploy GSS audited homepage to production root routes
 
 on:
-  push:
-    branches:
-      - website-redesign-2026-11-23
   workflow_dispatch:
     inputs:
       confirm_production_root_routes:
