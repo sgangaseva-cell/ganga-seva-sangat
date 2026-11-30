@@ -58,6 +58,41 @@
     });
   }
 
+  // ---- Compact social/connect dropdown for mobile header ----
+  var connectWrap = document.getElementById('connectWrap');
+  var connectTrigger = document.getElementById('connectTrigger');
+  var connectDropdown = document.getElementById('connectDropdown');
+
+  if (connectWrap && connectTrigger && connectDropdown) {
+    function closeConnectDropdown(returnFocus) {
+      connectDropdown.hidden = true;
+      connectTrigger.setAttribute('aria-expanded', 'false');
+      if (returnFocus) connectTrigger.focus();
+    }
+
+    connectTrigger.addEventListener('click', function () {
+      var isOpen = connectDropdown.hidden;
+      connectDropdown.hidden = !isOpen;
+      connectTrigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    connectDropdown.querySelectorAll('a').forEach(function (link) {
+      link.addEventListener('click', function () {
+        closeConnectDropdown(false);
+      });
+    });
+
+    document.addEventListener('click', function (event) {
+      if (!connectWrap.contains(event.target)) closeConnectDropdown(false);
+    });
+
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && !connectDropdown.hidden) {
+        closeConnectDropdown(true);
+      }
+    });
+  }
+
   // ---- Accessible language dropdown (external Google Translate, no embedded tracker) ----
   var languageDropdown = document.getElementById('languageDropdown');
   var languageTrigger = document.getElementById('languageTrigger');
