@@ -206,6 +206,11 @@ try {
           bodyLeft: document.body.getBoundingClientRect().left,
           headerHeight: document.querySelector("header")?.getBoundingClientRect().height || 0,
           headerWidth: document.querySelector("header")?.getBoundingClientRect().width || 0,
+          updateHeight: document.querySelector(".sangat-update")?.getBoundingClientRect().height || 0,
+          updateWindowHeight: document.querySelector(".sangat-update-window")?.getBoundingClientRect().height || 0,
+          updateWindowWidth: document.querySelector(".sangat-update-window")?.getBoundingClientRect().width || 0,
+          updateWhiteSpace: document.querySelector(".sangat-update-window") ? getComputedStyle(document.querySelector(".sangat-update-window")).whiteSpace : "",
+          updateOverflowX: document.querySelector(".sangat-update-window") ? getComputedStyle(document.querySelector(".sangat-update-window")).overflowX : "",
           heroWidth: document.querySelector(".hero")?.getBoundingClientRect().width || 0,
           heroLeft: document.querySelector(".hero")?.getBoundingClientRect().left || 0,
           wrapWidth: document.querySelector("header .wrap")?.getBoundingClientRect().width || 0,
@@ -261,6 +266,13 @@ try {
             `Mobile hero is horizontally shifted: left=${state.heroLeft}px; parents=${JSON.stringify(state.heroParents)}`);
           assert.equal(state.bodyScrollLeft, 0, `Body retained horizontal scroll offset: ${state.bodyScrollLeft}px`);
           assert.equal(state.rootScrollLeft, 0, `Root retained horizontal scroll offset: ${state.rootScrollLeft}px`);
+        }
+        if (route === "/") {
+          assert.ok(state.updateHeight <= 56, `Trust updates strip wrapped or grew too tall: ${state.updateHeight}px`);
+          assert.ok(state.updateWindowHeight <= 40, `Trust updates track wrapped into multiple lines: ${state.updateWindowHeight}px`);
+          assert.equal(state.updateWhiteSpace, "nowrap", "Trust updates strip must remain one line");
+          assert.ok(state.updateOverflowX === "auto" || state.updateOverflowX === "scroll",
+            `Trust updates strip must be swipe-scrollable, got overflow-x=${state.updateOverflowX}`);
         }
         assert.deepEqual(state.brokenImages, [], `Broken images on ${route}`);
 
