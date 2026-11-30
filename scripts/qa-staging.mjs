@@ -165,6 +165,47 @@ try {
           }
         }
 
+        if (route === "/") {
+          const volunteerSearch = page.locator("#gssVolSearch");
+          const volunteerProfession = page.locator("#gssVolProfession");
+          const volunteerCards = page.locator("#gssVolGrid .volunteer-card");
+          const totalVolunteers = await volunteerCards.count();
+          assert.ok(totalVolunteers > 0, "Volunteer directory has no cards");
+
+          await volunteerSearch.fill("रवि यादव");
+          assert.equal(await page.locator("#gssVolGrid .volunteer-card:not([hidden])").count(), 1,
+            "Volunteer search did not narrow to the matching person");
+          assert.ok((await page.locator("#gssVolCount").textContent()).includes("1"));
+
+          await volunteerSearch.fill("ऐसा कोई नाम नहीं");
+          assert.equal(await page.locator("#gssVolGrid .volunteer-card:not([hidden])").count(), 0,
+            "No-result volunteer search did not filter all cards");
+          assert.ok(await page.locator("#gssVolEmpty").isVisible(), "Volunteer no-results message is missing");
+
+          await volunteerSearch.fill("");
+          await volunteerProfession.selectOption({ label: "सेवा प्रदाता" });
+          const professionMatches = await page.locator("#gssVolGrid .volunteer-card:not([hidden])").count();
+          assert.ok(professionMatches > 0 && professionMatches < totalVolunteers,
+            "Volunteer profession filter did not narrow the directory");
+          await volunteerProfession.selectOption("");
+          assert.equal(await page.locator("#gssVolGrid .volunteer-card:not([hidden])").count(), totalVolunteers,
+            "Volunteer directory did not restore after clearing filters");
+
+          const iconSizes = await page.evaluate(() => ({
+            profession: document.querySelector(".gss-profession svg")?.getBoundingClientRect().width || 0,
+            search: document.querySelector(".gss-vol-search svg")?.getBoundingClientRect().width || 0,
+          }));
+          assert.ok(iconSizes.profession > 0 && iconSizes.profession <= 24,
+            `Profession icon is incorrectly sized: ${iconSizes.profession}px`);
+          assert.ok(iconSizes.search > 0 && iconSizes.search <= 24,
+            `Volunteer search icon is incorrectly sized: ${iconSizes.search}px`);
+          await page.evaluate(() => {
+            document.documentElement.style.scrollBehavior = "auto";
+            window.scrollTo(0, 0);
+          });
+          await page.waitForTimeout(120);
+        }
+
         // Simulate real scrolling so reveal-on-scroll content is actually made visible
         // before the full-page screenshot and hidden-content assertion.
         const revealPending = await page.evaluate(async () => {
