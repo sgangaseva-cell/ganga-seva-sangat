@@ -36,6 +36,14 @@ for(const filename of ["1000220813.jpg","1000220844.jpg","1000220854.jpg","10002
 const gridColumns=await page.locator("#gss-media-archive .gss-media-grid").first().evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
 if(v.name==="mobile")assert.equal(gridColumns,2,"Gallery must use two columns on mobile");
 if(v.name==="desktop")assert.equal(gridColumns,4,"Gallery must use four columns on desktop");
+// Force lazy Gallery images to load and decode before the broken-image assertion.
+await page.locator("#gss-media-archive").evaluate(el=>{
+ for(const img of el.querySelectorAll("img")) img.loading="eager";
+});
+await page.waitForFunction(()=>{
+ const images=[...document.querySelectorAll("#gss-media-archive .gss-media-item img")];
+ return images.length===48&&images.every(img=>img.complete&&img.naturalWidth>0);
+},null,{timeout:45000});
 // Complete public photo/video archive coverage.
 assert.equal(await page.locator("#gss-media-archive .gss-media-item").count(),48,"All 48 available seva photos must appear in the Gallery archive");
 assert.equal(await page.locator("#gss-media-archive .gss-media-album").count(),6,"Five photo albums and one video album must be visible");
