@@ -29,6 +29,7 @@ await sevaCarousel.locator('[data-dir="1"]').click();
 const trackAfter=await sevaTrack.evaluate(e=>e.style.transform);
 assert.notEqual(trackAfter,trackBefore,"Manual carousel arrow did not advance");
 await page.evaluate(()=>document.activeElement?.blur());
+await page.mouse.move(1,1);
 await sevaCarousel.scrollIntoViewIfNeeded();
 const beforeAuto=await sevaTrack.evaluate(e=>e.style.transform);
 await page.waitForTimeout(5200);
