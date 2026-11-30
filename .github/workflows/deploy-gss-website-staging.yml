@@ -44,6 +44,7 @@ jobs:
         run: |
           set -euo pipefail
           node --check dist/assets/js/main.js
+          node --check dist/assets/js/trust-updates.js
           node --check worker/index.js
           node --input-type=module <<'NODE'
           import fs from 'node:fs';
