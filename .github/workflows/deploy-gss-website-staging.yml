@@ -79,7 +79,7 @@ jobs:
       - name: Wrangler isolated staging dry-run
         run: npx wrangler deploy --dry-run --config wrangler.staging.toml
 
-      - name: Deploy isolated staging only when explicitly approved
+      - name: Deploy isolated staging after successful validation
         if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -103,11 +103,13 @@ jobs:
           echo "PASS: all six Trust pages, both theme stylesheets, and all four PDFs respond HTTP 200."
 
       - name: Install Chromium for browser QA
+        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
         run: npx playwright install --with-deps chromium
 
       - name: Verify staging in mobile and desktop browsers
+        if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes') }}
         run: node scripts/qa-staging.mjs
 
       - name: Validation-only notice
-        if: ${{ github.event_name == 'push' || inputs.confirm_staging_deploy != 'yes' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy != 'yes' }}
         run: echo "Validation/dry-run only. No Cloudflare deployment was attempted."
