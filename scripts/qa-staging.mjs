@@ -103,13 +103,28 @@ assert.equal(await page.locator('[data-gss-lang="hi"]').getAttribute("aria-press
 // Card destinations and profile/photo interactions must be real, not decorative.
 // Confirm root-level archive images are published by the staging bundle.
 for(const filename of ["1000220813.jpg","1000220844.jpg","1000220854.jpg","1000220880.jpg","1000220882.jpg","1000220922.jpg","1000220924.jpg","1000220926.jpg","1000220944.jpg","1000220946.jpg","1000220974.jpg","1000220980.jpg","1000220982.jpg","1000220986.jpg","1000221006.jpg","1000221010.jpg"]){const response=await page.request.get(base+"/"+filename);assert.equal(response.status(),200,"Archive image missing from staging: "+filename)}
-const gridMetrics=await page.locator("#gss-media-archive .gss-media-grid").first().evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns,tracks:getComputedStyle(el).gridTemplateColumns.trim().split(" ").filter(Boolean).length,viewport:innerWidth,client:document.documentElement.clientWidth,min1080:matchMedia("(min-width:1080px)").matches,coarse:matchMedia("(pointer:coarse)").matches,archiveWidth:Math.round(el.parentElement.getBoundingClientRect().width)}));
+// Open a real album before measuring: collapsed [hidden] grids report unresolved repeat() CSS and zero width.
+const firstAlbumButton=page.locator('[data-gss-album="gss-media-annadan"]');
+await firstAlbumButton.click();
+assert.equal(await page.locator("#gss-media-annadan").isVisible(),true,"First photo album must open before grid measurement");
+const gridMetrics=await page.locator("#gss-media-annadan .gss-media-grid").evaluate(el=>{
+ const cards=[...el.querySelectorAll(":scope > .gss-media-item")].filter(item=>item.getBoundingClientRect().width>0);
+ const columns=new Set(cards.map(item=>Math.round(item.getBoundingClientRect().left)));
+ return {columns:getComputedStyle(el).gridTemplateColumns,tracks:columns.size,cardCount:cards.length,viewport:innerWidth,client:document.documentElement.clientWidth,min1080:matchMedia("(min-width:1080px)").matches,coarse:matchMedia("(pointer:coarse)").matches,gridWidth:Math.round(el.getBoundingClientRect().width)};
+});
 const gridColumns=gridMetrics.tracks;
-if(v.name==="mobile")assert.equal(gridColumns,2,"Gallery must use two columns on mobile: "+JSON.stringify(gridMetrics));
-if(v.name==="desktop")assert.ok(gridColumns>=3&&gridColumns<=4,"Wide layouts must retain at least three Gallery columns: "+JSON.stringify(gridMetrics));
+if(v.name==="mobile")assert.equal(gridColumns,2,"Gallery must use two visible columns on mobile: "+JSON.stringify(gridMetrics));
+if(v.name==="desktop")assert.equal(gridColumns,4,"Gallery must use four visible columns on desktop: "+JSON.stringify(gridMetrics));
+await firstAlbumButton.click();
+assert.equal(await page.locator("#gss-media-annadan").isVisible(),false,"First photo album must collapse when selected again");
 // Force lazy Gallery images to load and decode before the broken-image assertion.
 // Photo albums start collapsed; category buttons open exactly one section. Video stays open.
-assert.equal(await page.locator("#gss-media-archive .gss-media-item").count(),48,"All 48 available seva photos must remain in the Gallery archive");
+assert.equal(await page.locator("#gss-media-archive .gss-media-item").count(),46,"All 46 published Seva photos must remain in the Gallery archive");
+assert.equal(await page.locator("#gss-media-annadan .gss-media-item").count(),9,"gss-media-annadan must contain 9 published photos");
+assert.equal(await page.locator("#gss-media-ganga-jal .gss-media-item").count(),12,"gss-media-ganga-jal must contain 12 published photos");
+assert.equal(await page.locator("#gss-media-events .gss-media-item").count(),6,"gss-media-events must contain 6 published photos");
+assert.equal(await page.locator("#gss-media-collaboration .gss-media-item").count(),3,"gss-media-collaboration must contain 3 published photos");
+assert.equal(await page.locator("#gss-media-memories .gss-media-item").count(),16,"gss-media-memories must contain 16 published photos");
 assert.equal(await page.locator("#gss-media-archive .gss-media-album").count(),6,"Five photo albums and one video album must remain present");
 assert.equal(await page.locator("#gss-media-archive .gss-media-nav button[data-gss-album]").count(),5,"Five photo category buttons are required");
 assert.equal(await page.locator("#gss-media-video").isVisible(),true,"Video section must stay open");
@@ -130,9 +145,14 @@ const lastAlbumButton=page.locator('[data-gss-album="gss-media-memories"]');
 await lastAlbumButton.click();
 assert.equal(await page.locator("#gss-media-memories").isVisible(),false,"Clicking the active category should collapse it");
 assert.equal(await page.locator("#gss-media-video").isVisible(),true,"Video must remain visible when all photo albums are closed");
-const albumGridColumns=await page.locator("#gss-media-ganga-jal .gss-media-grid").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length);
-if(v.name==="mobile")assert.equal(albumGridColumns,2,"Gallery must use two columns on mobile");
-if(v.name==="desktop")assert.equal(albumGridColumns,4,"Gallery must use four columns on desktop");
+const gangaAlbumButton=page.locator('[data-gss-album="gss-media-ganga-jal"]');
+await gangaAlbumButton.click();
+assert.equal(await page.locator("#gss-media-ganga-jal").isVisible(),true,"Ganga and Water album must open before its layout is measured");
+const albumGridColumns=await page.locator("#gss-media-ganga-jal .gss-media-grid").evaluate(el=>new Set([...el.querySelectorAll(":scope > .gss-media-item")].filter(item=>item.getBoundingClientRect().width>0).map(item=>Math.round(item.getBoundingClientRect().left))).size);
+if(v.name==="mobile")assert.equal(albumGridColumns,2,"Gallery must use two visible columns on mobile");
+if(v.name==="desktop")assert.equal(albumGridColumns,4,"Gallery must use four visible columns on desktop");
+await gangaAlbumButton.click();
+assert.equal(await page.locator("#gss-media-ganga-jal").isVisible(),false,"Ganga and Water album must collapse after layout verification");
 assert.equal(await page.locator("#gss-media-video video[controls]").count(),1,"Gallery must have one playable video card");
 assert.equal(await page.locator("#gss-media-video video source").count(),2,"Video must offer WebM and MP4 fallbacks");
 await page.locator("#gss-media-annadan").evaluate(el=>{el.hidden=false;el.setAttribute("aria-hidden","false")});
