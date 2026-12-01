@@ -212,7 +212,10 @@ assert.equal(await page.locator('[data-gss-lang="en"]').getAttribute("aria-press
 for(const selector of ["#seva","#gallery","#stories","#festivals","#trustees","#aarti","#contact",".hero",".verify"]){
 const text=await page.locator(selector).innerText();const leaked=text.match(/[\u0900-\u097F]+/g)||[];assert.equal(leaked.length,0,"Hindi text leaked into English view: "+selector+" | Visible text: "+text.slice(0,650));
 }
-const updatesChromeText=await page.locator("#trust-updates > .wrap").evaluate(el=>Array.from(el.children).slice(0,3).map(node=>node.textContent||"").join(" "));\nconst updatesChromeHindi=updatesChromeText.match(/[\\u0900-\\u097F]+/g)||[];assert.equal(updatesChromeHindi.length,0,"Trust Updates interface labels must follow English; editor-authored D1 update text remains in its authored language");\nassert.match(await page.locator("#seva h2").innerText(),/Four service areas/);
+const updatesChromeText=await page.locator("#trust-updates > .wrap").evaluate(el=>Array.from(el.children).slice(0,3).map(node=>node.textContent||"").join(" "));
+const updatesChromeHindi=updatesChromeText.match(/[\u0900-\u097F]+/g)||[];
+assert.equal(updatesChromeHindi.length,0,"Trust Updates interface labels must follow English; editor-authored D1 update text remains in its authored language");
+assert.match(await page.locator("#seva h2").innerText(),/Four service areas/);
 assert.equal(await page.locator("#contact h2").innerText(),"Be Part of Seva");
 const englishCardHref=await page.locator("#trustees .trustee-card-link").first().getAttribute("href");assert.match(englishCardHref,/trustee-profile\.html\?slug=/);
 await toggle.click();assert.equal(await menu.isVisible(),true);await page.locator('[data-gss-lang="hi"]').click();assert.equal(await menu.isVisible(),false);
