@@ -74,12 +74,138 @@ async function uploadTrusteePhoto(trusteeId,file){
  return data;
 }
 function dateField(key){return r=>date(r[key])}
-function renderUpdates(items){const tb=$("updateRows");tb.replaceChildren();if(!items.length)return empty("updateRows",5);items.forEach(r=>{const tr=document.createElement("tr");[r.title,r.event_date,r.location,r.status].forEach(v=>tr.append(node("td",v)));const td=document.createElement("td"),b=node("button","Edit","btn mini");b.type="button";b.addEventListener("click",()=>{const f=$("updateForm");["id","title","body","event_date","event_time","location","poster_url","external_url","status"].forEach(k=>{if(f.elements[k])f.elements[k].value=r[k]||""});$("saveUpdateButton").textContent="परिवर्तन सुरक्षित करें";$("updateStatus").textContent="Editing "+r.id;f.scrollIntoView({behavior:"smooth",block:"center"})});td.append(b);tr.append(td);tb.append(tr)})}
+let updateMediaObjectUrl="";
+let currentUpdateMediaId="";
+let currentUpdateMediaHasSaved=false;
+function formatBytes(value){
+ const n=Number(value||0);if(n<1024)return n+" B";if(n<1024*1024)return (n/1024).toFixed(0)+" KB";return (n/(1024*1024)).toFixed(1)+" MB";
+}
+function clearUpdateMediaPreview(){
+ if(updateMediaObjectUrl){URL.revokeObjectURL(updateMediaObjectUrl);updateMediaObjectUrl=""}
+ const host=$("updateMediaPreview");if(host){host.replaceChildren();host.classList.add("hidden")}
+ $("updateMediaMeta").textContent="";
+ $("removeUpdateMediaButton").classList.add("hidden");
+ currentUpdateMediaHasSaved=false;
+}
+function showUpdateMediaPreview(url,type,alt){
+ const host=$("updateMediaPreview");host.replaceChildren();
+ const mediaType=String(type||"IMAGE").toUpperCase();
+ const element=document.createElement(mediaType==="VIDEO"?"video":"img");
+ if(mediaType==="VIDEO"){element.controls=true;element.playsInline=true;element.preload="metadata";element.setAttribute("aria-label",alt||"Trust update video")}
+ else{element.alt=alt||"Trust update photo";element.loading="lazy";element.decoding="async"}
+ element.src=url;host.append(element);host.classList.remove("hidden");
+}
+async function loadSavedUpdateMedia(url,type,size){
+ if(updateMediaObjectUrl){URL.revokeObjectURL(updateMediaObjectUrl);updateMediaObjectUrl=""}
+ const headers={Accept:"image/*,video/*"};if(token)headers.Authorization="Bearer "+token;
+ const response=await fetch(url,{headers,cache:"no-store",credentials:"same-origin"});
+ if(response.status===401){token="";sessionStorage.removeItem(tokenKey);loginView("Session समाप्त हुई। फिर से प्रवेश करें।")}
+ if(!response.ok)throw Error("MEDIA_PREVIEW_"+response.status);
+ const blob=await response.blob();updateMediaObjectUrl=URL.createObjectURL(blob);
+ showUpdateMediaPreview(updateMediaObjectUrl,type,"Saved Trust update media");
+ $("updateMediaMeta").textContent=(type==="VIDEO"?"मौजूदा वीडियो":"मौजूदा फोटो")+" · "+formatBytes(size||blob.size);
+ $("removeUpdateMediaButton").classList.remove("hidden");
+}
+async function uploadUpdateMedia(updateId,file){
+ const body=new FormData();body.append("media",file,file.name||"trust-update-media");
+ const requestHeaders={Accept:"application/json"};if(token)requestHeaders.Authorization="Bearer "+token;
+ const response=await fetch("/api/trust/admin/updates/"+encodeURIComponent(updateId)+"/media",{
+  method:"POST",headers:requestHeaders,body,cache:"no-store",credentials:"same-origin"
+ });
+ let data={};try{data=await response.json()}catch{}
+ if(response.status===401){token="";sessionStorage.removeItem(tokenKey);loginView("Session समाप्त हुई। फिर से प्रवेश करें।")}
+ if(!response.ok||data.success===false)throw Error(data.error||("MEDIA_UPLOAD_"+response.status));
+ return data;
+}
+function renderUpdates(items){
+ const tb=$("updateRows");tb.replaceChildren();if(!items.length)return empty("updateRows",6);
+ items.forEach(r=>{
+  const tr=document.createElement("tr");
+  [r.title,r.event_date,r.location].forEach(v=>tr.append(node("td",v)));
+  const mediaCell=document.createElement("td");
+  if(r.media_type){const type=node("span",r.media_type==="VIDEO"?"VIDEO":"PHOTO","update-media-type");mediaCell.append(type)}
+  else if(r.poster_url){mediaCell.append(node("span","Poster URL","muted"))}
+  else mediaCell.append(node("span","—","muted"));
+  tr.append(mediaCell,node("td",r.status||"—"));
+  const td=document.createElement("td"),b=node("button","Edit","btn mini");b.type="button";
+  b.addEventListener("click",async()=>{
+   const form=$("updateForm");
+   ["id","title","body","event_date","event_time","location","poster_url","external_url","status"].forEach(k=>{if(form.elements[k])form.elements[k].value=r[k]||""});
+   form.elements.media_file.value="";
+   currentUpdateMediaId=r.id;
+   currentUpdateMediaHasSaved=Boolean(r.media_url);
+   $("saveUpdateButton").textContent="परिवर्तन सुरक्षित करें";
+   $("updateStatus").textContent="Editing "+r.id;
+   $("updateStatus").className="status";
+   if(r.media_url){
+    $("updateMediaMeta").textContent=(r.media_type==="VIDEO"?"Saved video":"Saved photo")+" · "+formatBytes(r.media_size||0);
+    $("removeUpdateMediaButton").classList.remove("hidden");
+    await loadSavedUpdateMedia(r.media_url,r.media_type,r.media_size);
+   }else clearUpdateMediaPreview();
+   form.scrollIntoView({behavior:"smooth",block:"center"});
+  });
+  td.append(b);tr.append(td);tb.append(tr);
+ });
+}
 async function refresh(){ $("connectionTag").textContent="Loading…";try{const h=await api("/api/trust/health");if(!h.success)throw Error(h.error||"D1 unavailable");$("connectionTag").textContent="D1 Connected";await dashboard();const p=document.querySelector(".page:not(.hidden)")?.id.replace("page-","");if(p&&p!=="dashboard")await loadPage(p)}catch(e){$("connectionTag").textContent="Connection issue";alert("Trust D1/API उपलब्ध नहीं: "+e.message)}}
 $("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginButton").disabled=true;$("loginStatus").textContent="सत्यापन हो रहा है…";try{const r=await fetch("/api/trust/auth",{method:"POST",headers,body:JSON.stringify({key:$("adminKey").value}),cache:"no-store"});const d=await r.json();if(!r.ok||!d.token)throw Error(d.error||"Login failed");token=d.token;sessionStorage.setItem(tokenKey,token);$("adminKey").value="";appView();await refresh();showPage("dashboard")}catch(err){$("loginStatus").textContent="प्रवेश असफल: "+err.message;$("loginStatus").className="status error"}finally{$("loginButton").disabled=false}});
 $("nav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});$("menuButton").addEventListener("click",()=>$("sidebar").classList.toggle("open"));$("refreshButton").addEventListener("click",refresh);$("logoutButton").addEventListener("click",()=>{token="";sessionStorage.removeItem(tokenKey);loginView("आप सुरक्षित रूप से लॉग आउट हो गए हैं।")});
-$("resetUpdateButton").addEventListener("click",()=>{$("updateForm").reset();$("saveUpdateButton").textContent="सूचना सुरक्षित करें";$("updateStatus").textContent=""});
-$("updateForm").addEventListener("submit",async e=>{e.preventDefault();const f=e.currentTarget,d=Object.fromEntries(new FormData(f).entries()),id=d.id;delete d.id;$("saveUpdateButton").disabled=true;$("updateStatus").textContent="सुरक्षित किया जा रहा है…";try{await api(id?"/api/trust/admin/updates/"+encodeURIComponent(id):"/api/trust/admin/updates",id?"PUT":"POST",d);f.reset();$("saveUpdateButton").textContent="सूचना सुरक्षित करें";$("updateStatus").textContent="सूचना सुरक्षित हो गई।";await loadPage("updates");await dashboard()}catch(e){$("updateStatus").textContent="सुरक्षित नहीं हुआ: "+e.message;$("updateStatus").className="status error"}finally{$("saveUpdateButton").disabled=false}});
+$("resetUpdateButton").addEventListener("click",()=>{$("updateForm").reset();$("updateForm").elements.id.value="";$("saveUpdateButton").textContent="सूचना सुरक्षित करें";$("updateStatus").textContent="";$("updateStatus").className="status";currentUpdateMediaId="";clearUpdateMediaPreview()});
+$("updateMediaFile").addEventListener("change",e=>{
+ const file=e.target.files?.[0];if(!file)return;
+ const images=["image/jpeg","image/png","image/webp"],videos=["video/mp4","video/webm"];
+ const isImage=images.includes(file.type),isVideo=videos.includes(file.type);
+ const limit=isImage?12*1024*1024:35*1024*1024;
+ if((!isImage&&!isVideo)||file.size>limit){
+  e.target.value="";
+  $("updateMediaStatus")?.classList.add("error");
+  $("updateStatus").textContent=!isImage&&!isVideo?"केवल JPG, PNG, WebP, MP4 या WebM स्वीकार हैं।":(isImage?"फोटो 12 MB से बड़ी है।":"वीडियो 35 MB से बड़ा है।");
+  $("updateStatus").className="status error";return;
+ }
+ if(updateMediaObjectUrl){URL.revokeObjectURL(updateMediaObjectUrl);updateMediaObjectUrl=""}
+ updateMediaObjectUrl=URL.createObjectURL(file);
+ showUpdateMediaPreview(updateMediaObjectUrl,isVideo?"VIDEO":"IMAGE",file.name);
+ $("updateMediaMeta").textContent="नया "+(isVideo?"वीडियो":"फोटो")+" · "+formatBytes(file.size)+" · Save करने पर upload होगा";
+ $("updateStatus").textContent="Preview तैयार है। Save करने पर नया media upload होगा और पुराना replace होगा।";
+ $("updateStatus").className="status";
+});
+$("removeUpdateMediaButton").addEventListener("click",async()=>{
+ if(!currentUpdateMediaId||!currentUpdateMediaHasSaved){$("updateStatus").textContent="पहले से सुरक्षित media नहीं है।";return}
+ const button=$("removeUpdateMediaButton");button.disabled=true;
+ try{
+  await api("/api/trust/admin/updates/"+encodeURIComponent(currentUpdateMediaId)+"/media","DELETE");
+  currentUpdateMediaHasSaved=false;
+  $("updateMediaFile").value="";
+  clearUpdateMediaPreview();
+  $("updateStatus").textContent="मौजूदा फोटो / वीडियो हटा दिया गया।";
+  $("updateStatus").className="status success";
+  await loadPage("updates");
+ }catch(error){$("updateStatus").textContent="Media नहीं हट पाया: "+error.message;$("updateStatus").className="status error"}
+ finally{button.disabled=false}
+});
+$("updateForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const form=e.currentTarget,entries=new FormData(form),file=entries.get("media_file");
+ const data=Object.fromEntries(entries.entries()),originalId=data.id;delete data.id;delete data.media_file;
+ let savedId=originalId;
+ $("saveUpdateButton").disabled=true;$("updateStatus").textContent="सूचना सुरक्षित की जा रही है…";$("updateStatus").className="status";
+ try{
+  const saved=await api(savedId?"/api/trust/admin/updates/"+encodeURIComponent(savedId):"/api/trust/admin/updates",savedId?"PUT":"POST",data);
+  savedId=saved.id||savedId;
+  if(savedId)form.elements.id.value=savedId;
+  if(file&&file.size){
+   $("updateStatus").textContent="सूचना सुरक्षित। फोटो / वीडियो upload हो रहा है…";
+   await uploadUpdateMedia(savedId,file);
+  }
+  form.reset();form.elements.id.value="";currentUpdateMediaId="";clearUpdateMediaPreview();
+  $("saveUpdateButton").textContent="सूचना सुरक्षित करें";$("updateStatus").textContent="सूचना और media सुरक्षित हो गए।";$("updateStatus").className="status success";
+  await loadPage("updates");await dashboard();
+ }catch(error){
+  if(savedId)form.elements.id.value=savedId;
+  $("updateStatus").textContent=savedId?"Text सुरक्षित हो गया; media upload पूरा नहीं हुआ। उसी सूचना को फिर Save करके upload दोहराएँ। कारण: "+error.message:"सुरक्षित नहीं हुआ: "+error.message;
+  $("updateStatus").className="status error";
+ }finally{$("saveUpdateButton").disabled=false}
+});
 $("resetTrusteeButton").addEventListener("click",()=>{const f=$("trusteeForm");f.reset();f.elements.id.value="";f.elements.sort_order.value="100";f.elements.profile_type.value="TRUSTEE";$("saveTrusteeButton").textContent="न्यासी सुरक्षित करें • Save draft";$("trusteeStatus").textContent="";$("trusteeStatus").className="status";updateTrusteePreview("")});
 $("trusteePhotoFile").addEventListener("change",e=>{const file=e.target.files?.[0];if(!file){updateTrusteePreview("");return}if(file.size>2*1024*1024){e.target.value="";$("trusteeStatus").textContent="फोटो 2 MB से बड़ी है।";$("trusteeStatus").className="status error";return}if(!["image/jpeg","image/png","image/webp"].includes(file.type)){e.target.value="";$("trusteeStatus").textContent="केवल JPG, PNG या WebP चुनें।";$("trusteeStatus").className="status error";return}if(trusteePreviewObjectUrl)URL.revokeObjectURL(trusteePreviewObjectUrl);trusteePreviewObjectUrl=URL.createObjectURL(file);const img=$("trusteePhotoPreview");img.src=trusteePreviewObjectUrl;img.classList.remove("hidden")});
 $("trusteeForm").addEventListener("submit",async e=>{
