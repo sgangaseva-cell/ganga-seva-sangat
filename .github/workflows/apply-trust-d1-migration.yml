@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       confirm_trust_d1_migration:
-        description: "Apply the additive Trust core, Trustee Directory, existing roster seed and photo storage migrations to gss_ksa_phase2_staging"
+        description: "Apply additive Trust schema, Trustee Directory, existing roster seed, Trustee photo fields and Trust Updates media metadata to gss_ksa_phase2_staging"
         required: true
         type: choice
         options:
@@ -66,7 +66,8 @@ jobs:
           migrations=[
               Path("db/trust-migrations/trust_20261130_core.sql"),
               Path("db/trust-migrations/trust_20261201_trustees.sql"),
-              Path("db/trust-migrations/trust_20261202_trustee_profiles_and_photos.sql")
+              Path("db/trust-migrations/trust_20261202_trustee_profiles_and_photos.sql"),
+              Path("db/trust-migrations/trust_20261203_trust_update_media.sql")
           ]
           required={"trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates","trust_trustees"}
           core_required={"trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates"}
@@ -82,11 +83,16 @@ jobs:
                   assert "CREATE TABLE trust_trustees" in sql
                   assert sql.count("CREATE INDEX ")==2
                   assert "ALTER TABLE" not in upper and "INSERT " not in upper and "UPDATE " not in upper
-              else:
+              elif migration.name.endswith("trust_20261202_trustee_profiles_and_photos.sql"):
                   assert sql.count("ALTER TABLE trust_trustees ADD COLUMN ")==5
                   assert sql.count("UPDATE trust_trustees") == 2
                   assert "INSERT OR IGNORE INTO trust_trustees" in sql
                   assert "CREATE UNIQUE INDEX idx_trust_trustees_slug" in sql
+                  assert "CREATE TABLE " not in upper
+              else:
+                  assert sql.count("ALTER TABLE trust_updates ADD COLUMN ")==4
+                  assert "media_key TEXT NOT NULL DEFAULT" in sql
+                  assert "media_content_type TEXT NOT NULL DEFAULT" in sql
                   assert "CREATE TABLE " not in upper
           db_test=sqlite3.connect(":memory:")
           db_test.executescript("CREATE TABLE people(id TEXT PRIMARY KEY); CREATE TABLE messages(id TEXT PRIMARY KEY); CREATE TABLE seva_records(id TEXT PRIMARY KEY); CREATE TABLE audit_logs(id TEXT PRIMARY KEY);")
@@ -105,7 +111,9 @@ jobs:
           assert db_test.execute("SELECT COUNT(*) FROM trust_trustees WHERE profile_type='SEVA_TEAM'").fetchone()[0]==1
           indexes={r[0] for r in db_test.execute("SELECT name FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%'")}
           assert len(indexes)==9 and all(name.startswith("idx_trust_") for name in indexes), indexes
-          print("PASS: three Trust migrations validated in SQLite; six existing public profiles seeded.")
+          media_columns={r[1] for r in db_test.execute("PRAGMA table_info(trust_updates)")}
+          assert {"media_key","media_type","media_content_type","media_size"}<=media_columns
+          print("PASS: four Trust migrations validated in SQLite; six existing public profiles and Trust media metadata retained.")
           print("PASS: only Trust tables changed; Assistance-shaped and audit tables remained byte-identical.")
           PY
 
@@ -138,23 +146,24 @@ jobs:
           core="$(printf '%s' "$state" | jq -r '.[0].results[0].core_tables')"
           trustee="$(printf '%s' "$state" | jq -r '.[0].results[0].trustee_table')"
           ledger_exists="$(printf '%s' "$state" | jq -r '.[0].results[0].ledger_table')"
-          core_applied=0; trustees_applied=0; profiles_applied=0; seeds=0
+          core_applied=0; trustees_applied=0; profiles_applied=0; media_applied=0; seeds=0
           if [ "$ledger_exists" = "1" ]; then
-            ledger_sql="SELECT COALESCE(SUM(CASE WHEN name='trust_20261130_core.sql' THEN 1 ELSE 0 END),0) AS core, COALESCE(SUM(CASE WHEN name='trust_20261201_trustees.sql' THEN 1 ELSE 0 END),0) AS trustee, COALESCE(SUM(CASE WHEN name='trust_20261202_trustee_profiles_and_photos.sql' THEN 1 ELSE 0 END),0) AS profiles FROM d1_migrations;"
+            ledger_sql="SELECT COALESCE(SUM(CASE WHEN name='trust_20261130_core.sql' THEN 1 ELSE 0 END),0) AS core, COALESCE(SUM(CASE WHEN name='trust_20261201_trustees.sql' THEN 1 ELSE 0 END),0) AS trustee, COALESCE(SUM(CASE WHEN name='trust_20261202_trustee_profiles_and_photos.sql' THEN 1 ELSE 0 END),0) AS profiles, COALESCE(SUM(CASE WHEN name='trust_20261203_trust_update_media.sql' THEN 1 ELSE 0 END),0) AS media FROM d1_migrations;"
             ledger="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$ledger_sql" --json)"
             core_applied="$(printf '%s' "$ledger" | jq -r '.[0].results[0].core // 0')"
             trustees_applied="$(printf '%s' "$ledger" | jq -r '.[0].results[0].trustee // 0')"
             profiles_applied="$(printf '%s' "$ledger" | jq -r '.[0].results[0].profiles // 0')"
+            media_applied="$(printf '%s' "$ledger" | jq -r '.[0].results[0].media // 0')"
           fi
           if [ "$trustee" = "1" ]; then
             seeds_sql="SELECT COUNT(*) AS seeds FROM trust_trustees WHERE id IN ('TRT-GAJANAND','TRT-ABHISHEK','TRT-SHIVAM','TRT-VISHAL','TRT-BABU','TRT-SEVA-TEAM');"
             seed_result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$seeds_sql" --json)"
             seeds="$(printf '%s' "$seed_result" | jq -r '.[0].results[0].seeds')"
           fi
-          echo "Trust core=$core; trustee table=$trustee; imported profiles=$seeds; ledger=$core_applied/$trustees_applied/$profiles_applied"
-          if [ "$core" = "5" ] && [ "$trustee" = "1" ] && [ "$seeds" = "6" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "1" ] && [ "$profiles_applied" = "1" ]; then
+          echo "Trust core=$core; trustee table=$trustee; imported profiles=$seeds; ledger=$core_applied/$trustees_applied/$profiles_applied/$media_applied"
+          if [ "$core" = "5" ] && [ "$trustee" = "1" ] && [ "$seeds" = "6" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "1" ] && [ "$profiles_applied" = "1" ] && [ "$media_applied" = "1" ]; then
             echo "Trust core, Trustee directory and six imported profiles already applied; no SQL write needed."
-          elif { [ "$core" = "0" ] && [ "$trustee" = "0" ] && [ "$seeds" = "0" ] && [ "$core_applied" = "0" ] && [ "$trustees_applied" = "0" ] && [ "$profiles_applied" = "0" ]; } || { [ "$core" = "5" ] && [ "$trustee" = "0" ] && [ "$seeds" = "0" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "0" ] && [ "$profiles_applied" = "0" ]; } || { [ "$core" = "5" ] && [ "$trustee" = "1" ] && [ "$seeds" = "0" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "1" ] && [ "$profiles_applied" = "0" ]; }; then
+          elif { [ "$core" = "0" ] && [ "$trustee" = "0" ] && [ "$seeds" = "0" ] && [ "$core_applied" = "0" ] && [ "$trustees_applied" = "0" ] && [ "$profiles_applied" = "0" ]; } || { [ "$core" = "5" ] && [ "$trustee" = "0" ] && [ "$seeds" = "0" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "0" ] && [ "$profiles_applied" = "0" ]; } || { [ "$core" = "5" ] && [ "$trustee" = "1" ] && [ "$seeds" = "0" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "1" ] && [ "$profiles_applied" = "0" ] && [ "$media_applied" = "0" ]; } || { [ "$core" = "5" ] && [ "$trustee" = "1" ] && [ "$seeds" = "6" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "1" ] && [ "$profiles_applied" = "1" ] && [ "$media_applied" = "0" ]; }; then
             echo "Safe, complete migration boundary confirmed. Apply only pending Trust migration files."
             npx wrangler d1 migrations apply gss_ksa_phase2_staging --remote --config wrangler.staging.toml
           else
@@ -168,11 +177,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','trust_trustees')) AS trust_tables, (SELECT COUNT(*) FROM trust_trustees WHERE id IN ('TRT-GAJANAND','TRT-ABHISHEK','TRT-SHIVAM','TRT-VISHAL','TRT-BABU','TRT-SEVA-TEAM') AND status='PUBLISHED') AS seed_rows, (SELECT COUNT(*) FROM d1_migrations WHERE name IN ('trust_20261130_core.sql','trust_20261201_trustees.sql','trust_20261202_trustee_profiles_and_photos.sql')) AS migrations_applied;"
+          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','trust_trustees')) AS trust_tables, (SELECT COUNT(*) FROM trust_trustees WHERE id IN ('TRT-GAJANAND','TRT-ABHISHEK','TRT-SHIVAM','TRT-VISHAL','TRT-BABU','TRT-SEVA-TEAM') AND status='PUBLISHED') AS seed_rows, (SELECT COUNT(*) FROM d1_migrations WHERE name IN ('trust_20261130_core.sql','trust_20261201_trustees.sql','trust_20261202_trustee_profiles_and_photos.sql','trust_20261203_trust_update_media.sql')) AS migrations_applied;"
           result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$sql" --json)"
           tables="$(printf '%s' "$result" | jq -r '.[0].results[0].trust_tables')"
           seeds="$(printf '%s' "$result" | jq -r '.[0].results[0].seed_rows')"
           applied="$(printf '%s' "$result" | jq -r '.[0].results[0].migrations_applied')"
-          test "$tables" = "6" && test "$seeds" = "6" && test "$applied" = "3"
-          echo "PASS: six Trust tables, all six imported public cards, and three Trust migration ledger rows."
+          test "$tables" = "6" && test "$seeds" = "6" && test "$applied" = "4"
+          echo "PASS: six Trust tables, all six imported public cards, and four Trust migration ledger rows."
           echo "No KSA tables, Assistance Worker, Assistance UI, or Production resources were changed."
