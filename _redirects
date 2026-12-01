@@ -4,4 +4,20 @@
 /sangat-seva /sangat-seva.html 301
 /sahyog-kendra /sahyog-kendra.html 301
 /seva-abhilekh /seva-abhilekh.html 301
-/sahyog /sahyog.html 301
+
+# Legacy volunteer and seva routes: send visitors to the closest current page.
+/joining-form /sangat-seva.html 301
+/joining-form.html /sangat-seva.html 301
+/seva /seva-vistar.html 301
+/rojgar /seva-vistar.html 301
+/kaushal.html /seva-vistar.html 301
+/ganga-paryawaran-seva /seva-vistar.html 301
+/ganga-paryawaran-seva.html /seva-vistar.html 301
+/shiksha-bal-vikas /seva-vistar.html 301
+
+# Former trustee profile now resolves to the public governance section.
+/gajanand-pandey-profile.html /#trustees 301
+
+# Consolidate the retired duplicate support page to the canonical support centre.
+/sahyog /sahyog-kendra.html 301
+/sahyog.html /sahyog-kendra.html 301
