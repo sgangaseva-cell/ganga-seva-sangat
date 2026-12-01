@@ -38,7 +38,7 @@ try {
       assert.ok(Array.isArray(payload.items), "Trust Updates API must return an items array");
 
       const target = payload.items.find(item =>
-        /kashi[\\s-]*seva[\\s-]*assistance/i.test(String(item.title || "") + " " + String(item.body || ""))
+        /kashi[\s-]*seva[\s-]*assistance/i.test(String(item.title || "") + " " + String(item.body || ""))
       );
       assert.ok(target, "Published Kashi Seva Assistance update must be available in D1/API");
 
