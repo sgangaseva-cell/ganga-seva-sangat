@@ -346,11 +346,23 @@ jobs:
             echo "Zone ruleset list endpoint unavailable to this token."
           fi
           for host in gangasevasangat.com www.gangasevasangat.com; do
-            echo "=== $host response headers (no query string) ==="
-            root_headers="$(curl --silent --show-error --head --max-time 30 "https://$host/")"
-            printf '%s\n' "$root_headers" | grep -Ei '^(HTTP/|cache-control:|cdn-cache-control:|cf-cache-status:|age:|cf-ray:|etag:|last-modified:|server:)' || true
-            root_html="$(curl --silent --show-error --fail --compressed --max-time 30 "https://$host/")"
+            echo "=== $host homepage response headers with cache revalidation ==="
+            root_headers="$(curl --silent --show-error --max-time 30 --header "Cache-Control: no-cache" --dump-header - --output /dev/null "https://$host/")"
+            printf '%s\n' "$root_headers" | grep -Ei '^(HTTP/|cache-control:|cdn-cache-control:|cf-cache-status:|age:|cf-ray:|etag:|last-modified:|x-gss-html-source:|server:)' || true
+            root_html="$(curl --silent --show-error --fail --compressed --max-time 30 --header "Cache-Control: no-cache" "https://$host/")"
             printf '%s' "$root_html" | python3 -c 'import re,sys; s=sys.stdin.read(); m=re.search(r"<h1[^>]*>(.*?)</h1>",s,re.I|re.S); print("H1:",re.sub(r"<[^>]+>"," ",m.group(1)).strip() if m else "MISSING"); print("Has current Trust title:", "<title>गंगा सेवा संगत ट्रस्ट | मीर घाट, काशी, वाराणसी</title>" in s)'
+            printf '%s' "$root_html" | grep -Fq '<link rel="canonical" href="https://gangasevasangat.com/">' || {
+              echo "Homepage canonical URL is missing or incorrect: $host/"
+              exit 1
+            }
+            printf '%s' "$root_html" | grep -Fq '"@type": "Organization"' || {
+              echo "Organization JSON-LD is missing: $host/"
+              exit 1
+            }
+            printf '%s' "$root_html" | grep -Fq 'property="og:title" content="गंगा सेवा संगत ट्रस्ट | मीर घाट, काशी, वाराणसी"' || {
+              echo "Homepage Open Graph title is missing: $host/"
+              exit 1
+            }
             printf '%s' "$root_html" | grep -Fq '<title>गंगा सेवा संगत ट्रस्ट | मीर घाट, काशी, वाराणसी</title>' || {
               echo "Main-domain homepage does not serve the current Trust SEO title: $host/"
               exit 1
