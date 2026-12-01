@@ -1,0 +1,50 @@
+name: Trust Updates responsive browser QA (no deploy)
+
+on:
+  push:
+    branches:
+      - website-redesign-2026-11-23
+    paths:
+      - "scripts/qa-trust-updates.mjs"
+      - ".github/workflows/qa-trust-updates.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gss-trust-updates-browser-qa
+  cancel-in-progress: false
+
+jobs:
+  responsive-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout approved staging branch
+        uses: actions/checkout@v4
+        with:
+          ref: website-redesign-2026-11-23
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install Playwright without changing lockfiles
+        run: npm install --no-save --no-package-lock --legacy-peer-deps playwright
+
+      - name: Install Chromium
+        run: npx playwright install chromium
+
+      - name: Run Trust Updates mobile and desktop QA
+        run: node scripts/qa-trust-updates.mjs
+
+      - name: Upload Trust Updates QA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gss-trust-updates-responsive-qa
+          path: qa-screenshots/
+          if-no-files-found: warn
+          retention-days: 7
