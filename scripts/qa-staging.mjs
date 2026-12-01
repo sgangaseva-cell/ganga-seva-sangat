@@ -118,11 +118,16 @@ assert.match(await trustVerify.innerText(),/44.*AAFTG3662H/s,"Registration numbe
 
 await page.screenshot({path:"qa-screenshots/"+v.name+"/home-registration-glass-open.png",fullPage:false});
 await trustSeal.click();
-await page.waitForTimeout(520);
 assert.equal(await trustVerify.evaluate(el=>el.open),false,"Tapping the hero registration logo again must close registration details");
-const closedFlow=await page.evaluate(()=>({hero:document.querySelector(".hero").getBoundingClientRect().height,updates:document.querySelector("#trust-updates").getBoundingClientRect().top}));
-assert.ok(Math.abs(closedFlow.hero-beforeFlow.hero.height)<4,"Closing registration must restore the compact hero height");
-assert.ok(Math.abs(closedFlow.updates-beforeFlow.updates.top)<4,"Closing registration must restore the following section position");
+await page.waitForFunction(()=>{
+ const details=document.querySelector("#trust-verification"),panel=details?.querySelector(".verify-paper");
+ if(!details||!panel||details.open)return false;
+ const s=getComputedStyle(panel),r=panel.getBoundingClientRect();
+ return r.height<1&&parseFloat(s.marginTop)===0&&parseFloat(s.marginBottom)===0&&parseFloat(s.paddingTop)===0&&parseFloat(s.paddingBottom)===0;
+},null,{timeout:3000});
+const closedFlow=await page.evaluate(()=>({hero:document.querySelector(".hero").getBoundingClientRect().height,updates:document.querySelector("#trust-updates").getBoundingClientRect().top,panel:document.querySelector("#trust-verification .verify-paper").getBoundingClientRect().height}));
+assert.ok(Math.abs(closedFlow.hero-beforeFlow.hero.height)<4,"Closing registration must restore compact hero height: "+JSON.stringify({before:beforeFlow.hero.height,after:closedFlow.hero,panel:closedFlow.panel}));
+assert.ok(Math.abs(closedFlow.updates-beforeFlow.updates.top)<4,"Closing registration must restore following section position: "+JSON.stringify({before:beforeFlow.updates.top,after:closedFlow.updates}));
 
 assert.equal(await trustVerify.evaluate(el=>el.open),false,"Tapping the hero registration logo again must close registration details");await page.waitForFunction(()=>document.querySelectorAll("#trustees .trustee-card-link").length===3,null,{timeout:10000});
 const carouselRoots=page.locator("[data-gss-carousel]");assert.equal(await carouselRoots.count(),4,"All four homepage carousels must initialize");
