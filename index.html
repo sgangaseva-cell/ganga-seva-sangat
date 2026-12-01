@@ -575,7 +575,7 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
 /* SINGLE GLASS SURFACE: the outer registration pill is the only glass layer. */
 .hero-reg-pill{
  display:block!important;
- width:100%!important;
+ width:min(100%,560px)!important;
  max-width:100%!important;
  box-sizing:border-box!important;
  padding:7px 11px!important;
@@ -704,6 +704,17 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
  .hero-pill-trigger{min-height:40px!important}
  .hero-pill-verify[open] .verify-paper{max-height:min(42vh,350px)!important}
 }
+
+/* Remove inherited certificate-card surfaces inside the one expanding glass shell. */
+.hero-pill-verify .verify-paper{width:100%!important}
+.hero-pill-verify .verify-paper:before,
+.hero-pill-verify .verify-paper:after,
+.hero-pill-verify[open] .verify-paper:before,
+.hero-pill-verify[open] .verify-paper:after{content:none!important;display:none!important}
+.hero-pill-verify .verify-paper .verify-heading,
+.hero-pill-verify .verify-paper .verify-lead,
+.hero-pill-verify .verify-paper .verify-list,
+.hero-pill-verify .verify-paper .verify-row{box-shadow:none!important}
 </style>
 </head>
 <body>
