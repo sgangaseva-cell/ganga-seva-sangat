@@ -272,7 +272,7 @@ async function handleTrustApi(request, env, url) {
     }});
   }
 
-  const publicUpdateMediaMatch = path.match(/^\\/api\\/trust\\/updates\\/([^/]+)\\/media$/);
+  const publicUpdateMediaMatch = path.match(new RegExp("^/api/trust/updates/([^/]+)/media$"));
   if (publicUpdateMediaMatch && (method === "GET" || method === "HEAD")) {
     const updateId = decodeURIComponent(publicUpdateMediaMatch[1]);
     const row = await env.DB.prepare("SELECT media_key,media_type,media_content_type,media_size,status FROM trust_updates WHERE id=?").bind(updateId).first();
@@ -293,7 +293,7 @@ async function handleTrustApi(request, env, url) {
     return json({ success: false, error: "UNAUTHORIZED" }, 401);
   }
 
-  const adminUpdateMediaMatch = path.match(/^\\/api\\/trust\\/admin\\/updates\\/([^/]+)\\/media$/);
+  const adminUpdateMediaMatch = path.match(new RegExp("^/api/trust/admin/updates/([^/]+)/media$"));
   if (adminUpdateMediaMatch) {
     const updateId = decodeURIComponent(adminUpdateMediaMatch[1]);
     if (!/^[A-Z0-9-]{3,40}$/.test(updateId)) return json({ success: false, error: "INVALID_UPDATE_ID" }, 400);
@@ -630,10 +630,10 @@ export default {
     try {
       return await handleTrustApi(request, env, url);
     } catch (error) {
-      if (error?.message === "REQUEST_TOO_LARGE") return json({ success: false, error: "REQUEST_TOO_LARGE" }, 413);
+      if (["REQUEST_TOO_LARGE","MEDIA_REQUEST_TOO_LARGE","IMAGE_TOO_LARGE_MAX_12_MB","VIDEO_TOO_LARGE_MAX_35_MB"].includes(error?.message)) return json({ success: false, error: error.message }, 413);
       if (error?.message === "INVALID_JSON") return json({ success: false, error: "INVALID_JSON" }, 400);
-      if (error?.message === "INVALID_PROFILE_TYPE") return json({ success: false, error: error.message }, 400);
-      if (["INVALID_PHOTO_URL","TRUSTEE_NAME_AND_ROLE_REQUIRED","INVALID_SORT_ORDER"].includes(error?.message)) return json({ success: false, error: error.message }, 400);
+      if (error?.message === "TRUST_MEDIA_BUCKET_NOT_CONFIGURED") return json({ success: false, error: error.message }, 503);
+      if (["MEDIA_FILE_REQUIRED","INVALID_UPDATE_ID","MEDIA_TYPE_NOT_ALLOWED","INVALID_MEDIA_CONTENT","INVALID_PROFILE_TYPE","TRUSTEE_NAME_AND_ROLE_REQUIRED","INVALID_SORT_ORDER","INVALID_PHOTO_URL"].includes(error?.message)) return json({ success: false, error: error.message }, 400);
       console.error("GSS Trust API failed", error);
       return json({ success: false, error: "INTERNAL_SERVER_ERROR" }, 500);
     }
