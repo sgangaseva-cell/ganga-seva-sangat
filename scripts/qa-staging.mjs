@@ -5,6 +5,27 @@ const base="https://gss-website-staging.sgangaseva.workers.dev";
 const routes=["/","/seva-vistar.html","/sangat-seva.html","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html","/trust-admin.html","/trustee-profile.html?slug=gajanand-pandey-gaurav"];
 const viewports=[{name:"mobile",width:390,height:844,deviceScaleFactor:2},{name:"desktop",width:1440,height:960,deviceScaleFactor:1}];
 const browser=await chromium.launch({headless:true});const failures=[];
+
+// The site intentionally uses smooth scrolling. Disable it only while these
+// geometry-based QA checks position elements, then restore the original CSS.
+async function scrollElementInstantly(page,selector,block){
+ await page.locator(selector).evaluate(async(element,align)=>{
+  const root=document.documentElement;
+  const previous=root.style.getPropertyValue("scroll-behavior");
+  const priority=root.style.getPropertyPriority("scroll-behavior");
+  root.style.setProperty("scroll-behavior","auto","important");
+  try{
+   element.scrollIntoView({block:align,behavior:"auto"});
+   await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+   // Re-run the overlap calculation after the viewport has reached its final position.
+   window.dispatchEvent(new Event("scroll"));
+   await new Promise(resolve=>requestAnimationFrame(resolve));
+  }finally{
+   if(previous)root.style.setProperty("scroll-behavior",previous,priority);
+   else root.style.removeProperty("scroll-behavior");
+  }
+ },block);
+}
 try{for(const v of viewports){const ctx=await browser.newContext({viewport:{width:v.width,height:v.height},deviceScaleFactor:v.deviceScaleFactor,reducedMotion:"no-preference"});await mkdir("qa-screenshots/"+v.name,{recursive:true});
 for(const route of routes){const page=await ctx.newPage();const errors=[];const bad=[];page.on("pageerror",e=>errors.push(e.message));page.on("response",r=>{if(new URL(r.url()).origin===new URL(base).origin&&r.status()>=400)bad.push(r.status()+" "+r.url())});
 try{const response=await page.goto(base+route,{waitUntil:"domcontentloaded",timeout:45000});assert.equal(response&&response.status(),200,"HTTP failure");await page.waitForTimeout(500);
@@ -206,12 +227,16 @@ await page.locator("#gallery #dots button").nth(1).click();
 await page.waitForFunction(()=>document.querySelector("#gallery #dots button.active")===document.querySelector("#gallery #dots button:nth-child(2)"),null,{timeout:3000});
 assert.equal(await car.evaluate(e=>e.style.transform),"translateX(-100%)","Visible Gallery dot navigation did not advance to photo two");
 const card=page.locator("#acard");assert.equal(await card.isVisible(),false);
-await page.locator(".verify").evaluate(e=>e.scrollIntoView({block:"end",behavior:"instant"}));
+await scrollElementInstantly(page,".verify","end");
+const overlapState=await page.evaluate(()=>{
+ const f=document.querySelector(".fab").getBoundingClientRect(),r=document.querySelector(".verify").getBoundingClientRect();
+ return {overlaps:f.width>0&&f.height>0&&r.width>0&&r.height>0&&f.left<r.right&&f.right>r.left&&f.top<r.bottom&&f.bottom>r.top,
+  scrollY:window.scrollY,fab:{left:f.left,right:f.right,top:f.top,bottom:f.bottom},verify:{left:r.left,right:r.right,top:r.top,bottom:r.bottom}};
+});
+assert.equal(overlapState.overlaps,true,"QA must place the Verification panel under the floating Assistant before checking its hide state: "+JSON.stringify(overlapState));
 await page.waitForFunction(()=>document.querySelector(".fab")?.classList.contains("gss-fab-hidden"),null,{timeout:5000});
-const protectedOverlap=await page.evaluate(()=>{const f=document.querySelector(".fab").getBoundingClientRect(),r=document.querySelector(".verify").getBoundingClientRect();return f.left<r.right&&f.right>r.left&&f.top<r.bottom&&f.bottom>r.top;});
-assert.equal(protectedOverlap,true,"Assistant should hide only when it physically overlaps registration details");
 assert.equal(await page.locator(".fab").evaluate(e=>e.classList.contains("gss-fab-hidden")),true,"Assistant should not cover registration details");
-await page.locator("#seva").evaluate(e=>e.scrollIntoView({block:"start",behavior:"instant"}));
+await scrollElementInstantly(page,"#seva","start");
 await page.waitForFunction(()=>!document.querySelector(".fab")?.classList.contains("gss-fab-hidden"),null,{timeout:5000});
 assert.equal(await page.locator(".fab").evaluate(e=>e.classList.contains("gss-fab-hidden")),false,"Assistant should return outside protected details");
 const fabBoxBefore=await page.locator(".fab").boundingBox();await page.waitForTimeout(400);const fabBoxAfter=await page.locator(".fab").boundingBox();
