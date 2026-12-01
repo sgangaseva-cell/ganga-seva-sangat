@@ -562,7 +562,7 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
 <details class="verify verify-letter hero-verify" id="trust-verification">
  <summary class="verify-brand hero-trust-trigger" aria-label="ट्रस्ट का पंजीकरण विवरण खोलें" title="ट्रस्ट का पंजीकरण विवरण खोलें">
   <img class="hero-trust-logo" src="./assets/img/logo.jpg" alt="" width="52" height="52" decoding="async">
-  <span class="sr-only">ट्रस्ट का पंजीकरण और सार्वजनिक अभिलेख</span>
+  
  </summary>
  <div class="verify-paper">
   <div class="verify-heading"><h3><span class="hindi">एक पंजीकृत संस्था</span> • Ek Registered Institution</h3><span class="verify-summary-copy">सार्वजनिक विवरण और पंजीकरण अभिलेख</span></div>
@@ -978,7 +978,8 @@ function applyLanguage(lang){
  if(mobileMenu&&hamburgerOpen)mobileMenu.style.display="none";
  if(hamburger)hamburger.setAttribute("aria-expanded","false");
  document.querySelector(".hero .pill")?.replaceChildren(Object.assign(document.createElement("i"),{}),document.createTextNode(code==="en"?"Registered Trust • Kashi, Varanasi • Reg. No. 44":"पंजीकृत ट्रस्ट • काशी, वाराणसी • पंजीकरण संख्या 44"));
- const heroTitle=document.querySelector(".hero h1");if(heroTitle){heroTitle.innerHTML=code==="en"?"Inspired by the Ganga.<br>Dedicated to service.":"गंगा से प्रेरणा,<br>सेवा को समर्पण।";animateHeroHeadlineWords(heroTitle);}
+ const trustSeal=document.querySelector(".hero-trust-trigger");if(trustSeal){const label=code==="en"?"Open Trust registration details":"ट्रस्ट का पंजीकरण विवरण खोलें";trustSeal.setAttribute("aria-label",label);trustSeal.title=label;}
+  const heroTitle=document.querySelector(".hero h1");if(heroTitle){heroTitle.innerHTML=code==="en"?"Inspired by the Ganga.<br>Dedicated to service.":"गंगा से प्रेरणा,<br>सेवा को समर्पण।";animateHeroHeadlineWords(heroTitle);}
  const heroPara=document.querySelector(".hero-in > p");if(heroPara)heroPara.textContent=code==="en"?"Purity, service and community — a registered Trust dedicated to Kashi, Varanasi. Every programme is planned, reviewed and documented.":"शुद्धि, सेवा और संगत — काशी, वाराणसी को समर्पित एक पंजीकृत ट्रस्ट। प्रत्येक सेवा-कार्य की योजना, समीक्षा और अभिलेख रखे जाते हैं।";
  const verifyHeading=document.querySelector(".verify h3");if(verifyHeading)verifyHeading.textContent=code==="en"?"A Registered Institution":"एक पंजीकृत संस्था";
  const verifyLead=document.querySelector(".verify-lead");if(verifyLead)verifyLead.textContent=code==="en"?"Trust information and public records":"ट्रस्ट का विवरण और सार्वजनिक अभिलेख";
