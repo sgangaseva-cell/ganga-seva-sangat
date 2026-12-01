@@ -62,7 +62,7 @@ assert.equal(updatePayload.success,true,"Public Trust Updates payload must be su
 assert.ok(Array.isArray(updatePayload.items),"Public Trust Updates must return an items array");
 for(const item of updatePayload.items){
  if(item.media_url){
-  assert.match(item.media_url,/^\\/api\\/trust\\/updates\\/[^/]+\\/media$/,"Published media must use the protected-by-publish-state Worker route");
+  assert.equal(item.media_url,"/api/trust/updates/"+encodeURIComponent(item.id)+"/media","Published media must use its update-scoped Worker media route");
   assert.ok(["IMAGE","VIDEO"].includes(item.media_type),"Published media type must be IMAGE or VIDEO");
  }
 }
