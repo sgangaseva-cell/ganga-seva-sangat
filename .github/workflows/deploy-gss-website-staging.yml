@@ -467,11 +467,18 @@ jobs:
           TRUST_MEDIA_TEST_BASE: https://gss-website-staging.sgangaseva.workers.dev
         run: node scripts/test-trust-media-staging.mjs
 
-      - name: Run mobile and desktop browser QA
+      - name: Install Chromium for mobile and desktop browser QA
         if: ${{ inputs.confirm_staging_deploy == 'yes' }}
         run: |
-          npx playwright install --with-deps chromium
-          node scripts/qa-staging.mjs
+          # GitHub-hosted Ubuntu runners already include the shared Chromium
+          # libraries used by Playwright. Do not invoke apt-get here: the
+          # optional font packages fetched by --with-deps can intermittently
+          # fail against Ubuntu mirrors and block otherwise healthy QA.
+          npx playwright install chromium
+
+      - name: Run mobile and desktop browser QA
+        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        run: node scripts/qa-staging.mjs
 
       - name: Upload visual QA screenshots
         if: ${{ always() && inputs.confirm_staging_deploy == 'yes' }}
