@@ -140,7 +140,12 @@ function renderUpdates(items){
    if(r.media_url){
     $("updateMediaMeta").textContent=(r.media_type==="VIDEO"?"Saved video":"Saved photo")+" · "+formatBytes(r.media_size||0);
     $("removeUpdateMediaButton").classList.remove("hidden");
-    await loadSavedUpdateMedia(r.media_url,r.media_type,r.media_size);
+    try{await loadSavedUpdateMedia(r.media_url,r.media_type,r.media_size)}
+    catch(error){
+     $("updateMediaMeta").textContent="Saved media preview unavailable: "+error.message;
+     $("updateStatus").textContent="मौजूदा media preview नहीं खुला; आप नया media चुनकर replace कर सकते हैं।";
+     $("updateStatus").className="status error";
+    }
    }else clearUpdateMediaPreview();
    form.scrollIntoView({behavior:"smooth",block:"center"});
   });
@@ -158,7 +163,6 @@ $("updateMediaFile").addEventListener("change",e=>{
  const limit=isImage?12*1024*1024:35*1024*1024;
  if((!isImage&&!isVideo)||file.size>limit){
   e.target.value="";
-  $("updateMediaStatus")?.classList.add("error");
   $("updateStatus").textContent=!isImage&&!isVideo?"केवल JPG, PNG, WebP, MP4 या WebM स्वीकार हैं।":(isImage?"फोटो 12 MB से बड़ी है।":"वीडियो 35 MB से बड़ा है।");
   $("updateStatus").className="status error";return;
  }
