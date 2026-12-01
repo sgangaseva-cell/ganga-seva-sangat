@@ -466,6 +466,7 @@ export default {
       responseHeaders.set("Cache-Control", "no-store");
       responseHeaders.set("CDN-Cache-Control", "no-store");
       responseHeaders.set("Cloudflare-CDN-Cache-Control", "no-store");
+      responseHeaders.set("X-GSS-HTML-Source", "gss-website-staging");
       responseHeaders.delete("ETag");
       responseHeaders.delete("Last-Modified");
       return new Response(assetResponse.body, {

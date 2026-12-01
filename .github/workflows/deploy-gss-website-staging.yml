@@ -337,6 +337,10 @@ jobs:
               echo "Homepage cache-control is not no-store: $host/"
               exit 1
             }
+            printf '%s\n' "$root_headers" | grep -Eiq '^x-gss-html-source: gss-website-staging' || {
+              echo "Homepage was not served through the staging Worker HTML handler: $host/"
+              exit 1
+            }
           done
           echo "PASS: root and WWW homepage serve the current HTML without query strings and return no-store headers."
 
