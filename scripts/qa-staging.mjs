@@ -30,7 +30,39 @@ try{for(const v of viewports){const ctx=await browser.newContext({viewport:{widt
 for(const route of routes){const page=await ctx.newPage();const errors=[];const bad=[];page.on("pageerror",e=>errors.push(e.message));page.on("response",r=>{if(new URL(r.url()).origin===new URL(base).origin&&r.status()>=400)bad.push(r.status()+" "+r.url())});
 try{const response=await page.goto(base+route,{waitUntil:"domcontentloaded",timeout:45000});assert.equal(response&&response.status(),200,"HTTP failure");await page.waitForTimeout(500);
 const s=await page.evaluate(()=>({title:document.title,h1:document.querySelectorAll("h1").length,w:document.documentElement.scrollWidth,v:document.documentElement.clientWidth,b:document.body.getBoundingClientRect().width}));assert.ok(s.title);assert.equal(s.h1,1);assert.ok(s.w<=s.v+2,"Horizontal overflow "+s.w+"/"+s.v);assert.ok(Math.abs(s.b-s.v)<=2,"Body width mismatch");
-if(route.startsWith("/trustee-profile.html")){await page.waitForSelector("#profile:not(.hide)",{timeout:10000});assert.match(await page.locator("#nameEn").innerText(),/Gajanand Pandey/)}if(route==="/sangat-seva.html"){assert.equal(await page.locator('form[data-trust-form="volunteers"]').count(),1,"Volunteer form missing")}if(route==="/seva-vistar.html"){assert.equal(await page.locator('form[data-trust-form="seva-requests"]').count(),1,"Seva request form missing")}if(route==="/trust-admin.html"){assert.equal(await page.locator("#loginForm").count(),1,"Trust Admin login missing");assert.equal(await page.locator("#loginView").isVisible(),true,"Trust Admin login should be visible before authentication");assert.equal(await page.locator("#appView").isVisible(),false,"Trust Admin data should remain hidden before authentication");assert.equal(await page.locator("#page-trustees").count(),1,"Trustee Directory admin page missing");assert.equal(await page.locator("#trusteeForm").count(),1,"Trustee edit form missing");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("type"),"file");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("accept"),"image/jpeg,image/png,image/webp")}if(route==="/"){const publicTrustees=await page.request.get(base+"/api/trust/trustees");assert.equal(publicTrustees.status(),200,"Public Trustee API must return 200");const publicTrusteeData=await publicTrustees.json();assert.equal(publicTrusteeData.success,true,"Public Trustee API response must be successful");assert.ok(Array.isArray(publicTrusteeData.items),"Public Trustee API must return an items array");assert.equal(publicTrusteeData.items.length,3,"Exactly three currently published public cards must be preloaded; archived cards stay hidden");const trustVerify=page.locator("#trust-verification"),trustSeal=trustVerify.locator(":scope > summary");
+if(route.startsWith("/trustee-profile.html")){await page.waitForSelector("#profile:not(.hide)",{timeout:10000});assert.match(await page.locator("#nameEn").innerText(),/Gajanand Pandey/)}if(route==="/sangat-seva.html"){assert.equal(await page.locator('form[data-trust-form="volunteers"]').count(),1,"Volunteer form missing")}if(route==="/seva-vistar.html"){assert.equal(await page.locator('form[data-trust-form="seva-requests"]').count(),1,"Seva request form missing")}if(route==="/trust-admin.html"){assert.equal(await page.locator("#loginForm").count(),1,"Trust Admin login missing");assert.equal(await page.locator("#loginView").isVisible(),true,"Trust Admin login should be visible before authentication");assert.equal(await page.locator("#appView").isVisible(),false,"Trust Admin data should remain hidden before authentication");assert.equal(await page.locator("#page-trustees").count(),1,"Trustee Directory admin page missing");assert.equal(await page.locator("#trusteeForm").count(),1,"Trustee edit form missing");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("type"),"file");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("accept"),"image/jpeg,image/png,image/webp");
+assert.equal(await page.locator("#updateForm").count(),1,"Trust Updates form must be present in Admin Desk");
+const mediaInput=page.locator("#updateMediaFile");
+assert.equal(await mediaInput.getAttribute("type"),"file","Trust Updates must provide a native media file picker");
+assert.equal(await mediaInput.getAttribute("accept"),"image/jpeg,image/png,image/webp,video/mp4,video/webm","Trust Updates media picker must allow only supported photo/video formats");
+assert.equal(await page.locator("#updateMediaPreview").count(),1,"Trust Updates media preview host missing");
+assert.equal(await page.locator("#removeUpdateMediaButton").count(),1,"Existing media removal control missing");
+await page.locator("#page-updates").evaluate(el=>el.classList.remove("hidden"));
+const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/Z5cAAAAASUVORK5CYII=","base64");
+await mediaInput.setInputFiles({name:"qa-preview.png",mimeType:"image/png",buffer:png});
+assert.equal(await page.locator("#updateMediaPreview img").count(),1,"Selecting a photo must show an image preview");
+assert.equal(await page.locator("#updateMediaPreview").isVisible(),true,"Photo preview host must become visible");
+const fakeMp4=Buffer.from([0,0,0,24,0x66,0x74,0x79,0x70,0x69,0x73,0x6f,0x6d]);
+await mediaInput.setInputFiles({name:"qa-preview.mp4",mimeType:"video/mp4",buffer:fakeMp4});
+assert.equal(await page.locator("#updateMediaPreview video[controls]").count(),1,"Selecting a video must show a controllable video preview");
+const invalidGif=Buffer.from([0x47,0x49,0x46,0x38,0x39,0x61]);
+await mediaInput.setInputFiles({name:"unsupported.gif",mimeType:"image/gif",buffer:invalidGif});
+assert.ok((await page.locator("#updateStatus").getAttribute("class")).includes("error"),"Unsupported media formats must be rejected with a visible error");
+await page.locator("#resetUpdateButton").click();
+assert.equal(await page.locator("#updateMediaPreview").isVisible(),false,"Reset must clear the media preview");
+await page.locator("#page-updates").evaluate(el=>el.classList.add("hidden"));
+}if(route==="/"){const publicUpdates=await page.request.get(base+"/api/trust/updates?limit=8");
+assert.equal(publicUpdates.status(),200,"Public Trust Updates API must return 200");
+const updatePayload=await publicUpdates.json();
+assert.equal(updatePayload.success,true,"Public Trust Updates payload must be successful");
+assert.ok(Array.isArray(updatePayload.items),"Public Trust Updates must return an items array");
+for(const item of updatePayload.items){
+ if(item.media_url){
+  assert.match(item.media_url,/^\\/api\\/trust\\/updates\\/[^/]+\\/media$/,"Published media must use the protected-by-publish-state Worker route");
+  assert.ok(["IMAGE","VIDEO"].includes(item.media_type),"Published media type must be IMAGE or VIDEO");
+ }
+}
+const publicTrustees=await page.request.get(base+"/api/trust/trustees");assert.equal(publicTrustees.status(),200,"Public Trustee API must return 200");const publicTrusteeData=await publicTrustees.json();assert.equal(publicTrusteeData.success,true,"Public Trustee API response must be successful");assert.ok(Array.isArray(publicTrusteeData.items),"Public Trustee API must return an items array");assert.equal(publicTrusteeData.items.length,3,"Exactly three currently published public cards must be preloaded; archived cards stay hidden");const trustVerify=page.locator("#trust-verification"),trustSeal=trustVerify.locator(":scope > summary");
 assert.equal(await page.locator(".marquee .ticker-verify, .marquee .ticker-trust-logo").count(),0,"The glass ticker must remain free of the registration dropdown and logo");
 assert.equal(await page.locator(".hero .hero-reg-pill .hero-pill-verify").count(),1,"Registration dropdown must replace the green dot inside the hero registration badge");
 assert.equal(await page.locator(".hero-in > .verify").count(),0,"The old separate lower registration card must stay removed");
