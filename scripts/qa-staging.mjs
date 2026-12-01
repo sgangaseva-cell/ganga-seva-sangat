@@ -189,7 +189,7 @@ for (const item of publicTrusteeData.items.slice(1)) {
 const festivalCarousel=page.locator("#festivals .gss-carousel");
 await festivalCarousel.scrollIntoViewIfNeeded();
 await festivalCarousel.locator(".gss-dots button").first().click();
-await page.waitForFunction(()=>document.querySelector("#festivals .gss-dots button.active")?.dataset.index==="0",null,{timeout:3000});
+await page.waitForFunction(()=>{const dots=document.querySelectorAll("#festivals .gss-dots button");return dots.length>0&&dots[0].classList.contains("active")&&document.querySelectorAll("#festivals .gss-dots button.active").length===1;},null,{timeout:3000});
 const firstVisibleFestivalButton=page.locator("#festivals .gss-slide").first().locator(".fest-open");
 await firstVisibleFestivalButton.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
 await page.waitForFunction(()=>{const b=document.querySelector("#festivals .gss-slide .fest-open");if(!b)return false;const r=b.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const hit=document.elementFromPoint(x,y);return r.width>0&&r.height>0&&y>=0&&y<=innerHeight&&(hit===b||b.contains(hit));},null,{timeout:3000});
