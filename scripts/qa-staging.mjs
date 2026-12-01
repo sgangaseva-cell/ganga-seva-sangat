@@ -122,7 +122,12 @@ assert.equal(imageGroups.length,new Set(imageGroups).size,"The homepage sections
 const protectedTrustees=await page.request.get(base+"/api/trust/admin/trustees");assert.equal(protectedTrustees.status(),401,"Trustee Admin API must reject unauthenticated requests");assert.equal(await page.locator("#trustContactForm").count(),1,"Trust contact form missing");assert.equal(await page.locator("#trustContactForm [name=consent]").count(),1,"Contact consent missing");await page.waitForSelector("#trust-updates",{timeout:10000});const menu=page.locator("#mnav"),toggle=page.locator(".ham");if(v.name==="mobile"){
 assert.equal(await menu.isVisible(),false);await toggle.click();assert.equal(await menu.isVisible(),true);
 await page.locator('[data-gss-lang="en"]').click();assert.equal(await menu.isVisible(),false,"Language selection should close the mobile menu");
-assert.equal(await page.locator('html').getAttribute("lang"),"en");assert.equal(await page.locator('body').evaluate(e=>e.classList.contains("lang-en")),true);assert.equal(await parivarTicker.count(),1,"English language switch must preserve the Seva Parivar marquee");assert.equal(await page.locator("#trustees .parivar-marquee-group:first-child .parivar-chip").count(),9,"English language switch must preserve all nine Seva Parivar chips");
+assert.equal(await page.locator('html').getAttribute("lang"),"en");assert.equal(await page.locator('body').evaluate(e=>e.classList.contains("lang-en")),true);
+assert.equal(await page.locator(".hero .hero-reg-pill .hero-pill-verify").count(),1,"English language switch must preserve the hero registration dropdown");
+assert.equal(await page.locator(".hero .hero-pill-logo").count(),1,"English language switch must preserve the Trust logo");
+assert.equal(await page.locator(".hero-reg-text").innerText(),"Registered Trust • Kashi, Varanasi • Reg. No. 44","English language switch must update only the registration text");
+assert.equal(await trustSeal.getAttribute("aria-label"),"Open Trust registration details","English language switch must update the logo's accessible label");
+await trustSeal.click();assert.equal(await trustVerify.evaluate(el=>el.open),true,"Registration dropdown must still open after switching to English");await trustSeal.click();assert.equal(await parivarTicker.count(),1,"English language switch must preserve the Seva Parivar marquee");assert.equal(await page.locator("#trustees .parivar-marquee-group:first-child .parivar-chip").count(),9,"English language switch must preserve all nine Seva Parivar chips");
 assert.equal(await page.locator('[data-gss-lang="en"]').getAttribute("aria-pressed"),"true");
 for(const selector of ["#seva","#gallery","#stories","#festivals","#trustees","#aarti","#contact","#trust-updates",".hero",".verify"]){
 const text=await page.locator(selector).innerText();const leaked=text.match(/[\u0900-\u097F]+/g)||[];assert.equal(leaked.length,0,"Hindi text leaked into English view: "+selector+" | Visible text: "+text.slice(0,650));
@@ -131,7 +136,12 @@ assert.match(await page.locator("#seva h2").innerText(),/Four service areas/);
 assert.equal(await page.locator("#contact h2").innerText(),"Be Part of Seva");
 const englishCardHref=await page.locator("#trustees .trustee-card-link").first().getAttribute("href");assert.match(englishCardHref,/trustee-profile\.html\?slug=/);
 await toggle.click();assert.equal(await menu.isVisible(),true);await page.locator('[data-gss-lang="hi"]').click();assert.equal(await menu.isVisible(),false);
-assert.equal(await page.locator('html').getAttribute("lang"),"hi");assert.equal(await page.locator('body').evaluate(e=>e.classList.contains("lang-hi")),true);assert.equal(await parivarTicker.count(),1,"Hindi language switch must preserve the Seva Parivar marquee");assert.equal(await page.locator("#trustees .parivar-marquee-group:first-child .parivar-chip").count(),9,"Hindi language switch must preserve all nine Seva Parivar chips");
+assert.equal(await page.locator('html').getAttribute("lang"),"hi");assert.equal(await page.locator('body').evaluate(e=>e.classList.contains("lang-hi")),true);
+assert.equal(await page.locator(".hero .hero-reg-pill .hero-pill-verify").count(),1,"Hindi language switch must preserve the hero registration dropdown");
+assert.equal(await page.locator(".hero .hero-pill-logo").count(),1,"Hindi language switch must preserve the Trust logo");
+assert.equal(await page.locator(".hero-reg-text").innerText(),"पंजीकृत ट्रस्ट • काशी, वाराणसी • पंजीकरण संख्या 44","Hindi language switch must update only the registration text");
+assert.equal(await trustSeal.getAttribute("aria-label"),"ट्रस्ट का पंजीकरण विवरण खोलें","Hindi language switch must restore the Hindi accessible label");
+await trustSeal.click();assert.equal(await trustVerify.evaluate(el=>el.open),true,"Registration dropdown must still open after switching to Hindi");await trustSeal.click();assert.equal(await parivarTicker.count(),1,"Hindi language switch must preserve the Seva Parivar marquee");assert.equal(await page.locator("#trustees .parivar-marquee-group:first-child .parivar-chip").count(),9,"Hindi language switch must preserve all nine Seva Parivar chips");
 assert.equal(await page.locator('[data-gss-lang="hi"]').getAttribute("aria-pressed"),"true");
 assert.match(await page.locator("#seva h2").innerText(),/चार सेवा-क्षेत्र/);
 assert.equal(await page.locator("#contact h2").innerText(),"सेवा से जुड़ें");
