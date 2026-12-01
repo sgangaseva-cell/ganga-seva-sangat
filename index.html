@@ -522,17 +522,17 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
 .hero-reg-pill{display:inline-flex;align-items:center;gap:8px;position:relative;max-width:100%;width:max-content;overflow:visible!important;white-space:nowrap;padding:6px 12px 6px 9px!important;z-index:18}
 .hero-reg-text{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hero-pill-verify{position:relative;display:inline-flex;flex:0 0 auto;width:auto;margin:0;padding:0!important;overflow:visible!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;animation:none!important;z-index:25}
-.hero-pill-trigger{display:flex;align-items:center;justify-content:center;gap:1px;min-width:30px;min-height:27px;margin:0;padding:1px 3px;border:1px solid rgba(255,255,255,.42);border-radius:999px;background:rgba(255,255,255,.17);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);cursor:pointer;list-style:none;transition:background .2s ease,box-shadow .2s ease,transform .2s ease}
+.hero-pill-trigger{position:relative;display:grid;place-items:center;width:42px;height:42px;min-width:42px;min-height:42px;margin:0;padding:3px;border:1px solid rgba(255,255,255,.52);border-radius:50%;background:rgba(255,255,255,.18);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);cursor:pointer;list-style:none;box-shadow:0 3px 12px rgba(20,24,28,.12);transition:background .2s ease,box-shadow .2s ease,transform .2s ease}
 .hero-pill-trigger::-webkit-details-marker{display:none}.hero-pill-trigger::marker{content:""}
 .hero-pill-trigger:hover,.hero-pill-verify[open] .hero-pill-trigger{background:rgba(255,255,255,.34);box-shadow:0 3px 12px rgba(0,0,0,.15);transform:translateY(-1px)}
 .hero-pill-trigger:focus-visible{outline:2px solid #f2d98a;outline-offset:2px}
-.hero-pill-logo{display:block;width:22px;height:22px;object-fit:contain;border-radius:50%;background:rgba(255,250,240,.96);border:1px solid rgba(232,200,106,.65);padding:1px}
-.hero-pill-chevron{font-size:12px;line-height:1;color:#fff;transition:transform .22s ease}
+.hero-pill-logo{display:block;width:32px;height:32px;object-fit:contain;border-radius:50%;background:rgba(255,250,240,.96);border:1px solid rgba(232,200,106,.72);padding:2px;box-shadow:0 2px 7px rgba(30,20,10,.16)}
+.hero-pill-chevron{position:absolute;right:-2px;bottom:-2px;display:grid;place-items:center;width:16px;height:16px;border:1px solid rgba(189,150,80,.5);border-radius:50%;background:rgba(255,250,240,.96);font-size:10px;line-height:1;color:#5a432d;transition:transform .22s ease}
 .hero-pill-verify[open] .hero-pill-chevron{transform:rotate(180deg)}
-.hero-pill-verify .verify-paper{position:absolute;top:calc(100% + 9px);left:0;right:auto;width:min(320px,calc(100vw - 54px));max-height:0;margin:0;padding:0 13px;overflow:hidden;border:1px solid transparent;border-radius:17px;background:rgba(245,235,222,.96);backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);box-shadow:0 18px 40px rgba(45,21,30,.24);opacity:0;transform:translateY(-7px) scale(.98);transform-origin:top left;transition:max-height .42s cubic-bezier(.2,.8,.2,1),opacity .2s ease,transform .3s ease,padding .3s ease;z-index:50;color:#542633}
-.hero-pill-verify[open] .verify-paper{max-height:min(62vh,470px);margin:0;padding:13px;overflow-y:auto;overscroll-behavior:contain;opacity:1;transform:translateY(0) scale(1);border-color:rgba(189,150,80,.48)}
+.hero-pill-verify .verify-paper{position:absolute;top:calc(100% + 9px);left:0;right:auto;width:min(300px,calc(100vw - 54px));max-height:0;margin:0;padding:0 13px;overflow:hidden;border:1px solid transparent;border-radius:17px;background:rgba(255,248,236,.26);backdrop-filter:blur(8px) saturate(135%);-webkit-backdrop-filter:blur(8px) saturate(135%);box-shadow:0 12px 28px rgba(28,20,20,.14);opacity:0;transform:translateY(-7px) scale(.985);transform-origin:top left;transition:max-height .42s cubic-bezier(.2,.8,.2,1),opacity .2s ease,transform .3s ease,padding .3s ease;z-index:50;color:#35252c}
+.hero-pill-verify[open] .verify-paper{max-height:min(44vh,360px);margin:0;padding:12px 13px;overflow-y:auto;overscroll-behavior:contain;opacity:1;transform:translateY(0) scale(1);border-color:rgba(255,255,255,.52)}
 .hero-pill-verify .verify-heading{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid rgba(189,150,80,.28)}
-.hero-pill-verify .verify-heading h3{font-family:'Fraunces','Tiro Devanagari Hindi',serif;font-size:17px;line-height:1.35;color:#542633}
+.hero-pill-verify .verify-heading h3{font-family:'Fraunces','Tiro Devanagari Hindi',serif;font-size:16px;line-height:1.3;color:#35252c;text-shadow:0 1px 8px rgba(255,250,240,.35)}
 .hero-pill-verify .verify-summary-copy{font-size:11px;line-height:1.4}.hero-pill-verify .verify-lead{font-size:11px;line-height:1.5}
 .hero-pill-verify .verify-list{margin-top:0}.hero-pill-verify .verify-row{gap:8px;padding:8px 1px}
 .hero-pill-verify .verify-row small{font-size:10px}.hero-pill-verify .verify-row b{font-size:11px}
@@ -543,15 +543,26 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
 @media(max-width:520px){
  .hero-reg-pill{gap:6px;padding:5px 9px 5px 7px!important;max-width:100%}
  .hero-reg-text{font-size:10px;letter-spacing:0}
- .hero-pill-trigger{min-width:27px;min-height:25px;padding:1px 2px}
- .hero-pill-logo{width:19px;height:19px}
- .hero-pill-verify .verify-paper{width:min(300px,calc(100vw - 38px))}
- .hero-pill-verify[open] .verify-paper{max-height:min(58vh,430px)}
+ .hero-pill-trigger{width:38px;height:38px;min-width:38px;min-height:38px;padding:2px}
+ .hero-pill-logo{width:28px;height:28px}
+ .hero-pill-verify .verify-paper{width:min(286px,calc(100vw - 48px))}
+ .hero-pill-verify[open] .verify-paper{max-height:min(42vh,330px)}
 }
 @media(prefers-reduced-motion:reduce){
  .hero h1 .hero-word,.hero-cta .btn{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
  .hero-pill-chevron,.hero-pill-trigger,.hero-pill-verify .verify-paper{transition:none!important}
 }
+
+/* Keep the registration glass genuinely translucent while preserving readable records. */
+.hero-pill-verify .verify-lead,
+.hero-pill-verify .verify-row small,
+.hero-pill-verify .verify-row b{color:#35252c;text-shadow:0 1px 7px rgba(255,250,240,.28)}
+.hero-pill-verify .verify-row{border-bottom-color:rgba(255,255,255,.32)}
+.hero-pill-verify .verify-list{border-top-color:rgba(255,255,255,.4)}
+.hero-pill-verify .verify-paper:before,
+.hero-pill-verify .verify-paper:after{opacity:.3}
+.hero-pill-verify[open] .verify-paper:before,
+.hero-pill-verify[open] .verify-paper:after{opacity:.3}
 </style>
 </head>
 <body>
