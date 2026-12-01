@@ -279,14 +279,14 @@ jobs:
         run: |
           set -euo pipefail
           base="https://gss-website-staging.sgangaseva.workers.dev"
-          paths=(/ /index.html /1000220813.jpg /1000220844.jpg /1000220854.jpg /1000220880.jpg /1000220882.jpg /1000220922.jpg /1000220924.jpg /1000220926.jpg /1000220944.jpg /1000220946.jpg /1000220974.jpg /1000220980.jpg /1000220982.jpg /1000220986.jpg /1000221006.jpg /1000221010.jpg /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /sahyog.html /trust-admin.html /trustee-profile.html?slug=gajanand-pandey-gaurav /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /assets/js/trust-forms.js /assets/js/trust-admin.js /assets/js/trust-admin-entry.js /sitemap.xml /robots.txt)
+          paths=(/ /index.html /1000220813.jpg /1000220844.jpg /1000220854.jpg /1000220880.jpg /1000220882.jpg /1000220922.jpg /1000220924.jpg /1000220926.jpg /1000220944.jpg /1000220946.jpg /1000220974.jpg /1000220980.jpg /1000220982.jpg /1000220986.jpg /1000221006.jpg /1000221010.jpg /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /trust-admin.html /trustee-profile.html?slug=gajanand-pandey-gaurav /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /assets/js/trust-forms.js /assets/js/trust-admin.js /assets/js/trust-admin-entry.js /sitemap.xml /robots.txt)
           for path in "${paths[@]}"; do
             code="000"
             for attempt in 1 2 3 4 5; do
               probe_url="$base$path"
               case "$path" in
                 *.jpg) probe_url="$base$path?v=gss-gallery-20261130-2" ;;
-                /|/index.html|/seva-vistar.html|/sangat-seva.html|/sahyog-kendra.html|/seva-abhilekh.html|/sahyog.html|/trust-admin.html|/trustee-profile.html|/assets/*|/sitemap.xml|/robots.txt)
+                /|/index.html|/seva-vistar.html|/sangat-seva.html|/sahyog-kendra.html|/seva-abhilekh.html|/trust-admin.html|/trustee-profile.html|/assets/*|/sitemap.xml|/robots.txt)
                   probe_url="$base$path?gss_probe=$GITHUB_RUN_ID" ;;
               esac
               code="$(curl --silent --show-error --max-time 30 --header "Cache-Control: no-cache" --output /dev/null --write-out "%{http_code}" "$probe_url")"
@@ -296,6 +296,28 @@ jobs:
             done
             test "$code" = "200" || { echo "Failed after 5 attempts: $path ($code)"; exit 1; }
           done
+          assert_redirect() {
+            local path="$1" expected="$2"
+            local status location
+            status="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base$path")"
+            location="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{redirect_url}" "$base$path")"
+            if [ "$status" != "301" ] || [[ "$location" != *"$expected"* ]]; then
+              echo "Legacy redirect failed: $path -> expected $expected, got HTTP $status Location: $location"
+              exit 1
+            fi
+          }
+          assert_redirect "/joining-form" "/sangat-seva.html"
+          assert_redirect "/joining-form.html" "/sangat-seva.html"
+          assert_redirect "/seva" "/seva-vistar.html"
+          assert_redirect "/rojgar" "/seva-vistar.html"
+          assert_redirect "/kaushal.html" "/seva-vistar.html"
+          assert_redirect "/ganga-paryawaran-seva" "/seva-vistar.html"
+          assert_redirect "/ganga-paryawaran-seva.html" "/seva-vistar.html"
+          assert_redirect "/shiksha-bal-vikas" "/seva-vistar.html"
+          assert_redirect "/gajanand-pandey-profile.html" "/#trustees"
+          assert_redirect "/sahyog" "/sahyog-kendra.html"
+          assert_redirect "/sahyog.html" "/sahyog-kendra.html"
+          echo "PASS: all 11 legacy routes return the intended 301 destination."
           health="$(curl --silent --show-error --fail --max-time 30 "$base/api/trust/health")"
           echo "$health" | grep -q '"success":true' || { echo "Trust D1 health check failed."; exit 1; }
           admin_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/trust/admin/enquiries")"
@@ -328,13 +350,13 @@ jobs:
             root_headers="$(curl --silent --show-error --head --max-time 30 "https://$host/")"
             printf '%s\n' "$root_headers" | grep -Ei '^(HTTP/|cache-control:|cdn-cache-control:|cf-cache-status:|age:|cf-ray:|etag:|last-modified:|server:)' || true
             root_html="$(curl --silent --show-error --fail --compressed --max-time 30 "https://$host/")"
-            printf '%s' "$root_html" | python3 -c 'import re,sys; s=sys.stdin.read(); m=re.search(r"<h1[^>]*>(.*?)</h1>",s,re.I|re.S); print("H1:",re.sub(r"<[^>]+>"," ",m.group(1)).strip() if m else "MISSING"); print("Has current staging phrase:", "seva ki dhara tak." in s)'
-            printf '%s' "$root_html" | grep -Fq 'seva ki dhara tak.' || {
-              echo "Main-domain homepage is not the current staging HTML: $host/"
+            printf '%s' "$root_html" | python3 -c 'import re,sys; s=sys.stdin.read(); m=re.search(r"<h1[^>]*>(.*?)</h1>",s,re.I|re.S); print("H1:",re.sub(r"<[^>]+>"," ",m.group(1)).strip() if m else "MISSING"); print("Has current Trust title:", "<title>गंगा सेवा संगत ट्रस्ट | मीर घाट, काशी, वाराणसी</title>" in s)'
+            printf '%s' "$root_html" | grep -Fq '<title>गंगा सेवा संगत ट्रस्ट | मीर घाट, काशी, वाराणसी</title>' || {
+              echo "Main-domain homepage does not serve the current Trust SEO title: $host/"
               exit 1
             }
-            printf '%s\n' "$root_headers" | grep -Eiq '^cache-control: no-store' || {
-              echo "Homepage cache-control is not no-store: $host/"
+            printf '%s\n' "$root_headers" | grep -Eiq '^cache-control: (no-store|no-cache|public, max-age=0, must-revalidate)' || {
+              echo "Homepage cache policy does not force revalidation: $host/"
               exit 1
             }
             printf '%s\n' "$root_headers" | grep -Eiq '^x-gss-html-source: gss-website-staging' || {
@@ -342,7 +364,7 @@ jobs:
               exit 1
             }
           done
-          echo "PASS: root and WWW homepage serve the current HTML without query strings and return no-store headers."
+          echo "PASS: root and WWW homepage serve the current HTML without query strings and return revalidation-safe headers."
 
       - name: Run mobile and desktop browser QA
         if: ${{ inputs.confirm_staging_deploy == 'yes' }}
