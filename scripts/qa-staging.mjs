@@ -186,14 +186,25 @@ for (const item of publicTrusteeData.items.slice(1)) {
  assert.ok((await itemTab.locator("#role").innerText()).trim(),"Published profile role must be visible");
  await itemTab.close();
 }
-await page.locator("#festivals .fest-open").first().click();assert.equal(await page.locator("#festivalDialog").evaluate(d=>d.open),true,"Festival details did not open");
+const festivalCarousel=page.locator("#festivals .gss-carousel");
+await festivalCarousel.scrollIntoViewIfNeeded();
+await festivalCarousel.locator(".gss-dots button").first().click();
+await page.waitForFunction(()=>document.querySelector("#festivals .gss-dots button.active")?.dataset.index==="0",null,{timeout:3000});
+const firstVisibleFestivalButton=page.locator("#festivals .gss-slide").first().locator(".fest-open");
+await firstVisibleFestivalButton.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+await page.waitForFunction(()=>{const b=document.querySelector("#festivals .gss-slide .fest-open");if(!b)return false;const r=b.getBoundingClientRect();const x=r.left+r.width/2,y=r.top+r.height/2;const hit=document.elementFromPoint(x,y);return r.width>0&&r.height>0&&y>=0&&y<=innerHeight&&(hit===b||b.contains(hit));},null,{timeout:3000});
+await firstVisibleFestivalButton.click({timeout:7000});
+assert.equal(await page.locator("#festivalDialog").evaluate(d=>d.open),true,"Festival details did not open");
 assert.ok(await page.locator("#festivalDialogTitle").innerText());await page.locator("#festivalDialog [data-dialog-close]").click();
 await page.locator("#gallery .slide img").first().click();assert.equal(await page.locator("#galleryDialog").evaluate(d=>d.open),true,"Gallery lightbox did not open");
 await page.waitForFunction(()=>{const i=document.getElementById("galleryDialogImage");return i.complete&&i.naturalWidth>0;},null,{timeout:10000});assert.ok(await page.locator("#galleryDialogImage").evaluate(i=>i.complete&&i.naturalWidth>0),"Gallery lightbox image failed");await page.locator("#galleryDialog [data-dialog-close]").click();
 assert.equal(await page.locator("#stories .story-open").first().getAttribute("href"),"./seva-abhilekh.html");
-const car=page.locator("#carousel"),before=await car.evaluate(e=>e.style.transform);
-await page.locator(".carousel-btn.next").click();
-assert.notEqual(await car.evaluate(e=>e.style.transform),before,"Carousel arrow did not advance");
+const car=page.locator("#carousel");
+// Legacy Gallery arrows are intentionally hidden in the premium arrow-free design.
+// Use the visible dot navigation for this interaction check instead.
+await page.locator("#gallery #dots button").nth(1).click();
+await page.waitForFunction(()=>document.querySelector("#gallery #dots button.active")===document.querySelector("#gallery #dots button:nth-child(2)"),null,{timeout:3000});
+assert.equal(await car.evaluate(e=>e.style.transform),"translateX(-100%)","Visible Gallery dot navigation did not advance to photo two");
 const card=page.locator("#acard");assert.equal(await card.isVisible(),false);
 await page.locator(".verify").evaluate(e=>e.scrollIntoView({block:"end",behavior:"instant"}));
 await page.waitForFunction(()=>document.querySelector(".fab")?.classList.contains("gss-fab-hidden"),null,{timeout:5000});
