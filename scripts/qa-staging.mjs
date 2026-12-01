@@ -227,18 +227,30 @@ await page.locator("#gallery #dots button").nth(1).click();
 await page.waitForFunction(()=>document.querySelector("#gallery #dots button.active")===document.querySelector("#gallery #dots button:nth-child(2)"),null,{timeout:3000});
 assert.equal(await car.evaluate(e=>e.style.transform),"translateX(-100%)","Visible Gallery dot navigation did not advance to photo two");
 const card=page.locator("#acard");assert.equal(await card.isVisible(),false);
-await scrollElementInstantly(page,".verify","end");
-const overlapState=await page.evaluate(()=>{
+// The compact Verification panel is near the top of the page and cannot
+// overlap the fixed bottom-right Assistant. Confirm it remains visible there.
+const verificationState=await page.evaluate(()=>{
  const f=document.querySelector(".fab").getBoundingClientRect(),r=document.querySelector(".verify").getBoundingClientRect();
- return {overlaps:f.width>0&&f.height>0&&r.width>0&&r.height>0&&f.left<r.right&&f.right>r.left&&f.top<r.bottom&&f.bottom>r.top,
+ return {overlaps:f.left<r.right&&f.right>r.left&&f.top<r.bottom&&f.bottom>r.top,
   scrollY:window.scrollY,fab:{left:f.left,right:f.right,top:f.top,bottom:f.bottom},verify:{left:r.left,right:r.right,top:r.top,bottom:r.bottom}};
 });
-assert.equal(overlapState.overlaps,true,"QA must place the Verification panel under the floating Assistant before checking its hide state: "+JSON.stringify(overlapState));
+assert.equal(verificationState.overlaps,false,"Verification panel should not overlap the Assistant at the top of the page: "+JSON.stringify(verificationState));
+assert.equal(await page.locator(".fab").evaluate(e=>e.classList.contains("gss-fab-hidden")),false,"Assistant should remain visible when the Verification panel does not overlap it");
+
+// The contact form is a real protected region near the page bottom.
+// Scroll it into the fixed Assistant's area and require a measured overlap.
+await scrollElementInstantly(page,"#contact .contact form","end");
+const contactOverlapState=await page.evaluate(()=>{
+ const f=document.querySelector(".fab").getBoundingClientRect(),r=document.querySelector("#contact .contact form").getBoundingClientRect();
+ return {overlaps:f.width>0&&f.height>0&&r.width>0&&r.height>0&&f.left<r.right&&f.right>r.left&&f.top<r.bottom&&f.bottom>r.top,
+  scrollY:window.scrollY,fab:{left:f.left,right:f.right,top:f.top,bottom:f.bottom},contactForm:{left:r.left,right:r.right,top:r.top,bottom:r.bottom}};
+});
+assert.equal(contactOverlapState.overlaps,true,"QA must scroll the contact form into the fixed Assistant area before checking its hide state: "+JSON.stringify(contactOverlapState));
 await page.waitForFunction(()=>document.querySelector(".fab")?.classList.contains("gss-fab-hidden"),null,{timeout:5000});
-assert.equal(await page.locator(".fab").evaluate(e=>e.classList.contains("gss-fab-hidden")),true,"Assistant should not cover registration details");
+assert.equal(await page.locator(".fab").evaluate(e=>e.classList.contains("gss-fab-hidden")),true,"Assistant should hide while it physically overlaps the contact form");
 await scrollElementInstantly(page,"#seva","start");
 await page.waitForFunction(()=>!document.querySelector(".fab")?.classList.contains("gss-fab-hidden"),null,{timeout:5000});
-assert.equal(await page.locator(".fab").evaluate(e=>e.classList.contains("gss-fab-hidden")),false,"Assistant should return outside protected details");
+assert.equal(await page.locator(".fab").evaluate(e=>e.classList.contains("gss-fab-hidden")),false,"Assistant should return outside protected contact details");
 const fabBoxBefore=await page.locator(".fab").boundingBox();await page.waitForTimeout(400);const fabBoxAfter=await page.locator(".fab").boundingBox();
 assert.ok(fabBoxBefore&&fabBoxAfter&&Math.abs(fabBoxAfter.x-fabBoxBefore.x)<0.5&&Math.abs(fabBoxAfter.y-fabBoxBefore.y)<0.5,"Assistant launcher must remain position-stable for touch/click");
 await page.locator(".fab button").click({timeout:5000});assert.equal(await card.isVisible(),true);
