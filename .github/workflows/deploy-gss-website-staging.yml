@@ -249,8 +249,9 @@ jobs:
       - name: Verify or create the dedicated private Trust media bucket
         if: ${{ inputs.confirm_staging_deploy == 'yes' }}
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.GSS_STAGING_DEPLOY_R2_MEDIA }}
           CONFIRM_MEDIA_STORAGE: ${{ inputs.confirm_trust_media_storage }}
+        # R2 uses its dedicated staging token; deploy and D1 keep CLOUDFLARE_API_TOKEN.
         shell: bash
         run: |
           set -euo pipefail
