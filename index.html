@@ -715,6 +715,32 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
 .hero-pill-verify .verify-paper .verify-lead,
 .hero-pill-verify .verify-paper .verify-list,
 .hero-pill-verify .verify-paper .verify-row{box-shadow:none!important}
+
+/* Closing the disclosure must release all reserved height immediately.
+   Opening remains animated; the closed state cannot retain the certificate
+   card's legacy padding, margins, border, or intrinsic height. */
+.hero-pill-verify:not([open]) .verify-paper{
+ display:block!important;
+ width:100%!important;
+ height:0!important;
+ min-height:0!important;
+ max-height:0!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ opacity:0!important;
+ overflow:hidden!important;
+ visibility:hidden!important;
+ transform:none!important;
+ transition:none!important;
+}
+.hero-pill-verify[open] .verify-paper{
+ display:block!important;
+ height:auto!important;
+ min-height:0!important;
+ visibility:visible!important;
+ transition:max-height .46s cubic-bezier(.2,.8,.2,1),opacity .22s ease,padding .3s ease,margin .3s ease!important;
+}
 </style>
 </head>
 <body>
