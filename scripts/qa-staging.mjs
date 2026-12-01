@@ -34,6 +34,7 @@ if(route.startsWith("/trustee-profile.html")){await page.waitForSelector("#profi
 assert.equal(await page.locator(".hero-verify").count(),1,"Registration action must be attached to the upper Trust seal");
 assert.equal(await page.locator(".hero-in .verify").count(),0,"The old lower registration card must be removed");
 assert.equal(await trustSeal.count(),1,"Upper Trust seal must be the single registration trigger");
+assert.equal(await trustSeal.getAttribute("aria-label"),"ट्रस्ट का पंजीकरण विवरण खोलें","Trust seal must expose an accessible Hindi label in Hindi mode");
 assert.equal(await trustVerify.evaluate(el=>el.open),false,"Registration details must start closed");
 assert.equal(await page.locator(".hero h1 .hero-word").filter({hasText:/^प्रेरणा,$/}).count(),1,"Comma must stay attached to the single animated प्रेरणा word");
 assert.ok(await page.locator(".hero h1 .hero-word").count()>=5,"Hero headline must animate individual words, not a whole sentence as one span");
