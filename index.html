@@ -437,6 +437,22 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
 @keyframes gssLetterUnroll{0%{opacity:0;clip-path:inset(0 0 92% 0);transform:translateY(-10px) scaleY(.92)}100%{opacity:1;clip-path:inset(0 0 0 0);transform:translateY(0) scaleY(1)}}
 .verify-letter>.verify-brand:focus-visible{outline:3px solid #8a6d1f;outline-offset:-4px;border-radius:20px}
 @media(max-width:520px){.footer-identity{gap:12px}.footer-seal{width:58px;height:58px;flex-basis:58px}.verify-letter>.verify-brand{padding:14px 13px}.verify-paper{margin:0 10px 11px;padding:12px 11px 8px}}
+
+/* HOMEPAGE VERTICAL ALIGNMENT — preserve both glass surfaces */
+.hero{margin-top:3px}
+.hero-in{padding-top:18px}
+.hero h1{margin:9px 0 8px}
+.hero-cta{margin-top:12px}
+.hero .verify-letter{margin-top:12px}
+@media(min-width:760px){
+ .hero-in{padding:30px 36px 26px}
+}
+@media(max-width:520px){
+ .home-hero-shell{padding-top:2px!important}
+ .hero-in{padding:18px 16px 16px}
+ .hero h1{margin:8px 0 8px}
+ .hero-cta{margin-top:12px}
+}
 @media(prefers-reduced-motion:reduce){.verify-letter .verify-paper,.verify-toggle{transition:none;transform:none}}
 
 .trustee-card-link{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;width:100%;height:100%;min-height:190px;padding:13px 10px 14px;text-align:center;text-decoration:none;color:#3D2C2D;border:1px solid rgba(255,255,255,.88);border-radius:20px;background:linear-gradient(145deg,#fffdf7,#f4e8d3);transition:transform .24s ease,box-shadow .24s ease}
@@ -503,7 +519,7 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
 
 <div class="marquee"><div class="marquee-in"><span>🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • Reg. No. 44</span><span>🌊 शुद्धि • सेवा • संगत</span><span>🪔 हर हर गंगे • राधे राधे</span><span>🍲 अन्नपूर्णा सेवा • Kashi</span><span>🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • Reg. No. 44</span><span>🌊 शुद्धि • सेवा • संगत</span><span>🪔 हर हर गंगे • राधे राधे</span><span>🍲 अन्नपूर्णा सेवा • Kashi</span></div></div>
 
-<section style="padding-top:10px;padding-bottom:0"><div class="hero"><img class="bg" src="./assets/img/hero-kashi.jpg" alt="वाराणसी के गंगा घाटों का दृश्य" fetchpriority="high"><img class="diya hero-trust-logo" src="./assets/img/logo.jpg" alt="Ganga Seva Sangat Trust logo" width="48" height="48"><span class="diya" style="left:12%;bottom:14%">🌸</span><span class="diya" style="right:18%;bottom:16%">✨</span><div class="hero-in"><span class="pill anim-fadeUp"><i></i> Registered Trust • Kashi, Varanasi • Reg. No. 44</span><h1><span class="hindi anim-fadeUp delay1">गंगा की धारा से,</span><span class="eng anim-fadeUp delay2">seva ki dhara tak.</span></h1><p class="anim-fadeUp delay3"><span class="hindi">शुद्धि • सेवा • संगत —</span> Kashi, Varanasi ko samarpit ek registered Trust. <span class="hindi">हर सेवा योजना, सत्यापन और दस्तावेज़ीकरण के साथ।</span></p><div class="hero-cta"><a class="btn btn-gold" href="#seva">Seva Dekhein →</a><a class="btn btn-white" href="#festivals">Kashi Festivals →</a></div><details class="verify verify-letter" id="trust-verification">
+<section class="home-hero-shell" style="padding-top:2px;padding-bottom:0"><div class="hero"><img class="bg" src="./assets/img/hero-kashi.jpg" alt="वाराणसी के गंगा घाटों का दृश्य" fetchpriority="high"><img class="diya hero-trust-logo" src="./assets/img/logo.jpg" alt="Ganga Seva Sangat Trust logo" width="48" height="48"><span class="diya" style="left:12%;bottom:14%">🌸</span><span class="diya" style="right:18%;bottom:16%">✨</span><div class="hero-in"><span class="pill anim-fadeUp"><i></i> Registered Trust • Kashi, Varanasi • Reg. No. 44</span><h1><span class="hindi anim-fadeUp delay1">गंगा की धारा से,</span><span class="eng anim-fadeUp delay2">seva ki dhara tak.</span></h1><p class="anim-fadeUp delay3"><span class="hindi">शुद्धि • सेवा • संगत —</span> Kashi, Varanasi ko samarpit ek registered Trust. <span class="hindi">हर सेवा योजना, सत्यापन और दस्तावेज़ीकरण के साथ।</span></p><div class="hero-cta"><a class="btn btn-gold" href="#seva">Seva Dekhein →</a><a class="btn btn-white" href="#festivals">Kashi Festivals →</a></div><details class="verify verify-letter" id="trust-verification">
 <summary class="verify-brand"><img src="./assets/img/logo.jpg" alt="Ganga Seva Sangat Trust logo" width="56" height="56" loading="lazy" decoding="async"><span class="verify-heading"><h3><span class="hindi">एक पंजीकृत संस्था</span> • Ek Registered Institution</h3><span class="verify-summary-copy">सार्वजनिक विवरण और पंजीकरण अभिलेख</span></span><span class="verify-toggle" aria-hidden="true">⌄</span></summary>
 <div class="verify-paper"><p class="verify-lead">ट्रस्ट का विवरण और सार्वजनिक अभिलेख • Trust information and public records</p><div class="verify-list">
 <div class="verify-row"><small>Reg. No. / पंजीकरण</small><b>44 • 13 Mar 2026</b></div><div class="verify-row"><small>PAN</small><b>AAFTG3662H</b></div><div class="verify-row"><small>NGO Darpan</small><b>UP/2026/1112939 • Active</b></div><div class="verify-row"><small>12A / 80G</small><b>सत्यापन लंबित • Verification pending</b></div><div class="verify-row"><small>Email / ईमेल</small><b>sgangaseva@gmail.com</b></div><div class="verify-row"><small>Phone / फ़ोन</small><b>+91 85287 22524</b></div><div class="verify-row"><small>Location / स्थान</small><b>Kashi, Varanasi, Uttar Pradesh • काशी, वाराणसी, उत्तर प्रदेश</b></div><div class="verify-row"><small>Website / वेबसाइट</small><b>gangasevasangat.com</b></div>
