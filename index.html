@@ -514,56 +514,38 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
  .gss-carousel{margin-left:0;margin-right:0}
 }</style>
 
-<style id="gss-hero-logo-verification-and-word-motion">
-/* Registration record now opens from the floating Trust seal in the hero. */
-.hero-verify{position:absolute;top:16%;right:14%;z-index:6;width:auto;margin:0;padding:0!important;overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important;animation:none!important}
-.hero-verify>.hero-trust-trigger{display:grid;place-items:center;width:60px;height:60px;margin:0;padding:3px;border:1px solid rgba(232,200,106,.68);border-radius:50%;background:rgba(255,250,240,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 22px rgba(0,0,0,.18);cursor:pointer;list-style:none;transition:transform .25s ease,box-shadow .25s ease}
-.hero-verify>.hero-trust-trigger::-webkit-details-marker{display:none}
-.hero-verify>.hero-trust-trigger::marker{content:""}
-.hero-verify>.hero-trust-trigger:hover{transform:translateY(-2px) scale(1.04);box-shadow:0 12px 26px rgba(0,0,0,.23)}
-.hero-verify>.hero-trust-trigger:focus-visible{outline:3px solid #f2d98a;outline-offset:4px}
-.hero-trust-logo{position:static;right:auto;top:auto;display:block;width:52px;height:52px;object-fit:contain;padding:3px;border-radius:50%;background:transparent;border:0;box-shadow:none;opacity:1;animation:floatY2 5s ease-in-out infinite}
-.hero-verify .verify-paper{position:absolute;top:calc(100% + 10px);right:-8px;width:min(310px,calc(100vw - 70px));max-height:0;margin:0;padding:0 13px;overflow:hidden;border:1px solid transparent;border-radius:16px;background:linear-gradient(145deg,rgba(255,250,238,.98),rgba(237,222,193,.97));box-shadow:0 18px 40px rgba(20,18,20,.28);opacity:0;transform:perspective(900px) rotateX(-72deg);transform-origin:top right;transition:max-height .58s cubic-bezier(.2,.8,.2,1),opacity .24s ease,transform .5s cubic-bezier(.2,.8,.2,1),padding .4s ease;z-index:8}
-.hero-verify[open] .verify-paper{max-height:min(62vh,470px);margin:0;padding:13px;overflow-y:auto;overscroll-behavior:contain;opacity:1;transform:perspective(900px) rotateX(0);border-color:rgba(189,150,80,.58)}
-.hero-verify .verify-heading{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid rgba(189,150,80,.28)}
-.hero-verify .verify-heading h3{font-family:'Fraunces','Tiro Devanagari Hindi',serif;font-size:17px;line-height:1.35;color:#542633}
-.hero-verify .verify-summary-copy{font-size:11px;line-height:1.4}
-.hero-verify .verify-lead{font-size:11px;line-height:1.5}
-.hero-verify .verify-list{margin-top:0}
-.hero-verify .verify-row{gap:8px;padding:8px 1px}
-.hero-verify .verify-row small{font-size:10px}
-.hero-verify .verify-row b{font-size:11px}
+<style id="gss-ticker-registration-dropdown-and-word-motion">
+/* Trust registration is a dropdown option inside the existing glass ticker. */
+.marquee{display:flex;align-items:center;gap:7px;position:relative;overflow:visible!important;z-index:12}
+.marquee-viewport{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
+.marquee-in{width:max-content}
+.ticker-verify{position:relative;flex:0 0 auto;width:auto;margin:0;padding:0!important;overflow:visible!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;animation:none!important}
+.ticker-trust-trigger{display:flex;align-items:center;justify-content:center;gap:3px;min-width:44px;min-height:36px;margin:0;padding:2px 5px;border:1px solid rgba(189,150,80,.35);border-radius:999px;background:rgba(255,250,240,.42);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;list-style:none;transition:background .2s ease,box-shadow .2s ease}
+.ticker-trust-trigger::-webkit-details-marker{display:none}.ticker-trust-trigger::marker{content:""}
+.ticker-trust-trigger:hover,.ticker-verify[open] .ticker-trust-trigger{background:rgba(255,250,240,.78);box-shadow:0 4px 14px rgba(53,25,35,.12)}
+.ticker-trust-trigger:focus-visible{outline:2px solid #9a7135;outline-offset:2px}
+.ticker-trust-logo{display:block;width:31px;height:31px;object-fit:contain;border-radius:50%;background:rgba(255,250,240,.92);border:1px solid rgba(189,150,80,.4);padding:2px}
+.ticker-trust-chevron{font-size:15px;line-height:1;color:#5a432d;transition:transform .25s ease}
+.ticker-verify[open] .ticker-trust-chevron{transform:rotate(180deg)}
+.ticker-verify .verify-paper{position:absolute;top:calc(100% + 9px);right:0;width:min(320px,calc(100vw - 42px));max-height:0;margin:0;padding:0 13px;overflow:hidden;border:1px solid transparent;border-radius:17px;background:rgba(245,235,222,.94);backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);box-shadow:0 18px 40px rgba(45,21,30,.22);opacity:0;transform:translateY(-7px) scale(.98);transform-origin:top right;transition:max-height .42s cubic-bezier(.2,.8,.2,1),opacity .2s ease,transform .3s ease,padding .3s ease;z-index:30}
+.ticker-verify[open] .verify-paper{max-height:min(62vh,470px);margin:0;padding:13px;overflow-y:auto;overscroll-behavior:contain;opacity:1;transform:translateY(0) scale(1);border-color:rgba(189,150,80,.48)}
+.ticker-verify .verify-heading{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid rgba(189,150,80,.28)}
+.ticker-verify .verify-heading h3{font-family:'Fraunces','Tiro Devanagari Hindi',serif;font-size:17px;line-height:1.35;color:#542633}
+.ticker-verify .verify-summary-copy{font-size:11px;line-height:1.4}.ticker-verify .verify-lead{font-size:11px;line-height:1.5}
+.ticker-verify .verify-list{margin-top:0}.ticker-verify .verify-row{gap:8px;padding:8px 1px}
+.ticker-verify .verify-row small{font-size:10px}.ticker-verify .verify-row b{font-size:11px}
 @keyframes heroWordRise{0%{opacity:0;transform:translateY(13px);filter:blur(3px)}100%{opacity:1;transform:translateY(0);filter:blur(0)}}
 .hero h1 .hero-word{display:inline-block;animation:heroWordRise .64s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--word-index,0)*65ms)}
-.hero-cta .btn{animation:heroWordRise .72s cubic-bezier(.2,.8,.2,1) both}
-.hero-cta .btn:nth-child(1){animation-delay:.34s}
-.hero-cta .btn:nth-child(2){animation-delay:.48s}
-@media(max-width:520px){
- .hero-verify{top:13%;right:9%}
- .hero-verify>.hero-trust-trigger{width:56px;height:56px}
- .hero-trust-logo{width:49px;height:49px}
- .hero-verify .verify-paper{width:min(300px,calc(100vw - 64px));right:-8px}
- .hero-verify[open] .verify-paper{max-height:min(58vh,430px)}
-}
-@media(prefers-reduced-motion:reduce){
- .hero h1 .hero-word,.hero-cta .btn{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
- .hero-trust-logo{animation:none!important}
- .hero-verify>.hero-trust-trigger{transition:none}
- .hero-verify .verify-paper{transition:none!important;transform:none!important}
-}
+.hero-cta .btn{animation:heroWordRise .72s cubic-bezier(.2,.8,.2,1) both}.hero-cta .btn:nth-child(1){animation-delay:.34s}.hero-cta .btn:nth-child(2){animation-delay:.48s}
+@media(max-width:520px){.marquee{gap:4px}.ticker-trust-trigger{min-width:40px;min-height:34px;padding:2px 4px}.ticker-trust-logo{width:28px;height:28px}.ticker-verify .verify-paper{width:min(300px,calc(100vw - 38px));right:-2px}.ticker-verify[open] .verify-paper{max-height:min(58vh,430px)}}
+@media(prefers-reduced-motion:reduce){.hero h1 .hero-word,.hero-cta .btn{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}.ticker-trust-chevron,.ticker-trust-trigger,.ticker-verify .verify-paper{transition:none!important}}
 </style>
 </head>
 <body>
 <header><div class="hd"><div class="brand" id="gssAdminTrigger" role="button" tabindex="0" aria-label="Ganga Seva Sangat Trust"><img class="seal" src="./assets/img/logo.jpg" alt="Ganga Seva Sangat Trust logo" width="40" height="40"><div class="brand-txt"><b>Ganga Seva Sangat Trust</b><span class="hindi">गंगा सेवा संगत ट्रस्ट</span><span>KASHI • VARANASI • REG. NO. 44</span></div></div><nav><a href="#seva">Seva</a><a href="#gallery">Gallery</a><a href="#festivals">Festivals</a><a href="#trustees">Trustees</a><a href="#contact">Contact</a></nav><a class="btn btn-gold" href="#contact">Join Seva</a><button class="ham" onclick="document.getElementById('mnav').style.display=document.getElementById('mnav').style.display=='flex'?'none':'flex'" aria-label="Menu">☰</button></div><div id="mnav" style="display:none;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px"><a href="#seva" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Seva</a><a href="#gallery" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Gallery</a><a href="#festivals" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Festivals</a><a href="#contact" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Contact</a><div class="mnav-lang" aria-label="Language"><span>Language / भाषा</span><button type="button" data-gss-lang="hi" aria-pressed="true">हिन्दी</button><button type="button" data-gss-lang="en" aria-pressed="false">English</button></div></div></header>
 
-<div class="marquee"><div class="marquee-in"><span>🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • Reg. No. 44</span><span>🌊 शुद्धि • सेवा • संगत</span><span>🪔 हर हर गंगे • राधे राधे</span><span>🍲 अन्नपूर्णा सेवा • Kashi</span><span>🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • Reg. No. 44</span><span>🌊 शुद्धि • सेवा • संगत</span><span>🪔 हर हर गंगे • राधे राधे</span><span>🍲 अन्नपूर्णा सेवा • Kashi</span></div></div>
-
-<section class="home-hero-shell" style="padding-top:2px;padding-bottom:0"><div class="hero"><img class="bg" src="./assets/img/hero-kashi.jpg" alt="वाराणसी के गंगा घाटों का दृश्य" fetchpriority="high">
-<details class="verify verify-letter hero-verify" id="trust-verification">
- <summary class="verify-brand hero-trust-trigger" aria-label="ट्रस्ट का पंजीकरण विवरण खोलें" title="ट्रस्ट का पंजीकरण विवरण खोलें">
-  <img class="hero-trust-logo" src="./assets/img/logo.jpg" alt="" width="52" height="52" decoding="async">
-  
- </summary>
+<div class="marquee"><div class="marquee-viewport"><div class="marquee-in"><span>🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • Reg. No. 44</span><span>🌊 शुद्धि • सेवा • संगत</span><span>🪔 हर हर गंगे • राधे राधे</span><span>🍲 अन्नपूर्णा सेवा • Kashi</span><span>🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • Reg. No. 44</span><span>🌊 शुद्धि • सेवा • संगत</span><span>🪔 हर हर गंगे • राधे राधे</span><span>🍲 अन्नपूर्णा सेवा • Kashi</span></div></div><details class="verify verify-letter ticker-verify" id="trust-verification">
+ <summary class="ticker-trust-trigger" aria-label="ट्रस्ट का पंजीकरण विवरण खोलें" title="ट्रस्ट का पंजीकरण विवरण खोलें"><img class="ticker-trust-logo" src="./assets/img/logo.jpg" alt="" width="32" height="32" decoding="async"><span class="ticker-trust-chevron" aria-hidden="true">⌄</span></summary>
  <div class="verify-paper">
   <div class="verify-heading"><h3><span class="hindi">एक पंजीकृत संस्था</span> • Ek Registered Institution</h3><span class="verify-summary-copy">सार्वजनिक विवरण और पंजीकरण अभिलेख</span></div>
   <p class="verify-lead">ट्रस्ट का विवरण और सार्वजनिक अभिलेख • Trust information and public records</p>
@@ -571,7 +553,10 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
    <div class="verify-row"><small>Reg. No. / पंजीकरण</small><b>44 • 13 Mar 2026</b></div><div class="verify-row"><small>PAN</small><b>AAFTG3662H</b></div><div class="verify-row"><small>NGO Darpan</small><b>UP/2026/1112939 • Active</b></div><div class="verify-row"><small>12A / 80G</small><b>सत्यापन लंबित • Verification pending</b></div><div class="verify-row"><small>Email / ईमेल</small><b>sgangaseva@gmail.com</b></div><div class="verify-row"><small>Phone / फ़ोन</small><b>+91 85287 22524</b></div><div class="verify-row"><small>Location / स्थान</small><b>Kashi, Varanasi, Uttar Pradesh • काशी, वाराणसी, उत्तर प्रदेश</b></div><div class="verify-row"><small>Website / वेबसाइट</small><b>gangasevasangat.com</b></div>
   </div>
  </div>
-</details>
+</details></div>
+
+<section class="home-hero-shell" style="padding-top:2px;padding-bottom:0"><div class="hero"><img class="bg" src="./assets/img/hero-kashi.jpg" alt="वाराणसी के गंगा घाटों का दृश्य" fetchpriority="high">
+
 <span class="diya" style="left:12%;bottom:14%">🌸</span><span class="diya" style="right:18%;bottom:16%">✨</span>
 <div class="hero-in"><span class="pill anim-fadeUp"><i></i> Registered Trust • Kashi, Varanasi • Reg. No. 44</span><h1><span class="hindi anim-fadeUp delay1">गंगा की धारा से,</span><span class="eng anim-fadeUp delay2">seva ki dhara tak.</span></h1><p class="anim-fadeUp delay3"><span class="hindi">शुद्धि • सेवा • संगत —</span> Kashi, Varanasi ko samarpit ek registered Trust. <span class="hindi">हर सेवा योजना, सत्यापन और दस्तावेज़ीकरण के साथ।</span></p><div class="hero-cta"><a class="btn btn-gold" href="#seva">Seva Dekhein →</a><a class="btn btn-white" href="#festivals">Kashi Festivals →</a></div></div></div></section>
 
@@ -978,7 +963,7 @@ function applyLanguage(lang){
  if(mobileMenu&&hamburgerOpen)mobileMenu.style.display="none";
  if(hamburger)hamburger.setAttribute("aria-expanded","false");
  document.querySelector(".hero .pill")?.replaceChildren(Object.assign(document.createElement("i"),{}),document.createTextNode(code==="en"?"Registered Trust • Kashi, Varanasi • Reg. No. 44":"पंजीकृत ट्रस्ट • काशी, वाराणसी • पंजीकरण संख्या 44"));
- const trustSeal=document.querySelector(".hero-trust-trigger");if(trustSeal){const label=code==="en"?"Open Trust registration details":"ट्रस्ट का पंजीकरण विवरण खोलें";trustSeal.setAttribute("aria-label",label);trustSeal.title=label;}
+ const trustSeal=document.querySelector(".ticker-trust-trigger");if(trustSeal){const label=code==="en"?"Open Trust registration details":"ट्रस्ट का पंजीकरण विवरण खोलें";trustSeal.setAttribute("aria-label",label);trustSeal.title=label;}
   const heroTitle=document.querySelector(".hero h1");if(heroTitle){heroTitle.innerHTML=code==="en"?"Inspired by the Ganga.<br>Dedicated to service.":"गंगा से प्रेरणा,<br>सेवा को समर्पण।";animateHeroHeadlineWords(heroTitle);}
  const heroPara=document.querySelector(".hero-in > p");if(heroPara)heroPara.textContent=code==="en"?"Purity, service and community — a registered Trust dedicated to Kashi, Varanasi. Every programme is planned, reviewed and documented.":"शुद्धि, सेवा और संगत — काशी, वाराणसी को समर्पित एक पंजीकृत ट्रस्ट। प्रत्येक सेवा-कार्य की योजना, समीक्षा और अभिलेख रखे जाते हैं।";
  const verifyHeading=document.querySelector(".verify h3");if(verifyHeading)verifyHeading.textContent=code==="en"?"A Registered Institution":"एक पंजीकृत संस्था";
