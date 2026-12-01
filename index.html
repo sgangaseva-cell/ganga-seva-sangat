@@ -975,7 +975,7 @@ function applyLanguage(lang){
  const hamburgerOpen=mobileMenu&&mobileMenu.style.display==="flex";
  if(mobileMenu&&hamburgerOpen)mobileMenu.style.display="none";
  if(hamburger)hamburger.setAttribute("aria-expanded","false");
- document.querySelector(".hero .pill")?.replaceChildren(Object.assign(document.createElement("i"),{}),document.createTextNode(code==="en"?"Registered Trust • Kashi, Varanasi • Reg. No. 44":"पंजीकृत ट्रस्ट • काशी, वाराणसी • पंजीकरण संख्या 44"));
+ const heroRegText=document.querySelector(".hero-reg-text");if(heroRegText)heroRegText.textContent=code==="en"?"Registered Trust • Kashi, Varanasi • Reg. No. 44":"पंजीकृत ट्रस्ट • काशी, वाराणसी • पंजीकरण संख्या 44";
  const trustSeal=document.querySelector(".hero-pill-trigger");if(trustSeal){const label=code==="en"?"Open Trust registration details":"ट्रस्ट का पंजीकरण विवरण खोलें";trustSeal.setAttribute("aria-label",label);trustSeal.title=label;}
   const heroTitle=document.querySelector(".hero h1");if(heroTitle){heroTitle.innerHTML=code==="en"?"Inspired by the Ganga.<br>Dedicated to service.":"गंगा से प्रेरणा,<br>सेवा को समर्पण।";animateHeroHeadlineWords(heroTitle);}
  const heroPara=document.querySelector(".hero-in > p");if(heroPara)heroPara.textContent=code==="en"?"Purity, service and community — a registered Trust dedicated to Kashi, Varanasi. Every programme is planned, reviewed and documented.":"शुद्धि, सेवा और संगत — काशी, वाराणसी को समर्पित एक पंजीकृत ट्रस्ट। प्रत्येक सेवा-कार्य की योजना, समीक्षा और अभिलेख रखे जाते हैं।";
