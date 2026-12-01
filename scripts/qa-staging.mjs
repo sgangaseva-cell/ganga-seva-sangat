@@ -49,11 +49,16 @@ const galleryWrap=page.locator("#gallery .carousel-wrap"),galleryTrack=page.loca
 assert.equal(await galleryTrack.locator(".slide").count(),4,"Gallery must keep four photo slides");
 assert.equal(await page.locator("#gallery .carousel-btn:visible").count(),0,"Gallery arrows must remain hidden");
 const galleryDots=page.locator("#gallery #dots button");
-const galleryBefore=await galleryTrack.evaluate(e=>e.style.transform);
-await galleryDots.nth(1).click();
-const galleryAfter=await galleryTrack.evaluate(e=>e.style.transform);
-assert.notEqual(galleryAfter,galleryBefore,"Gallery manual dot navigation did not advance");
+assert.equal(await galleryDots.count(),4,"Gallery must expose four manual navigation dots");
 await galleryWrap.scrollIntoViewIfNeeded();
+// Stabilise manual-navigation QA: scrolling from the later Aarti section can start Gallery autoplay.
+// Reset to dot one, then immediately select dot four so autoplay cannot make the target ambiguous.
+await galleryDots.nth(0).click();
+await page.waitForFunction(()=>document.querySelector("#gallery #dots button.active")===document.querySelector("#gallery #dots button:first-child"),null,{timeout:3000});
+await galleryDots.nth(3).click();
+await page.waitForFunction(()=>document.querySelector("#gallery #dots button.active")===document.querySelector("#gallery #dots button:nth-child(4)"),null,{timeout:3000});
+const galleryAfter=await galleryTrack.evaluate(e=>e.style.transform);
+assert.equal(galleryAfter,"translateX(-300%)","Gallery manual dot navigation did not advance to the fourth photo");
 const galleryAutoBefore=await galleryTrack.evaluate(e=>e.style.transform);
 await page.waitForTimeout(4900);
 assert.notEqual(await galleryTrack.evaluate(e=>e.style.transform),galleryAutoBefore,"Gallery photo autoplay did not advance");
