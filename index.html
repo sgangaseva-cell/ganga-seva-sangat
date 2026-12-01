@@ -514,49 +514,56 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
  .gss-carousel{margin-left:0;margin-right:0}
 }</style>
 
-<style id="gss-ticker-registration-dropdown-and-word-motion">
-/* Registration details open from the small logo control inside the original glass ticker. */
-.marquee{display:flex;align-items:center;position:relative;overflow:visible!important;z-index:30;padding-right:0}
-.marquee-viewport{display:block;flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;padding-right:52px;box-sizing:border-box}
+<style id="gss-hero-pill-registration-dropdown-and-word-motion">
+/* Original ticker stays unchanged; the Trust seal replaces the green status dot in the hero badge. */
+.marquee{position:relative;overflow:hidden;z-index:12}
+.marquee-viewport{display:block;width:100%;min-width:0;overflow:hidden;white-space:nowrap;padding-right:0;box-sizing:border-box}
 .marquee-in{width:max-content}
-.ticker-verify{position:absolute;top:50%;right:8px;z-index:40;display:block;width:auto;margin:0;padding:0!important;overflow:visible!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;animation:none!important;transform:translateY(-50%)}
-.ticker-trust-trigger{display:flex;align-items:center;justify-content:center;gap:2px;min-width:44px;min-height:38px;margin:0;padding:2px 5px;border:1px solid rgba(189,150,80,.38);border-radius:999px;background:rgba(255,250,240,.44);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);cursor:pointer;list-style:none;transition:background .2s ease,box-shadow .2s ease}
-.ticker-trust-trigger::-webkit-details-marker{display:none}.ticker-trust-trigger::marker{content:""}
-.ticker-trust-trigger:hover,.ticker-verify[open] .ticker-trust-trigger{background:rgba(255,250,240,.82);box-shadow:0 4px 14px rgba(53,25,35,.14)}
-.ticker-trust-trigger:focus-visible{outline:2px solid #9a7135;outline-offset:2px}
-.ticker-trust-logo{display:block;width:30px;height:30px;object-fit:contain;border-radius:50%;background:rgba(255,250,240,.96);border:1px solid rgba(189,150,80,.45);padding:2px}
-.ticker-trust-chevron{font-size:14px;line-height:1;color:#5a432d;transition:transform .22s ease}
-.ticker-verify[open] .ticker-trust-chevron{transform:rotate(180deg)}
-.ticker-verify .verify-paper{position:absolute;top:calc(100% + 8px);right:0;left:auto;width:min(320px,calc(100vw - 38px));max-height:0;margin:0;padding:0 13px;overflow:hidden;border:1px solid transparent;border-radius:17px;background:rgba(245,235,222,.96);backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);box-shadow:0 18px 40px rgba(45,21,30,.24);opacity:0;transform:translateY(-7px) scale(.98);transform-origin:top right;transition:max-height .42s cubic-bezier(.2,.8,.2,1),opacity .2s ease,transform .3s ease,padding .3s ease;z-index:50;color:#542633}
-.ticker-verify[open] .verify-paper{max-height:min(62vh,470px);margin:0;padding:13px;overflow-y:auto;overscroll-behavior:contain;opacity:1;transform:translateY(0) scale(1);border-color:rgba(189,150,80,.48)}
-.ticker-verify .verify-heading{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid rgba(189,150,80,.28)}
-.ticker-verify .verify-heading h3{font-family:'Fraunces','Tiro Devanagari Hindi',serif;font-size:17px;line-height:1.35;color:#542633}
-.ticker-verify .verify-summary-copy{font-size:11px;line-height:1.4}.ticker-verify .verify-lead{font-size:11px;line-height:1.5}
-.ticker-verify .verify-list{margin-top:0}.ticker-verify .verify-row{gap:8px;padding:8px 1px}
-.ticker-verify .verify-row small{font-size:10px}.ticker-verify .verify-row b{font-size:11px}
+.hero-reg-pill{display:inline-flex;align-items:center;gap:8px;position:relative;max-width:100%;width:max-content;overflow:visible!important;white-space:nowrap;padding:6px 12px 6px 9px!important;z-index:18}
+.hero-reg-text{display:block;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero-pill-verify{position:relative;display:inline-flex;flex:0 0 auto;width:auto;margin:0;padding:0!important;overflow:visible!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;animation:none!important;z-index:25}
+.hero-pill-trigger{display:flex;align-items:center;justify-content:center;gap:1px;min-width:30px;min-height:27px;margin:0;padding:1px 3px;border:1px solid rgba(255,255,255,.42);border-radius:999px;background:rgba(255,255,255,.17);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);cursor:pointer;list-style:none;transition:background .2s ease,box-shadow .2s ease,transform .2s ease}
+.hero-pill-trigger::-webkit-details-marker{display:none}.hero-pill-trigger::marker{content:""}
+.hero-pill-trigger:hover,.hero-pill-verify[open] .hero-pill-trigger{background:rgba(255,255,255,.34);box-shadow:0 3px 12px rgba(0,0,0,.15);transform:translateY(-1px)}
+.hero-pill-trigger:focus-visible{outline:2px solid #f2d98a;outline-offset:2px}
+.hero-pill-logo{display:block;width:22px;height:22px;object-fit:contain;border-radius:50%;background:rgba(255,250,240,.96);border:1px solid rgba(232,200,106,.65);padding:1px}
+.hero-pill-chevron{font-size:12px;line-height:1;color:#fff;transition:transform .22s ease}
+.hero-pill-verify[open] .hero-pill-chevron{transform:rotate(180deg)}
+.hero-pill-verify .verify-paper{position:absolute;top:calc(100% + 9px);left:0;right:auto;width:min(320px,calc(100vw - 54px));max-height:0;margin:0;padding:0 13px;overflow:hidden;border:1px solid transparent;border-radius:17px;background:rgba(245,235,222,.96);backdrop-filter:blur(22px) saturate(155%);-webkit-backdrop-filter:blur(22px) saturate(155%);box-shadow:0 18px 40px rgba(45,21,30,.24);opacity:0;transform:translateY(-7px) scale(.98);transform-origin:top left;transition:max-height .42s cubic-bezier(.2,.8,.2,1),opacity .2s ease,transform .3s ease,padding .3s ease;z-index:50;color:#542633}
+.hero-pill-verify[open] .verify-paper{max-height:min(62vh,470px);margin:0;padding:13px;overflow-y:auto;overscroll-behavior:contain;opacity:1;transform:translateY(0) scale(1);border-color:rgba(189,150,80,.48)}
+.hero-pill-verify .verify-heading{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid rgba(189,150,80,.28)}
+.hero-pill-verify .verify-heading h3{font-family:'Fraunces','Tiro Devanagari Hindi',serif;font-size:17px;line-height:1.35;color:#542633}
+.hero-pill-verify .verify-summary-copy{font-size:11px;line-height:1.4}.hero-pill-verify .verify-lead{font-size:11px;line-height:1.5}
+.hero-pill-verify .verify-list{margin-top:0}.hero-pill-verify .verify-row{gap:8px;padding:8px 1px}
+.hero-pill-verify .verify-row small{font-size:10px}.hero-pill-verify .verify-row b{font-size:11px}
 .hero img.bg{opacity:.56;filter:saturate(1.12) contrast(1.06) brightness(1.02)}
 @keyframes heroWordRise{0%{opacity:0;transform:translateY(13px);filter:blur(3px)}100%{opacity:1;transform:translateY(0);filter:blur(0)}}
 .hero h1 .hero-word{display:inline-block;animation:heroWordRise .64s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--word-index,0)*65ms)}
 .hero-cta .btn{animation:heroWordRise .72s cubic-bezier(.2,.8,.2,1) both}.hero-cta .btn:nth-child(1){animation-delay:.34s}.hero-cta .btn:nth-child(2){animation-delay:.48s}
 @media(max-width:520px){
- .marquee-viewport{padding-right:48px}
- .ticker-verify{right:6px}
- .ticker-trust-trigger{min-width:40px;min-height:36px;padding:2px 4px}
- .ticker-trust-logo{width:27px;height:27px}
- .ticker-verify .verify-paper{width:min(300px,calc(100vw - 34px));right:0}
- .ticker-verify[open] .verify-paper{max-height:min(58vh,430px)}
+ .hero-reg-pill{gap:6px;padding:5px 9px 5px 7px!important;max-width:100%}
+ .hero-reg-text{font-size:10px;letter-spacing:0}
+ .hero-pill-trigger{min-width:27px;min-height:25px;padding:1px 2px}
+ .hero-pill-logo{width:19px;height:19px}
+ .hero-pill-verify .verify-paper{width:min(300px,calc(100vw - 38px))}
+ .hero-pill-verify[open] .verify-paper{max-height:min(58vh,430px)}
 }
 @media(prefers-reduced-motion:reduce){
  .hero h1 .hero-word,.hero-cta .btn{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}
- .ticker-trust-chevron,.ticker-trust-trigger,.ticker-verify .verify-paper{transition:none!important}
+ .hero-pill-chevron,.hero-pill-trigger,.hero-pill-verify .verify-paper{transition:none!important}
 }
 </style>
 </head>
 <body>
 <header><div class="hd"><div class="brand" id="gssAdminTrigger" role="button" tabindex="0" aria-label="Ganga Seva Sangat Trust"><img class="seal" src="./assets/img/logo.jpg" alt="Ganga Seva Sangat Trust logo" width="40" height="40"><div class="brand-txt"><b>Ganga Seva Sangat Trust</b><span class="hindi">गंगा सेवा संगत ट्रस्ट</span><span>KASHI • VARANASI • REG. NO. 44</span></div></div><nav><a href="#seva">Seva</a><a href="#gallery">Gallery</a><a href="#festivals">Festivals</a><a href="#trustees">Trustees</a><a href="#contact">Contact</a></nav><a class="btn btn-gold" href="#contact">Join Seva</a><button class="ham" onclick="document.getElementById('mnav').style.display=document.getElementById('mnav').style.display=='flex'?'none':'flex'" aria-label="Menu">☰</button></div><div id="mnav" style="display:none;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px"><a href="#seva" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Seva</a><a href="#gallery" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Gallery</a><a href="#festivals" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Festivals</a><a href="#contact" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Contact</a><div class="mnav-lang" aria-label="Language"><span>Language / भाषा</span><button type="button" data-gss-lang="hi" aria-pressed="true">हिन्दी</button><button type="button" data-gss-lang="en" aria-pressed="false">English</button></div></div></header>
 
-<div class="marquee"><div class="marquee-viewport"><div class="marquee-in"><span>🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • Reg. No. 44</span><span>🌊 शुद्धि • सेवा • संगत</span><span>🪔 हर हर गंगे • राधे राधे</span><span>🍲 अन्नपूर्णा सेवा • Kashi</span><span>🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • Reg. No. 44</span><span>🌊 शुद्धि • सेवा • संगत</span><span>🪔 हर हर गंगे • राधे राधे</span><span>🍲 अन्नपूर्णा सेवा • Kashi</span></div></div><details class="verify verify-letter ticker-verify" id="trust-verification">
- <summary class="ticker-trust-trigger" aria-label="ट्रस्ट का पंजीकरण विवरण खोलें" title="ट्रस्ट का पंजीकरण विवरण खोलें"><img class="ticker-trust-logo" src="./assets/img/logo.jpg" alt="" width="30" height="30" decoding="async"><span class="ticker-trust-chevron" aria-hidden="true">⌄</span></summary>
+<div class="marquee"><div class="marquee-viewport"><div class="marquee-in"><span>🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • Reg. No. 44</span><span>🌊 शुद्धि • सेवा • संगत</span><span>🪔 हर हर गंगे • राधे राधे</span><span>🍲 अन्नपूर्णा सेवा • Kashi</span><span>🪔 गंगा सेवा संगत ट्रस्ट • काशी, वाराणसी • Reg. No. 44</span><span>🌊 शुद्धि • सेवा • संगत</span><span>🪔 हर हर गंगे • राधे राधे</span><span>🍲 अन्नपूर्णा सेवा • Kashi</span></div></div></div>
+
+<section class="home-hero-shell" style="padding-top:2px;padding-bottom:0"><div class="hero"><img class="bg" src="./assets/img/hero-kashi.jpg" alt="वाराणसी के गंगा घाटों का दृश्य" fetchpriority="high">
+
+<span class="diya" style="left:12%;bottom:14%">🌸</span><span class="diya" style="right:18%;bottom:16%">✨</span>
+<div class="hero-in"><div class="pill anim-fadeUp hero-reg-pill"><details class="verify verify-letter hero-pill-verify" id="trust-verification">
+ <summary class="hero-pill-trigger" aria-label="ट्रस्ट का पंजीकरण विवरण खोलें" title="ट्रस्ट का पंजीकरण विवरण खोलें"><img class="hero-pill-logo" src="./assets/img/logo.jpg" alt="" width="23" height="23" decoding="async"><span class="hero-pill-chevron" aria-hidden="true">⌄</span></summary>
  <div class="verify-paper">
   <div class="verify-heading"><h3><span class="hindi">एक पंजीकृत संस्था</span> • Ek Registered Institution</h3><span class="verify-summary-copy">सार्वजनिक विवरण और पंजीकरण अभिलेख</span></div>
   <p class="verify-lead">ट्रस्ट का विवरण और सार्वजनिक अभिलेख • Trust information and public records</p>
@@ -564,12 +571,7 @@ footer{background:linear-gradient(120deg,#2d151e,#123f47)}
    <div class="verify-row"><small>Reg. No. / पंजीकरण</small><b>44 • 13 Mar 2026</b></div><div class="verify-row"><small>PAN</small><b>AAFTG3662H</b></div><div class="verify-row"><small>NGO Darpan</small><b>UP/2026/1112939 • Active</b></div><div class="verify-row"><small>12A / 80G</small><b>सत्यापन लंबित • Verification pending</b></div><div class="verify-row"><small>Email / ईमेल</small><b>sgangaseva@gmail.com</b></div><div class="verify-row"><small>Phone / फ़ोन</small><b>+91 85287 22524</b></div><div class="verify-row"><small>Location / स्थान</small><b>Kashi, Varanasi, Uttar Pradesh • काशी, वाराणसी, उत्तर प्रदेश</b></div><div class="verify-row"><small>Website / वेबसाइट</small><b>gangasevasangat.com</b></div>
   </div>
  </div>
-</details></div>
-
-<section class="home-hero-shell" style="padding-top:2px;padding-bottom:0"><div class="hero"><img class="bg" src="./assets/img/hero-kashi.jpg" alt="वाराणसी के गंगा घाटों का दृश्य" fetchpriority="high">
-
-<span class="diya" style="left:12%;bottom:14%">🌸</span><span class="diya" style="right:18%;bottom:16%">✨</span>
-<div class="hero-in"><span class="pill anim-fadeUp"><i></i> Registered Trust • Kashi, Varanasi • Reg. No. 44</span><h1><span class="hindi anim-fadeUp delay1">गंगा की धारा से,</span><span class="eng anim-fadeUp delay2">seva ki dhara tak.</span></h1><p class="anim-fadeUp delay3"><span class="hindi">शुद्धि • सेवा • संगत —</span> Kashi, Varanasi ko samarpit ek registered Trust. <span class="hindi">हर सेवा योजना, सत्यापन और दस्तावेज़ीकरण के साथ।</span></p><div class="hero-cta"><a class="btn btn-gold" href="#seva">Seva Dekhein →</a><a class="btn btn-white" href="#festivals">Kashi Festivals →</a></div></div></div></section>
+</details><span class="hero-reg-text">Registered Trust • Kashi, Varanasi • Reg. No. 44</span></div><h1><span class="hindi anim-fadeUp delay1">गंगा की धारा से,</span><span class="eng anim-fadeUp delay2">seva ki dhara tak.</span></h1><p class="anim-fadeUp delay3"><span class="hindi">शुद्धि • सेवा • संगत —</span> Kashi, Varanasi ko samarpit ek registered Trust. <span class="hindi">हर सेवा योजना, सत्यापन और दस्तावेज़ीकरण के साथ।</span></p><div class="hero-cta"><a class="btn btn-gold" href="#seva">Seva Dekhein →</a><a class="btn btn-white" href="#festivals">Kashi Festivals →</a></div></div></div></section>
 
 <section id="seva"><div class="wrap reveal"><span class="eyebrow">Seva • What We Do • सेवा</span><h2><span class="hindi">चारों सेवा।</span>Chaaro seva.<br><span class="hindi">एक ही मानक।</span> Ek hi manak.</h2><p class="lead"><span class="hindi">हर सेवा एक व्यवस्था है —</span> yojana, zimmedari aur record ke saath.</p><div class="gss-carousel" data-gss-carousel="seva"><button class="gss-arrow prev" type="button" aria-label="Previous" data-dir="-1">‹</button><div class="gss-viewport"><div class="gss-track"><div class="gss-slide"><div class="cute-card" style="--card-image:url('./assets/img/gallery/annadan-02.jpg')"><div class="cute-icon">🍲</div><h3><span class="hindi">अन्नपूर्णा सेवा</span>Annapurna Seva</h3><p><span class="hindi">महाप्रसाद, खीर, आलू दम।</span> Swachh, satvik, samman ke saath.</p><div class="foot"><span>Mahaprasad</span><span>महाप्रसाद</span><span>Kheer</span></div><a class="card-open" data-card-open href="./sahyog.html#programs" data-label-hi="सेवा कार्यक्रम देखें →" data-label-en="Explore seva programmes →">Explore seva programmes →</a></div></div><div class="gss-slide"><div class="cute-card" style="--card-image:url('./assets/img/gallery/jal-06.jpg')"><div class="cute-icon">🌊</div><h3><span class="hindi">गंगा व घाट सेवा</span>Ganga &amp; Ghat Seva</h3><p><span class="hindi">घाट शुद्धि, जल सेवा, यात्री सहयोग।</span> Ganga maa hai — seva usi bhav se.</p><div class="foot"><span>Jal Seva</span><span>Ghat Shuddhi</span><span>Visitor Support</span></div><a class="card-open" data-card-open href="./seva-vistar.html" data-label-hi="सेवा के आयाम देखें →" data-label-en="Explore service areas →">Explore service areas →</a></div></div><div class="gss-slide"><div class="cute-card" style="--card-image:url('./assets/img/gallery/ganga-ghat-02.jpg')"><div class="cute-icon">🪔</div><h3><span class="hindi">काशी हेरिटेज</span>Kashi Heritage</h3><p><span class="hindi">प्रसाद, संस्कार, आतिथ्य।</span> Kashi ki shanti, Vrindavan ka prem.</p><div class="foot"><span>Prasad</span><span>प्रसाद</span><span>Sanskar</span></div><a class="card-open" data-card-open href="./seva-vistar.html" data-label-hi="काशी सेवा देखें →" data-label-en="Explore Kashi services →">Explore Kashi services →</a></div></div><div class="gss-slide"><div class="cute-card"><div class="cute-icon">📚</div><h3><span class="hindi">शिक्षा व कल्याण</span>Education &amp; Welfare</h3><p><span class="hindi">दीर्घकालिक प्रभाव —</span> yojana, dastavej aur samiksha ke saath.</p><div class="foot"><span>Education</span><span>शिक्षा</span><span>Welfare</span></div><a class="card-open" data-card-open href="./sahyog.html#programs" data-label-hi="शिक्षा एवं कौशल कार्यक्रम →" data-label-en="Education and skills programmes →">Education and skills programmes →</a></div></div></div></div><button class="gss-arrow next" type="button" aria-label="Next" data-dir="1">›</button><div class="gss-carousel-meta"><span class="gss-count">01 / 04</span><div class="gss-dots"><button type="button" aria-label="Go to item 1" data-index="0" class="active"></button><button type="button" aria-label="Go to item 2" data-index="1" class=""></button><button type="button" aria-label="Go to item 3" data-index="2" class=""></button><button type="button" aria-label="Go to item 4" data-index="3" class=""></button></div></div></div></div></section>
 
@@ -974,7 +976,7 @@ function applyLanguage(lang){
  if(mobileMenu&&hamburgerOpen)mobileMenu.style.display="none";
  if(hamburger)hamburger.setAttribute("aria-expanded","false");
  document.querySelector(".hero .pill")?.replaceChildren(Object.assign(document.createElement("i"),{}),document.createTextNode(code==="en"?"Registered Trust • Kashi, Varanasi • Reg. No. 44":"पंजीकृत ट्रस्ट • काशी, वाराणसी • पंजीकरण संख्या 44"));
- const trustSeal=document.querySelector(".ticker-trust-trigger");if(trustSeal){const label=code==="en"?"Open Trust registration details":"ट्रस्ट का पंजीकरण विवरण खोलें";trustSeal.setAttribute("aria-label",label);trustSeal.title=label;}
+ const trustSeal=document.querySelector(".hero-pill-trigger");if(trustSeal){const label=code==="en"?"Open Trust registration details":"ट्रस्ट का पंजीकरण विवरण खोलें";trustSeal.setAttribute("aria-label",label);trustSeal.title=label;}
   const heroTitle=document.querySelector(".hero h1");if(heroTitle){heroTitle.innerHTML=code==="en"?"Inspired by the Ganga.<br>Dedicated to service.":"गंगा से प्रेरणा,<br>सेवा को समर्पण।";animateHeroHeadlineWords(heroTitle);}
  const heroPara=document.querySelector(".hero-in > p");if(heroPara)heroPara.textContent=code==="en"?"Purity, service and community — a registered Trust dedicated to Kashi, Varanasi. Every programme is planned, reviewed and documented.":"शुद्धि, सेवा और संगत — काशी, वाराणसी को समर्पित एक पंजीकृत ट्रस्ट। प्रत्येक सेवा-कार्य की योजना, समीक्षा और अभिलेख रखे जाते हैं।";
  const verifyHeading=document.querySelector(".verify h3");if(verifyHeading)verifyHeading.textContent=code==="en"?"A Registered Institution":"एक पंजीकृत संस्था";
