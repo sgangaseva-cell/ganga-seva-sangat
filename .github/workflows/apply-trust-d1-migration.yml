@@ -163,7 +163,7 @@ jobs:
           echo "Trust core=$core; trustee table=$trustee; imported profiles=$seeds; ledger=$core_applied/$trustees_applied/$profiles_applied/$media_applied"
           if [ "$core" = "5" ] && [ "$trustee" = "1" ] && [ "$seeds" = "6" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "1" ] && [ "$profiles_applied" = "1" ] && [ "$media_applied" = "1" ]; then
             echo "Trust core, Trustee directory and six imported profiles already applied; no SQL write needed."
-          elif { [ "$core" = "0" ] && [ "$trustee" = "0" ] && [ "$seeds" = "0" ] && [ "$core_applied" = "0" ] && [ "$trustees_applied" = "0" ] && [ "$profiles_applied" = "0" ]; } || { [ "$core" = "5" ] && [ "$trustee" = "0" ] && [ "$seeds" = "0" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "0" ] && [ "$profiles_applied" = "0" ]; } || { [ "$core" = "5" ] && [ "$trustee" = "1" ] && [ "$seeds" = "0" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "1" ] && [ "$profiles_applied" = "0" ] && [ "$media_applied" = "0" ]; } || { [ "$core" = "5" ] && [ "$trustee" = "1" ] && [ "$seeds" = "6" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "1" ] && [ "$profiles_applied" = "1" ] && [ "$media_applied" = "0" ]; }; then
+          elif { [ "$core" = "0" ] && [ "$trustee" = "0" ] && [ "$seeds" = "0" ] && [ "$core_applied" = "0" ] && [ "$trustees_applied" = "0" ] && [ "$profiles_applied" = "0" ] && [ "$media_applied" = "0" ]; } || { [ "$core" = "5" ] && [ "$trustee" = "0" ] && [ "$seeds" = "0" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "0" ] && [ "$profiles_applied" = "0" ] && [ "$media_applied" = "0" ]; } || { [ "$core" = "5" ] && [ "$trustee" = "1" ] && [ "$seeds" = "0" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "1" ] && [ "$profiles_applied" = "0" ] && [ "$media_applied" = "0" ]; } || { [ "$core" = "5" ] && [ "$trustee" = "1" ] && [ "$seeds" = "6" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "1" ] && [ "$profiles_applied" = "1" ] && [ "$media_applied" = "0" ]; }; then
             echo "Safe, complete migration boundary confirmed. Apply only pending Trust migration files."
             npx wrangler d1 migrations apply gss_ksa_phase2_staging --remote --config wrangler.staging.toml
           else
@@ -177,11 +177,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','trust_trustees')) AS trust_tables, (SELECT COUNT(*) FROM trust_trustees WHERE id IN ('TRT-GAJANAND','TRT-ABHISHEK','TRT-SHIVAM','TRT-VISHAL','TRT-BABU','TRT-SEVA-TEAM') AND status='PUBLISHED') AS seed_rows, (SELECT COUNT(*) FROM d1_migrations WHERE name IN ('trust_20261130_core.sql','trust_20261201_trustees.sql','trust_20261202_trustee_profiles_and_photos.sql','trust_20261203_trust_update_media.sql')) AS migrations_applied;"
+          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','trust_trustees')) AS trust_tables, (SELECT COUNT(*) FROM trust_trustees WHERE id IN ('TRT-GAJANAND','TRT-ABHISHEK','TRT-SHIVAM','TRT-VISHAL','TRT-BABU','TRT-SEVA-TEAM') AND status='PUBLISHED') AS seed_rows, (SELECT COUNT(*) FROM d1_migrations WHERE name IN ('trust_20261130_core.sql','trust_20261201_trustees.sql','trust_20261202_trustee_profiles_and_photos.sql','trust_20261203_trust_update_media.sql')) AS migrations_applied, (SELECT COUNT(*) FROM pragma_table_info('trust_updates') WHERE name IN ('media_key','media_type','media_content_type','media_size')) AS media_columns;"
           result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$sql" --json)"
           tables="$(printf '%s' "$result" | jq -r '.[0].results[0].trust_tables')"
           seeds="$(printf '%s' "$result" | jq -r '.[0].results[0].seed_rows')"
           applied="$(printf '%s' "$result" | jq -r '.[0].results[0].migrations_applied')"
-          test "$tables" = "6" && test "$seeds" = "6" && test "$applied" = "4"
-          echo "PASS: six Trust tables, all six imported public cards, and four Trust migration ledger rows."
+          media_columns="$(printf '%s' "$result" | jq -r '.[0].results[0].media_columns')"
+          test "$tables" = "6" && test "$seeds" = "6" && test "$applied" = "4" && test "$media_columns" = "4"
+          echo "PASS: six Trust tables, all six imported public cards, and four Trust migration ledger rows and all four media columns."
           echo "No KSA tables, Assistance Worker, Assistance UI, or Production resources were changed."
