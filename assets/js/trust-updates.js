@@ -65,7 +65,7 @@
     section.append(wrap);
     anchor.parentNode.insertBefore(section, anchor);
     const style = document.createElement("style");
-    style.textContent = ".trust-public-updates{padding:30px 0 24px}.trust-public-updates h2{font-family:Fraunces,serif;color:var(--g);font-size:clamp(24px,3vw,36px);margin:8px 0}.trust-update-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}.trust-update-card{min-width:0;padding:17px;border:1px solid rgba(185,151,63,.30);border-radius:19px;background:rgba(255,255,255,.78);backdrop-filter:blur(14px);box-shadow:0 12px 28px rgba(7,36,27,.07)}.trust-update-card h3{font:700 18px/1.35 Inter,'Noto Sans Devanagari',sans-serif;color:#07241B;margin:0 0 8px}.trust-update-card p{font-size:13px;color:#5A6A60;white-space:pre-wrap;overflow-wrap:anywhere}.trust-update-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;color:#8A6D1F;font-size:11px;font-weight:700}.trust-update-card img{display:block;width:100%;max-height:190px;object-fit:cover;border-radius:12px;margin:0 0 12px}.trust-update-link{display:inline-block;margin-top:8px;color:#795914;font-size:12px;font-weight:700}.trust-update-state{grid-column:1/-1;padding:16px;border:1px solid #EADFC0;border-radius:14px;color:#5A6A60;background:rgba(255,255,255,.7);font-size:13px}.trust-form-status{font-size:12px;min-height:18px;margin:9px 0 0}.trust-form-status.success{color:#14633b}.trust-form-status.error{color:#a33b34}";
+    style.textContent = ".trust-public-updates{padding:30px 0 24px}.trust-public-updates h2{font-family:Fraunces,serif;color:var(--g);font-size:clamp(24px,3vw,36px);margin:8px 0}.trust-update-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:16px}.trust-update-card{min-width:0;padding:17px;border:1px solid rgba(185,151,63,.30);border-radius:19px;background:rgba(255,255,255,.78);backdrop-filter:blur(14px);box-shadow:0 12px 28px rgba(7,36,27,.07)}.trust-update-card h3{font:700 18px/1.35 Inter,'Noto Sans Devanagari',sans-serif;color:#07241B;margin:0 0 8px}.trust-update-card p{font-size:13px;color:#5A6A60;white-space:pre-wrap;overflow-wrap:anywhere}.trust-update-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;color:#8A6D1F;font-size:11px;font-weight:700}.trust-update-card img,.trust-update-card video{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin:0 0 12px;background:#071e18}.trust-update-card video{object-fit:contain;aspect-ratio:16/9}.trust-update-link{display:inline-block;margin-top:8px;color:#795914;font-size:12px;font-weight:700}.trust-update-state{grid-column:1/-1;padding:16px;border:1px solid #EADFC0;border-radius:14px;color:#5A6A60;background:rgba(255,255,255,.7);font-size:13px}.trust-form-status{font-size:12px;min-height:18px;margin:9px 0 0}.trust-form-status.success{color:#14633b}.trust-form-status.error{color:#a33b34}";
     document.head.append(style);
     applyLanguage(currentLanguage());
     try {
@@ -87,11 +87,18 @@
         if (eventDate) { const date = make("span", "", eventDate); date.dataset.dateValue = item.event_date || item.published_at; meta.append(date); }
         if (item.event_time) meta.append(make("span", "", item.event_time));
         if (item.location) meta.append(make("span", "", item.location));
+        const media = safeUrl(item.media_url);
         const poster = safeUrl(item.poster_url);
-        if (poster) {
+        if (media && item.media_type === "VIDEO") {
+          const video = document.createElement("video");
+          video.src = media; video.controls = true; video.playsInline = true;
+          video.preload = "metadata"; video.setAttribute("aria-label", item.title || "Trust update video");
+          if (poster) video.poster = poster;
+          card.append(video);
+        } else if (media || poster) {
           const image = document.createElement("img");
-          image.src = poster; image.alt = item.title || "Trust update";
-          image.loading = "lazy"; image.referrerPolicy = "no-referrer";
+          image.src = media || poster; image.alt = item.title || "Trust update";
+          image.loading = "lazy"; image.decoding = "async"; image.referrerPolicy = "no-referrer";
           card.append(image);
         }
         card.append(meta, make("h3", "", item.title), make("p", "", item.body));
