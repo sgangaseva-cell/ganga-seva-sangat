@@ -170,6 +170,68 @@ async function setRecordStatus(env, table, idValue, nextStatus, allowed, entityT
   return json({ success: true, status: nextStatus });
 }
 
+async function serveTrustUpdateMedia(bucket, row, request, isAdmin = false) {
+  const key = clean(row.media_key, 240);
+  if (!key) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  let object;
+  try {
+    object = request.method === "HEAD"
+      ? await bucket.head(key)
+      : await bucket.get(key, { range: request.headers });
+  } catch (error) {
+    if (request.headers.has("Range") && String(error?.message || "").endsWith("(10039)")) {
+      return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + String(row.media_size || 0), "Cache-Control": "no-store" } });
+    }
+    throw error;
+  }
+  if (!object) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  const headers = new Headers();
+  object.writeHttpMetadata(headers);
+  headers.set("Content-Type", clean(row.media_content_type || headers.get("Content-Type"), 80) || "application/octet-stream");
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Content-Disposition", "inline");
+  headers.set("Accept-Ranges", "bytes");
+  headers.set("Cache-Control", isAdmin ? "private, no-store" : "public, max-age=300, stale-while-revalidate=60");
+  let status = 200;
+  if (request.method !== "HEAD" && request.headers.has("Range") && object.range) {
+    const start = Number(object.range.offset || 0);
+    const length = Number(object.range.length || object.size || 0);
+    headers.set("Content-Range", "bytes " + start + "-" + (start + length - 1) + "/" + object.size);
+    headers.set("Content-Length", String(length));
+    status = 206;
+  } else {
+    headers.set("Content-Length", String(object.size || row.media_size || 0));
+  }
+  return new Response(request.method === "HEAD" ? null : object.body, { status, headers });
+}
+
+function trustUpdateMediaExtension(contentType) {
+  return ({
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "video/mp4": "mp4",
+    "video/webm": "webm"
+  })[contentType] || "";
+}
+
+async function validateTrustUpdateMedia(file) {
+  const contentType = clean(file?.type, 80).toLowerCase();
+  const extension = trustUpdateMediaExtension(contentType);
+  if (!extension) throw new Error("MEDIA_TYPE_NOT_ALLOWED");
+  const isImage = contentType.startsWith("image/");
+  const maxBytes = isImage ? 12 * 1024 * 1024 : 35 * 1024 * 1024;
+  if (!file.size || file.size > maxBytes) throw new Error(isImage ? "IMAGE_TOO_LARGE_MAX_12_MB" : "VIDEO_TOO_LARGE_MAX_35_MB");
+  const signature = new Uint8Array(await file.slice(0, 16).arrayBuffer());
+  const isJpeg = contentType === "image/jpeg" && signature.length >= 3 && signature[0] === 0xff && signature[1] === 0xd8 && signature[2] === 0xff;
+  const isPng = contentType === "image/png" && signature.length >= 8 && signature[0] === 0x89 && signature[1] === 0x50 && signature[2] === 0x4e && signature[3] === 0x47 && signature[4] === 0x0d && signature[5] === 0x0a && signature[6] === 0x1a && signature[7] === 0x0a;
+  const isWebp = contentType === "image/webp" && signature.length >= 12 && String.fromCharCode(...signature.slice(0, 4)) === "RIFF" && String.fromCharCode(...signature.slice(8, 12)) === "WEBP";
+  const isMp4 = contentType === "video/mp4" && signature.length >= 12 && String.fromCharCode(...signature.slice(4, 8)) === "ftyp";
+  const isWebm = contentType === "video/webm" && signature.length >= 4 && signature[0] === 0x1a && signature[1] === 0x45 && signature[2] === 0xdf && signature[3] === 0xa3;
+  if (!(isJpeg || isPng || isWebp || isMp4 || isWebm)) throw new Error("INVALID_MEDIA_CONTENT");
+  return { contentType, extension, mediaType: isImage ? "IMAGE" : "VIDEO", size: file.size };
+}
+
 async function handleTrustApi(request, env, url) {
   const path = url.pathname;
   const method = request.method;
@@ -210,6 +272,15 @@ async function handleTrustApi(request, env, url) {
     }});
   }
 
+  const publicUpdateMediaMatch = path.match(/^\\/api\\/trust\\/updates\\/([^/]+)\\/media$/);
+  if (publicUpdateMediaMatch && (method === "GET" || method === "HEAD")) {
+    const updateId = decodeURIComponent(publicUpdateMediaMatch[1]);
+    const row = await env.DB.prepare("SELECT media_key,media_type,media_content_type,media_size,status FROM trust_updates WHERE id=?").bind(updateId).first();
+    if (!row || row.status !== "PUBLISHED" || !row.media_key) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+    if (!env.TRUST_MEDIA_BUCKET) return json({ success: false, error: "TRUST_MEDIA_BUCKET_NOT_CONFIGURED" }, 503);
+    return serveTrustUpdateMedia(env.TRUST_MEDIA_BUCKET, row, request, false);
+  }
+
   if (path === "/api/trust/trustees" && method === "GET") {
     const result = await env.DB.prepare(
       "SELECT id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en," + trusteePublicPhotoSql() + " AS photo_url,sort_order,published_at FROM trust_trustees WHERE status='PUBLISHED' ORDER BY sort_order ASC,full_name_en ASC LIMIT 100"
@@ -222,6 +293,71 @@ async function handleTrustApi(request, env, url) {
     return json({ success: false, error: "UNAUTHORIZED" }, 401);
   }
 
+  const adminUpdateMediaMatch = path.match(/^\\/api\\/trust\\/admin\\/updates\\/([^/]+)\\/media$/);
+  if (adminUpdateMediaMatch) {
+    const updateId = decodeURIComponent(adminUpdateMediaMatch[1]);
+    if (!/^[A-Z0-9-]{3,40}$/.test(updateId)) return json({ success: false, error: "INVALID_UPDATE_ID" }, 400);
+    if (!env.TRUST_MEDIA_BUCKET) return json({ success: false, error: "TRUST_MEDIA_BUCKET_NOT_CONFIGURED" }, 503);
+    const old = await env.DB.prepare("SELECT id,media_key,media_type,media_content_type,media_size FROM trust_updates WHERE id=?").bind(updateId).first();
+    if (!old) return json({ success: false, error: "NOT_FOUND" }, 404);
+
+    if (method === "GET" || method === "HEAD") {
+      if (!old.media_key) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+      return serveTrustUpdateMedia(env.TRUST_MEDIA_BUCKET, old, request, true);
+    }
+
+    if (method === "POST") {
+      const contentLength = Number(request.headers.get("Content-Length") || 0);
+      if (contentLength > 36 * 1024 * 1024) return json({ success: false, error: "MEDIA_REQUEST_TOO_LARGE" }, 413);
+      const form = await request.formData();
+      const file = form.get("media");
+      if (!file || typeof file.size !== "number" || typeof file.slice !== "function") return json({ success: false, error: "MEDIA_FILE_REQUIRED" }, 400);
+      const media = await validateTrustUpdateMedia(file);
+      const objectKey = "trust-updates/" + updateId + "/" + crypto.randomUUID().replace(/-/g, "") + "." + media.extension;
+      const bytes = await file.arrayBuffer();
+      await env.TRUST_MEDIA_BUCKET.put(objectKey, bytes, {
+        httpMetadata: { contentType: media.contentType, cacheControl: "public, max-age=300, stale-while-revalidate=60" },
+        customMetadata: { updateId, uploadedBy: "TRUST_ADMIN" }
+      });
+      const now = new Date().toISOString();
+      try {
+        await env.DB.batch([
+          env.DB.prepare("UPDATE trust_updates SET media_key=?,media_type=?,media_content_type=?,media_size=?,updated_at=? WHERE id=?")
+            .bind(objectKey, media.mediaType, media.contentType, media.size, now, updateId),
+          auditStatement(env, "MEDIA_UPLOAD", "trust_update", updateId, "TRUST_ADMIN", {
+            media_type: media.mediaType, content_type: media.contentType, bytes: media.size, replaced: Boolean(old.media_key)
+          })
+        ]);
+      } catch (error) {
+        await env.TRUST_MEDIA_BUCKET.delete(objectKey);
+        throw error;
+      }
+      if (old.media_key) {
+        try { await env.TRUST_MEDIA_BUCKET.delete(old.media_key); }
+        catch (error) { console.error("Old Trust update media cleanup failed", updateId, error); }
+      }
+      return json({
+        success: true, id: updateId, media_type: media.mediaType, media_size: media.size,
+        media_url: "/api/trust/admin/updates/" + encodeURIComponent(updateId) + "/media"
+      });
+    }
+
+    if (method === "DELETE") {
+      if (!old.media_key) return json({ success: true, media_removed: false });
+      const now = new Date().toISOString();
+      await env.DB.batch([
+        env.DB.prepare("UPDATE trust_updates SET media_key='',media_type='',media_content_type='',media_size=0,updated_at=? WHERE id=?").bind(now, updateId),
+        auditStatement(env, "MEDIA_REMOVE", "trust_update", updateId, "TRUST_ADMIN", {
+          previous_media_type: old.media_type, previous_bytes: old.media_size
+        })
+      ]);
+      try { await env.TRUST_MEDIA_BUCKET.delete(old.media_key); }
+      catch (error) { console.error("Trust update media cleanup failed", updateId, error); }
+      return json({ success: true, media_removed: true });
+    }
+    return json({ success: false, error: "METHOD_NOT_ALLOWED" }, 405);
+  }
+
   if (path === "/api/trust/enquiries" && method === "POST") return savePublicSubmission(request, env, "ENQUIRY");
   if (path === "/api/trust/volunteers" && method === "POST") return savePublicSubmission(request, env, "VOLUNTEER");
   if (path === "/api/trust/seva-requests" && method === "POST") return savePublicSubmission(request, env, "SEVA");
@@ -229,9 +365,13 @@ async function handleTrustApi(request, env, url) {
   if (path === "/api/trust/updates" && method === "GET") {
     const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 8), 1), 20);
     const result = await env.DB.prepare(
-      "SELECT id,title,body,event_date,event_time,location,poster_url,external_url,published_at FROM trust_updates WHERE status='PUBLISHED' ORDER BY published_at DESC,created_at DESC LIMIT ?"
+      "SELECT id,title,body,event_date,event_time,location,poster_url,external_url,media_key,media_type,media_size,published_at FROM trust_updates WHERE status='PUBLISHED' ORDER BY published_at DESC,created_at DESC LIMIT ?"
     ).bind(limit).all();
-    return json({ success: true, items: result.results || [] });
+    const items = (result.results || []).map(({ media_key, ...row }) => ({
+      ...row,
+      media_url: media_key ? "/api/trust/updates/" + encodeURIComponent(row.id) + "/media" : ""
+    }));
+    return json({ success: true, items });
   }
 
   if (path === "/api/trust/admin/trustees" && method === "GET") {
@@ -397,7 +537,11 @@ async function handleTrustApi(request, env, url) {
   if (path === "/api/trust/admin/updates" && method === "GET") {
     const limit = Math.min(Math.max(Number(url.searchParams.get("limit") || 100), 1), 300);
     const result = await env.DB.prepare("SELECT * FROM trust_updates ORDER BY created_at DESC LIMIT ?").bind(limit).all();
-    return json({ success: true, items: result.results || [] });
+    const items = (result.results || []).map(({ media_key, ...row }) => ({
+      ...row,
+      media_url: media_key ? "/api/trust/admin/updates/" + encodeURIComponent(row.id) + "/media" : ""
+    }));
+    return json({ success: true, items });
   }
 
   if (path === "/api/trust/admin/updates" && method === "POST") {
