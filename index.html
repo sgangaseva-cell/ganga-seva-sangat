@@ -934,10 +934,10 @@ function animateHeroHeadlineWords(element){
  while(walker.nextNode())nodes.push(walker.currentNode);
  let wordIndex=0;
  nodes.forEach(node=>{
-  const tokens=node.nodeValue.match(/\\s+|[^\\s]+/gu)||[];
+  const tokens=node.nodeValue.match(/\s+|[^\s]+/gu)||[];
   const fragment=document.createDocumentFragment();
   tokens.forEach(token=>{
-   if(/^\\s+$/u.test(token)){fragment.appendChild(document.createTextNode(token));return;}
+   if(/^\s+$/u.test(token)){fragment.appendChild(document.createTextNode(token));return;}
    const word=document.createElement("span");
    word.className="hero-word";
    word.style.setProperty("--word-index",String(wordIndex++));
