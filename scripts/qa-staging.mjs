@@ -37,6 +37,7 @@ assert.equal(await page.locator(".hero-in > .verify").count(),0,"The old separat
 assert.equal(await page.locator(".marquee .marquee-viewport").count(),1,"The scrolling ticker text must remain inside its clipped viewport");
 assert.equal(await page.locator(".hero .hero-pill-logo").count(),1,"Exactly one Trust logo must sit inside the hero registration badge");
 assert.equal(await page.locator(".hero img.bg").evaluate(el=>Number(getComputedStyle(el).opacity))>=0.55,true,"Hero background photo must use the clearer opacity setting");
+assert.equal(await page.locator(".hero img.bg").evaluate(el=>el.complete&&el.naturalWidth>0),true,"Hero background photo must load behind the translucent registration glass");
 assert.equal(await trustSeal.count(),1,"The logo beside the green-dot position must be the single registration dropdown trigger");
 assert.equal(await trustSeal.getAttribute("aria-label"),"ट्रस्ट का पंजीकरण विवरण खोलें","Trust seal must expose an accessible Hindi label in Hindi mode");
 assert.equal(await trustVerify.evaluate(el=>el.open),false,"Registration details must start closed");
@@ -46,8 +47,21 @@ assert.equal(await page.locator(".hero-cta .btn").count(),2,"Both hero action bu
 assert.ok((await page.locator(".hero-cta .btn").first().evaluate(el=>getComputedStyle(el).animationName))==="heroWordRise","Hero CTA must use the word-entry animation");
 await trustSeal.click();
 assert.equal(await trustVerify.evaluate(el=>el.open),true,"Tapping the Trust logo beside the green-dot position in the hero badge must open registration details");
-assert.equal(await trustVerify.locator(".verify-paper").isVisible(),true,"Registration details dropdown must be visible below the hero registration badge after opening");
+const glassMetrics=await trustVerify.locator(".verify-paper").evaluate(el=>{
+ const s=getComputedStyle(el),r=el.getBoundingClientRect(),logo=document.querySelector(".hero-pill-logo").getBoundingClientRect(),trigger=document.querySelector(".hero-pill-trigger").getBoundingClientRect(),hero=document.querySelector(".hero").getBoundingClientRect();
+ const rgba=s.backgroundColor.match(/rgba?\\(([^)]+)\\)/);const parts=rgba?rgba[1].split(",").map(x=>Number.parseFloat(x.trim())):[];
+ return {alpha:parts.length===4?parts[3]:1,background:s.backgroundColor,blur:s.backdropFilter,width:r.width,height:r.height,left:r.left,right:r.right,heroLeft:hero.left,heroRight:hero.right,logoWidth:logo.width,logoHeight:logo.height,triggerWidth:trigger.width,triggerHeight:trigger.height};
+});
+assert.ok(glassMetrics.alpha>=0.18&&glassMetrics.alpha<=0.35,"Registration panel must be a translucent glass surface, not an opaque card: "+JSON.stringify(glassMetrics));
+assert.match(glassMetrics.blur,/blur\\(/,"Registration panel must use backdrop blur to preserve the photo behind the glass");
+assert.ok(glassMetrics.logoWidth>=27&&glassMetrics.logoHeight>=27,"Trust logo must be large enough to read and correctly aligned: "+JSON.stringify(glassMetrics));
+assert.ok(glassMetrics.triggerWidth>=37&&glassMetrics.triggerHeight>=37,"Logo dropdown trigger must have a properly aligned touch target: "+JSON.stringify(glassMetrics));
+assert.ok(glassMetrics.width<=300&&glassMetrics.left>=0&&glassMetrics.right<=v.width,"Glass dropdown must stay compact and inside the viewport: "+JSON.stringify(glassMetrics));
+assert.ok(glassMetrics.height<=Math.min(v.height*.45,370)+2,"Glass dropdown must stay compact with its own internal scroll: "+JSON.stringify(glassMetrics));
+assert.ok(glassMetrics.left>=glassMetrics.heroLeft-1&&glassMetrics.right<=glassMetrics.heroRight+1,"Dropdown must remain within the hero photo card width: "+JSON.stringify(glassMetrics));
+assert.ok(await trustVerify.locator(".verify-paper").isVisible(),"Registration details dropdown must be visible below the hero registration badge after opening");
 assert.match(await trustVerify.innerText(),/44.*AAFTG3662H/s,"Registration number and PAN must remain available in the hero registration dropdown details");
+await page.screenshot({path:"qa-screenshots/"+v.name+"/home-registration-glass-open.png",fullPage:false});
 await trustSeal.click();
 assert.equal(await trustVerify.evaluate(el=>el.open),false,"Tapping the hero registration logo again must close registration details");await page.waitForFunction(()=>document.querySelectorAll("#trustees .trustee-card-link").length===3,null,{timeout:10000});
 const carouselRoots=page.locator("[data-gss-carousel]");assert.equal(await carouselRoots.count(),4,"All four homepage carousels must initialize");
