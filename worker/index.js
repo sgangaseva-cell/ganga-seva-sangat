@@ -180,13 +180,16 @@ async function serveTrustUpdateMedia(bucket, row, request, isAdmin = false) {
       : await bucket.get(key, { range: request.headers.has("If-Range") ? undefined : request.headers });
   } catch (error) {
     if (request.headers.has("Range") && String(error?.message || "").endsWith("(10039)")) {
-      return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + String(row.media_size || 0), "Cache-Control": "no-store" } });
+      const head = await bucket.head(key);
+      if (!head) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+      return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + String(head.size), "Cache-Control": "no-store" } });
     }
     throw error;
   }
   if (!object) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
   const headers = new Headers();
   object.writeHttpMetadata(headers);
+  if (object.httpEtag) headers.set("ETag", object.httpEtag);
   headers.set("Content-Type", clean(row.media_content_type || headers.get("Content-Type"), 80) || "application/octet-stream");
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("Content-Disposition", "inline");
