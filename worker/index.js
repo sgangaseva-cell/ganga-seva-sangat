@@ -177,7 +177,7 @@ async function serveTrustUpdateMedia(bucket, row, request, isAdmin = false) {
   try {
     object = request.method === "HEAD"
       ? await bucket.head(key)
-      : await bucket.get(key, { range: request.headers });
+      : await bucket.get(key, { range: request.headers.has("If-Range") ? undefined : request.headers });
   } catch (error) {
     if (request.headers.has("Range") && String(error?.message || "").endsWith("(10039)")) {
       return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + String(row.media_size || 0), "Cache-Control": "no-store" } });
@@ -193,9 +193,10 @@ async function serveTrustUpdateMedia(bucket, row, request, isAdmin = false) {
   headers.set("Accept-Ranges", "bytes");
   headers.set("Cache-Control", isAdmin ? "private, no-store" : "public, max-age=300, stale-while-revalidate=60");
   let status = 200;
-  if (request.method !== "HEAD" && request.headers.has("Range") && object.range) {
-    const start = Number(object.range.offset || 0);
-    const length = Number(object.range.length || object.size || 0);
+  const range = object.range;
+  if (request.method !== "HEAD" && range && typeof range.offset === "number" && typeof range.length === "number" && range.length > 0 && range.length < object.size) {
+    const start = range.offset;
+    const length = range.length;
     headers.set("Content-Range", "bytes " + start + "-" + (start + length - 1) + "/" + object.size);
     headers.set("Content-Length", String(length));
     status = 206;
