@@ -49,11 +49,11 @@ await trustSeal.click();
 assert.equal(await trustVerify.evaluate(el=>el.open),true,"Tapping the Trust logo beside the green-dot position in the hero badge must open registration details");
 const glassMetrics=await trustVerify.locator(".verify-paper").evaluate(el=>{
  const s=getComputedStyle(el),r=el.getBoundingClientRect(),logo=document.querySelector(".hero-pill-logo").getBoundingClientRect(),trigger=document.querySelector(".hero-pill-trigger").getBoundingClientRect(),hero=document.querySelector(".hero").getBoundingClientRect();
- const rgba=s.backgroundColor.match(/rgba?\\(([^)]+)\\)/);const parts=rgba?rgba[1].split(",").map(x=>Number.parseFloat(x.trim())):[];
+  const rgba=s.backgroundColor.match(/rgba?\(([^)]+)\)/);const parts=rgba?rgba[1].split(",").map(x=>Number.parseFloat(x.trim())):[];
  return {alpha:parts.length===4?parts[3]:1,background:s.backgroundColor,blur:s.backdropFilter,width:r.width,height:r.height,left:r.left,right:r.right,heroLeft:hero.left,heroRight:hero.right,logoWidth:logo.width,logoHeight:logo.height,triggerWidth:trigger.width,triggerHeight:trigger.height};
 });
 assert.ok(glassMetrics.alpha>=0.18&&glassMetrics.alpha<=0.35,"Registration panel must be a translucent glass surface, not an opaque card: "+JSON.stringify(glassMetrics));
-assert.match(glassMetrics.blur,/blur\\(/,"Registration panel must use backdrop blur to preserve the photo behind the glass");
+assert.match(glassMetrics.blur,/blur\(/,"Registration panel must use backdrop blur to preserve the photo behind the glass");
 assert.ok(glassMetrics.logoWidth>=27&&glassMetrics.logoHeight>=27,"Trust logo must be large enough to read and correctly aligned: "+JSON.stringify(glassMetrics));
 assert.ok(glassMetrics.triggerWidth>=37&&glassMetrics.triggerHeight>=37,"Logo dropdown trigger must have a properly aligned touch target: "+JSON.stringify(glassMetrics));
 assert.ok(glassMetrics.width<=300&&glassMetrics.left>=0&&glassMetrics.right<=v.width,"Glass dropdown must stay compact and inside the viewport: "+JSON.stringify(glassMetrics));
