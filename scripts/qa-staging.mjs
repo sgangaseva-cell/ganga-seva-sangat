@@ -50,6 +50,7 @@ assert.equal(await galleryTrack.locator(".slide").count(),4,"Gallery must keep f
 assert.equal(await page.locator("#gallery .carousel-btn:visible").count(),0,"Gallery arrows must remain hidden");
 const galleryDots=page.locator("#gallery #dots button");
 assert.equal(await galleryDots.count(),4,"Gallery must expose four manual navigation dots");
+assert.equal(await page.locator("#gallery #dots [data-gallery-index]").count(),4,"All gallery dots must have explicit click targets");
 await galleryWrap.scrollIntoViewIfNeeded();
 // Stabilise manual-navigation QA: scrolling from the later Aarti section can start Gallery autoplay.
 // Reset to dot one, then immediately select dot four so autoplay cannot make the target ambiguous.
