@@ -109,7 +109,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in dist/assets/js/main.js dist/assets/js/trust-forms.js dist/assets/js/trust-admin.js dist/assets/js/trust-admin-entry.js dist/assets/js/trust-updates.js worker/index.js; do
+          for file in dist/assets/js/main.js dist/assets/js/trust-forms.js dist/assets/js/trust-admin.js dist/assets/js/trust-admin-entry.js dist/assets/js/trust-updates.js worker/index.js scripts/qa-staging.mjs; do
             node --check "$file"
           done
           python3 - <<'PY'
