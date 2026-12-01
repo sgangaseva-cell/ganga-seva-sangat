@@ -83,7 +83,7 @@
         const messages = {
           loading: ["सूचनाएँ प्राप्त की जा रही हैं…", "Loading Trust updates…"],
           empty: ["नई सूचनाएँ शीघ्र प्रकाशित की जाएँगी।", "New updates will be published here soon."],
-          error: ["सूचनाएँ इस समय उपलब्ध नहीं हैं। कृपया कुछ समय बाद पुनः देखें。", "Updates are temporarily unavailable. Please try again later."]
+          error: ["सूचनाएँ इस समय उपलब्ध नहीं हैं। कृपया कुछ समय बाद पुनः देखें।", "Updates are temporarily unavailable. Please try again later."]
         };
         state.textContent = messages[stateType][en ? 1 : 0];
       }
