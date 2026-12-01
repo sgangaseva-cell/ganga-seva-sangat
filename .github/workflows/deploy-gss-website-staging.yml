@@ -120,7 +120,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for file in dist/assets/js/main.js dist/assets/js/trust-forms.js dist/assets/js/trust-admin.js dist/assets/js/trust-admin-entry.js dist/assets/js/trust-updates.js worker/index.js scripts/qa-staging.mjs; do
+          for file in dist/assets/js/main.js dist/assets/js/trust-forms.js dist/assets/js/trust-admin.js dist/assets/js/trust-admin-entry.js dist/assets/js/trust-updates.js worker/index.js scripts/qa-staging.mjs scripts/test-trust-media-staging.mjs; do
             node --check "$file"
           done
           python3 - <<'PY'
@@ -459,6 +459,13 @@ jobs:
             }
           done
           echo "PASS: root and WWW homepage serve the current HTML without query strings and return revalidation-safe headers."
+
+      - name: End-to-end Trust media upload and delivery test
+        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        env:
+          TRUST_ADMIN_KEY: ${{ secrets.TRUST_ADMIN_KEY }}
+          TRUST_MEDIA_TEST_BASE: https://gss-website-staging.sgangaseva.workers.dev
+        run: node scripts/test-trust-media-staging.mjs
 
       - name: Run mobile and desktop browser QA
         if: ${{ inputs.confirm_staging_deploy == 'yes' }}
