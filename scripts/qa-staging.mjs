@@ -37,6 +37,8 @@ assert.equal(await mediaInput.getAttribute("type"),"file","Trust Updates must pr
 assert.equal(await mediaInput.getAttribute("accept"),"image/jpeg,image/png,image/webp,video/mp4,video/webm","Trust Updates media picker must allow only supported photo/video formats");
 assert.equal(await page.locator("#updateMediaPreview").count(),1,"Trust Updates media preview host missing");
 assert.equal(await page.locator("#removeUpdateMediaButton").count(),1,"Existing media removal control missing");
+await page.locator("#loginView").evaluate(el=>el.classList.add("hidden"));
+await page.locator("#appView").evaluate(el=>el.classList.remove("hidden"));
 await page.locator("#page-updates").evaluate(el=>el.classList.remove("hidden"));
 const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/Z5cAAAAASUVORK5CYII=","base64");
 await mediaInput.setInputFiles({name:"qa-preview.png",mimeType:"image/png",buffer:png});
@@ -51,6 +53,8 @@ assert.ok((await page.locator("#updateStatus").getAttribute("class")).includes("
 await page.locator("#resetUpdateButton").click();
 assert.equal(await page.locator("#updateMediaPreview").isVisible(),false,"Reset must clear the media preview");
 await page.locator("#page-updates").evaluate(el=>el.classList.add("hidden"));
+await page.locator("#appView").evaluate(el=>el.classList.add("hidden"));
+await page.locator("#loginView").evaluate(el=>el.classList.remove("hidden"));
 }if(route==="/"){const publicUpdates=await page.request.get(base+"/api/trust/updates?limit=8");
 assert.equal(publicUpdates.status(),200,"Public Trust Updates API must return 200");
 const updatePayload=await publicUpdates.json();
