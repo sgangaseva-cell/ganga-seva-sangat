@@ -10,6 +10,7 @@ on:
       - "sitemap.xml"
       - "robots.txt"
       - "_redirects"
+      - "pdf/**"
       - "scripts/build-staging.mjs"
       - "scripts/seo-audit-staging.mjs"
       - ".github/workflows/seo-audit-staging.yml"
