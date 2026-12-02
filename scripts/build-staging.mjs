@@ -21,6 +21,7 @@ const pdfFiles = [
   "assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf",
 ];
 const rootFiles = ["sitemap.xml", "robots.txt", "_redirects"];
+const optionalPublicPdfFiles = ["pdf/registration.pdf"];
 const rootPhotoFiles = [
   "1000220813.jpg",
   "1000220844.jpg",
@@ -64,6 +65,24 @@ for (const file of [...htmlFiles, ...rootFiles, ...rootPhotoFiles]) {
   await cp(path.join(root, file), path.join(out, file));
 }
 
+const copiedPublicPdfs = [];
+for (const file of optionalPublicPdfFiles) {
+  const source = path.join(root, file);
+  if (!existsSync(source)) {
+    console.warn("Optional public document not yet present: " + file);
+    continue;
+  }
+  const info = await stat(source);
+  const header = (await (await import("node:fs/promises")).readFile(source)).subarray(0, 5).toString("ascii");
+  if (!info.isFile() || info.size < 1024 || header !== "%PDF-") {
+    throw new Error("Invalid public PDF: " + file);
+  }
+  const target = path.join(out, file);
+  await mkdir(path.dirname(target), { recursive: true });
+  await cp(source, target);
+  copiedPublicPdfs.push(file);
+}
+
 const copiedRootPhotos = rootPhotoFiles.filter((file) => existsSync(path.join(out, file)));
 if (copiedRootPhotos.length !== 16) throw new Error(`Staging output contains ${copiedRootPhotos.length}/16 Gallery photos.`);
 
@@ -74,4 +93,5 @@ console.log("PASS: isolated staging bundle assembled.");
 console.log("HTML pages: " + htmlFiles.join(", "));
 console.log("Service PDFs: " + pdfFiles.map((file) => path.basename(file)).join(", "));
 console.log("Root Gallery photos: " + copiedRootPhotos.length + "/16 copied.");
+console.log("Optional public PDFs copied: " + (copiedPublicPdfs.length ? copiedPublicPdfs.join(", ") : "none yet"));
 console.log("Output: dist/ (static assets only; no Worker source, secrets, routes, or D1 bindings)");
