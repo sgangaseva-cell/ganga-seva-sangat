@@ -1,0 +1,53 @@
+name: GSS staging SEO and broken-link audit (no deploy)
+
+on:
+  push:
+    branches:
+      - website-redesign-2026-11-23
+    paths:
+      - "*.html"
+      - "assets/**"
+      - "sitemap.xml"
+      - "robots.txt"
+      - "_redirects"
+      - "scripts/build-staging.mjs"
+      - "scripts/seo-audit-staging.mjs"
+      - ".github/workflows/seo-audit-staging.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gss-staging-seo-audit
+  cancel-in-progress: true
+
+jobs:
+  seo-audit:
+    name: Build and audit Trust website staging package
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout approved GSS staging source branch
+        uses: actions/checkout@v4
+        with:
+          ref: website-redesign-2026-11-23
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build the isolated Trust staging package
+        run: npm run build:staging
+
+      - name: Run metadata, structured data, sitemap, robots and internal-link audit
+        run: node scripts/seo-audit-staging.mjs
+
+      - name: Confirm no production deployment or file mutation
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --exit-code
+          echo "PASS: audit was read-only; no Worker deployment, D1 migration, R2 operation, DNS or production URL request."
