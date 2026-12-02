@@ -17,6 +17,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: gss-staging-seo-audit
@@ -43,7 +44,81 @@ jobs:
         run: npm run build:staging
 
       - name: Run metadata, structured data, sitemap, robots and internal-link audit
-        run: node scripts/seo-audit-staging.mjs
+        id: audit
+        shell: bash
+        run: |
+          set -uo pipefail
+          log="seo-audit.log"
+          if node scripts/seo-audit-staging.mjs 2>&1 | tee "$log"; then
+            failed=false
+          else
+            failed=true
+          fi
+          echo "failed=$failed" >> "$GITHUB_OUTPUT"
+          {
+            echo "details<<GSS_SEO_AUDIT_EOF"
+            cat "$log"
+            echo "GSS_SEO_AUDIT_EOF"
+          } >> "$GITHUB_OUTPUT"
+          {
+            echo "## GSS staging SEO/internal-link audit"
+            cat "$log"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Open or refresh the Trust document/link audit issue
+        if: ${{ steps.audit.outputs.failed == 'true' }}
+        uses: actions/github-script@v7
+        env:
+          AUDIT_DETAILS: ${{ steps.audit.outputs.details }}
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const issueNumber = 5;
+            const runUrl = context.serverUrl + "/" + owner + "/" + repo + "/actions/runs/" + context.runId;
+            const body = [
+              "## Staging SEO/internal-link audit failed",
+              "",
+              "The latest staging build still contains SEO or internal-link findings.",
+              "",
+              "Latest audit output:",
+              process.env.AUDIT_DETAILS || "See the workflow run for details.",
+              "",
+              "Workflow run: " + runUrl,
+              "",
+              "No Production deployment, D1 migration or Cloudflare configuration change is part of this audit."
+            ].join("\n");
+            await github.rest.issues.update({
+              owner, repo, issue_number: issueNumber, title: "Staging SEO audit: three Trust document PDF links are missing from the bundle",
+              body, state: "open"
+            });
+            core.info("Opened or refreshed GSS staging audit issue #" + issueNumber + ".");
+
+      - name: Close the Trust document/link audit issue after a clean audit
+        if: ${{ steps.audit.outputs.failed == 'false' }}
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const owner = context.repo.owner;
+            const repo = context.repo.repo;
+            const issueNumber = 5;
+            const existing = (await github.rest.issues.get({ owner, repo, issue_number: issueNumber })).data;
+            if (existing.state === "open") {
+              const runUrl = context.serverUrl + "/" + owner + "/" + repo + "/actions/runs/" + context.runId;
+              await github.rest.issues.createComment({
+                owner, repo, issue_number: issueNumber,
+                body: "The GSS staging SEO and internal-link audit now passes. Recovery verified by " + runUrl + ". Closing this audit issue."
+              });
+              await github.rest.issues.update({ owner, repo, issue_number: issueNumber, state: "closed", state_reason: "completed" });
+              core.info("Closed resolved GSS staging audit issue #" + issueNumber + ".");
+            }
+
+      - name: Fail the workflow while audit findings remain
+        if: ${{ steps.audit.outputs.failed == 'true' }}
+        shell: bash
+        run: |
+          echo "SEO/internal-link findings remain. The GSS audit issue was opened or refreshed."
+          exit 1
 
       - name: Confirm no production deployment or file mutation
         shell: bash
