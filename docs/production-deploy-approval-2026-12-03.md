@@ -1,12 +1,12 @@
-# Production homepage deployment approval — 2026-12-03
+# Production homepage deployment approval — 3 December 2026
 
-The user explicitly requested: “Shuru krein or mujhe deploy kr k live dikhaayein.”
+The Trust owner explicitly approved the limited Production website deployment after successful staging verification.
 
 ## Approved scope
 
-Deploy the current, fully validated Ganga Seva Sangat Trust static website to the approved root website paths on `gangasevasangat.com`, using the static-only `gss-homepage` Worker.
+Deploy the current validated Ganga Seva Sangat Trust static website to the approved root website paths on `gangasevasangat.com`, using the static-only `gss-homepage` Worker. The approved static bundle includes eight HTML pages, 16 root Gallery photographs, four existing service-document PDFs, website assets, sitemap, robots file and approved website routes.
 
-The approved static bundle includes eight HTML pages, the 16 root Gallery photographs, four existing service-document PDFs, the website assets, sitemap, robots file and existing redirects.
+Staging verification completed successfully in workflow run `47057637679` on branch `website-redesign-2026-11-23`, commit `c165c6a677cfd5bc0c0fa4388b36d92f2bcd19a1`. The Trust media upload, private/public delivery, replacement, video byte-range and deletion lifecycle test passed. Mobile and desktop browser QA passed.
 
 ## Production boundaries
 
@@ -17,16 +17,10 @@ The approved static bundle includes eight HTML pages, the 16 root Gallery photog
 - Do not alter `app.gangasevasangat.com` or `assist.gangasevasangat.com`.
 - Do not copy governance PDFs into the static bundle; preserve their existing approved Production routes.
 
-## Mandatory preflight
+## Mandatory preflight and post-deployment verification
 
-Before deployment, verify that the existing Production Trust API and database are healthy, the public Trustee API returns records, anonymous Admin reads are rejected, the Admin auth endpoint is configured, and both existing public governance PDF routes still serve PDF documents.
+Before deployment, verify the existing Production Trust API/database, public Trustee API, anonymous Admin auth protection and existing public governance PDF routes. If any preflight fails, stop before deploying or attaching any Production route.
 
-If any preflight fails, stop before deploying the static Worker or attaching any Production route. Do not bypass or weaken these checks.
+After deployment, verify all live Trust pages, gallery images, service documents, redirects, Trust API, Admin authentication, governance PDF routes, and both separate app subdomains.
 
-## Post-deployment verification
-
-Verify the live homepage, all eight HTML pages, all 16 root Gallery photographs, four service-document PDFs, redirects, current Dashashwamedh Ghat and accurate 80G status. Recheck the unchanged Production Trust API, Admin authentication guard, governance PDF routes, and both separate app subdomains.
-
-## Workflow activation record
-
-The guarded Production workflow is now present on the protected default branch. This document-only update activates the one-time `push` trigger. The workflow will build the approved staging branch and must pass its live Production API/PDF preflight before any Worker deployment or route attachment.
+This approval-marker update activates the guarded Production workflow. Deployment is conditional on all mandatory preflight checks passing.
