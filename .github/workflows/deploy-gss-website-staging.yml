@@ -508,6 +508,22 @@ jobs:
           grep -Eiq '<meta[^>]+name="robots"[^>]+content="noindex,nofollow"' dist/trust-admin.html || grep -Eiq '<meta[^>]+content="noindex,nofollow"[^>]+name="robots"' dist/trust-admin.html
           echo "PASS: isolated Production static bundle is complete and excludes D1/API code and governance PDFs."
 
+      - name: Read-only Production Worker, route, D1 and R2 inventory
+        if: ${{ github.event_name == 'push' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GSS_ZONE_ID: b4914b66a3fa479a1d9dc4d888392f18
+          GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
+        run: node scripts/audit-production-bindings-readonly.mjs
+
+      - name: Upload read-only Production readiness inventory
+        if: ${{ always() && github.event_name == 'push' && hashFiles('production-readiness-inventory.json') != '' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gss-production-readiness-inventory
+          path: production-readiness-inventory.json
+          retention-days: 7
+
       - name: Validation-only notice
         if: ${{ inputs.confirm_staging_deploy != 'yes' && github.event_name != 'push' }}
         run: echo "Validation and dry-run only. No Cloudflare deployment was attempted."

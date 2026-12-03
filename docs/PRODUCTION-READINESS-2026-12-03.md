@@ -38,4 +38,4 @@ Therefore, the static-only workflow cannot by itself promote the complete Stagin
 6. Run a final Production preflight for API health, Admin authentication, public governance PDFs, static website assets, and separate app subdomains.
 7. Deploy only after a separate explicit approval for the Production Trust Worker code and route changes.
 
-The read-only inventory workflow added alongside this document performs discovery only. Its job must not call any Cloudflare POST, PUT, PATCH, or DELETE endpoint.
+The Staging release workflow runs a read-only Production inventory after the Staging validation pass. It identifies current route owners, script bindings, D1 databases, and R2 buckets, then uploads a seven-day report artifact. This inventory uses GET requests only and does not deploy or mutate Production.
