@@ -932,6 +932,36 @@ html[lang="en"] #contact .contact form button[type="submit"]{font-family:Inter,"
 @media(max-width:520px){#trusteeDialog{padding:12px;border-radius:22px}#trusteeDialog .trustee-profile-top{grid-template-columns:82px minmax(0,1fr);gap:12px;padding:14px 36px 14px 12px}#trusteeDialog .trustee-profile-portrait{width:82px;height:82px}#trusteeDialog .trustee-profile-section{padding:14px}}
 @media(prefers-reduced-motion:reduce){#trustees .gss-slide>.trustee.trustee-dynamic:after{animation:none;transform:scale(1.02)}}
 </style>
+
+<style id="gss-trustee-translucent-glass-panels-2026-12-04">
+/* Trustee carousel: let the service photograph remain visible through both text panels. */
+#trustees .gss-slide>.trustee.trustee-dynamic .trustee-identity-glass{
+  background:rgba(255,255,255,.60)!important;
+  border:1px solid rgba(255,255,255,.42)!important;
+  -webkit-backdrop-filter:blur(8px) saturate(1.1)!important;
+  backdrop-filter:blur(8px) saturate(1.1)!important;
+}
+#trustees .gss-slide>.trustee.trustee-dynamic .trustee-identity-glass .trustee-role{
+  background:rgba(255,255,255,.68)!important;
+  -webkit-backdrop-filter:blur(8px)!important;
+  backdrop-filter:blur(8px)!important;
+}
+#trustees .gss-slide>.trustee.trustee-dynamic .trustee-card-meta{
+  background:rgba(255,255,255,.60)!important;
+  border:1px solid rgba(255,255,255,.42);
+  -webkit-backdrop-filter:blur(8px) saturate(1.1)!important;
+  backdrop-filter:blur(8px) saturate(1.1)!important;
+  color:#382d2d!important;
+}
+/* Browsers without backdrop-filter retain a readable translucent surface. */
+@supports not ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){
+  #trustees .gss-slide>.trustee.trustee-dynamic .trustee-identity-glass,
+  #trustees .gss-slide>.trustee.trustee-dynamic .trustee-card-meta{
+    background:rgba(255,255,255,.82)!important;
+  }
+}
+</style>
+
 </head>
 <body>
 <header><div class="hd"><div class="brand" id="gssAdminTrigger" role="button" tabindex="0" aria-label="Ganga Seva Sangat Trust"><img class="seal" src="./assets/img/logo.jpg" alt="Ganga Seva Sangat Trust logo" width="40" height="40"><div class="brand-txt"><b>Ganga Seva Sangat Trust</b><span class="hindi">गंगा सेवा संगत ट्रस्ट</span><span>KASHI • VARANASI • REG. NO. 44</span></div></div><nav><a href="#seva">Seva</a><a href="#gallery">Gallery</a><a href="#festivals">Festivals</a><a href="#trustees">Trustees</a><a href="#contact">Contact</a></nav><a class="btn btn-gold" href="#contact">Join Seva</a><button class="ham" onclick="document.getElementById('mnav').style.display=document.getElementById('mnav').style.display=='flex'?'none':'flex'" aria-label="Menu">☰</button></div><div id="mnav" style="display:none;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px"><a href="#seva" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Seva</a><a href="#gallery" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Gallery</a><a href="#festivals" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Festivals</a><a href="#contact" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Contact</a><div class="mnav-lang" aria-label="Language"><span>Language / भाषा</span><button type="button" data-gss-lang="hi" aria-pressed="true">हिन्दी</button><button type="button" data-gss-lang="en" aria-pressed="false">English</button></div></div></header>
