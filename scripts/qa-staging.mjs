@@ -411,7 +411,7 @@ for(const carouselName of ["seva","stories","festivals","trustees"]){
  await dots.nth(1).click();
  assert.notEqual(await track.evaluate(e=>e.style.transform),before,"Manual dot navigation failed: "+carouselName);
 }
-const trusteeCards=await page.locator("#trustees .gss-track > .gss-slide .trustee").evaluateAll(es=>es.map(e=>({name:e.querySelector("b")?.innerText||"",portrait:!!e.querySelector(".av img")})));
+const trusteeCards=await page.locator("#trustees .gss-track > .gss-slide .trustee").evaluateAll(es=>es.map(e=>({name:(e.querySelector("b")?.textContent||"").replace(/\\s+/g," ").trim(),portrait:!!e.querySelector(".av img")})));
 assert.equal(trusteeCards.length,4,"Homepage must show only the four confirmed Trustees");
 assert.doesNotMatch(trusteeCards.map(x=>x.name).join(" "),/बाबू यादव|Babu Yadav|अमन राय|Aman Rai|गौरव केशरी|Gaurav Keshri/i,"Former Trustee and Seva Volunteer profiles must not appear in the homepage Trustee carousel");
 for(const [label,pattern] of [
