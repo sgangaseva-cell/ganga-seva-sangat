@@ -92,6 +92,7 @@ if(route==="/"){
     id:card.dataset.trusteeId,
     classes:[...card.classList],
     background:getComputedStyle(card).backgroundImage,
+    veil:getComputedStyle(card,"::before").backgroundImage,
     display:getComputedStyle(card).display,
     layout:getComputedStyle(card).flexDirection,
     roleDisplay:getComputedStyle(role).display,
@@ -116,6 +117,8 @@ if(route==="/"){
  assert.ok(trusteePresentation.cards.every(x=>!sevaTeamIds.includes(String(x.id))),"Seva Team entries must remain in the lower Seva Parivaar ticker, not the Trustee carousel.");
  assert.ok(trusteePresentation.cards.every(x=>x.display==="flex"&&x.layout==="column"&&x.roleDisplay!=="none"&&x.buttonDisplay!=="none"&&x.visible&&x.alignmentDelta<3&&x.flowOrder),"Trustee items must be centered and vertically stacked: "+JSON.stringify(trusteePresentation.cards));
  assert.ok(trusteePresentation.cards.every(card=>card.background.includes("url(")),"Every role-based Trustee background must include a GSS service image.");
+ assert.ok(trusteePresentation.cards.every(card=>card.background.includes("0.22")&&card.background.includes("0.36")&&card.veil.includes("0.06")&&card.veil.includes("0.14")&&card.veil.includes("0.25")),"Trustee work photos must remain visible through translucent overlays.");
+ for(const imagePath of ["/assets/img/gallery/community-01.jpg","/assets/img/gallery/annadan-04.jpg","/assets/img/gallery/annadan-02.jpg","/assets/img/gallery/jal-01.jpg"]){const photoResponse=await page.request.get(base+imagePath);assert.equal(photoResponse.status(),200,"Trustee service photo must load: "+imagePath);}
  const presidentButton=page.locator("#trustees .trustee-open[data-profile='gajanand-pandey-gaurav']");
  await presidentButton.click();
  await page.waitForFunction(()=>document.querySelector("#trusteeDialog")?.dataset.loaded==="true",{timeout:12000});
@@ -156,12 +159,21 @@ if(route==="/"){
  await page.evaluate(()=>{
   document.querySelector("#mnav [data-gss-lang='en']")?.click();
  });
+ const trusteeIdsBeforeLanguage=trusteePresentation.cards.map(card=>card.id);
+ const trusteeEnglish=await page.locator("#trustees .trustee-dynamic").evaluateAll(cards=>cards.map(card=>({id:card.dataset.trusteeId,name:card.querySelector(".trustee-name")?.textContent||"",role:card.querySelector(".trustee-role")?.textContent||""})));
+ assert.deepEqual(trusteeEnglish.map(card=>card.id),trusteeIdsBeforeLanguage,"English language switch must preserve Trustee identities and order.");
+ assert.deepEqual(trusteeEnglish.map(card=>card.name),expectedTrustees.map(item=>item.full_name_en||item.full_name_hi||""),"English Trustee names must match corresponding D1 records.");
+ assert.deepEqual(trusteeEnglish.map(card=>card.role),expectedTrustees.map(item=>item.role_en||item.role_hi||""),"English Trustee roles must match corresponding D1 records.");
  const adminEnglish=await page.locator("#trustees .parivar-actions a.btn").allInnerTexts();
  const docsEnglish=await page.locator("#trustees .trust-documents a.btn").allInnerTexts();
  assert.deepEqual(adminEnglish,["Add / Update Names","Review Name Audit"],"Seva Parivaar Admin links must translate independently in English: "+JSON.stringify(adminEnglish));
  assert.deepEqual(docsEnglish,["Public Redacted Trust Deed (PDF)","Registration Certificate (PDF)"],"Trust document labels must translate independently in English.");
  await page.evaluate(()=>{
   document.querySelector("#mnav [data-gss-lang='hi']")?.click();
+  const trusteeHindi=await page.locator("#trustees .trustee-dynamic").evaluateAll(cards=>cards.map(card=>({id:card.dataset.trusteeId,name:card.querySelector(".trustee-name")?.textContent||"",role:card.querySelector(".trustee-role")?.textContent||""})));
+  assert.deepEqual(trusteeHindi.map(card=>card.id),trusteeIdsBeforeLanguage,"Returning to Hindi must preserve Trustee identities and order.");
+  assert.deepEqual(trusteeHindi.map(card=>card.name),expectedTrustees.map(item=>item.full_name_hi||item.full_name_en||""),"Hindi Trustee names must match corresponding D1 records.");
+  assert.deepEqual(trusteeHindi.map(card=>card.role),expectedTrustees.map(item=>item.role_hi||item.role_en||""),"Hindi Trustee roles must match corresponding D1 records.");
  });
 
 }
