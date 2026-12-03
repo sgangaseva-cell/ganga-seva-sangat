@@ -609,7 +609,7 @@ async function handleTrustApi(request, env, url) {
     const result = await env.DB.prepare(
       "SELECT id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en," + trusteePublicPhotoSql() +
       " AS photo_url," + bgActionSql + " AS background_action," + bgDetailsSql + " AS background_details," +
-      bgDateSql + " AS background_ordering_value,sort_order FROM trust_trustees WHERE status='PUBLISHED' ORDER BY sort_order ASC,full_name_en ASC LIMIT 100
+      bgDateSql + " AS background_ordering_value,sort_order FROM trust_trustees WHERE status='PUBLISHED' ORDER BY sort_order ASC,full_name_en ASC LIMIT 100"
     ).all();
     const items = (result.results || []).map(row => {
       const background = trusteeBackgroundFromAudit(row.id, row.background_action, row.background_details, row.background_ordering_value);
