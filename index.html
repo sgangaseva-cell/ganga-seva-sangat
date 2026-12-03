@@ -934,35 +934,60 @@ html[lang="en"] #contact .contact form button[type="submit"]{font-family:Inter,"
 </style>
 
 <style id="gss-trustee-translucent-glass-panels-2026-12-04">
-/* Lighter trustee glass: image remains clearly visible; text retains high contrast. */
+/* Keep glass only behind the actual words; never place a broad panel over the photograph. */
 #trustees .gss-slide>.trustee.trustee-dynamic .trustee-identity-glass{
-  background:rgba(255,255,255,.22)!important;
-  border:1px solid rgba(255,255,255,.38)!important;
-  -webkit-backdrop-filter:blur(8px) saturate(1.08)!important;
-  backdrop-filter:blur(8px) saturate(1.08)!important;
+  width:auto!important;
+  max-width:100%!important;
+  padding:0!important;
+  gap:5px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  box-shadow:none!important;
+}
+#trustees .gss-slide>.trustee.trustee-dynamic .trustee-identity-glass .trustee-name{
+  display:inline-block!important;
+  width:fit-content!important;
+  max-width:100%!important;
+  padding:3px 11px!important;
+  border:1px solid rgba(255,255,255,.42)!important;
+  border-radius:11px!important;
+  background:rgba(255,255,255,.28)!important;
+  -webkit-backdrop-filter:blur(5px)!important;
+  backdrop-filter:blur(5px)!important;
+  box-shadow:0 2px 8px rgba(35,24,28,.08)!important;
 }
 #trustees .gss-slide>.trustee.trustee-dynamic .trustee-identity-glass .trustee-role{
-  background:rgba(255,255,255,.28)!important;
-  border-color:rgba(255,255,255,.38)!important;
-  -webkit-backdrop-filter:blur(8px)!important;
-  backdrop-filter:blur(8px)!important;
+  width:fit-content!important;
+  padding:4px 12px!important;
+  border:1px solid rgba(255,255,255,.42)!important;
+  border-radius:999px!important;
+  background:rgba(255,255,255,.34)!important;
+  -webkit-backdrop-filter:blur(5px)!important;
+  backdrop-filter:blur(5px)!important;
+  box-shadow:none!important;
 }
 #trustees .gss-slide>.trustee.trustee-dynamic .trustee-card-meta{
-  background:rgba(255,255,255,.20)!important;
-  border:1px solid rgba(255,255,255,.38);
-  -webkit-backdrop-filter:blur(8px) saturate(1.08)!important;
-  backdrop-filter:blur(8px) saturate(1.08)!important;
+  display:-webkit-box!important;
+  width:fit-content!important;
+  max-width:88%!important;
+  margin:0 auto!important;
+  padding:4px 9px!important;
+  border:1px solid rgba(255,255,255,.40)!important;
+  border-radius:10px!important;
+  background:rgba(255,255,255,.22)!important;
+  -webkit-backdrop-filter:blur(5px) saturate(1.05)!important;
+  backdrop-filter:blur(5px) saturate(1.05)!important;
   color:#30252a!important;
+  box-shadow:none!important;
 }
-/* Older browsers keep a translucent surface even when backdrop blur is unavailable. */
-@supports not ((backdrop-filter:blur(8px)) or (-webkit-backdrop-filter:blur(8px))){
-  #trustees .gss-slide>.trustee.trustee-dynamic .trustee-identity-glass,
-  #trustees .gss-slide>.trustee.trustee-dynamic .trustee-card-meta{
-    background:rgba(255,255,255,.36)!important;
-  }
-  #trustees .gss-slide>.trustee.trustee-dynamic .trustee-identity-glass .trustee-role{
-    background:rgba(255,255,255,.40)!important;
-  }
+/* Older browsers retain small translucent word-level surfaces without backdrop blur. */
+@supports not ((backdrop-filter:blur(5px)) or (-webkit-backdrop-filter:blur(5px))){
+  #trustees .gss-slide>.trustee.trustee-dynamic .trustee-identity-glass .trustee-name{background:rgba(255,255,255,.42)!important}
+  #trustees .gss-slide>.trustee.trustee-dynamic .trustee-identity-glass .trustee-role{background:rgba(255,255,255,.48)!important}
+  #trustees .gss-slide>.trustee.trustee-dynamic .trustee-card-meta{background:rgba(255,255,255,.38)!important}
 }
 </style>
 
