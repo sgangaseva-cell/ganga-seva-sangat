@@ -21,7 +21,7 @@ const pdfFiles = [
   "assets/docs/ADHYATMIK-SWADESHI-PRODUCTS.pdf",
 ];
 const rootFiles = ["sitemap.xml", "robots.txt", "_redirects"];
-const optionalPublicPdfFiles = ["pdf/registration.pdf"];
+const optionalPublicPdfFiles = ["pdf/registration.pdf", "pdf/trust-deed.pdf"];
 const rootPhotoFiles = [
   "1000220813.jpg",
   "1000220844.jpg",
