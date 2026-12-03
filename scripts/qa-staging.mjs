@@ -111,6 +111,7 @@ if(route==="/"){
     roleGlass:role?getComputedStyle(role).backgroundColor:"",
     workGlass:card.querySelector(".trustee-card-meta")?getComputedStyle(card.querySelector(".trustee-card-meta")).backgroundColor:"",
     workBlur:card.querySelector(".trustee-card-meta")?getComputedStyle(card.querySelector(".trustee-card-meta")).backdropFilter:"",
+    workHidden:!card.querySelector(".trustee-card-meta")||card.querySelector(".trustee-card-meta").hidden,
     workWidth:card.querySelector(".trustee-card-meta")?card.querySelector(".trustee-card-meta").getBoundingClientRect().width:0,
     cardWidth:card.getBoundingClientRect().width,
     identityWraps:!!identity&&identity.contains(name)&&identity.contains(role),
@@ -143,7 +144,7 @@ if(route==="/"){
  assert.ok(trusteePresentation.cards.every(x=>x.display==="flex"&&x.layout==="column"&&x.roleDisplay!=="none"&&x.buttonDisplay!=="none"&&x.visible&&x.alignmentDelta<3&&x.flowOrder),"Trustee items must be centered and vertically stacked: "+JSON.stringify(trusteePresentation.cards));
  assert.ok(trusteePresentation.cards.every(card=>card.backgroundLayer.includes("url(")),"Every role-based Trustee background must include a GSS service image.");
  assert.ok(trusteePresentation.cards.every(card=>card.veil.includes("0.04")&&card.veil.includes("0.15")&&card.veil.includes("0.24")),"Trustee work photos must remain visible through translucent overlays.");
- assert.ok(trusteePresentation.cards.every(card=>card.identityWraps&&card.identityGlass.includes("0, 0, 0, 0")&&card.identityBlur==="none"&&card.nameGlass.includes("0.28")&&card.roleGlass.includes("0.34")&&card.workGlass.includes("0.22")&&card.workBlur.includes("blur(5px)")&&card.workWidth>0&&card.workWidth<=card.cardWidth*.90),"Glass must hug only Trustee name, role and bio words; the identity wrapper must remain clear and the photograph must stay exposed.");
+ assert.ok(trusteePresentation.cards.every(card=>card.identityWraps&&card.identityGlass.includes("0, 0, 0, 0")&&card.identityBlur==="none"&&card.nameGlass.includes("0.28")&&card.roleGlass.includes("0.34")&&card.workGlass.includes("0.22")&&card.workBlur.includes("blur(5px)")&&(card.workHidden||(card.workWidth>0&&card.workWidth<=card.cardWidth*.90))),"Glass must hug only Trustee name, role and bio words; hidden empty bios are allowed. Measurements: "+JSON.stringify(trusteePresentation.cards));
  assert.ok(trusteePresentation.cards.every(card=>card.backgroundPosition.startsWith("0%")),"Trustee background crop must keep the unwanted right-edge poster outside the visible crop.");
  for(const imagePath of ["/assets/img/gallery/community-01.jpg","/assets/img/gallery/annadan-04.jpg","/assets/img/gallery/annadan-02.jpg","/assets/img/gallery/jal-01.jpg"]){const photoResponse=await page.request.get(base+imagePath);assert.equal(photoResponse.status(),200,"Trustee service photo must load: "+imagePath);}
  const presidentButton=page.locator("#trustees .trustee-open[data-profile='gajanand-pandey-gaurav']");
