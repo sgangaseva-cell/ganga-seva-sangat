@@ -825,6 +825,47 @@ html[lang="en"] #contact .contact form button[type="submit"]{font-family:Inter,"
 }
 </style>
 
+<style id="gss-trustee-detail-and-photo-refinement">
+/* Work-linked backgrounds use real Trust gallery photographs under a high-contrast glass veil. */
+#trustees .gss-slide>.trustee.trustee-president{background:linear-gradient(145deg,rgba(255,247,243,.88),rgba(240,222,219,.91)),url("/assets/img/gallery/community-01.jpg") center 44%/cover!important}
+#trustees .gss-slide>.trustee.trustee-secretary{background:linear-gradient(145deg,rgba(243,250,246,.89),rgba(220,238,232,.92)),url("/assets/img/gallery/annadan-04.jpg") center 45%/cover!important}
+#trustees .gss-slide>.trustee.trustee-treasurer{background:linear-gradient(145deg,rgba(255,249,233,.88),rgba(244,230,192,.92)),url("/assets/img/gallery/annadan-02.jpg") center 48%/cover!important}
+#trustees .gss-slide>.trustee.trustee-media{background:linear-gradient(145deg,rgba(246,245,252,.88),rgba(228,230,242,.92)),url("/assets/img/gallery/jal-01.jpg") center 48%/cover!important}
+/* Full D1-backed profile dialog. */
+#trusteeDialog{width:min(94vw,620px);max-width:620px;max-height:min(88dvh,860px);overflow-y:auto;padding:24px 20px 22px}
+#trusteeDialog [hidden]{display:none!important}
+.trustee-profile-top{display:grid;grid-template-columns:104px minmax(0,1fr);align-items:center;gap:17px;padding:8px 42px 16px 0}
+.trustee-profile-portrait{width:104px;height:104px;border-radius:50%;overflow:hidden;border:4px solid #E8C86A;background:#F4EAD8;box-shadow:0 7px 20px rgba(50,31,25,.13)}
+.trustee-profile-portrait img,.trustee-profile-portrait .trustee-dialog-placeholder{width:100%;height:100%;margin:0;border:0;border-radius:50%;object-fit:cover}
+.trustee-profile-portrait .trustee-dialog-placeholder{display:grid;place-items:center;background:#F4EAD8;color:#542633;font-size:40px}
+.trustee-profile-identity{min-width:0}
+.trustee-profile-identity .trustee-profile-type{display:inline-flex;padding:4px 9px;border-radius:999px;background:#f4ead8;color:#8a6d1f;font-size:10px;font-weight:800}
+.trustee-profile-identity h3{margin:8px 0 2px!important;text-align:left!important;font-size:clamp(20px,4vw,26px)!important;overflow-wrap:anywhere}
+.trustee-profile-identity p{margin:3px 0;text-align:left;font-size:13px}
+.trustee-profile-identity .trustee-role-bilingual{font-weight:800;color:#765b2e}
+.trustee-profile-meta{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px;padding-bottom:12px;border-bottom:1px solid rgba(189,150,80,.22);font-size:11px;color:#786c63}
+.trustee-profile-section{margin-top:13px;padding:13px 14px;border:1px solid rgba(189,150,80,.2);border-radius:15px;background:rgba(255,255,255,.58)}
+.trustee-profile-section h4{margin:0 0 7px;color:#542633;font-size:13px;line-height:1.5}
+.trustee-profile-section p{margin:5px 0;text-align:left;font-size:13px;line-height:1.7;color:#5f5552;white-space:pre-wrap;overflow-wrap:anywhere}
+.trustee-profile-section .profile-language-label{font-size:10px;font-weight:800;color:#93753a}
+.trustee-history-list{display:grid;gap:9px}
+.trustee-history-entry{padding:10px 11px;border:1px solid rgba(189,150,80,.18);border-radius:12px;background:rgba(255,250,240,.72)}
+.trustee-history-head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.trustee-history-head strong{font-size:12px;color:#542633}
+.trustee-history-date{font-size:10px;color:#82736a;text-align:right}
+.trustee-history-changes{display:grid;gap:8px;margin-top:8px}
+.trustee-history-change{padding-top:7px;border-top:1px solid rgba(189,150,80,.16)}
+.trustee-history-change b{display:block;font-size:11px;color:#755b2e}
+.trustee-history-change p{margin:3px 0 0!important;font-size:11px!important;line-height:1.55!important}
+.trustee-history-note{font-size:11px!important;color:#7c7067!important}
+@media(max-width:520px){
+ #trusteeDialog{padding:22px 14px 16px;border-radius:22px}
+ .trustee-profile-top{grid-template-columns:84px minmax(0,1fr);gap:12px;padding-right:36px}
+ .trustee-profile-portrait{width:84px;height:84px}
+ .trustee-profile-identity h3{font-size:19px!important}
+ .trustee-profile-section{padding:11px 12px}
+}
+</style>
 </head>
 <body>
 <header><div class="hd"><div class="brand" id="gssAdminTrigger" role="button" tabindex="0" aria-label="Ganga Seva Sangat Trust"><img class="seal" src="./assets/img/logo.jpg" alt="Ganga Seva Sangat Trust logo" width="40" height="40"><div class="brand-txt"><b>Ganga Seva Sangat Trust</b><span class="hindi">गंगा सेवा संगत ट्रस्ट</span><span>KASHI • VARANASI • REG. NO. 44</span></div></div><nav><a href="#seva">Seva</a><a href="#gallery">Gallery</a><a href="#festivals">Festivals</a><a href="#trustees">Trustees</a><a href="#contact">Contact</a></nav><a class="btn btn-gold" href="#contact">Join Seva</a><button class="ham" onclick="document.getElementById('mnav').style.display=document.getElementById('mnav').style.display=='flex'?'none':'flex'" aria-label="Menu">☰</button></div><div id="mnav" style="display:none;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px"><a href="#seva" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Seva</a><a href="#gallery" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Gallery</a><a href="#festivals" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Festivals</a><a href="#contact" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Contact</a><div class="mnav-lang" aria-label="Language"><span>Language / भाषा</span><button type="button" data-gss-lang="hi" aria-pressed="true">हिन्दी</button><button type="button" data-gss-lang="en" aria-pressed="false">English</button></div></div></header>
@@ -1044,7 +1085,7 @@ html[lang="en"] #contact .contact form button[type="submit"]{font-family:Inter,"
 
 <section id="festivals" style="padding-top:0"><div class="wrap reveal"><span class="eyebrow">Kashi Festivals • Tithi Anusaar • काशी पर्व • Only Kashi</span><h2><span class="hindi">काशी के मुख्य पर्व।</span>Kashi ke mukhya parv.</h2><p class="lead"><span class="hindi">तिथि हिंदू पंचांग अनुसार बदल सकती है।</span> Antim tithi ke liye mandir / official source se pushti karein.</p><div class="gss-carousel" data-gss-carousel="festivals"><button class="gss-arrow prev" type="button" aria-label="Previous" data-dir="-1">‹</button><div class="gss-viewport"><div class="gss-track"><div class="gss-slide"><div class="fest-row"><div class="fe">🪔</div><div class="mid"><h3><span class="hindi">महाशिवरात्रि</span> • Mahashivratri — Kashi Vishwanath</h3><p>Darshan, jalabhishek, jagran</p></div><div class="tithi">Maagh<small>Chaturdashi</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🎨</div><div class="mid"><h3><span class="hindi">होली</span> • Holi — Kashi</h3><p>Rang, bhakti, paramparik Holi</p></div><div class="tithi">Phalgun<small>Purnima</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🏹</div><div class="mid"><h3><span class="hindi">राम नवमी</span> • Ram Navami — Kashi</h3><p>Shri Ram janmotsav</p></div><div class="tithi">Chaitra<small>Navami</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🌊</div><div class="mid"><h3><span class="hindi">गंगा दशहरा</span> • Ganga Dussehra — Kashi</h3><p>Ganga avtaran parv • Snan, aarti</p></div><div class="tithi">Jyeshtha<small>Dashami</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🙏</div><div class="mid"><h3><span class="hindi">गुरु पूर्णिमा</span> • Guru Purnima — Kashi</h3><p>Guru vandan, Rudrabhishek</p></div><div class="tithi">Ashadh<small>Purnima</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🪔</div><div class="mid"><h3><span class="hindi">श्रावण मास</span> • Shravan Maas — Kashi</h3><p>Shiv bhakti, somvar vrat</p></div><div class="tithi">Shravan<small>Poora Maas</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🧵</div><div class="mid"><h3><span class="hindi">रक्षा बंधन</span> • Raksha Bandhan — Kashi</h3><p>Raksha sutra, Kheer Seva</p></div><div class="tithi">Shravan<small>Purnima</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🦚</div><div class="mid"><h3><span class="hindi">जन्माष्टमी</span> • Janmashtami — Kashi</h3><p>Krishna janmotsav, jhanki</p></div><div class="tithi">Bhadrapad<small>Ashtami</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🌺</div><div class="mid"><h3><span class="hindi">नवरात्रि</span> • Navratri — Kashi</h3><p>9 din Devi pujan</p></div><div class="tithi">Ashwin<small>Navratri</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🏹</div><div class="mid"><h3><span class="hindi">दशहरा</span> • Dussehra — Kashi</h3><p>Vijayadashami, shobha yatra</p></div><div class="tithi">Ashwin<small>Dashami</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row"><div class="fe">🪔</div><div class="mid"><h3><span class="hindi">दीपावली</span> • Deepawali — Kashi</h3><p>Deepotsav, Lakshmi pujan</p></div><div class="tithi">Kartik<small>Amavasya</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div><div class="gss-slide"><div class="fest-row" style="border:1.5px solid #E8C86A;background:#FFFBE6"><div class="fe">✨</div><div class="mid"><h3><span class="hindi">देव दीपावली</span> • Dev Deepawali — Kashi</h3><p>Kashi ka sabse bada ghat parv</p></div><div class="tithi">Kartik<small>Purnima</small></div><button class="fest-open" type="button" data-label-hi="विवरण" data-label-en="Details">Details</button></div></div></div></div><button class="gss-arrow next" type="button" aria-label="Next" data-dir="1">›</button><div class="gss-carousel-meta"><span class="gss-count">01 / 12</span><div class="gss-dots"><button type="button" aria-label="Go to item 1" data-index="0" class="active"></button><button type="button" aria-label="Go to item 2" data-index="1" class=""></button><button type="button" aria-label="Go to item 3" data-index="2" class=""></button><button type="button" aria-label="Go to item 4" data-index="3" class=""></button><button type="button" aria-label="Go to item 5" data-index="4" class=""></button><button type="button" aria-label="Go to item 7" data-index="6" class=""></button><button type="button" aria-label="Go to item 8" data-index="7" class=""></button><button type="button" aria-label="Go to item 9" data-index="8" class=""></button><button type="button" aria-label="Go to item 10" data-index="9" class=""></button><button type="button" aria-label="Go to item 11" data-index="10" class=""></button><button type="button" aria-label="Go to item 12" data-index="11" class=""></button></div></div></div></div></section>
 
-<section id="trustees" style="padding-top:0"><div class="wrap reveal"><span class="eyebrow">Governance • Board • Kashi • शासन</span><h2><span class="hindi">एक व्यक्ति नहीं,</span>Ek vyakti nahi,<br><span class="hindi">एक बोर्ड चलाता है।</span>ek Board chalata hai.</h2><div class="gss-carousel" data-gss-carousel="trustees"><button class="gss-arrow prev" type="button" aria-label="Previous" data-dir="-1">‹</button><div class="gss-viewport"><div class="gss-track"><div class="gss-slide"><div class="trustee trustee-president"><div class="av"><img src="./assets/img/gajanand.jpg" width="72" height="72" alt="Gajanand Pandey" loading="eager" decoding="async"></div><b><span class="hindi">गजानंद पांडेय (गौरव)</span>Gajanand Pandey (Gaurav)</b><span class="trustee-role">अध्यक्ष / President</span><button class="trustee-open" type="button" data-profile="gajanand" data-label-hi="प्रोफ़ाइल देखें" data-label-en="View profile">View profile</button></div></div><div class="gss-slide"><div class="trustee trustee-secretary"><div class="av"><img src="./assets/img/abhishek.jpg" width="72" height="72" alt="Abhishek Jaiswal" loading="eager" decoding="async"></div><b><span class="hindi">अभिषेक जायसवाल</span>Abhishek Jaiswal</b><span class="trustee-role">सचिव / Secretary</span><button class="trustee-open" type="button" data-profile="abhishek" data-label-hi="प्रोफ़ाइल देखें" data-label-en="View profile">View profile</button></div></div><div class="gss-slide"><div class="trustee trustee-treasurer"><div class="av"><img src="./assets/img/shivam.jpg" width="72" height="72" alt="Shivam Chaurasia" loading="eager" decoding="async"></div><b><span class="hindi">शिवम चौरसिया</span>Shivam Chaurasia</b><span class="trustee-role">कोषाध्यक्ष / Treasurer</span><button class="trustee-open" type="button" data-profile="shivam" data-label-hi="प्रोफ़ाइल देखें" data-label-en="View profile">View profile</button></div></div><div class="gss-slide"><div class="trustee trustee-media"><div class="av"><img src="./assets/img/vishal.jpg" width="72" height="72" alt="Vishal Jaiswal" loading="eager" decoding="async"></div><b><span class="hindi">विशाल जायसवाल</span>Vishal Jaiswal</b><span class="trustee-role">मीडिया प्रमुख / Media Lead</span><button class="trustee-open" type="button" data-profile="vishal" data-label-hi="प्रोफ़ाइल देखें" data-label-en="View profile">View profile</button></div></div></div></div><button class="gss-arrow next" type="button" aria-label="Next" data-dir="1">›</button><div class="gss-carousel-meta"><span class="gss-count">01 / 04</span><div class="gss-dots"><button type="button" aria-label="Go to item 1" data-index="0" class="active"></button><button type="button" aria-label="Go to item 2" data-index="1" class=""></button><button type="button" aria-label="Go to item 3" data-index="2" class=""></button><button type="button" aria-label="Go to item 4" data-index="3" class=""></button></div></div></div><div class="parivar" aria-label="Seva Parivar">
+<section id="trustees" style="padding-top:0"><div class="wrap reveal"><span class="eyebrow">Governance • Board • Kashi • शासन</span><h2><span class="hindi">एक व्यक्ति नहीं,</span>Ek vyakti nahi,<br><span class="hindi">एक बोर्ड चलाता है।</span>ek Board chalata hai.</h2><div class="gss-carousel" data-gss-carousel="trustees"><button class="gss-arrow prev" type="button" aria-label="Previous" data-dir="-1">‹</button><div class="gss-viewport"><div class="gss-track"><div class="gss-slide"><div class="trustee trustee-president"><div class="av"><img src="./assets/img/gajanand.jpg" width="72" height="72" alt="Gajanand Pandey" loading="eager" decoding="async"></div><b><span class="hindi">गजानंद पांडेय (गौरव)</span>Gajanand Pandey (Gaurav)</b><span class="trustee-role">अध्यक्ष / President</span><button class="trustee-open" type="button" data-profile="gajanand-pandey-gaurav" data-label-hi="प्रोफ़ाइल देखें" data-label-en="View profile">View profile</button></div></div><div class="gss-slide"><div class="trustee trustee-secretary"><div class="av"><img src="./assets/img/abhishek.jpg" width="72" height="72" alt="Abhishek Jaiswal" loading="eager" decoding="async"></div><b><span class="hindi">अभिषेक जायसवाल</span>Abhishek Jaiswal</b><span class="trustee-role">सचिव / Secretary</span><button class="trustee-open" type="button" data-profile="abhishek-jaiswal" data-label-hi="प्रोफ़ाइल देखें" data-label-en="View profile">View profile</button></div></div><div class="gss-slide"><div class="trustee trustee-treasurer"><div class="av"><img src="./assets/img/shivam.jpg" width="72" height="72" alt="Shivam Chaurasia" loading="eager" decoding="async"></div><b><span class="hindi">शिवम चौरसिया</span>Shivam Chaurasia</b><span class="trustee-role">कोषाध्यक्ष / Treasurer</span><button class="trustee-open" type="button" data-profile="shivam-chaurasia" data-label-hi="प्रोफ़ाइल देखें" data-label-en="View profile">View profile</button></div></div><div class="gss-slide"><div class="trustee trustee-media"><div class="av"><img src="./assets/img/vishal.jpg" width="72" height="72" alt="Vishal Jaiswal" loading="eager" decoding="async"></div><b><span class="hindi">विशाल जायसवाल</span>Vishal Jaiswal</b><span class="trustee-role">मीडिया प्रमुख / Media Lead</span><button class="trustee-open" type="button" data-profile="vishal-jaiswal" data-label-hi="प्रोफ़ाइल देखें" data-label-en="View profile">View profile</button></div></div></div></div><button class="gss-arrow next" type="button" aria-label="Next" data-dir="1">›</button><div class="gss-carousel-meta"><span class="gss-count">01 / 04</span><div class="gss-dots"><button type="button" aria-label="Go to item 1" data-index="0" class="active"></button><button type="button" aria-label="Go to item 2" data-index="1" class=""></button><button type="button" aria-label="Go to item 3" data-index="2" class=""></button><button type="button" aria-label="Go to item 4" data-index="3" class=""></button></div></div></div><div class="parivar" aria-label="Seva Parivar">
  <div class="parivar-heading"><b><span class="hindi">सेवा परिवार</span><span class="eng">Seva Parivar</span></b><small><span class="hindi">सेवा में सहभागी संगत</span><span class="eng">People who make service possible</span></small></div>
  <div class="parivar-marquee" role="region" aria-label="Seva Parivar members">
   <div class="parivar-marquee-track"><div class="parivar-marquee-group"><span class="parivar-chip"><span class="hindi">रवि यादव</span><span class="eng">Ravi Yadav</span></span><span class="parivar-chip"><span class="hindi">प्रकाश तिवारी</span><span class="eng">Prakash Tiwari</span></span><span class="parivar-chip"><span class="hindi">विष्णु गुप्ता</span><span class="eng">Vishnu Gupta</span></span><span class="parivar-chip"><span class="hindi">आचार्य पवन पाण्डेय</span><span class="eng">Acharya Pawan Pandey</span></span><span class="parivar-chip"><span class="hindi">जीत शर्मा</span><span class="eng">Jeet Sharma</span></span><span class="parivar-chip"><span class="hindi">पंकज पाठक</span><span class="eng">Pankaj Pathak</span></span><span class="parivar-chip"><span class="hindi">हर्षित कुमार (रिशु)</span><span class="eng">Harshit Kumar (Rishu)</span></span><span class="parivar-chip"><span class="hindi">पिंटू वर्मा</span><span class="eng">Pintu Verma</span></span><span class="parivar-chip"><span class="hindi">अन्नपूर्णा किचन</span><span class="eng">Annapurna Kitchen</span></span></div><div class="parivar-marquee-group" aria-hidden="true"><span class="parivar-chip"><span class="hindi">रवि यादव</span><span class="eng">Ravi Yadav</span></span><span class="parivar-chip"><span class="hindi">प्रकाश तिवारी</span><span class="eng">Prakash Tiwari</span></span><span class="parivar-chip"><span class="hindi">विष्णु गुप्ता</span><span class="eng">Vishnu Gupta</span></span><span class="parivar-chip"><span class="hindi">आचार्य पवन पाण्डेय</span><span class="eng">Acharya Pawan Pandey</span></span><span class="parivar-chip"><span class="hindi">जीत शर्मा</span><span class="eng">Jeet Sharma</span></span><span class="parivar-chip"><span class="hindi">पंकज पाठक</span><span class="eng">Pankaj Pathak</span></span><span class="parivar-chip"><span class="hindi">हर्षित कुमार (रिशु)</span><span class="eng">Harshit Kumar (Rishu)</span></span><span class="parivar-chip"><span class="hindi">पिंटू वर्मा</span><span class="eng">Pintu Verma</span></span><span class="parivar-chip"><span class="hindi">अन्नपूर्णा किचन</span><span class="eng">Annapurna Kitchen</span></span></div></div>
@@ -1054,9 +1095,31 @@ html[lang="en"] #contact .contact form button[type="submit"]{font-family:Inter,"
 
 <dialog class="gss-dialog trustee-dialog" id="trusteeDialog" aria-labelledby="trusteeDialogTitle">
  <button class="gss-dialog-close" type="button" data-dialog-close aria-label="Close">×</button>
- <img class="trustee-dialog-photo" id="trusteeDialogPhoto" alt="" hidden>
- <div class="trustee-dialog-placeholder" id="trusteeDialogPlaceholder" hidden>👤</div>
- <h3 id="trusteeDialogTitle"></h3><p id="trusteeDialogRole"></p>
+ <div class="trustee-profile-top">
+  <div class="trustee-profile-portrait">
+   <img id="trusteeDialogPhoto" alt="" hidden>
+   <div class="trustee-dialog-placeholder" id="trusteeDialogPlaceholder" hidden>👤</div>
+  </div>
+  <div class="trustee-profile-identity">
+   <span class="trustee-profile-type" id="trusteeDialogType"></span>
+   <h3 id="trusteeDialogTitle"></h3>
+   <p id="trusteeDialogNameHi"></p>
+   <p class="trustee-role-bilingual" id="trusteeDialogRole"></p>
+   <p id="trusteeDialogRoleEn"></p>
+  </div>
+ </div>
+ <div class="trustee-profile-meta" id="trusteeDialogMeta"></div>
+ <section class="trustee-profile-section">
+  <h4><span class="hindi">परिचय</span> / Profile introduction</h4>
+  <p><span class="profile-language-label">हिन्दी</span></p>
+  <p id="trusteeDialogBioHi"></p>
+  <p><span class="profile-language-label">English</span></p>
+  <p id="trusteeDialogBioEn"></p>
+ </section>
+ <section class="trustee-profile-section">
+  <h4><span class="hindi">परिवर्तन इतिहास</span> / Edit history</h4>
+  <div class="trustee-history-list" id="trusteeDialogHistory"></div>
+ </section>
  <p class="dialog-meta" id="trusteeDialogNote"></p>
 </dialog>
 <dialog class="gss-dialog festival-dialog" id="festivalDialog" aria-labelledby="festivalDialogTitle">
@@ -1345,31 +1408,125 @@ const labelButtons=()=>{
 document.addEventListener("gss-language-change",labelButtons);
 labelButtons();
 
-const trustees={
- gajanand:{hi:"गजानंद पांडेय (गौरव)",en:"Gajanand Pandey (Gaurav)",roleHi:"अध्यक्ष",roleEn:"President",photo:"./assets/img/gajanand.jpg"},
- abhishek:{hi:"अभिषेक जायसवाल",en:"Abhishek Jaiswal",roleHi:"सचिव",roleEn:"Secretary",photo:"./assets/img/abhishek.jpg"},
- shivam:{hi:"शिवम चौरसिया",en:"Shivam Chaurasia",roleHi:"कोषाध्यक्ष",roleEn:"Treasurer",photo:"./assets/img/shivam.jpg"},
- vishal:{hi:"विशाल जायसवाल",en:"Vishal Jaiswal",roleHi:"मीडिया प्रमुख",roleEn:"Media Lead",photo:"./assets/img/vishal.jpg"},
-
- "seva-volunteers":{hi:"अमन राय एवं गौरव केशरी",en:"Aman Rai and Gaurav Keshri",roleHi:"सेवा सहयोगी",roleEn:"Seva Volunteers",photo:""}
-};
 const profileDialog=document.getElementById("trusteeDialog");
 const profilePhoto=document.getElementById("trusteeDialogPhoto");
 const profilePlaceholder=document.getElementById("trusteeDialogPlaceholder");
-function openProfile(id){
- const p=trustees[id];if(!p||!profileDialog)return;
- document.getElementById("trusteeDialogTitle").textContent=lang()==="en"?p.en:p.hi;
- document.getElementById("trusteeDialogRole").textContent=lang()==="en"?p.roleEn:p.roleHi;
- document.getElementById("trusteeDialogNote").textContent=p.photo?"":(lang()==="en"?"Photograph not yet provided.":"फोटो अभी उपलब्ध नहीं है।");
- profilePhoto.hidden=!p.photo;profilePlaceholder.hidden=!!p.photo;
- if(p.photo){profilePhoto.src=p.photo;profilePhoto.alt=lang()==="en"?p.en:p.hi;}
- if(typeof profileDialog.showModal==="function")profileDialog.showModal();else profileDialog.setAttribute("open","");
+let activeTrusteeProfile=null;
+let activeTrusteeHistory=[];
+function trusteeDate(value){
+ if(!value)return "";
+ const d=new Date(value);
+ if(Number.isNaN(d.getTime()))return "";
+ return new Intl.DateTimeFormat(lang()==="en"?"en-IN":"hi-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"}).format(d);
 }
-document.querySelectorAll(".trustee-open").forEach(b=>b.addEventListener("click",()=>openProfile(b.dataset.profile)));
-document.addEventListener("gss-language-change",()=>{
- const open=profileDialog&&profileDialog.open;
- if(open){const active=document.querySelector(".trustee-open:focus")?.dataset.profile;if(active)openProfile(active);}
-});
+function trusteeProfileLabel(action){
+ const labels={
+  CREATE:lang()==="en"?"Profile created":"प्रोफ़ाइल बनाई गई",
+  UPDATE:lang()==="en"?"Profile details updated":"प्रोफ़ाइल विवरण अपडेट किए गए",
+  PHOTO_UPLOAD:lang()==="en"?"Profile photograph updated":"प्रोफ़ाइल फ़ोटो बदली गई",
+  PUBLISH:lang()==="en"?"Profile published":"प्रोफ़ाइल प्रकाशित हुई"
+ };
+ return labels[action]||(lang()==="en"?"Profile history":"प्रोफ़ाइल इतिहास");
+}
+function renderTrusteeHistory(){
+ const host=document.getElementById("trusteeDialogHistory");
+ host.replaceChildren();
+ if(!activeTrusteeHistory.length){
+  const empty=document.createElement("p");
+  empty.className="trustee-history-note";
+  empty.textContent=lang()==="en"
+   ?"No field-level edit history is available for this older profile yet. New edits will appear here after approval and publication."
+   :"इस पुराने रिकॉर्ड के लिए field-wise edit history उपलब्ध नहीं है। अब किए गए edits approval और publication के बाद यहाँ दिखेंगे।";
+  host.append(empty);return;
+ }
+ activeTrusteeHistory.forEach(event=>{
+  const card=document.createElement("article");card.className="trustee-history-entry";
+  const head=document.createElement("div");head.className="trustee-history-head";
+  const title=document.createElement("strong");title.textContent=trusteeProfileLabel(event.action);
+  const stamp=document.createElement("time");stamp.className="trustee-history-date";stamp.dateTime=event.created_at||"";stamp.textContent=trusteeDate(event.created_at);
+  head.append(title,stamp);card.append(head);
+  if(Array.isArray(event.changes)&&event.changes.length){
+   const list=document.createElement("div");list.className="trustee-history-changes";
+   event.changes.forEach(change=>{
+    const row=document.createElement("div");row.className="trustee-history-change";
+    const label=document.createElement("b");label.textContent=lang()==="en"?change.label_en:change.label_hi;
+    const before=document.createElement("p");before.textContent=(lang()==="en"?"Before: ":"पहले: ")+(change.before||"—");
+    const after=document.createElement("p");after.textContent=(lang()==="en"?"After: ":"अब: ")+(change.after||"—");
+    row.append(label,before,after);list.append(row);
+   });
+   card.append(list);
+  }else if(event.legacy_details_unavailable){
+   const note=document.createElement("p");note.className="trustee-history-note";
+   note.textContent=lang()==="en"
+    ?"This older audit entry predates field-level snapshots; the exact previous and new values were not stored."
+    :"यह पुराना audit record field-level snapshot से पहले का है; पुराने और नए field values उस समय सुरक्षित नहीं हुए थे।";
+   card.append(note);
+  }
+  host.append(card);
+ });
+}
+function renderTrusteeProfileDialog(){
+ const p=activeTrusteeProfile;if(!p)return;
+ const english=lang()==="en";
+ document.getElementById("trusteeDialogTitle").textContent=p.full_name_en||p.full_name_hi||"";
+ document.getElementById("trusteeDialogNameHi").textContent=p.full_name_hi||"";
+ document.getElementById("trusteeDialogType").textContent=p.profile_type==="SEVA_TEAM"?(english?"SEVA TEAM":"सेवा परिवार"):(english?"TRUSTEE / OFFICE BEARER":"न्यासी / पदाधिकारी");
+ document.getElementById("trusteeDialogRole").textContent=p.role_hi||"";
+ document.getElementById("trusteeDialogRoleEn").textContent=p.role_en||"";
+ const emptyIntro=english?"Detailed introduction has not yet been added.":"विस्तृत परिचय अभी जोड़ा नहीं गया है।";
+ document.getElementById("trusteeDialogBioHi").textContent=p.bio_hi||emptyIntro;
+ document.getElementById("trusteeDialogBioEn").textContent=p.bio_en||(p.bio_hi?(english?"English introduction is not yet available.":"अंग्रेज़ी परिचय अभी उपलब्ध नहीं है।"):emptyIntro);
+ const meta=[];
+ if(p.published_at)meta.push((english?"Published: ":"प्रकाशित: ")+trusteeDate(p.published_at));
+ if(p.updated_at)meta.push((english?"Last updated: ":"अंतिम बदलाव: ")+trusteeDate(p.updated_at));
+ document.getElementById("trusteeDialogMeta").textContent=meta.join("  •  ");
+ const photoUrl=String(p.photo_url||"").trim();
+ profilePhoto.onerror=()=>{profilePhoto.hidden=true;profilePhoto.removeAttribute("src");profilePlaceholder.hidden=false};
+ if(photoUrl){
+  profilePhoto.hidden=false;profilePlaceholder.hidden=true;profilePhoto.alt=p.full_name_en||p.full_name_hi||"Trustee";
+  profilePhoto.src=new URL(photoUrl,location.origin+"/").href;
+ }else{
+  profilePhoto.hidden=true;profilePhoto.removeAttribute("src");profilePlaceholder.hidden=false;
+ }
+ document.getElementById("trusteeDialogNote").textContent=english
+  ?"Only information approved and published by the Trust is displayed."
+  :"यहाँ ट्रस्ट द्वारा स्वीकृत और प्रकाशित जानकारी ही दिखाई जाती है।";
+ renderTrusteeHistory();
+}
+async function openProfile(slug){
+ if(!slug||!profileDialog)return;
+ activeTrusteeProfile=null;activeTrusteeHistory=[];
+ document.getElementById("trusteeDialogTitle").textContent=lang()==="en"?"Loading profile…":"प्रोफ़ाइल लोड हो रही है…";
+ document.getElementById("trusteeDialogNote").textContent="";
+ document.getElementById("trusteeDialogHistory").replaceChildren();
+ profileDialog.dataset.loaded="loading";
+ if(typeof profileDialog.showModal==="function"){if(!profileDialog.open)profileDialog.showModal()}
+ else profileDialog.setAttribute("open","");
+ try{
+  const [profileResponse,historyResponse]=await Promise.all([
+   fetch("/api/trust/trustees",{headers:{Accept:"application/json"},cache:"no-store"}),
+   fetch("/api/trust/trustees/"+encodeURIComponent(slug)+"/history",{headers:{Accept:"application/json"},cache:"no-store"})
+  ]);
+  if(!profileResponse.ok)throw new Error("PROFILE_"+profileResponse.status);
+  const profileData=await profileResponse.json();
+  if(profileData.success!==true)throw new Error(profileData.error||"PROFILE_UNAVAILABLE");
+  const profile=(profileData.items||[]).find(item=>item.slug===slug);
+  if(!profile)throw new Error("PUBLISHED_PROFILE_NOT_FOUND");
+  activeTrusteeProfile=profile;
+  if(historyResponse.ok){
+   const historyData=await historyResponse.json();
+   activeTrusteeHistory=historyData.success&&Array.isArray(historyData.items)?historyData.items:[];
+  }
+  renderTrusteeProfileDialog();profileDialog.dataset.loaded="true";
+ }catch(error){
+  activeTrusteeProfile=null;
+  document.getElementById("trusteeDialogTitle").textContent=lang()==="en"?"Profile unavailable":"प्रोफ़ाइल उपलब्ध नहीं";
+  document.getElementById("trusteeDialogNote").textContent=lang()==="en"?"The published Trustee details could not be loaded. Please try again.":"प्रकाशित Trustee विवरण लोड नहीं हो पाए। कृपया फिर प्रयास करें।";
+  document.getElementById("trusteeDialogHistory").replaceChildren();profileDialog.dataset.loaded="error";
+ }
+}
+document.querySelectorAll(".trustee-open").forEach(button=>button.addEventListener("click",()=>openProfile(button.dataset.profile)));
+document.addEventListener("gss-language-change",()=>{if(profileDialog?.open&&activeTrusteeProfile)renderTrusteeProfileDialog()});
 
 // Festival cards open a compact, readable detail view using their own published title, copy and tithi.
 const festivalDialog=document.getElementById("festivalDialog");
