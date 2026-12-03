@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "deploy": "wrangler deploy --config wrangler.staging.toml",
-    "build:staging": "node scripts/build-staging.mjs"
+    "build:staging": "node scripts/build-staging.mjs",
+    "build:homepage": "node scripts/build-homepage-production.mjs"
   },
   "dependencies": {
     "hono": "^4.0.0"
