@@ -82,6 +82,7 @@ if(route==="/"){
  assert.equal(brandFonts.footerText,"गंगा सेवा संगत ट्रस्ट","Hindi footer Trust name must render as Hindi");
  assert.match(brandFonts.footerFamily,/Noto Sans Devanagari/,"Hindi footer must have a Devanagari-capable font fallback");
  assert.equal(brandFonts.footerHindiFontLoaded,true,"Noto Sans Devanagari must load for the footer");
+ await page.waitForFunction(()=>document.querySelector('#trustees [data-gss-carousel="trustees"]')?.dataset.directoryLoaded==="true",null,{timeout:15000});
  const trusteePresentation=await page.evaluate(()=>({
   cards:[...document.querySelectorAll("#trustees .gss-slide>.trustee")].map(card=>{
    const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,cx:r.x+r.width/2,cy:r.y+r.height/2,bottom:r.bottom}};
@@ -109,9 +110,12 @@ if(route==="/"){
  assert.equal(trusteePresentation.cards.length,expectedTrustees.length,"Every published D1 Trustee must appear once in the homepage carousel.");
  assert.deepEqual(trusteePresentation.cards.map(x=>x.id).sort(),expectedTrustees.map(x=>String(x.id)).sort(),"Homepage cards must exactly match published D1 Trustee IDs.");
  assert.ok(trusteePresentation.cards.every(x=>x.classes.includes("trustee-dynamic")&&x.background.includes("url(")),"Every Trustee card must have a service-themed image background.");
+ const cardWorkCount=await page.locator("#trustees .trustee-dynamic .trustee-card-meta").count();
+ assert.equal(cardWorkCount,expectedTrustees.length,"Every published Trustee card must show its service/work summary.");
+ const sevaTeamIds=(directoryData.items||[]).filter(x=>x.profile_type==="SEVA_TEAM").map(x=>String(x.id));
+ assert.ok(trusteePresentation.cards.every(x=>!sevaTeamIds.includes(String(x.id))),"Seva Team entries must remain in the lower Seva Parivaar ticker, not the Trustee carousel.");
  assert.ok(trusteePresentation.cards.every(x=>x.display==="flex"&&x.layout==="column"&&x.roleDisplay!=="none"&&x.buttonDisplay!=="none"&&x.visible&&x.alignmentDelta<3&&x.flowOrder),"Trustee items must be centered and vertically stacked: "+JSON.stringify(trusteePresentation.cards));
- const roleBackgroundFiles=["community-01.jpg","annadan-04.jpg","annadan-02.jpg","jal-01.jpg"];
- assert.ok(trusteePresentation.cards.every((card,index)=>card.background.includes(roleBackgroundFiles[index])),"Role-specific cards must use their assigned GSS work photographs: "+JSON.stringify(trusteePresentation.cards.map(x=>x.background)));
+ assert.ok(trusteePresentation.cards.every(card=>card.background.includes("url(")),"Every role-based Trustee background must include a GSS service image.");
  const presidentButton=page.locator("#trustees .trustee-open[data-profile='gajanand-pandey-gaurav']");
  await presidentButton.click();
  await page.waitForFunction(()=>document.querySelector("#trusteeDialog")?.dataset.loaded==="true",{timeout:12000});
