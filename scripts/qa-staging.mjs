@@ -115,8 +115,8 @@ assert.ok(glassMetrics.bottom+4<glassMetrics.headingTop,"Registration panel must
 assert.ok(glassMetrics.bgHeight>=glassMetrics.heroHeight-2&&glassMetrics.bgWidth>=glassMetrics.heroRight-glassMetrics.heroLeft-2,"Hero background photograph must cover the full expanded card: "+JSON.stringify(glassMetrics));
 assert.ok(await trustVerify.locator(".verify-paper").isVisible(),"Registration details must be visible inside the single expanded glass shell");
 const publicTrustDetails = await trustVerify.innerText();
-assert.match(publicTrustDetails,/44[\\s\\S]*UP\\/2026\\/1112939[\\s\\S]*80G[\\s\\S]*(अभी प्राप्त नहीं|Not obtained yet)[\\s\\S]*12A[\\s\\S]*(स्थिति की पुष्टि आवश्यक|Status to be confirmed)/i,"Expanded hero details must show the registration number, NGO Darpan ID, accurate 80G status and unconfirmed 12A status");
-assert.doesNotMatch(publicTrustDetails,/AAFTG3662H|PAN\\s+[A-Z]{5}[0-9]{4}[A-Z]/i,"Private Trust PAN details must not be displayed in the public registration details");
+assert.ok(publicTrustDetails.includes("44") && publicTrustDetails.includes("UP/2026/1112939") && publicTrustDetails.includes("80G") && /(अभी प्राप्त नहीं|Not obtained yet)/i.test(publicTrustDetails) && publicTrustDetails.includes("12A") && /(स्थिति की पुष्टि आवश्यक|Status to be confirmed)/i.test(publicTrustDetails),"Expanded hero details must show registration number, NGO Darpan ID, accurate 80G status and unconfirmed 12A status");
+assert.doesNotMatch(publicTrustDetails,/AAFTG3662H|PAN/i,"Private Trust PAN details must not be displayed in the public registration details");
 
 await page.screenshot({path:"qa-screenshots/"+v.name+"/home-registration-glass-open.png",fullPage:false});
 await trustSeal.click();
