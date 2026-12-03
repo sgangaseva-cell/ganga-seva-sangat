@@ -164,7 +164,7 @@ if (sitemap) {
     if (!info?.isFile()) fail("Sitemap URL has no matching built page: " + loc);
   }
   if (locs.length !== 5) fail("Static sitemap must contain exactly five stable Trust pages; current published Trustee profiles are appended dynamically from D1.");
-  if (/trustee-profile\\.html|\\/trustees\\//i.test(sitemap)) fail("Static sitemap must not contain old profile template URLs; published profile URLs are generated dynamically from D1.");
+  if (/trustee-profile\.html|\/trustees\//i.test(sitemap)) fail("Static sitemap must not contain old profile template URLs; published profile URLs are generated dynamically from D1.");
   if (locs.length) pass("Static sitemap has " + locs.length + " stable HTTPS canonical URLs matching built pages; published Trustee profiles are added at request time.");
 }
 if (robots && !/User-agent:\s*\*/i.test(robots)) fail("robots.txt has no wildcard user-agent policy.");
