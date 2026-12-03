@@ -219,7 +219,7 @@ function trusteeSlug(value, fallback) {
 }
 
 function trusteePublicPhotoSql() {
-  return "CASE WHEN photo_data IS NOT NULL THEN '/api/trust/trustees/' || id || '/photo' ELSE photo_url END";
+  return "CASE WHEN photo_data IS NOT NULL AND COALESCE(photo_size,0)>0 THEN '/api/trust/trustees/' || id || '/photo' ELSE photo_url END";
 }
 
 
@@ -437,7 +437,7 @@ async function handleTrustApi(request, env, url) {
   if (trusteePhotoMatch && method === "GET") {
     const trusteeId = decodeURIComponent(trusteePhotoMatch[1]);
     const row = await env.DB.prepare("SELECT photo_data,photo_content_type,photo_size,status FROM trust_trustees WHERE id=?").bind(trusteeId).first();
-    if (!row || row.status !== "PUBLISHED" || !row.photo_data) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+    if (!row || row.status !== "PUBLISHED" || !row.photo_data || Number(row.photo_size || 0) <= 0) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
     const bytes = row.photo_data instanceof ArrayBuffer ? new Uint8Array(row.photo_data) : Uint8Array.from(row.photo_data);
     return new Response(bytes, { headers: {
       "Content-Type": row.photo_content_type,

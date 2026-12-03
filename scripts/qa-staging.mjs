@@ -79,9 +79,11 @@ if(route.startsWith("/trustees/")){
  assert.equal((await page.locator("#nameEn").innerText()).trim(),expectedName,"Profile name must match the published Trust API record");
  assert.ok((await page.locator("#role").innerText()).trim(),"Published profile role must be visible");
  const profileImages=await page.evaluate(()=>[...document.querySelectorAll("img")].map(img=>({src:img.getAttribute("src"),current:img.currentSrc,loaded:img.complete&&img.naturalWidth>0})));
- assert.ok(profileImages.length>=2,"Trustee profile must include the Trust logo and profile portrait");
- assert.ok(profileImages.every(image=>image.loaded),"All Trustee profile images must load: "+JSON.stringify(profileImages));
- assert.ok(profileImages.every(image=>!new URL(image.src,base+route).pathname.includes("/trustees/assets/")),"Relative Trustee profile assets must not resolve under /trustees/: "+JSON.stringify(profileImages));
+ assert.ok(profileImages.some(image=>image.loaded&&new URL(image.src,base+route).pathname==="/assets/img/logo.jpg"),"Trust profile page must load the Trust logo");
+ const portraitState=await page.locator("#photo").evaluate(img=>({hasSource:!!img.getAttribute("src"),visible:!img.classList.contains("hide"),loaded:img.complete&&img.naturalWidth>0,placeholderVisible:!document.querySelector("#placeholder")?.classList.contains("hide")}));
+ if(portraitState.visible)assert.ok(portraitState.loaded,"A supplied profile portrait must load");
+ else assert.ok(portraitState.placeholderVisible,"When no valid profile portrait is available, show the portrait placeholder");
+ assert.ok(profileImages.every(image=>!image.src||!new URL(image.src,base+route).pathname.includes("/trustees/assets/")),"Relative profile assets must not resolve under /trustees/: "+JSON.stringify(profileImages));
  await page.evaluate(async()=>{
   await Promise.all([
    document.fonts.load('16px "Noto Sans Devanagari"',"गंगा सेवा संगत"),
@@ -556,7 +558,7 @@ for(const destination of destinations){const response=await page.request.get(new
 const gajanandButton=page.locator('#trustees .trustee-open[data-profile="gajanand"]');
 assert.equal(await gajanandButton.count(),1,"Existing Gajanand Trustee detail action must remain");
 await gajanandButton.click();assert.equal(await page.locator("#trusteeDialog").evaluate(dialog=>dialog.open),true,"Trustee detail dialog must open");
-assert.match(await page.locator("#trusteeDialogTitle").innerText(),/Gajanand Pandey/,"Trustee detail dialog must retain the existing profile name");
+assert.match(await page.locator("#trusteeDialogTitle").innerText(),/Gajanand Pandey|गजानंद पांडेय/,"Trustee detail dialog must retain the existing profile name in the active language");
 await page.locator("#trusteeDialog [data-dialog-close]").click();
 const festivalCarousel=page.locator("#festivals .gss-carousel");
 await festivalCarousel.scrollIntoViewIfNeeded();
