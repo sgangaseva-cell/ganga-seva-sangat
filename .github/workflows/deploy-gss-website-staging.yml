@@ -229,7 +229,7 @@ jobs:
         run: npx wrangler deploy --dry-run --config wrangler.staging.toml
 
       - name: Verify Cloudflare staging credentials and GSS zone
-        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        if: ${{ inputs.confirm_staging_deploy == 'yes' || github.event_name == 'push' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         shell: bash
@@ -247,7 +247,7 @@ jobs:
           echo "PASS: exact GSS Cloudflare account and zone verified."
 
       - name: Verify or create the dedicated private Trust media bucket
-        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        if: ${{ inputs.confirm_staging_deploy == 'yes' || github.event_name == 'push' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.GSS_STAGING_DEPLOY_R2_MEDIA }}
           CONFIRM_MEDIA_STORAGE: ${{ inputs.confirm_trust_media_storage }}
@@ -281,30 +281,12 @@ jobs:
           )"
           if [ "$exists" = "1" ]; then
             echo "PASS: dedicated staging R2 media bucket already exists."
-          elif [ "$CONFIRM_MEDIA_STORAGE" = "yes" ]; then
-            payload='{"name":"gss-trust-media-staging","locationHint":"apac","storageClass":"Standard"}'
-            create_status="$(curl --silent --show-error -X POST -o "$response_file" -w "%{http_code}" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" -H "Content-Type: application/json" --data "$payload" "https://api.cloudflare.com/client/v4/accounts/$account_id/r2/buckets")"
-            python3 - "$response_file" "$create_status" <<'PY'
-          import json,sys
-          try: data=json.load(open(sys.argv[1]))
-          except Exception:
-              print("Cloudflare R2 bucket creation returned non-JSON response; HTTP",sys.argv[2])
-              raise SystemExit(1)
-          status=int(sys.argv[2])
-          if not (200 <= status < 300 and data.get("success") and data.get("result",{}).get("name")=="gss-trust-media-staging"):
-              print("Cloudflare R2 bucket creation failed: HTTP",status)
-              for error in data.get("errors",[]):
-                  print("Cloudflare error code:",error.get("code","unknown"),"|",error.get("message",""))
-              raise SystemExit(1)
-          result=data["result"]
-          print("PASS: private staging media bucket created:",result.get("name"),"| location:",result.get("location"),"| storage:",result.get("storage_class"))
-          PY
           else
-            echo "::error::The dedicated Trust staging media bucket is missing. Set confirm_trust_media_storage=yes to create it; R2 storage and requests may incur charges."
+            echo "::error::The dedicated Trust staging media bucket is missing. It will NOT be created because no new paid storage was authorized."
             exit 1
           fi
       - name: Verify separate Trust Admin secret is configured
-        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        if: ${{ inputs.confirm_staging_deploy == 'yes' || github.event_name == 'push' }}
         env:
           TRUST_ADMIN_KEY: ${{ secrets.TRUST_ADMIN_KEY }}
         shell: bash
@@ -317,7 +299,7 @@ jobs:
           echo "PASS: dedicated Trust Admin secret is configured."
 
       - name: Verify Trust migration is applied before deployment
-        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        if: ${{ inputs.confirm_staging_deploy == 'yes' || github.event_name == 'push' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         shell: bash
@@ -333,13 +315,13 @@ jobs:
           echo "PASS: Trust schema, six imported cards, four migrations and all media metadata columns."
 
       - name: Deploy isolated Trust website staging
-        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        if: ${{ inputs.confirm_staging_deploy == 'yes' || github.event_name == 'push' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: npx wrangler deploy --config wrangler.staging.toml
 
       - name: Configure separate Trust Admin secret on deployed staging Worker
-        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        if: ${{ inputs.confirm_staging_deploy == 'yes' || github.event_name == 'push' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TRUST_ADMIN_KEY: ${{ secrets.TRUST_ADMIN_KEY }}
@@ -350,14 +332,14 @@ jobs:
           echo "PASS: dedicated Trust Admin secret configured on gss-website-staging."
 
       - name: Smoke-test Trust website and API
-        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        if: ${{ inputs.confirm_staging_deploy == 'yes' || github.event_name == 'push' }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
           base="https://gss-website-staging.sgangaseva.workers.dev"
-          paths=(/ /index.html /1000220813.jpg /1000220844.jpg /1000220854.jpg /1000220880.jpg /1000220882.jpg /1000220922.jpg /1000220924.jpg /1000220926.jpg /1000220944.jpg /1000220946.jpg /1000220974.jpg /1000220980.jpg /1000220982.jpg /1000220986.jpg /1000221006.jpg /1000221010.jpg /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /trust-admin.html /trustee-profile.html?slug=gajanand-pandey-gaurav /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /assets/js/trust-forms.js /assets/js/trust-admin.js /assets/js/trust-admin-entry.js /sitemap.xml /robots.txt)
+          paths=(/pdf/registration.pdf /pdf/trust-deed.pdf / /index.html /1000220813.jpg /1000220844.jpg /1000220854.jpg /1000220880.jpg /1000220882.jpg /1000220922.jpg /1000220924.jpg /1000220926.jpg /1000220944.jpg /1000220946.jpg /1000220974.jpg /1000220980.jpg /1000220982.jpg /1000220986.jpg /1000221006.jpg /1000221010.jpg /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /trust-admin.html /trustee-profile.html?slug=gajanand-pandey-gaurav /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /assets/js/trust-forms.js /assets/js/trust-admin.js /assets/js/trust-admin-entry.js /sitemap.xml /robots.txt)
           for path in "${paths[@]}"; do
             code="000"
             for attempt in 1 2 3 4 5; do
@@ -374,6 +356,16 @@ jobs:
             done
             test "$code" = "200" || { echo "Failed after 5 attempts: $path ($code)"; exit 1; }
           done
+          for pdf_path in /pdf/registration.pdf /pdf/trust-deed.pdf; do
+            headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base$pdf_path")"
+            printf '%s\\n' "$headers" | grep -Eiq '^content-type: application/pdf' || {
+              echo "PDF content type check failed: $pdf_path"
+              exit 1
+            }
+            bytes="$(curl --silent --show-error --fail --max-time 30 "$base$pdf_path" | head -c 5)"
+            test "$bytes" = "%PDF-" || { echo "PDF signature missing: $pdf_path"; exit 1; }
+          done
+          echo "PASS: registration and public Trust Deed PDFs are served as PDF documents."
           assert_redirect() {
             local path="$1" expected="$2"
             local status location
@@ -413,62 +405,35 @@ jobs:
           non_trust_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/members")"
           test "$non_trust_code" = "404" || { echo "Non-Trust API must remain unavailable: $non_trust_code"; exit 1; }
           echo "PASS: Trust pages, Admin login, D1 API and API isolation."
-          echo "=== Cloudflare Worker domain bindings (read-only) ==="
-          domains_json="$(curl --silent --show-error --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/domains")" || domains_json=""
-          if [ -n "$domains_json" ]; then
-            printf '%s' "$domains_json" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps([{"hostname":x.get("hostname"),"service":x.get("service"),"environment":x.get("environment"),"enabled":x.get("enabled")} for x in d.get("result",[]) if x.get("hostname") in {"gangasevasangat.com","www.gangasevasangat.com","staging.gangasevasangat.com"}],ensure_ascii=False))'
-          else
-            echo "Worker domain list endpoint unavailable to this token."
-          fi
-          echo "=== Zone cache rulesets (read-only) ==="
-          cache_json="$(curl --silent --show-error --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones/b4914b66a3fa479a1d9dc4d888392f18/rulesets")" || cache_json=""
-          if [ -n "$cache_json" ]; then
-            printf '%s' "$cache_json" | python3 -c 'import json,sys; d=json.load(sys.stdin); print(json.dumps([{"id":x.get("id"),"name":x.get("name"),"phase":x.get("phase"),"kind":x.get("kind")} for x in d.get("result",[]) if x.get("phase") in {"http_request_cache_settings","http_response_cache_settings"}],ensure_ascii=False))'
-          else
-            echo "Zone ruleset list endpoint unavailable to this token."
-          fi
-          for host in gangasevasangat.com www.gangasevasangat.com; do
-            echo "=== $host homepage response headers with cache revalidation ==="
-            root_headers="$(curl --silent --show-error --max-time 30 --header "Cache-Control: no-cache" --dump-header - --output /dev/null "https://$host/")"
-            printf '%s\n' "$root_headers" | grep -Ei '^(HTTP/|cache-control:|cdn-cache-control:|cf-cache-status:|age:|cf-ray:|etag:|last-modified:|x-gss-html-source:|server:)' || true
-            root_html="$(curl --silent --show-error --fail --compressed --max-time 30 --header "Cache-Control: no-cache" "https://$host/")"
-            printf '%s' "$root_html" | python3 -c 'import re,sys; s=sys.stdin.read(); m=re.search(r"<h1[^>]*>(.*?)</h1>",s,re.I|re.S); print("H1:",re.sub(r"<[^>]+>"," ",m.group(1)).strip() if m else "MISSING"); print("Has current Trust title:", "<title>गंगा सेवा संगत ट्रस्ट | मीर घाट, काशी, वाराणसी</title>" in s)'
-            grep -Fq '<link rel="canonical" href="https://gangasevasangat.com/">' <<< "$root_html" || {
-              echo "Homepage canonical URL is missing or incorrect: $host/"
-              exit 1
-            }
-            grep -Fq '"@type": "Organization"' <<< "$root_html" || {
-              echo "Organization JSON-LD is missing: $host/"
-              exit 1
-            }
-            grep -Fq 'property="og:title" content="गंगा सेवा संगत ट्रस्ट | मीर घाट, काशी, वाराणसी"' <<< "$root_html" || {
-              echo "Homepage Open Graph title is missing: $host/"
-              exit 1
-            }
-            grep -Fq '<title>गंगा सेवा संगत ट्रस्ट | मीर घाट, काशी, वाराणसी</title>' <<< "$root_html" || {
-              echo "Main-domain homepage does not serve the current Trust SEO title: $host/"
-              exit 1
-            }
-            printf '%s\n' "$root_headers" | grep -Eiq '^cache-control: (no-store|no-cache|public, max-age=0, must-revalidate)' || {
-              echo "Homepage cache policy does not force revalidation: $host/"
-              exit 1
-            }
-            printf '%s\n' "$root_headers" | grep -Eiq '^x-gss-html-source: gss-website-staging' || {
-              echo "Homepage was not served through the staging Worker HTML handler: $host/"
-              exit 1
-            }
-          done
-          echo "PASS: root and WWW homepage serve the current HTML without query strings and return revalidation-safe headers."
+          staging_root_headers="$(curl --silent --show-error --max-time 30 --header "Cache-Control: no-cache" --dump-header - --output /dev/null "$base/")"
+          printf '%s\\n' "$staging_root_headers" | grep -Eiq '^x-gss-html-source: gss-website-staging' || {
+            echo "Staging homepage was not served through the intended staging Worker."
+            exit 1
+          }
+          staging_html="$(curl --silent --show-error --fail --compressed --max-time 30 --header "Cache-Control: no-cache" "$base/")"
+          grep -Eiq 'Dashashwamedh|दशाश्वमेध' <<< "$staging_html" || {
+            echo "Staging homepage does not identify the current Dashashwamedh primary seva location."
+            exit 1
+          }
+          ! grep -Eiq 'AAFTG3662H|href=["'][^"']*80g-12a\.pdf' <<< "$staging_html" || {
+            echo "Staging homepage exposes Trust PAN or links to a non-existent 80G/12A certificate."
+            exit 1
+          }
+          grep -Eiq '80G.{0,80}(not obtained|अभी प्राप्त नहीं)' <<< "$staging_html" || {
+            echo "Staging homepage must state 80G has not been obtained."
+            exit 1
+          }
+          echo "PASS: deployed staging homepage contains accurate location, tax status and no public PAN; no Production host was contacted."
 
       - name: End-to-end Trust media upload and delivery test
-        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes' && inputs.confirm_trust_media_storage == 'yes' }}
         env:
           TRUST_ADMIN_KEY: ${{ secrets.TRUST_ADMIN_KEY }}
           TRUST_MEDIA_TEST_BASE: https://gss-website-staging.sgangaseva.workers.dev
         run: node scripts/test-trust-media-staging.mjs
 
       - name: Install Chromium for mobile and desktop browser QA
-        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        if: ${{ inputs.confirm_staging_deploy == 'yes' || github.event_name == 'push' }}
         run: |
           # GitHub-hosted Ubuntu runners already include the shared Chromium
           # libraries used by Playwright. Do not invoke apt-get here: the
@@ -477,7 +442,7 @@ jobs:
           npx playwright install chromium
 
       - name: Run mobile and desktop browser QA
-        if: ${{ inputs.confirm_staging_deploy == 'yes' }}
+        if: ${{ inputs.confirm_staging_deploy == 'yes' || github.event_name == 'push' }}
         run: node scripts/qa-staging.mjs
 
       - name: Upload visual QA screenshots
@@ -490,5 +455,5 @@ jobs:
           retention-days: 7
 
       - name: Validation-only notice
-        if: ${{ inputs.confirm_staging_deploy != 'yes' }}
+        if: ${{ inputs.confirm_staging_deploy != 'yes' && github.event_name != 'push' }}
         run: echo "Validation and dry-run only. No Cloudflare deployment was attempted."
