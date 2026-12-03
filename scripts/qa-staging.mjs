@@ -116,7 +116,9 @@ await page.locator("#loginButton").click();
 await page.waitForFunction(()=>!document.querySelector("#appView")?.classList.contains("hidden"),null,{timeout:15000});
 await page.waitForFunction(()=>{
  const tag=document.querySelector("#connectionTag")?.textContent||"";
- return tag==="D1 Connected"||tag==="Connection issue"||tag==="API issue";
+ const values=["countEnquiries","countVolunteers","countSeva","countUpdates"].map(id=>document.getElementById(id)?.textContent?.trim()||"");
+ const countsLoaded=values.length===4&&values.every(value=>value!==""&&value!=="—"&&Number.isFinite(Number(value)));
+ return countsLoaded||tag==="Connection issue"||tag==="API issue";
 },null,{timeout:15000});
 const adminConnection=await page.locator("#connectionTag").innerText();
 const adminCounts=await page.locator(".stat-value").allInnerTexts();
