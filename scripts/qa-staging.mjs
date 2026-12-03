@@ -170,11 +170,11 @@ if(route==="/"){
  assert.deepEqual(docsEnglish,["Public Redacted Trust Deed (PDF)","Registration Certificate (PDF)"],"Trust document labels must translate independently in English.");
  await page.evaluate(()=>{
   document.querySelector("#mnav [data-gss-lang='hi']")?.click();
-  const trusteeHindi=await page.locator("#trustees .trustee-dynamic").evaluateAll(cards=>cards.map(card=>({id:card.dataset.trusteeId,name:card.querySelector(".trustee-name")?.textContent||"",role:card.querySelector(".trustee-role")?.textContent||""})));
-  assert.deepEqual(trusteeHindi.map(card=>card.id),trusteeIdsBeforeLanguage,"Returning to Hindi must preserve Trustee identities and order.");
-  assert.deepEqual(trusteeHindi.map(card=>card.name),expectedTrustees.map(item=>item.full_name_hi||item.full_name_en||""),"Hindi Trustee names must match corresponding D1 records.");
-  assert.deepEqual(trusteeHindi.map(card=>card.role),expectedTrustees.map(item=>item.role_hi||item.role_en||""),"Hindi Trustee roles must match corresponding D1 records.");
  });
+ const trusteeHindi=await page.locator("#trustees .trustee-dynamic").evaluateAll(cards=>cards.map(card=>({id:card.dataset.trusteeId,name:card.querySelector(".trustee-name")?.textContent||"",role:card.querySelector(".trustee-role")?.textContent||""})));
+ assert.deepEqual(trusteeHindi.map(card=>card.id),trusteeIdsBeforeLanguage,"Returning to Hindi must preserve Trustee identities and order.");
+ assert.deepEqual(trusteeHindi.map(card=>card.name),expectedTrustees.map(item=>item.full_name_hi||item.full_name_en||""),"Hindi Trustee names must match corresponding D1 records.");
+ assert.deepEqual(trusteeHindi.map(card=>card.role),expectedTrustees.map(item=>item.role_hi||item.role_en||""),"Hindi Trustee roles must match corresponding D1 records.");
 
 }
 
