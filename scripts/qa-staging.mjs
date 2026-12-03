@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 const base="https://gss-website-staging.sgangaseva.workers.dev";
-const routes=["/","/seva-vistar.html","/sangat-seva.html","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html","/trust-admin.html","/trustee-profile.html?slug=gajanand-pandey-gaurav"];
+const routes=["/","/seva-vistar.html","/sangat-seva.html","/sangat-seva.html?type=rojgar","/sangat-seva.html?type=rojgar-need","/sangat-seva.html?type=rojgar-offer","/sangat-seva.html?skill=share","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html","/trust-admin.html","/trustee-profile.html?slug=gajanand-pandey-gaurav"];
 const viewports=[{name:"mobile",width:390,height:844,deviceScaleFactor:2},{name:"desktop",width:1440,height:960,deviceScaleFactor:1}];
 const browser=await chromium.launch({headless:true});const failures=[];
 
@@ -66,11 +66,15 @@ if(route!=="/"&&!route.startsWith("/trust-admin.html")&&!route.startsWith("/trus
 if(route==="/sahyog.html"){
  assert.equal(new URL(page.url()).pathname,"/sahyog-kendra.html","The legacy Sahyog URL must redirect to the current Sahyog Kendra page");
 }
-if(route.startsWith("/trustee-profile.html")){await page.waitForSelector("#profile:not(.hide)",{timeout:10000});assert.match(await page.locator("#nameEn").innerText(),/Gajanand Pandey/)}if(route==="/sangat-seva.html"){
+if(route.startsWith("/trustee-profile.html")){await page.waitForSelector("#profile:not(.hide)",{timeout:10000});assert.match(await page.locator("#nameEn").innerText(),/Gajanand Pandey/)}if(route.startsWith("/sangat-seva.html?")){
+ const params=new URL(page.url()).searchParams;
+ const expected=params.get("type")==="rojgar-offer"?"OPPORTUNITY_PROVIDER":(params.get("type")==="rojgar"||params.get("type")==="rojgar-need")?"JOB_SEEKER":params.get("skill")==="share"?"SKILL_SHARE":"";
+ assert.equal(await page.locator("#sevaInterest").inputValue(),expected,"Legacy query parameters must preselect the matching Trust request type");
+}if(route==="/sangat-seva.html"){
  assert.equal(await page.locator('form[data-trust-form="volunteers"]').count(),1,"Volunteer form missing");
  await testMockedTrustForm(page,"volunteers",{
   full_name:"GSS Staging QA Volunteer",mobile:"0000000000",email:"qa@example.invalid",
-  city:"Kashi (QA only)",seva_interest:"Automated staging UI check",availability:"Not a real application",
+  city:"Kashi (QA only)",seva_interest:"VOLUNTEER",availability:"Not a real application",
   message:"Automated browser test only. No real volunteer request."
  },"QA-VOL-UI");
 }if(route==="/seva-vistar.html"){
