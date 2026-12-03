@@ -30,7 +30,7 @@ a{color:inherit}.top{position:sticky;top:10px;z-index:3;width:min(1080px,calc(10
 main{width:min(900px,calc(100% - 28px));margin:38px auto 60px}.eyebrow{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:#8c7037;font-weight:850}.profile-card{position:relative;overflow:hidden;margin-top:14px;padding:clamp(22px,5vw,46px);border:1px solid rgba(255,255,255,.9);border-radius:30px;background:linear-gradient(145deg,rgba(255,252,244,.92),rgba(244,231,207,.9));box-shadow:0 22px 60px rgba(67,43,39,.13),inset 0 0 0 5px rgba(255,255,255,.23)}
 .profile-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:28px;align-items:center}.portrait-wrap{width:200px;height:200px;border-radius:50%;display:grid;place-items:center;margin:auto;background:linear-gradient(145deg,#f8e9bc,#e3c26f);padding:7px;box-shadow:0 12px 32px rgba(91,60,42,.16)}.portrait{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#f1e8d7;border:5px solid #fffaf0}.placeholder{width:100%;height:100%;border-radius:50%;display:grid;place-items:center;background:#f3ead9;font-size:78px;border:5px solid #fffaf0}
 h1{font:700 clamp(30px,6vw,48px)/1.2 Georgia,"Noto Serif Devanagari",serif;color:var(--wine);margin:7px 0 12px}.name-hi{display:block;font-family:"Noto Serif Devanagari","Noto Sans Devanagari",serif;font-size:.72em;line-height:1.65;color:#8b6a35;margin-bottom:8px;font-weight:500}.role{display:inline-flex;padding:8px 14px;border:1px solid rgba(176,141,66,.35);border-radius:999px;background:#f8efd9;color:#684e2d;font-weight:700;font-family:"Noto Sans Devanagari",Inter,sans-serif;line-height:1.5}.identity-meta{margin-top:18px;color:var(--muted);font-size:13px}
-.detail-panel{margin-top:30px;padding:20px 22px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.45)}.detail-panel h2{font:700 22px Georgia,serif;color:var(--wine);margin:0 0 8px}.detail-panel p{margin:0;color:#615650;white-space:pre-wrap}.note{margin-top:22px;color:#786d62;font-size:13px}
+.detail-panel{margin-top:18px;padding:20px 22px;border:1px solid var(--line);border-radius:20px;background:rgba(255,255,255,.45)}.detail-panel h2{font:700 22px Georgia,serif;color:var(--wine);margin:0 0 8px}.detail-panel p{margin:0;color:#615650;white-space:pre-wrap}.history-list{display:grid;gap:10px}.history-entry{padding:12px;border:1px solid var(--line);border-radius:13px;background:rgba(255,250,240,.72)}.history-entry strong{color:var(--wine);font-size:13px}.history-entry time{display:block;font-size:11px;color:var(--muted);margin-top:2px}.history-entry p{font-size:12px;margin-top:6px}.history-change{padding-top:7px;margin-top:7px;border-top:1px solid var(--line)}.note{margin-top:22px;color:#786d62;font-size:13px}
 .status{padding:30px;text-align:center;color:var(--muted)}.hide{display:none!important}
 @media(max-width:640px){.top{padding:9px 10px}.brand img{width:42px;height:42px}.brand strong{font-size:14px}.btn{padding:9px 12px;font-size:12px}main{margin-top:24px}.profile-grid{grid-template-columns:1fr;gap:20px;text-align:center}.portrait-wrap{width:164px;height:164px}.identity-meta{text-align:center}.detail-panel{text-align:left;padding:16px}}
 @media(prefers-reduced-motion:no-preference){.profile-card{animation:pageIn .55s ease both}@keyframes pageIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}}
@@ -53,10 +53,12 @@ h1{font:700 clamp(30px,6vw,48px)/1.2 Georgia,"Noto Serif Devanagari",serif;color
 <span id="nameHi" class="name-hi"></span>
 <h1 id="nameEn"></h1>
 <div id="role" class="role"></div>
-<div class="identity-meta">Ganga Seva Sangat Trust • Kashi, Varanasi</div>
+<div class="identity-meta" id="profileMeta">Ganga Seva Sangat Trust • Kashi, Varanasi</div>
 </div>
 </div>
-<div class="detail-panel"><h2 id="detailsTitle">परिचय • Profile details</h2><p id="bio"></p></div>
+<div class="detail-panel"><h2 id="detailsTitle">परिचय • हिन्दी</h2><p id="bioHi"></p></div>
+<div class="detail-panel"><h2 id="detailsTitleEn">Profile introduction • English</h2><p id="bioEn"></p></div>
+<div class="detail-panel"><h2 id="historyTitle">परिवर्तन इतिहास • Edit history</h2><div id="profileHistory" class="history-list"></div></div>
 <p class="note">केवल ट्रस्ट द्वारा उपलब्ध कराई गई और स्वीकृत जानकारी यहाँ प्रदर्शित की जाती है।</p>
 </div>
 <div id="notFound" class="status hide"><strong>प्रोफ़ाइल उपलब्ध नहीं है।</strong><br>यह प्रोफ़ाइल प्रकाशित नहीं है या लिंक सही नहीं है।<br><a class="btn" href="/#trustees" style="margin-top:14px">न्यासी सूची पर लौटें</a></div>
@@ -71,6 +73,26 @@ const $=id=>document.getElementById(id);
 const lang=localStorage.getItem("gss-language")==="en"?"en":"hi";
 function field(item,hi,en){return lang==="en"?(item[en]||item[hi]||""):(item[hi]||item[en]||"")}
 function setMeta(id,attribute,value){const element=$(id);if(element)element.setAttribute(attribute,value)}
+function profileDate(value){if(!value)return "";const d=new Date(value);return Number.isNaN(d.getTime())?"":new Intl.DateTimeFormat(lang==="en"?"en-IN":"hi-IN",{dateStyle:"medium",timeZone:"Asia/Kolkata"}).format(d)}
+function renderHistory(items){
+ const host=$("profileHistory");host.replaceChildren();
+ if(!items.length){const empty=document.createElement("p");empty.textContent=lang==="en"?"No detailed edit history is available for this older profile yet.":"इस पुराने रिकॉर्ड का विस्तृत edit history अभी उपलब्ध नहीं है।";host.append(empty);return}
+ const labels={CREATE:["Profile created","प्रोफ़ाइल बनाई गई"],UPDATE:["Profile details updated","प्रोफ़ाइल विवरण अपडेट किए गए"],PHOTO_UPLOAD:["Photograph updated","फ़ोटो बदली गई"],PUBLISH:["Profile published","प्रोफ़ाइल प्रकाशित हुई"]};
+ items.forEach(item=>{
+  const card=document.createElement("article");card.className="history-entry";
+  const title=document.createElement("strong");title.textContent=(labels[item.action]||["Profile history","प्रोफ़ाइल इतिहास"])[lang==="en"?0:1];
+  const stamp=document.createElement("time");stamp.textContent=profileDate(item.created_at);card.append(title,stamp);
+  (item.changes||[]).forEach(change=>{
+   const row=document.createElement("div");row.className="history-change";
+   const label=document.createElement("strong");label.textContent=lang==="en"?change.label_en:change.label_hi;
+   const before=document.createElement("p");before.textContent=(lang==="en"?"Before: ":"पहले: ")+(change.before||"—");
+   const after=document.createElement("p");after.textContent=(lang==="en"?"After: ":"अब: ")+(change.after||"—");
+   row.append(label,before,after);card.append(row);
+  });
+  if(item.legacy_details_unavailable){const note=document.createElement("p");note.textContent=lang==="en"?"Older audit entry; field-level values were not captured at that time.":"पुराना audit रिकॉर्ड; उस समय field-wise values सुरक्षित नहीं किए गए थे।";card.append(note)}
+  host.append(card);
+ });
+}
 function notFound(){
  $("loading").classList.add("hide");
  $("notFound").classList.remove("hide");
@@ -88,9 +110,15 @@ fetch("/api/trust/trustees",{headers:{Accept:"application/json"},cache:"no-store
  $("nameHi").textContent=hi;$("nameEn").textContent=en||hi;
  $("role").textContent=field(item,"role_hi","role_en");
  $("profileType").textContent=item.profile_type==="SEVA_TEAM"?(lang==="en"?"SEVA TEAM":"सेवा सहयोगी"):(lang==="en"?"TRUSTEE / OFFICE BEARER":"न्यासी / पदाधिकारी");
- const bio=field(item,"bio_hi","bio_en");
- $("bio").textContent=bio||(lang==="en"?"A detailed introduction has not yet been provided by the Trust.":"ट्रस्ट की ओर से विस्तृत परिचय अभी उपलब्ध नहीं कराया गया है।");
- $("detailsTitle").textContent=lang==="en"?"Profile details":"परिचय • Profile details";
+ const emptyIntro=lang==="en"?"A detailed introduction has not yet been provided by the Trust.":"ट्रस्ट की ओर से विस्तृत परिचय अभी नहीं जोड़ा गया है।";
+ $("bioHi").textContent=item.bio_hi||emptyIntro;
+ $("bioEn").textContent=item.bio_en||(item.bio_hi?(lang==="en"?"English introduction has not yet been added.":"अंग्रेज़ी परिचय अभी उपलब्ध नहीं है।"):emptyIntro);
+ $("detailsTitle").textContent=lang==="en"?"Hindi introduction":"परिचय • हिन्दी";
+ $("detailsTitleEn").textContent=lang==="en"?"English introduction":"अंग्रेज़ी परिचय";
+ $("historyTitle").textContent=lang==="en"?"Profile edit history":"प्रोफ़ाइल परिवर्तन इतिहास";
+ const meta=[];if(item.published_at)meta.push((lang==="en"?"Published: ":"प्रकाशित: ")+profileDate(item.published_at));if(item.updated_at)meta.push((lang==="en"?"Last updated: ":"अंतिम बदलाव: ")+profileDate(item.updated_at));
+ $("profileMeta").textContent=["Ganga Seva Sangat Trust • Kashi, Varanasi",...meta].join(" • ");
+ fetch("/api/trust/trustees/"+encodeURIComponent(slug)+"/history",{headers:{Accept:"application/json"},cache:"no-store"}).then(r=>r.ok?r.json():null).then(history=>renderHistory(history?.success&&Array.isArray(history.items)?history.items:[])).catch(()=>renderHistory([]));
  if(item.photo_url){const photoUrl=new URL(item.photo_url,location.origin+"/").href;$("photo").onerror=()=>{$("photo").classList.add("hide");$("placeholder").classList.remove("hide")};$("photo").src=photoUrl;$("photo").alt=en||hi;$("photo").classList.remove("hide");$("placeholder").classList.add("hide")}
  const roleHi=item.role_hi||"",roleEn=item.role_en||"";
  const roleText=field(item,"role_hi","role_en");
