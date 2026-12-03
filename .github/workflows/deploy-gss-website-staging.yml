@@ -362,7 +362,10 @@ jobs:
               echo "PDF content type check failed: $pdf_path"
               exit 1
             }
-            bytes="$(curl --silent --show-error --fail --max-time 30 "$base$pdf_path" | head -c 5)"
+            pdf_tmp="$(mktemp)"
+            curl --silent --show-error --fail --max-time 30 --output "$pdf_tmp" "$base$pdf_path"
+            bytes="$(dd if="$pdf_tmp" bs=1 count=5 status=none)"
+            rm -f "$pdf_tmp"
             test "$bytes" = "%PDF-" || { echo "PDF signature missing: $pdf_path"; exit 1; }
           done
           echo "PASS: registration and public Trust Deed PDFs are served as PDF documents."
