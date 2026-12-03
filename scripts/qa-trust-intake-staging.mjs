@@ -337,6 +337,10 @@ try {
       publicBeforePublish.payload.items?.some(item => item.id === trusteeTestId)) {
     throw new Error("Draft/approved Seva Parivaar entry leaked into the public directory.");
   }
+  const draftHistory = await workerRequest("/api/trust/trustees/" + encodeURIComponent(teamEntry.slug) + "/history");
+  if (draftHistory.status !== 404) {
+    throw new Error("A non-published profile's edit history must remain private: HTTP " + draftHistory.status);
+  }
 
   const published = await workerRequest("/api/trust/admin/trustees/" + encodeURIComponent(trusteeTestId) + "/publish", {
     method: "POST", body: {}
@@ -350,6 +354,26 @@ try {
         item.full_name_en === TEAM_FULL_NAME && item.full_name_hi === TEAM_FULL_NAME_HI)) {
     throw new Error("Published Seva Parivaar member did not appear in the public API.");
   }
+  const trusteeDirectory = await workerRequest("/api/trust/trustees");
+  const publishedProfile = (trusteeDirectory.payload.items || []).find(item => item.id === trusteeTestId);
+  if (trusteeDirectory.status !== 200 || !publishedProfile ||
+      publishedProfile.bio_hi !== TEAM_PROFILE.bio_hi ||
+      publishedProfile.bio_en !== editedTeam.bio_en ||
+      publishedProfile.role_hi !== TEAM_PROFILE.role_hi ||
+      publishedProfile.role_en !== TEAM_PROFILE.role_en) {
+    throw new Error("The public D1 profile must contain every current edited name, role and bilingual bio.");
+  }
+  const publicHistory = await workerRequest("/api/trust/trustees/" + encodeURIComponent(publishedProfile.slug) + "/history");
+  const updateEvent = (publicHistory.payload.items || []).find(event => event.action === "UPDATE");
+  const bioChange = updateEvent?.changes?.find(change => change.field === "bio_en");
+  if (publicHistory.status !== 200 || publicHistory.payload.success !== true ||
+      !bioChange || bioChange.before !== TEAM_PROFILE.bio_en || bioChange.after !== editedTeam.bio_en) {
+    throw new Error("Public edit history must show the exact old and new English bio: " + JSON.stringify(publicHistory.payload));
+  }
+  if (publicHistory.payload.items.some(event => "actor" in event || "entity_id" in event || "details_json" in event)) {
+    throw new Error("Public Trustee history must not expose internal audit actors or raw database IDs.");
+  }
+  console.log("PASS: published profile shows all edited fields and its exact before/after change history.");
   console.log("PASS: Create -> Edit -> Approve -> Publish; public visibility starts only after publish.");
 
   const archived = await workerRequest("/api/trust/admin/trustees/" + encodeURIComponent(trusteeTestId) + "/archive", {
