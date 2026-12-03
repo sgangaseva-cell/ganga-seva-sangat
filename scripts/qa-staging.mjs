@@ -312,6 +312,8 @@ if(route.startsWith("/trustees/")){
  assert.match(adminFont.family,/Noto Sans Devanagari/,"Trust Admin must explicitly declare a Devanagari font fallback");
  assert.equal(adminFont.loaded,true,"Noto Sans Devanagari must load on the Admin Desk");
  assert.equal(await page.locator("#loginForm").count(),1,"Trust Admin login missing");assert.equal(await page.locator("#loginView").isVisible(),true,"Trust Admin login should be visible before authentication");assert.equal(await page.locator("#appView").isVisible(),false,"Trust Admin data should remain hidden before authentication");assert.equal(await page.locator("#page-trustees").count(),1,"Seva Parivar / Trustee Directory admin page missing");assert.equal(await page.locator("#trusteeForm").count(),1,"Trustee edit form missing");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("type"),"file");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("accept"),"image/jpeg,image/png,image/webp");
+assert.equal(await page.locator("#trusteeBackgroundFile").count(),1,"Trustee form must include a separate background-image picker");
+assert.equal(await page.locator("#trusteeBackgroundFile").getAttribute("accept"),"image/jpeg,image/png,image/webp","Trustee background uploader must accept supported image types only");
 assert.equal(await page.locator("#updateForm").count(),1,"Trust Updates form must be present in Admin Desk");
 const mediaInput=page.locator("#updateMediaFile");
 assert.equal(await mediaInput.getAttribute("type"),"file","Trust Updates must provide a native media file picker");
@@ -379,7 +381,8 @@ for(const [adminPage,tableId] of Object.entries(adminTables)){
   throw new Error("Admin navigation click failed for "+adminPage+": "+JSON.stringify(state)+"; "+error.message);
  });
  await page.locator("#page-"+adminPage).waitFor({state:"visible",timeout:5000});
- await page.waitForFunction((id)=>{const table=document.getElementById(id);return !!table&&!!table.querySelector("tr")},tableId,{timeout:12000}).catch(async error=>{
+ assert.ok(await page.locator("#trusteeRows .trustee-actions button").filter({hasText:"Upload background"}).count()>0,"Admin Trustee directory must render a working Upload background button.");
+await page.waitForFunction((id)=>{const table=document.getElementById(id);return !!table&&!!table.querySelector("tr")},tableId,{timeout:12000}).catch(async error=>{
  const state=await page.evaluate(id=>({table:id,rowCount:document.getElementById(id)?.querySelectorAll("tr").length||0,connection:document.querySelector("#connectionTag")?.textContent||"",trusteeForm:!!document.querySelector("#trusteeForm")}),tableId);
  throw new Error("Admin directory/table did not populate for "+adminPage+": "+JSON.stringify(state)+"; "+error.message);
 });
