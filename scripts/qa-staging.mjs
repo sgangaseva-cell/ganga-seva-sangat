@@ -134,10 +134,11 @@ if(route==="/"){
   historyEntries:document.querySelectorAll("#trusteeDialogHistory .trustee-history-entry").length,
   historyChanges:document.querySelectorAll("#trusteeDialogHistory .trustee-history-change").length,
   meta:document.querySelector("#trusteeDialogMeta")?.textContent||"",
-  history:document.querySelector("#trusteeDialogHistory")?.innerText||""
+  history:document.querySelector("#trusteeDialogHistory")?.innerText||"",
+  isEnglish:document.documentElement.lang==="en"
  }));
- assert.equal(profileView.nameEn,president.full_name_en||president.full_name_hi,"View Profile must render the current D1 English name.");
- assert.equal(profileView.nameHi,president.full_name_hi||"","View Profile must render the current D1 Hindi name.");
+ assert.equal(profileView.nameEn,profileView.isEnglish?(president.full_name_en||president.full_name_hi):(president.full_name_hi||president.full_name_en),"View Profile primary name must follow the selected Hindi/English language.");
+ assert.equal(profileView.nameHi,profileView.isEnglish?(president.full_name_hi||president.full_name_en):(president.full_name_en||president.full_name_hi),"View Profile secondary name must show the alternate language.");
  assert.equal(profileView.roleHi,president.role_hi||"","View Profile must render the current D1 Hindi role.");
  assert.equal(profileView.roleEn,president.role_en||"","View Profile must render the current D1 English role.");
  assert.equal(profileView.bioHi,president.bio_hi||"विस्तृत परिचय अभी जोड़ा नहीं गया है।","View Profile must render current Hindi bio or an honest empty-state.");
