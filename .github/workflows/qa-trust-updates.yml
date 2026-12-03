@@ -21,6 +21,7 @@ jobs:
   responsive-qa:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment: staging
     steps:
       - name: Checkout approved staging branch
         uses: actions/checkout@v4
@@ -39,6 +40,8 @@ jobs:
         run: npx playwright install chromium
 
       - name: Run full website mobile and desktop QA
+        env:
+          TRUST_ADMIN_KEY: ${{ secrets.TRUST_ADMIN_KEY }}
         run: node scripts/qa-staging.mjs
 
       - name: Run Trust Updates mobile and desktop QA
