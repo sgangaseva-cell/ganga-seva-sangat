@@ -35,7 +35,7 @@ async function collect(path) {
     if (Array.isArray(result)) {
       batch = result;
     } else if (result && typeof result === "object") {
-      for (const key of ["buckets", "routes", "scripts", "databases", "items"]) {
+      for (const key of ["buckets", "routes", "scripts", "databases", "items", "domains", "projects", "records"]) {
         if (Array.isArray(result[key])) {
           batch = result[key];
           break;
@@ -80,9 +80,25 @@ const accountPath = "/accounts/" + encodeURIComponent(accountId);
 const d1 = await collect(accountPath + "/d1/database");
 const r2 = await collect(accountPath + "/r2/buckets");
 const scripts = await collect(accountPath + "/workers/scripts");
+const workerDomains = await collect(accountPath + "/workers/domains").catch(error => [{ _read_error: String(error).slice(0, 1000) }]);
+const pagesProjects = await collect(accountPath + "/pages/projects").catch(error => [{ _read_error: String(error).slice(0, 1000) }]);
+const dnsNames = ["gangasevasangat.com","www.gangasevasangat.com","api.gangasevasangat.com","app.gangasevasangat.com","assist.gangasevasangat.com"];
+const dnsRecords = [];
+for (const hostname of dnsNames) {
+  try {
+    const rows = await collect("/zones/" + encodeURIComponent(zoneId) + "/dns_records?name=" + encodeURIComponent(hostname));
+    dnsRecords.push(...rows.map(record => ({
+      name: record.name || null, type: record.type || null, content: record.content || null,
+      proxied: record.proxied ?? null, ttl: record.ttl ?? null
+    })));
+  } catch (error) {
+    dnsRecords.push({ name: hostname, read_error: String(error).slice(0, 1000) });
+  }
+}
 
 const workerSettings = {};
-for (const scriptName of scriptNames) {
+const allScriptNames = [...new Set([...scriptNames, ...scripts.map(script => script.id).filter(Boolean)])].sort();
+for (const scriptName of allScriptNames) {
   const path = accountPath + "/workers/scripts/" + encodeURIComponent(scriptName) + "/settings";
   try {
     const payload = await get(path);
@@ -107,6 +123,20 @@ for (const scriptName of scriptNames) {
   }
 }
 
+const pagesProjectDomains = {};
+for (const project of pagesProjects) {
+  if (!project.name) continue;
+  try {
+    const rows = await collect(accountPath + "/pages/projects/" + encodeURIComponent(project.name) + "/domains");
+    pagesProjectDomains[project.name] = rows.map(domain => ({
+      name: domain.name || null, status: domain.status || null,
+      verification_status: domain.verification_data?.status || null
+    }));
+  } catch (error) {
+    pagesProjectDomains[project.name] = { read_error: String(error).slice(0, 1000) };
+  }
+}
+
 const report = {
   audit_time_utc: new Date().toISOString(),
   read_only: true,
@@ -115,6 +145,17 @@ const report = {
   relevant_routes: relevantRoutes,
   mapped_scripts: scriptNames,
   worker_settings: workerSettings,
+  worker_custom_domains: workerDomains.map(domain => ({
+    id: domain.id || null, hostname: domain.hostname || null, service: domain.service || null,
+    environment: domain.environment || null, zone_name: domain.zone_name || null,
+    zone_id: domain.zone_id || null, enabled: domain.enabled ?? null
+  })),
+  pages_projects: pagesProjects.map(project => ({
+    name: project.name || null, subdomain: project.subdomain || null,
+    production_branch: project.production_branch || null, domains: project.domains || []
+  })),
+  pages_project_domains: pagesProjectDomains,
+  dns_records: dnsRecords,
   d1_databases: d1.map(db => ({
     name: db.name || null, uuid: db.uuid || null,
     num_tables: db.num_tables ?? null, version: db.version || null
@@ -147,6 +188,15 @@ if (process.env.GITHUB_STEP_SUMMARY) {
       lines.push("  - " + parts.filter(Boolean).join(" · "));
     }
   }
+  lines.push("", "### Worker custom domains");
+  for (const domain of workerDomains) lines.push("- `" + (domain.hostname || domain._read_error || "Unknown") + "` → `" + (domain.service || "") + "` · " + (domain.environment || ""));
+  lines.push("", "### Pages projects and custom domains");
+  for (const project of pagesProjects) {
+    lines.push("- **" + (project.name || project._read_error || "Unknown") + "** · " + (project.subdomain || "") + " · branch " + (project.production_branch || ""));
+    for (const domain of (pagesProjectDomains[project.name] || [])) if (domain.name) lines.push("  - " + domain.name + " · " + (domain.status || ""));
+  }
+  lines.push("", "### DNS records");
+  for (const record of dnsRecords) lines.push("- `" + (record.name || "") + "` · " + (record.type || "") + " · " + (record.content || record.read_error || "") + " · proxied=" + String(record.proxied));
   lines.push("", "Visible D1 databases: **" + d1.length + "** · R2 buckets: **" + r2.length +
     "** · Worker scripts: **" + scripts.length + "**", "",
     "This audit issued Cloudflare GET requests only; no Production resources were changed.");
