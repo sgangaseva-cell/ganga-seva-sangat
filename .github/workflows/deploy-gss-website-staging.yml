@@ -376,7 +376,7 @@ jobs:
           sitemap="$(curl --silent --show-error --fail --max-time 30 "$base/sitemap.xml")"
           printf '%s' "$sitemap" | grep -Fq 'https://gangasevasangat.com/trustees/gajanand-pandey-gaurav'
           printf '%s' "$sitemap" | grep -Fq 'https://gangasevasangat.com/trustees/aman-rai'
-          ! printf '%s' "$sitemap" | grep -Fq 'https://gangasevasangat.com/trustees/babu-yadav'
+          ! printf '%s' "$sitemap" | grep -Fq '<loc>https://gangasevasangat.com/trustees/babu-yadav</loc>'
           printf '%s' "$sitemap" | grep -Fq 'https://gangasevasangat.com/trustees/aman-rai-gaurav-keshri'
           ! printf '%s' "$sitemap" | grep -Fq 'trustee-profile.html?slug='
           babu_status="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base/trustees/babu-yadav")"

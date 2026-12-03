@@ -394,12 +394,14 @@ await page.locator("#loginView").evaluate(el=>el.classList.remove("hidden"));
  const sitemapResponse=await page.request.get(base+"/sitemap.xml");
  assert.equal(sitemapResponse.status(),200,"Trust sitemap must return HTTP 200");
  const sitemapText=await sitemapResponse.text();
+ const sitemapDirectoryResponse=await page.request.get(base+"/api/trust/trustees");assert.equal(sitemapDirectoryResponse.status(),200,"Published profile directory must be reachable for sitemap count");
+ const sitemapDirectory=(await sitemapDirectoryResponse.json()).items||[];
  for(const slug of ["gajanand-pandey-gaurav","aman-rai","aman-rai-gaurav-keshri"]){
   assert.ok(sitemapText.includes("https://gangasevasangat.com/trustees/"+slug),"Published clean profile missing from dynamic sitemap: "+slug);
   assert.ok(!sitemapText.includes("trustee-profile.html?slug="+slug),"Old query profile URL must not remain in sitemap: "+slug);
  }
- assert.ok(!sitemapText.includes("https://gangasevasangat.com/trustees/babu-yadav"),"Retired Babu profile slug must not remain in the sitemap");
- assert.equal((sitemapText.match(/<loc>/g)||[]).length,8,"Dynamic sitemap must list five stable Trust pages and three published profiles");
+ assert.ok(!sitemapText.includes("<loc>https://gangasevasangat.com/trustees/babu-yadav</loc>"),"The exact retired Babu Trustee slug must not remain in the sitemap; a distinct Seva Team slug may begin with the same text.");
+ assert.equal((sitemapText.match(/<loc>/g)||[]).length,5+sitemapDirectory.length,"Dynamic sitemap must list five stable Trust pages plus every currently published profile.");
  const retiredBabuProfile=await page.request.get(base+"/trustees/babu-yadav",{maxRedirects:0});
  assert.equal(retiredBabuProfile.status(),301,"Retired Babu profile path must redirect permanently");
  assert.equal(new URL(retiredBabuProfile.headers().location,base).pathname,"/trustees/aman-rai","Retired Babu path must point only to Aman Rai’s canonical profile");
