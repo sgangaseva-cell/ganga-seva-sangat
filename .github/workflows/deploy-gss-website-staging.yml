@@ -446,12 +446,28 @@ jobs:
           non_trust_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/members")"
           test "$non_trust_code" = "404" || { echo "Non-Trust API must remain unavailable: $non_trust_code"; exit 1; }
           echo "PASS: Trust pages, Admin login, D1 API and API isolation."
-          staging_root_headers="$(curl --silent --show-error --max-time 30 --header "Cache-Control: no-cache" --dump-header - --output /dev/null "$base/")"
+          staging_root_headers=""
+          for attempt in 1 2 3; do
+            if staging_root_headers="$(curl --silent --show-error --connect-timeout 10 --max-time 60 --header "Cache-Control: no-cache" --dump-header - --output /dev/null "$base/")"; then
+              break
+            fi
+            echo "Retry $attempt/3 for the staging homepage header probe."
+            test "$attempt" -lt 3 || exit 1
+            sleep 3
+          done
           printf '%s\\n' "$staging_root_headers" | grep -Eiq '^x-gss-html-source: gss-website-staging' || {
             echo "Staging homepage was not served through the intended staging Worker."
             exit 1
           }
-          staging_html="$(curl --silent --show-error --fail --compressed --max-time 30 --header "Cache-Control: no-cache" "$base/")"
+          staging_html=""
+          for attempt in 1 2 3; do
+            if staging_html="$(curl --silent --show-error --fail --compressed --connect-timeout 10 --max-time 60 --header "Cache-Control: no-cache" "$base/")"; then
+              break
+            fi
+            echo "Retry $attempt/3 for the staging homepage HTML fetch."
+            test "$attempt" -lt 3 || exit 1
+            sleep 3
+          done
           grep -Eiq 'Dashashwamedh|दशाश्वमेध' <<< "$staging_html" || {
             echo "Staging homepage does not identify the current Dashashwamedh primary seva location."
             exit 1
