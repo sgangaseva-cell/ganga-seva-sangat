@@ -88,6 +88,7 @@ if(route==="/"){
    const portrait=card.querySelector(".av"),name=card.querySelector("b"),role=card.querySelector(".trustee-role"),button=card.querySelector(".trustee-open");
    const positions=[portrait,name,role,button].map(rect);
    return {
+    id:card.dataset.trusteeId,
     classes:[...card.classList],
     background:getComputedStyle(card).backgroundImage,
     display:getComputedStyle(card).display,
@@ -102,9 +103,12 @@ if(route==="/"){
   admin:[...document.querySelectorAll("#trustees .parivar-actions a.btn")].map(a=>a.textContent.trim()),
   docs:[...document.querySelectorAll("#trustees .trust-documents a.btn")].map(a=>({text:a.textContent.trim(),href:a.getAttribute("href")}))
  }));
- assert.equal(trusteePresentation.cards.length,4,"The board carousel must contain four Trustee cards.");
- assert.deepEqual(trusteePresentation.cards.map(x=>x.classes.find(c=>c.startsWith("trustee-"))),["trustee-president","trustee-secretary","trustee-treasurer","trustee-media"],"Each Trustee card must have its own profession/role theme.");
- assert.equal(new Set(trusteePresentation.cards.map(x=>x.background)).size,4,"Each Trustee role must have a distinct premium background.");
+ const directoryResponse=await page.request.get(base+"/api/trust/trustees");assert.equal(directoryResponse.status(),200);
+ const directoryData=await directoryResponse.json();const expectedTrustees=(directoryData.items||[]).filter(x=>x.profile_type==="TRUSTEE");
+ assert.ok(expectedTrustees.length>0,"At least one published Trustee profile must be available.");
+ assert.equal(trusteePresentation.cards.length,expectedTrustees.length,"Every published D1 Trustee must appear once in the homepage carousel.");
+ assert.deepEqual(trusteePresentation.cards.map(x=>x.id).sort(),expectedTrustees.map(x=>String(x.id)).sort(),"Homepage cards must exactly match published D1 Trustee IDs.");
+ assert.ok(trusteePresentation.cards.every(x=>x.classes.includes("trustee-dynamic")&&x.background.includes("url(")),"Every Trustee card must have a service-themed image background.");
  assert.ok(trusteePresentation.cards.every(x=>x.display==="flex"&&x.layout==="column"&&x.roleDisplay!=="none"&&x.buttonDisplay!=="none"&&x.visible&&x.alignmentDelta<3&&x.flowOrder),"Trustee items must be centered and vertically stacked: "+JSON.stringify(trusteePresentation.cards));
  const roleBackgroundFiles=["community-01.jpg","annadan-04.jpg","annadan-02.jpg","jal-01.jpg"];
  assert.ok(trusteePresentation.cards.every((card,index)=>card.background.includes(roleBackgroundFiles[index])),"Role-specific cards must use their assigned GSS work photographs: "+JSON.stringify(trusteePresentation.cards.map(x=>x.background)));
@@ -411,7 +415,7 @@ for(const item of updatePayload.items){
   assert.ok(["IMAGE","VIDEO"].includes(item.media_type),"Published media type must be IMAGE or VIDEO");
  }
 }
-const publicTrustees=await page.request.get(base+"/api/trust/trustees");assert.equal(publicTrustees.status(),200,"Public Trustee API must return 200");const publicTrusteeData=await publicTrustees.json();assert.equal(publicTrusteeData.success,true,"Public Trustee API response must be successful");assert.ok(Array.isArray(publicTrusteeData.items),"Public Trustee API must return an items array");assert.equal(publicTrusteeData.items.length,3,"Current published Trustee/Seva Team directory must contain the three approved public profiles");
+const publicTrustees=await page.request.get(base+"/api/trust/trustees");assert.equal(publicTrustees.status(),200,"Public Trustee API must return 200");const publicTrusteeData=await publicTrustees.json();assert.equal(publicTrusteeData.success,true,"Public Trustee API response must be successful");assert.ok(Array.isArray(publicTrusteeData.items),"Public Trustee API must return an items array");assert.ok(publicTrusteeData.items.length>=1,"Public directory must contain published profiles");assert.ok(publicTrusteeData.items.every(item=>item.slug&&["TRUSTEE","SEVA_TEAM"].includes(item.profile_type)),"Every public profile must have a valid type and slug");
 assert.ok(publicTrusteeData.items.some(item=>item.slug==="aman-rai"&&item.full_name_en==="Aman Rai"),"Aman Rai must use his correct canonical profile slug");
 assert.ok(publicTrusteeData.items.every(item=>item.slug!=="babu-yadav"&&item.full_name_en!=="Babu Yadav"&&item.full_name_hi!=="बाबू यादव"),"No public Trustee API entry may retain Babu Yadav’s old identity or slug");
 const publicSevaParivarResponse=await page.request.get(base+"/api/trust/seva-parivar");assert.equal(publicSevaParivarResponse.status(),200,"Public Seva Parivar API must return 200");const publicSevaParivarData=await publicSevaParivarResponse.json();assert.equal(publicSevaParivarData.success,true,"Seva Parivar API response must be successful");assert.ok(Array.isArray(publicSevaParivarData.items),"Seva Parivar API must return an items array");assert.ok(publicSevaParivarData.items.every(item=>item.id&&(item.full_name_hi||item.full_name_en)),"Seva Parivar API must return named published entries");const trustVerify=page.locator("#trust-verification"),trustSeal=trustVerify.locator(":scope > summary");
@@ -481,7 +485,7 @@ const closedFlow=await page.evaluate(()=>({hero:document.querySelector(".hero").
 // Compare document-space coordinates so browser scroll anchoring cannot create a false layout regression.
 assert.ok(Math.abs((closedFlow.updates+closedFlow.scrollY)-(beforeFlow.updates.top+beforeFlow.scrollY))<=5,"Closing registration must restore the following section's document position within 5 CSS px, independent of browser scroll anchoring: "+JSON.stringify({beforeDocumentTop:beforeFlow.updates.top+beforeFlow.scrollY,afterDocumentTop:closedFlow.updates+closedFlow.scrollY,scrollBefore:beforeFlow.scrollY,scrollAfter:closedFlow.scrollY}));
 
-assert.equal(await trustVerify.evaluate(el=>el.open),false,"Tapping the hero registration logo again must close registration details");await page.waitForFunction(()=>document.querySelectorAll('#trustees [data-gss-carousel="trustees"] .gss-track > .gss-slide').length===4,null,{timeout:10000});
+assert.equal(await trustVerify.evaluate(el=>el.open),false,"Tapping the hero registration logo again must close registration details");await page.waitForFunction(()=>document.querySelector('#trustees [data-gss-carousel="trustees"]')?.dataset.directoryLoaded==="true"&&document.querySelectorAll('#trustees [data-gss-carousel="trustees"] .gss-track > .gss-slide').length>0,null,{timeout:15000});
 const carouselRoots=page.locator("[data-gss-carousel]");assert.equal(await carouselRoots.count(),4,"All four homepage carousels must initialize");
 assert.equal(await page.locator(".gss-arrow:visible, .carousel-btn:visible").count(),0,"Carousel arrows must be hidden everywhere");
 for(const carouselName of ["seva","stories","festivals","trustees"]){
@@ -491,15 +495,11 @@ for(const carouselName of ["seva","stories","festivals","trustees"]){
  await dots.nth(1).click();
  assert.notEqual(await track.evaluate(e=>e.style.transform),before,"Manual dot navigation failed: "+carouselName);
 }
-const trusteeCards=await page.locator("#trustees .gss-track > .gss-slide .trustee").evaluateAll(es=>es.map(e=>({name:e.querySelector("b")?.textContent||"",portrait:!!e.querySelector(".av img")})));
-assert.equal(trusteeCards.length,4,"Homepage must show only the four confirmed Trustees");
+const trusteeCards=await page.locator("#trustees .gss-track > .gss-slide .trustee").evaluateAll(es=>es.map(e=>({id:e.dataset.trusteeId,name:e.querySelector("b")?.textContent||"",portrait:!!e.querySelector(".av img")})));
+const trusteeApiCheck=await page.request.get(base+"/api/trust/trustees");const trusteeApiRows=(await trusteeApiCheck.json()).items.filter(x=>x.profile_type==="TRUSTEE");
+assert.equal(trusteeCards.length,trusteeApiRows.length,"Homepage must display every published Trustee in D1");
+assert.deepEqual(trusteeCards.map(x=>x.id).sort(),trusteeApiRows.map(x=>String(x.id)).sort(),"Homepage Trustee IDs must exactly match published D1 Trustee IDs");
 assert.doesNotMatch(trusteeCards.map(x=>x.name).join(" "),/बाबू यादव|Babu Yadav|अमन राय|Aman Rai|गौरव केशरी|Gaurav Keshri/i,"Former Trustee and Seva Volunteer profiles must not appear in the homepage Trustee carousel");
-for(const [label,pattern] of [
- ["Gajanand Pandey",/गजानंद पांडेय|Gajanand Pandey/],
- ["Abhishek Jaiswal",/अभिषेक जायसवाल|Abhishek Jaiswal/],
- ["Shivam Chaurasia",/शिवम चौरसिया|Shivam Chaurasia/],
- ["Vishal Jaiswal",/विशाल जायसवाल|Vishal Jaiswal/]
-])assert.ok(trusteeCards.some(x=>pattern.test(x.name)),"Confirmed homepage Trustee is missing: "+label+"; rendered names="+JSON.stringify(trusteeCards.map(x=>x.name)));
 const aartiPhoto=page.locator("#aarti .aarti-photo img");
 assert.equal(await aartiPhoto.count(),1,"A real Ganga Aarti photograph must be present");
 assert.match(await aartiPhoto.getAttribute("src"),/upload\.wikimedia\.org/,"Aarti should use the selected real Dashashwamedh Ghat photograph");
@@ -662,16 +662,15 @@ assert.deepEqual(mediaSources,["./assets/video/GSS_Hero_Web_1600x900.webm","./as
 assert.equal(await page.locator("#seva .card-open").count(),4,"All four Seva cards need a visible destination");
 assert.equal(await page.locator("#stories .story-open").count(),7,"All seven Seva story cards need an archive action");
 assert.equal(await page.locator("#festivals .fest-open").count(),12,"All twelve festival cards need a details action");
-assert.equal(await page.locator("#trustees .trustee-open").count(),4,"All four confirmed Trustee cards must retain their detail action");
-assert.equal(await page.locator("#trustees .av img").count(),4,"The four existing Trustee portraits must remain mapped");
+assert.equal(await page.locator("#trustees .trustee-open").count(),trusteeApiRows.length,"Every published Trustee must have a View Profile action");
+assert.equal(await page.locator("#trustees .av img").count(),trusteeApiRows.filter(x=>x.photo_url).length,"Every D1-published Trustee photo must have a carousel image");
 await page.waitForFunction(()=>[...document.querySelectorAll("#trustees .av img")].every(i=>i.complete&&i.naturalWidth>0),null,{timeout:15000});const portraits=await page.locator("#trustees .av img").evaluateAll(es=>es.map(i=>({src:i.getAttribute("src"),loaded:i.complete&&i.naturalWidth>0})));
-assert.deepEqual(portraits.map(p=>p.loaded),[true,true,true,true],"All four existing Trustee portraits must load");
+assert.ok(portraits.every(p=>p.loaded),"Every published Trustee image must load: "+JSON.stringify(portraits));
 const destinations=await page.locator("#seva .card-open").evaluateAll(es=>es.map(a=>a.getAttribute("href")));
 for(const destination of destinations){const response=await page.request.get(new URL(destination,base).href);assert.equal(response.status(),200,"Seva card destination failed: "+destination)}
-const gajanandButton=page.locator('#trustees .trustee-open[data-profile="gajanand-pandey-gaurav"]');
-assert.equal(await gajanandButton.count(),1,"Existing Gajanand Trustee detail action must remain");
-await gajanandButton.click();assert.equal(await page.locator("#trusteeDialog").evaluate(dialog=>dialog.open),true,"Trustee detail dialog must open");
-assert.match(await page.locator("#trusteeDialogTitle").innerText(),/Gajanand Pandey|गजानंद पांडेय/,"Trustee detail dialog must retain the existing profile name in the active language");
+const dynamicTrusteeButton=page.locator("#trustees .trustee-open").first();
+await dynamicTrusteeButton.click();assert.equal(await page.locator("#trusteeDialog").evaluate(dialog=>dialog.open),true,"Published D1 Trustee profile dialog must open");
+assert.ok((await page.locator("#trusteeDialogTitle").innerText()).trim(),"Dynamic Trustee name must render in its profile dialog");
 await page.locator("#trusteeDialog [data-dialog-close]").click();
 const festivalCarousel=page.locator("#festivals .gss-carousel");
 await festivalCarousel.scrollIntoViewIfNeeded();

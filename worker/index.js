@@ -495,7 +495,7 @@ async function handleTrustApi(request, env, url) {
     if (!profile) return json({ success: false, error: "NOT_FOUND" }, 404);
     const result = await env.DB.prepare(
       "SELECT action,details_json,created_at FROM audit_logs " +
-      "WHERE entity_type='trust_trustee' AND entity_id=? AND action IN ('CREATE','UPDATE','PHOTO_UPLOAD','PUBLISH') " +
+      "WHERE entity_type='trust_trustee' AND entity_id=? AND action IN ('CREATE','UPDATE','PHOTO_UPLOAD','APPROVE','PUBLISH','ARCHIVE') " +
       "ORDER BY created_at DESC LIMIT 30"
     ).bind(profile.id).all();
     const items = (result.results || []).map(row => {
@@ -509,8 +509,10 @@ async function handleTrustApi(request, env, url) {
         }
       } else if (row.action === "PHOTO_UPLOAD") {
         changes.push({ field: "photo", label_hi: "प्रोफ़ाइल फ़ोटो", label_en: "Profile photograph", before: [details.previous_content_type, details.previous_photo_size ? details.previous_photo_size + " bytes" : ""].filter(Boolean).join(" · ") || "—", after: [details.content_type, details.photo_size ? details.photo_size + " bytes" : ""].filter(Boolean).join(" · ") || "अपडेट" });
-      } else if (row.action === "PUBLISH") {
-        changes.push({ field: "status", label_hi: "प्रकाशन स्थिति", label_en: "Publication status", before: clean(details.from, 40) || "APPROVED", after: clean(details.to, 40) || "PUBLISHED" });
+      } else if (row.action === "APPROVE" || row.action === "PUBLISH" || row.action === "ARCHIVE") {
+        const actionLabels = { APPROVE: { hi: "स्वीकृति स्थिति", en: "Approval status", to: "APPROVED" }, PUBLISH: { hi: "प्रकाशन स्थिति", en: "Publication status", to: "PUBLISHED" }, ARCHIVE: { hi: "संग्रह स्थिति", en: "Archive status", to: "ARCHIVED" } };
+        const label = actionLabels[row.action];
+        changes.push({ field: "status", label_hi: label.hi, label_en: label.en, before: clean(details.from, 40) || "—", after: clean(details.to, 40) || label.to });
       } else if (row.action === "UPDATE" && details.changes && typeof details.changes === "object") {
         for (const [key, label] of Object.entries(TRUSTEE_HISTORY_FIELDS)) {
           const change = details.changes[key];
