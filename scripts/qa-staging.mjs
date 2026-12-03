@@ -82,6 +82,37 @@ if(route==="/"){
  assert.equal(brandFonts.footerText,"गंगा सेवा संगत ट्रस्ट","Hindi footer Trust name must render as Hindi");
  assert.match(brandFonts.footerFamily,/Noto Sans Devanagari/,"Hindi footer must have a Devanagari-capable font fallback");
  assert.equal(brandFonts.footerHindiFontLoaded,true,"Noto Sans Devanagari must load for the footer");
+ const trusteePresentation=await page.evaluate(()=>({
+  cards:[...document.querySelectorAll("#trustees .gss-slide>.trustee")].map(card=>({
+   classes:[...card.classList],
+   background:getComputedStyle(card).backgroundImage,
+   layout:getComputedStyle(card).flexDirection,
+   portrait:!!card.querySelector(".av img"),
+   roleDisplay:getComputedStyle(card.querySelector(".trustee-role")).display,
+   buttonDisplay:getComputedStyle(card.querySelector(".trustee-open")).display
+  })),
+  admin:[...document.querySelectorAll("#trustees .parivar-actions a.btn")].map(a=>a.textContent.trim()),
+  docs:[...document.querySelectorAll("#trustees .trust-documents a.btn")].map(a=>({text:a.textContent.trim(),href:a.getAttribute("href")}))
+ }));
+ assert.equal(trusteePresentation.cards.length,4,"The board carousel must contain four Trustee cards.");
+ assert.deepEqual(trusteePresentation.cards.map(x=>x.classes.find(c=>c.startsWith("trustee-"))),["trustee-president","trustee-secretary","trustee-treasurer","trustee-media"],"Each Trustee card must have its own profession/role theme.");
+ assert.equal(new Set(trusteePresentation.cards.map(x=>x.background)).size,4,"Each Trustee role must have a distinct premium background.");
+ assert.ok(trusteePresentation.cards.every(x=>x.layout==="column"&&x.portrait&&x.roleDisplay==="inline-flex"&&x.buttonDisplay==="inline-flex"),"Trustee portrait, name, role and profile button must use the same vertical alignment.");
+ assert.deepEqual(trusteePresentation.admin,["नाम जोड़ें / अपडेट करें","नामों का ऑडिट देखें"],"Seva Parivaar Admin links must keep their own Hindi labels, not duplicate PDF labels.");
+ assert.deepEqual(trusteePresentation.docs.map(x=>x.href),["/pdf/trust-deed.pdf","/pdf/registration.pdf"],"Only the two real Trust document links must remain in the document row.");
+ await page.evaluate(()=>{
+  const button=[...document.querySelectorAll("[data-gss-lang='en']")].find(el=>el.getClientRects().length);
+  button?.click();
+ });
+ const adminEnglish=await page.locator("#trustees .parivar-actions a.btn").allInnerTexts();
+ const docsEnglish=await page.locator("#trustees .trust-documents a.btn").allInnerTexts();
+ assert.deepEqual(adminEnglish,["Add / Update Names","Review Name Audit"],"Seva Parivaar Admin links must translate independently in English.");
+ assert.deepEqual(docsEnglish,["Public Redacted Trust Deed (PDF)","Registration Certificate (PDF)"],"Trust document labels must translate independently in English.");
+ await page.evaluate(()=>{
+  const button=[...document.querySelectorAll("[data-gss-lang='hi']")].find(el=>el.getClientRects().length);
+  button?.click();
+ });
+
 }
 
 const s=await page.evaluate(()=>({title:document.title,h1:document.querySelectorAll("h1").length,w:document.documentElement.scrollWidth,v:document.documentElement.clientWidth,b:document.body.getBoundingClientRect().width}));assert.ok(s.title);assert.equal(s.h1,1);assert.ok(s.w<=s.v+2,"Horizontal overflow "+s.w+"/"+s.v);assert.ok(Math.abs(s.b-s.v)<=2,"Body width mismatch");
