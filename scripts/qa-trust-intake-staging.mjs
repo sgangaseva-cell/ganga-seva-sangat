@@ -1,0 +1,271 @@
+import { randomUUID } from "node:crypto";
+
+const BASE = process.env.TRUST_STAGING_BASE_URL || "https://gss-website-staging.sgangaseva.workers.dev";
+const ADMIN_KEY = process.env.TRUST_ADMIN_KEY || "";
+const CF_TOKEN = process.env.CLOUDFLARE_API_TOKEN || "";
+const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID || "bbc6849ddd983e1ba61747f0a5984b02";
+const DATABASE_ID = process.env.TRUST_D1_DATABASE_ID || "d7703aea-4a65-418f-bb58-754235485ad3";
+const DATABASE_NAME = "gss_ksa_phase2_staging";
+const MARKER = "GSS STAGING QA - AUTO DELETE";
+const RUN_TAG = randomUUID().toUpperCase();
+const FULL_NAME = MARKER + " " + RUN_TAG.slice(0, 8);
+const MOBILE = "0000000000";
+const EMAIL = "gss-staging-qa@example.invalid";
+const MESSAGE = "SYNTHETIC STAGING QA ONLY; DO NOT CONTACT. Run " + RUN_TAG;
+const BASE_URL = new URL(BASE);
+
+if (BASE_URL.protocol !== "https:" || BASE_URL.hostname !== "gss-website-staging.sgangaseva.workers.dev") {
+  throw new Error("Refusing to create test data outside the exact GSS staging Worker.");
+}
+if (!ADMIN_KEY || !CF_TOKEN || !ACCOUNT_ID || !DATABASE_ID) {
+  throw new Error("Missing staging QA credentials or exact D1 target.");
+}
+if (DATABASE_NAME !== "gss_ksa_phase2_staging" || DATABASE_ID !== "d7703aea-4a65-418f-bb58-754235485ad3") {
+  throw new Error("Refusing to run against an unexpected D1 database.");
+}
+
+async function readJson(response) {
+  const raw = await response.text();
+  let payload;
+  try {
+    payload = JSON.parse(raw || "{}");
+  } catch {
+    throw new Error("Invalid JSON from " + response.url + " (HTTP " + response.status + ").");
+  }
+  return payload;
+}
+
+async function workerRequest(path, options = {}, token = "") {
+  const headers = {
+    Accept: "application/json",
+    ...(options.body ? { "Content-Type": "application/json" } : {}),
+    ...(token ? { Authorization: "Bearer " + token } : {}),
+    ...(options.headers || {})
+  };
+  const response = await fetch(new URL(path, BASE_URL), {
+    method: options.method || "GET",
+    headers,
+    body: options.body ? JSON.stringify(options.body) : undefined,
+    cache: "no-store",
+    redirect: "error"
+  });
+  return { status: response.status, payload: await readJson(response) };
+}
+
+async function d1Query(sql, params = []) {
+  const url = "https://api.cloudflare.com/client/v4/accounts/" + ACCOUNT_ID +
+    "/d1/database/" + DATABASE_ID + "/query";
+  const response = await fetch(url, {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + CF_TOKEN,
+      "Content-Type": "application/json",
+      Accept: "application/json"
+    },
+    body: JSON.stringify({ sql, params }),
+    cache: "no-store"
+  });
+  const payload = await readJson(response);
+  if (!response.ok || payload.success !== true) {
+    throw new Error("Staging D1 query failed (HTTP " + response.status + "): " +
+      JSON.stringify(payload.errors || payload));
+  }
+  const statement = Array.isArray(payload.result) ? payload.result[0] : payload.result;
+  if (!statement || statement.success === false) {
+    throw new Error("Staging D1 statement did not succeed: " + JSON.stringify(statement));
+  }
+  return statement;
+}
+
+function rows(statement) {
+  return Array.isArray(statement?.results) ? statement.results : [];
+}
+
+async function adminEnquiries(token) {
+  const result = await workerRequest("/api/trust/admin/enquiries?limit=300", {}, token);
+  if (result.status !== 200 || result.payload.success !== true || !Array.isArray(result.payload.items)) {
+    throw new Error("Could not read Trust Admin Enquiries: HTTP " + result.status + " " +
+      JSON.stringify(result.payload));
+  }
+  return result.payload.items;
+}
+
+async function findSyntheticRecordIds(token) {
+  if (!token) return [];
+  try {
+    const items = await adminEnquiries(token);
+    return items
+      .filter(item => item.full_name === FULL_NAME &&
+        item.mobile === MOBILE &&
+        item.email === EMAIL &&
+        item.message === MESSAGE &&
+        item.source === "TRUST_WEBSITE")
+      .map(item => item.id)
+      .filter(id => /^TRQ-[A-F0-9]{16}$/.test(String(id)));
+  } catch {
+    return [];
+  }
+}
+
+async function cleanupRecord(id) {
+  // Delete only the exact synthetic QA record and its two record-linked log streams.
+  await d1Query(
+    "DELETE FROM trust_messages WHERE record_id = ? AND record_type = 'ENQUIRY' AND channel = 'WEB_FORM' AND created_by = 'TRUST_PUBLIC' AND body = ?",
+    [id, MESSAGE]
+  );
+  await d1Query(
+    "DELETE FROM trust_enquiries WHERE id = ? AND full_name = ? AND mobile = ? AND email = ? AND message = ? AND source = 'TRUST_WEBSITE'",
+    [id, FULL_NAME, MOBILE, EMAIL, MESSAGE]
+  );
+  await d1Query(
+    "DELETE FROM audit_logs WHERE entity_id = ? AND entity_type = 'trust_enquiry' AND actor IN ('TRUST_PUBLIC','TRUST_ADMIN')",
+    [id]
+  );
+  const verification = await d1Query(
+    "SELECT " +
+      "(SELECT COUNT(*) FROM trust_enquiries WHERE id = ?) AS enquiries, " +
+      "(SELECT COUNT(*) FROM trust_messages WHERE record_id = ? AND record_type = 'ENQUIRY') AS messages, " +
+      "(SELECT COUNT(*) FROM audit_logs WHERE entity_id = ? AND entity_type = 'trust_enquiry') AS audit_rows",
+    [id, id, id]
+  );
+  const remaining = rows(verification)[0];
+  if (!remaining || Number(remaining.enquiries) !== 0 ||
+      Number(remaining.messages) !== 0 || Number(remaining.audit_rows) !== 0) {
+    throw new Error("Synthetic record cleanup could not be verified for " + id +
+      ": " + JSON.stringify(remaining));
+  }
+  console.log("PASS: deleted QA record " + id + " and verified zero linked enquiry/message/audit rows.");
+}
+
+let adminToken = "";
+let testId = "";
+let operationError = null;
+
+try {
+  const health = await workerRequest("/api/trust/health");
+  if (health.status !== 200 || health.payload.success !== true ||
+      health.payload.database !== "connected" || health.payload.schema !== "ready") {
+    throw new Error("Staging Trust D1 health check failed: " + JSON.stringify(health));
+  }
+  console.log("PASS: exact staging Worker and Trust D1 health.");
+
+  const login = await workerRequest("/api/trust/auth", {
+    method: "POST",
+    body: { key: ADMIN_KEY }
+  });
+  if (login.status !== 200 || login.payload.success !== true || !login.payload.token) {
+    throw new Error("Trust Admin authentication failed: HTTP " + login.status + " " +
+      JSON.stringify(login.payload));
+  }
+  adminToken = login.payload.token;
+
+  const anonymousAdmin = await workerRequest("/api/trust/admin/enquiries?limit=1");
+  if (anonymousAdmin.status !== 401) {
+    throw new Error("Admin Enquiries must reject anonymous access; got HTTP " + anonymousAdmin.status);
+  }
+  console.log("PASS: Trust Admin authentication and anonymous-access guard.");
+
+  // Confirm the D1 API token can run a read query before any test record is created.
+  const d1Ready = await d1Query(
+    "SELECT COUNT(*) AS count FROM sqlite_master WHERE type = 'table' AND name = 'trust_enquiries'"
+  );
+  if (Number(rows(d1Ready)[0]?.count) !== 1) {
+    throw new Error("The exact staging D1 database does not contain trust_enquiries.");
+  }
+
+  // One real public form POST. Every field is synthetic and visibly marked QA-only.
+  const submission = await workerRequest("/api/trust/enquiries", {
+    method: "POST",
+    body: {
+      full_name: FULL_NAME,
+      mobile: MOBILE,
+      email: EMAIL,
+      topic: "GENERAL",
+      message: MESSAGE,
+      consent: true
+    }
+  });
+  if (submission.status !== 201 || submission.payload.success !== true ||
+      submission.payload.status !== "NEW" ||
+      !/^TRQ-[A-F0-9]{16}$/.test(String(submission.payload.id || ""))) {
+    throw new Error("Public Trust Enquiry form did not create the expected QA record: HTTP " +
+      submission.status + " " + JSON.stringify(submission.payload));
+  }
+  testId = submission.payload.id;
+  console.log("CREATED_QA_RECORD=" + testId);
+  console.log("PASS: public form POST created a synthetic NEW enquiry.");
+
+  let enquiries = await adminEnquiries(adminToken);
+  let entry = enquiries.find(item => item.id === testId);
+  if (!entry || entry.full_name !== FULL_NAME || entry.mobile !== MOBILE ||
+      entry.email !== EMAIL || entry.message !== MESSAGE || entry.status !== "NEW") {
+    throw new Error("Admin Desk did not read the exact newly submitted enquiry.");
+  }
+  console.log("PASS: Admin Desk can view the submitted enquiry with matching fields.");
+
+  const messages = await workerRequest("/api/trust/admin/messages?limit=500", {}, adminToken);
+  if (messages.status !== 200 || messages.payload.success !== true ||
+      !messages.payload.items?.some(item => item.record_id === testId &&
+        item.record_type === "ENQUIRY" && item.body === MESSAGE &&
+        item.created_by === "TRUST_PUBLIC")) {
+    throw new Error("The inbound WEB_FORM message was not recorded for the QA enquiry.");
+  }
+  const audit = await workerRequest("/api/trust/admin/audit?limit=500", {}, adminToken);
+  if (audit.status !== 200 || audit.payload.success !== true ||
+      !audit.payload.items?.some(item => item.entity_id === testId &&
+        item.entity_type === "trust_enquiry" && item.action === "CREATE")) {
+    throw new Error("The enquiry CREATE action was not present in the Trust audit trail.");
+  }
+  console.log("PASS: inbound message log and CREATE audit entry.");
+
+  const firstUpdate = await workerRequest(
+    "/api/trust/admin/enquiries/" + encodeURIComponent(testId),
+    { method: "PUT", body: { status: "IN_REVIEW" } },
+    adminToken
+  );
+  if (firstUpdate.status !== 200 || firstUpdate.payload.success !== true ||
+      firstUpdate.payload.status !== "IN_REVIEW") {
+    throw new Error("Admin status update to IN_REVIEW failed: " + JSON.stringify(firstUpdate.payload));
+  }
+  enquiries = await adminEnquiries(adminToken);
+  entry = enquiries.find(item => item.id === testId);
+  if (!entry || entry.status !== "IN_REVIEW") {
+    throw new Error("Admin Desk did not persist IN_REVIEW status.");
+  }
+  console.log("PASS: NEW -> IN_REVIEW status update.");
+
+  const closeUpdate = await workerRequest(
+    "/api/trust/admin/enquiries/" + encodeURIComponent(testId),
+    { method: "PUT", body: { status: "CLOSED" } },
+    adminToken
+  );
+  if (closeUpdate.status !== 200 || closeUpdate.payload.success !== true ||
+      closeUpdate.payload.status !== "CLOSED") {
+    throw new Error("Admin status update to CLOSED failed: " + JSON.stringify(closeUpdate.payload));
+  }
+  enquiries = await adminEnquiries(adminToken);
+  entry = enquiries.find(item => item.id === testId);
+  if (!entry || entry.status !== "CLOSED") {
+    throw new Error("Admin Desk did not persist CLOSED status.");
+  }
+  console.log("PASS: IN_REVIEW -> CLOSED status update.");
+} catch (error) {
+  operationError = error;
+} finally {
+  const ids = new Set(testId ? [testId] : []);
+  for (const candidate of await findSyntheticRecordIds(adminToken)) ids.add(candidate);
+  for (const id of ids) {
+    try {
+      await cleanupRecord(id);
+    } catch (error) {
+      const cleanupError = new Error("CRITICAL: QA cleanup failed for " + id + ": " + error.message);
+      if (operationError) cleanupError.cause = operationError;
+      operationError = cleanupError;
+    }
+  }
+}
+
+if (operationError) throw operationError;
+if (!testId) throw new Error("QA did not create a temporary enquiry record.");
+console.log("PASS: full enquiry lifecycle completed and all synthetic D1 rows were removed.");
+console.log("QA_REFERENCE=" + testId);
