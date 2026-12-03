@@ -598,6 +598,24 @@ export default {
     const url = new URL(request.url);
     const path = url.pathname;
 
+    // Retired public Trust URLs: map only documented, equivalent destinations.
+    // Preserve only the known legacy employment/skills selectors; discard arbitrary query data.
+    if (path === "/joining-form" || path === "/joining-form.html") {
+      const target = new URL("/sangat-seva.html", url.origin);
+      const type = url.searchParams.get("type");
+      const skill = url.searchParams.get("skill");
+      if (["rojgar", "rojgar-need", "rojgar-offer"].includes(type)) target.searchParams.set("type", type);
+      if (skill === "share") target.searchParams.set("skill", "share");
+      return Response.redirect(target, 301);
+    }
+    const legacyRedirects = {
+      "/rojgar": "/sangat-seva.html?type=rojgar",
+      "/drishti": "/seva-vistar.html",
+      "/donation-receipt": "/sahyog-kendra.html#receipt-information",
+      "/pitru-smriti-ann-seva-23sep2026": "/seva-abhilekh.html#pitru-smriti-ann-seva"
+    };
+    if (legacyRedirects[path]) return Response.redirect(new URL(legacyRedirects[path], url.origin), 301);
+
     if (!path.startsWith("/api/")) {
       if (!env.ASSETS) return new Response("Not Found", { status: 404 });
       const isHtmlDocument = path === "/" || path.endsWith("/") || path.endsWith(".html");
