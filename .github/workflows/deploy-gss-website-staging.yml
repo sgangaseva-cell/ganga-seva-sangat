@@ -339,14 +339,14 @@ jobs:
         run: |
           set -euo pipefail
           base="https://gss-website-staging.sgangaseva.workers.dev"
-          paths=(/pdf/registration.pdf /pdf/trust-deed.pdf / /index.html /1000220813.jpg /1000220844.jpg /1000220854.jpg /1000220880.jpg /1000220882.jpg /1000220922.jpg /1000220924.jpg /1000220926.jpg /1000220944.jpg /1000220946.jpg /1000220974.jpg /1000220980.jpg /1000220982.jpg /1000220986.jpg /1000221006.jpg /1000221010.jpg /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /trust-admin.html /trustee-profile.html?slug=gajanand-pandey-gaurav /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /assets/js/trust-forms.js /assets/js/trust-admin.js /assets/js/trust-admin-entry.js /sitemap.xml /robots.txt)
+          paths=(/pdf/registration.pdf /pdf/trust-deed.pdf / /index.html /1000220813.jpg /1000220844.jpg /1000220854.jpg /1000220880.jpg /1000220882.jpg /1000220922.jpg /1000220924.jpg /1000220926.jpg /1000220944.jpg /1000220946.jpg /1000220974.jpg /1000220980.jpg /1000220982.jpg /1000220986.jpg /1000221006.jpg /1000221010.jpg /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /trust-admin.html /trustees/gajanand-pandey-gaurav /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /assets/js/trust-forms.js /assets/js/trust-admin.js /assets/js/trust-admin-entry.js /sitemap.xml /robots.txt)
           for path in "${paths[@]}"; do
             code="000"
             for attempt in 1 2 3 4 5; do
               probe_url="$base$path"
               case "$path" in
                 *.jpg) probe_url="$base$path?v=gss-gallery-20261130-2" ;;
-                /|/index.html|/seva-vistar.html|/sangat-seva.html|/sahyog-kendra.html|/seva-abhilekh.html|/trust-admin.html|/trustee-profile.html|/assets/*|/sitemap.xml|/robots.txt)
+                /|/index.html|/seva-vistar.html|/sangat-seva.html|/sahyog-kendra.html|/seva-abhilekh.html|/trust-admin.html|/trustee-profile.html|/trustees/*|/assets/*|/sitemap.xml|/robots.txt)
                   probe_url="$base$path?gss_probe=$GITHUB_RUN_ID" ;;
               esac
               code="$(curl --silent --show-error --max-time 30 --header "Cache-Control: no-cache" --output /dev/null --write-out "%{http_code}" "$probe_url")"
@@ -356,6 +356,19 @@ jobs:
             done
             test "$code" = "200" || { echo "Failed after 5 attempts: $path ($code)"; exit 1; }
           done
+          legacy_status="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base/trustee-profile.html?slug=gajanand-pandey-gaurav")"
+          legacy_location="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{redirect_url}" "$base/trustee-profile.html?slug=gajanand-pandey-gaurav")"
+          test "$legacy_status" = "301" || { echo "Legacy Trustee profile did not return 301: $legacy_status"; exit 1; }
+          case "$legacy_location" in
+            "$base/trustees/gajanand-pandey-gaurav") ;;
+            *) echo "Legacy Trustee redirect target incorrect: $legacy_location"; exit 1 ;;
+          esac
+          sitemap="$(curl --silent --show-error --fail --max-time 30 "$base/sitemap.xml")"
+          printf '%s' "$sitemap" | grep -Fq 'https://gangasevasangat.com/trustees/gajanand-pandey-gaurav'
+          printf '%s' "$sitemap" | grep -Fq 'https://gangasevasangat.com/trustees/babu-yadav'
+          printf '%s' "$sitemap" | grep -Fq 'https://gangasevasangat.com/trustees/aman-rai-gaurav-keshri'
+          ! printf '%s' "$sitemap" | grep -Fq 'trustee-profile.html?slug='
+          echo "PASS: clean Trustee profile URLs, legacy redirect and live D1 sitemap."
           for pdf_path in /pdf/registration.pdf /pdf/trust-deed.pdf; do
             headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base$pdf_path")"
             printf '%s\\n' "$headers" | grep -Eiq '^content-type: application/pdf' || {
