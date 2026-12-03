@@ -109,16 +109,14 @@ if(route==="/"){
  assert.deepEqual(trusteePresentation.admin,["नाम जोड़ें / अपडेट करें","नामों का ऑडिट देखें"],"Seva Parivaar Admin links must keep their own Hindi labels, not duplicate PDF labels.");
  assert.deepEqual(trusteePresentation.docs.map(x=>x.href),["/pdf/trust-deed.pdf","/pdf/registration.pdf"],"Only the two real Trust document links must remain in the document row.");
  await page.evaluate(()=>{
-  const button=[...document.querySelectorAll("[data-gss-lang='en']")].find(el=>el.getClientRects().length);
-  button?.click();
+  document.querySelector("#mnav [data-gss-lang='en']")?.click();
  });
  const adminEnglish=await page.locator("#trustees .parivar-actions a.btn").allInnerTexts();
  const docsEnglish=await page.locator("#trustees .trust-documents a.btn").allInnerTexts();
- assert.deepEqual(adminEnglish,["Add / Update Names","Review Name Audit"],"Seva Parivaar Admin links must translate independently in English.");
+ assert.deepEqual(adminEnglish,["Add / Update Names","Review Name Audit"],"Seva Parivaar Admin links must translate independently in English: "+JSON.stringify(adminEnglish));
  assert.deepEqual(docsEnglish,["Public Redacted Trust Deed (PDF)","Registration Certificate (PDF)"],"Trust document labels must translate independently in English.");
  await page.evaluate(()=>{
-  const button=[...document.querySelectorAll("[data-gss-lang='hi']")].find(el=>el.getClientRects().length);
-  button?.click();
+  document.querySelector("#mnav [data-gss-lang='hi']")?.click();
  });
 
 }
