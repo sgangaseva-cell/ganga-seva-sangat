@@ -64,10 +64,7 @@ if(route!=="/"&&!route.startsWith("/trust-admin.html")&&!route.startsWith("/trus
  assert.doesNotMatch(footerText,/Meer Ghat|मीर घाट/i,"Old Meer Ghat must not remain as the current footer location");
 }
 if(route==="/sahyog.html"){
- const eventText=await page.locator("body").innerText();
- assert.match(eventText,/पूर्व आयोजन|Past Programme/i,"The 24 November 2026 Dev Deepawali programme must be labelled as a past event");
- assert.match(eventText,/24 नवम्बर 2026/,"The historical Dev Deepawali event date must remain intact");
- assert.match(eventText,/मीर घाट/,"The historic event's former venue must remain as historical context");
+ assert.equal(new URL(page.url()).pathname,"/sahyog-kendra.html","The legacy Sahyog URL must redirect to the current Sahyog Kendra page");
 }
 if(route.startsWith("/trustee-profile.html")){await page.waitForSelector("#profile:not(.hide)",{timeout:10000});assert.match(await page.locator("#nameEn").innerText(),/Gajanand Pandey/)}if(route==="/sangat-seva.html"){
  assert.equal(await page.locator('form[data-trust-form="volunteers"]').count(),1,"Volunteer form missing");
@@ -107,13 +104,15 @@ assert.equal(protectedProbe.status(),200,"The issued Trust Admin token must read
 await page.locator("#adminKey").fill(adminKey);
 await page.locator("#loginButton").click();
 await page.waitForFunction(()=>!document.querySelector("#appView")?.classList.contains("hidden"),null,{timeout:15000});
+await page.waitForFunction(()=>document.querySelector("#connectionTag")?.textContent==="D1 Connected"&&["countEnquiries","countVolunteers","countSeva","countUpdates"].every(id=>/^\\d+$/.test(document.getElementById(id)?.textContent||"")),null,{timeout:15000});
 const adminConnection=await page.locator("#connectionTag").innerText();
-const adminLoginMessage=await page.locator("#loginStatus").innerText();
-assert.equal(adminConnection,"Trust D1 API","Trust Admin UI must authenticate and load its own API; tag="+adminConnection+" loginStatus="+adminLoginMessage);
-for(const adminPage of ["enquiries","volunteers","seva","trustees","updates","messages","audit"]){
+assert.equal(adminConnection,"D1 Connected","Trust Admin UI must finish the D1 dashboard load; current status="+adminConnection);
+const adminTables={enquiries:"enquiryRows",volunteers:"volunteerRows",seva:"sevaRows",trustees:"trusteeRows",updates:"updateRows",messages:"messageRows",audit:"auditRows"};
+for(const [adminPage,tableId] of Object.entries(adminTables)){
  await page.locator('#nav [data-page="'+adminPage+'"]').click();
  await page.locator("#page-"+adminPage).waitFor({state:"visible",timeout:5000});
- assert.ok(!(await page.locator("#connectionTag").innerText()).includes("API issue"),"Admin read-only page failed: "+adminPage);
+ await page.waitForFunction((id)=>{const table=document.getElementById(id);return !!table&&!!table.querySelector("tr")},tableId,{timeout:12000});
+ assert.equal(await page.locator("#connectionTag").innerText(),"D1 Connected","Admin read-only page failed: "+adminPage);
 }
 await page.locator('#nav [data-page="updates"]').click();
 await page.locator("#page-updates").waitFor({state:"visible",timeout:5000});
