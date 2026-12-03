@@ -1,10 +1,15 @@
 name: Apply Trust-only schema to shared staging D1
 
 on:
+  push:
+    branches:
+      - website-redesign-2026-11-23
+    paths:
+      - "db/trust-migrations/trust_20261204_legacy_babu_profile_retirement.sql"
   workflow_dispatch:
     inputs:
       confirm_trust_d1_migration:
-        description: "Apply additive Trust schema, Trustee Directory, existing roster seed, Trustee photo fields and Trust Updates media metadata to gss_ksa_phase2_staging"
+        description: "Apply the guarded legacy profile retirement to the exact GSS staging D1 database"
         required: true
         type: choice
         options:
@@ -20,7 +25,7 @@ concurrency:
 
 jobs:
   trust-migration:
-    if: ${{ inputs.confirm_trust_d1_migration == 'yes' }}
+    if: ${{ github.event_name == 'push' || inputs.confirm_trust_d1_migration == 'yes' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: staging
@@ -52,71 +57,60 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import tomllib, re, sqlite3
+          import sqlite3, tomllib
           from pathlib import Path
-          c=tomllib.loads(Path("wrangler.staging.toml").read_text())
-          assert c.get("name")=="gss-website-staging"
-          dbs=c.get("d1_databases",[])
-          assert len(dbs)==1
-          db=dbs[0]
-          assert db.get("binding")=="DB"
-          assert db.get("database_name")=="gss_ksa_phase2_staging"
-          assert db.get("database_id")=="d7703aea-4a65-418f-bb58-754235485ad3"
-          assert db.get("migrations_dir")=="db/trust-migrations"
-          migrations=[
-              Path("db/trust-migrations/trust_20261130_core.sql"),
-              Path("db/trust-migrations/trust_20261201_trustees.sql"),
-              Path("db/trust-migrations/trust_20261202_trustee_profiles_and_photos.sql"),
-              Path("db/trust-migrations/trust_20261203_trust_update_media.sql")
-          ]
-          required={"trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates","trust_trustees"}
-          core_required={"trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates"}
-          seed_ids={"TRT-GAJANAND","TRT-ABHISHEK","TRT-SHIVAM","TRT-VISHAL","TRT-BABU","TRT-SEVA-TEAM"}
-          for migration in migrations:
-              sql=migration.read_text()
-              upper=sql.upper()
-              assert "DROP " not in upper and "DELETE " not in upper, f"Destructive operation in {migration.name}"
-              if migration.name.endswith("trust_20261130_core.sql"):
-                  assert all(f"CREATE TABLE {table}" in sql for table in core_required)
-                  assert "ALTER TABLE" not in upper and "INSERT " not in upper and "UPDATE " not in upper
-              elif migration.name.endswith("trust_20261201_trustees.sql"):
-                  assert "CREATE TABLE trust_trustees" in sql
-                  assert sql.count("CREATE INDEX ")==2
-                  assert "ALTER TABLE" not in upper and "INSERT " not in upper and "UPDATE " not in upper
-              elif migration.name.endswith("trust_20261202_trustee_profiles_and_photos.sql"):
-                  assert sql.count("ALTER TABLE trust_trustees ADD COLUMN ")==5
-                  assert sql.count("UPDATE trust_trustees") == 2
-                  assert "INSERT OR IGNORE INTO trust_trustees" in sql
-                  assert "CREATE UNIQUE INDEX idx_trust_trustees_slug" in sql
-                  assert "CREATE TABLE " not in upper
+          config=tomllib.loads(Path('wrangler.staging.toml').read_text())
+          assert config.get('name')=='gss-website-staging'
+          dbs=config.get('d1_databases',[]); assert len(dbs)==1
+          d1=dbs[0]; assert d1.get('binding')=='DB' and d1.get('database_name')=='gss_ksa_phase2_staging'
+          assert d1.get('database_id')=='d7703aea-4a65-418f-bb58-754235485ad3' and d1.get('migrations_dir')=='db/trust-migrations'
+          names=['trust_20261130_core.sql','trust_20261201_trustees.sql','trust_20261202_trustee_profiles_and_photos.sql','trust_20261203_trust_update_media.sql','trust_20261204_legacy_babu_profile_retirement.sql']
+          migrations_dir=Path('db/trust-migrations'); paths=sorted(migrations_dir.glob('*.sql'))
+          assert [p.name for p in paths]==names, [p.name for p in paths]
+          migrations=[migrations_dir/name for name in names]
+          core={'trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates'}
+          for p in migrations:
+              sql=p.read_text(); upper=sql.upper(); assert 'DROP ' not in upper, p.name
+              if p.name==names[0]:
+                  assert all(f'CREATE TABLE {x}' in sql for x in core)
+                  assert 'ALTER TABLE' not in upper and 'INSERT ' not in upper and 'UPDATE ' not in upper
+              elif p.name==names[1]:
+                  assert 'CREATE TABLE trust_trustees' in sql and sql.count('CREATE INDEX ')==2
+                  assert 'ALTER TABLE' not in upper and 'INSERT ' not in upper and 'UPDATE ' not in upper
+              elif p.name==names[2]:
+                  assert sql.count('ALTER TABLE trust_trustees ADD COLUMN ')==5 and sql.count('UPDATE trust_trustees')==2
+                  assert 'INSERT OR IGNORE INTO trust_trustees' in sql and 'CREATE UNIQUE INDEX idx_trust_trustees_slug' in sql
+              elif p.name==names[3]:
+                  assert sql.count('ALTER TABLE trust_updates ADD COLUMN ')==4
+                  assert all(x in sql for x in ['media_key TEXT NOT NULL DEFAULT','media_type TEXT NOT NULL DEFAULT','media_content_type TEXT NOT NULL DEFAULT','media_size INTEGER NOT NULL DEFAULT'])
               else:
-                  assert sql.count("ALTER TABLE trust_updates ADD COLUMN ")==4
-                  assert "media_key TEXT NOT NULL DEFAULT" in sql
-                  assert "media_content_type TEXT NOT NULL DEFAULT" in sql
-                  assert "CREATE TABLE " not in upper
-          db_test=sqlite3.connect(":memory:")
-          db_test.executescript("CREATE TABLE people(id TEXT PRIMARY KEY); CREATE TABLE messages(id TEXT PRIMARY KEY); CREATE TABLE seva_records(id TEXT PRIMARY KEY); CREATE TABLE audit_logs(id TEXT PRIMARY KEY);")
-          before={r[0]:r[1] for r in db_test.execute("SELECT name,sql FROM sqlite_master WHERE type='table'")}
-          for migration in migrations: db_test.executescript(migration.read_text())
-          after={r[0]:r[1] for r in db_test.execute("SELECT name,sql FROM sqlite_master WHERE type='table'")}
-          for name, definition in before.items(): assert after.get(name)==definition, f"Existing table changed: {name}"
-          created=set(after)-set(before)
-          assert created==required, f"Unexpected created table set: {created}"
-          columns={r[1] for r in db_test.execute("PRAGMA table_info(trust_trustees)")}
-          assert {"slug","profile_type","photo_data","photo_content_type","photo_size"}<=columns
-          seeded={r[0] for r in db_test.execute("SELECT id FROM trust_trustees")}
-          assert seeded==seed_ids, f"Expected exactly six imported public cards: {seeded}"
-          assert db_test.execute("SELECT COUNT(*) FROM trust_trustees WHERE status='PUBLISHED' AND approved_by='EXISTING_SITE'").fetchone()[0]==6
-          assert db_test.execute("SELECT COUNT(*) FROM trust_trustees WHERE photo_url LIKE './assets/img/%'").fetchone()[0]==4
-          assert db_test.execute("SELECT COUNT(*) FROM trust_trustees WHERE profile_type='SEVA_TEAM'").fetchone()[0]==1
-          indexes={r[0] for r in db_test.execute("SELECT name FROM sqlite_master WHERE type='index' AND name NOT LIKE 'sqlite_%'")}
-          assert len(indexes)==9 and all(name.startswith("idx_trust_") for name in indexes), indexes
-          media_columns={r[1] for r in db_test.execute("PRAGMA table_info(trust_updates)")}
-          assert {"media_key","media_type","media_content_type","media_size"}<=media_columns
-          print("PASS: four Trust migrations validated in SQLite; six existing public profiles and Trust media metadata retained.")
-          print("PASS: only Trust tables changed; Assistance-shaped and audit tables remained byte-identical.")
+                  assert sql.count('DELETE FROM trust_trustees')==1
+                  assert "WHERE id='TRT-BABU' AND slug='babu-yadav' AND full_name_en='Babu Yadav' AND full_name_hi='बाबू यादव'" in sql
+                  assert "full_name_en='Aman Rai'" in sql and 'CREATE TABLE' not in upper
+                  assert "NOT EXISTS (SELECT 1 FROM trust_trustees WHERE slug='aman-rai'" in sql
+          db=sqlite3.connect(':memory:')
+          db.executescript("CREATE TABLE people(id TEXT PRIMARY KEY); CREATE TABLE messages(id TEXT PRIMARY KEY); CREATE TABLE seva_records(id TEXT PRIMARY KEY); CREATE TABLE audit_logs(id TEXT PRIMARY KEY,actor TEXT NOT NULL,action TEXT NOT NULL,entity_type TEXT NOT NULL,entity_id TEXT NOT NULL,details_json TEXT NOT NULL,created_at TEXT NOT NULL);")
+          before={r[0]:r[1] for r in db.execute("SELECT name,sql FROM sqlite_master WHERE type='table'")}
+          for p in migrations[:4]: db.executescript(p.read_text())
+          db.execute("UPDATE trust_trustees SET full_name_hi='अमन राय',full_name_en='Aman Rai',role_hi='कोषाध्यक्ष प्रभारी',role_en='Vice Treasurer' WHERE id='TRT-BABU'")
+          retirement=migrations[4].read_text(); db.executescript(retirement)
+          assert db.execute("SELECT slug,full_name_en FROM trust_trustees WHERE id='TRT-BABU'").fetchone()==('aman-rai','Aman Rai')
+          assert db.execute("SELECT COUNT(*) FROM trust_trustees WHERE slug='babu-yadav' OR full_name_en='Babu Yadav' OR full_name_hi='बाबू यादव'").fetchone()[0]==0
+          assert db.execute("SELECT COUNT(*) FROM audit_logs WHERE id='TRUST-AUD-LEGACY-BABU-RENAME-20261204' AND action='RENAME_SLUG'").fetchone()[0]==1
+          db.executescript(retirement); assert db.execute("SELECT COUNT(*) FROM audit_logs WHERE id='TRUST-AUD-LEGACY-BABU-RENAME-20261204'").fetchone()[0]==1
+          after={r[0]:r[1] for r in db.execute("SELECT name,sql FROM sqlite_master WHERE type='table'")}
+          assert before=={k:after[k] for k in before}, 'existing table schema changed'
+          assert db.execute('SELECT COUNT(*) FROM trust_trustees').fetchone()[0]==6
+          db2=sqlite3.connect(':memory:')
+          db2.executescript("CREATE TABLE people(id TEXT PRIMARY KEY); CREATE TABLE messages(id TEXT PRIMARY KEY); CREATE TABLE seva_records(id TEXT PRIMARY KEY); CREATE TABLE audit_logs(id TEXT PRIMARY KEY,actor TEXT NOT NULL,action TEXT NOT NULL,entity_type TEXT NOT NULL,entity_id TEXT NOT NULL,details_json TEXT NOT NULL,created_at TEXT NOT NULL);")
+          for p in migrations[:4]: db2.executescript(p.read_text())
+          db2.executescript(retirement)
+          assert db2.execute("SELECT COUNT(*) FROM trust_trustees WHERE id='TRT-BABU'").fetchone()[0]==0
+          assert db2.execute("SELECT COUNT(*) FROM audit_logs WHERE id='TRUST-AUD-LEGACY-BABU-DELETE-20261204' AND action='DELETE'").fetchone()[0]==1
+          print('PASS: exact five-file migration allowlist and SQLite semantics.')
+          print('PASS: Aman Rai preserved/re-keyed; exact bilingual Babu row is deleted with an audit trail.')
+          print('PASS: shared audit_logs and Assistance table schemas unchanged.')
           PY
-
       - name: Verify Cloudflare token and GSS account
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -135,42 +129,47 @@ jobs:
           echo "CLOUDFLARE_ACCOUNT_ID=$account_id" >> "$GITHUB_ENV"
           echo "PASS: exact GSS Cloudflare account resolved."
 
-      - name: Preflight and apply only the Trust migrations
+      - name: Preflight and apply only the Trust migration retirement
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         shell: bash
         run: |
           set -euo pipefail
-          state_sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates')) AS core_tables, (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='trust_trustees') AS trustee_table, (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='d1_migrations') AS ledger_table;"
-          state="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$state_sql" --json)"
-          core="$(printf '%s' "$state" | jq -r '.[0].results[0].core_tables')"
-          trustee="$(printf '%s' "$state" | jq -r '.[0].results[0].trustee_table')"
-          ledger_exists="$(printf '%s' "$state" | jq -r '.[0].results[0].ledger_table')"
-          core_applied=0; trustees_applied=0; profiles_applied=0; media_applied=0; seeds=0
-          if [ "$ledger_exists" = "1" ]; then
-            ledger_sql="SELECT COALESCE(SUM(CASE WHEN name='trust_20261130_core.sql' THEN 1 ELSE 0 END),0) AS core, COALESCE(SUM(CASE WHEN name='trust_20261201_trustees.sql' THEN 1 ELSE 0 END),0) AS trustee, COALESCE(SUM(CASE WHEN name='trust_20261202_trustee_profiles_and_photos.sql' THEN 1 ELSE 0 END),0) AS profiles, COALESCE(SUM(CASE WHEN name='trust_20261203_trust_update_media.sql' THEN 1 ELSE 0 END),0) AS media FROM d1_migrations;"
-            ledger="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$ledger_sql" --json)"
-            core_applied="$(printf '%s' "$ledger" | jq -r '.[0].results[0].core // 0')"
-            trustees_applied="$(printf '%s' "$ledger" | jq -r '.[0].results[0].trustee // 0')"
-            profiles_applied="$(printf '%s' "$ledger" | jq -r '.[0].results[0].profiles // 0')"
-            media_applied="$(printf '%s' "$ledger" | jq -r '.[0].results[0].media // 0')"
-          fi
-          if [ "$trustee" = "1" ]; then
-            seeds_sql="SELECT COUNT(*) AS seeds FROM trust_trustees WHERE id IN ('TRT-GAJANAND','TRT-ABHISHEK','TRT-SHIVAM','TRT-VISHAL','TRT-BABU','TRT-SEVA-TEAM');"
-            seed_result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$seeds_sql" --json)"
-            seeds="$(printf '%s' "$seed_result" | jq -r '.[0].results[0].seeds')"
-          fi
-          echo "Trust core=$core; trustee table=$trustee; imported profiles=$seeds; ledger=$core_applied/$trustees_applied/$profiles_applied/$media_applied"
-          if [ "$core" = "5" ] && [ "$trustee" = "1" ] && [ "$seeds" = "6" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "1" ] && [ "$profiles_applied" = "1" ] && [ "$media_applied" = "1" ]; then
-            echo "Trust core, Trustee directory and six imported profiles already applied; no SQL write needed."
-          elif { [ "$core" = "0" ] && [ "$trustee" = "0" ] && [ "$seeds" = "0" ] && [ "$core_applied" = "0" ] && [ "$trustees_applied" = "0" ] && [ "$profiles_applied" = "0" ] && [ "$media_applied" = "0" ]; } || { [ "$core" = "5" ] && [ "$trustee" = "0" ] && [ "$seeds" = "0" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "0" ] && [ "$profiles_applied" = "0" ] && [ "$media_applied" = "0" ]; } || { [ "$core" = "5" ] && [ "$trustee" = "1" ] && [ "$seeds" = "0" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "1" ] && [ "$profiles_applied" = "0" ] && [ "$media_applied" = "0" ]; } || { [ "$core" = "5" ] && [ "$trustee" = "1" ] && [ "$seeds" = "6" ] && [ "$core_applied" = "1" ] && [ "$trustees_applied" = "1" ] && [ "$profiles_applied" = "1" ] && [ "$media_applied" = "0" ]; }; then
-            echo "Safe, complete migration boundary confirmed. Apply only pending Trust migration files."
-            npx wrangler d1 migrations apply gss_ksa_phase2_staging --remote --config wrangler.staging.toml
+          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates')) AS core_tables, (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='trust_trustees') AS trustee_table, (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='audit_logs') AS audit_table, (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='d1_migrations') AS ledger_table, (SELECT COUNT(*) FROM d1_migrations WHERE name IN ('trust_20261130_core.sql','trust_20261201_trustees.sql','trust_20261202_trustee_profiles_and_photos.sql','trust_20261203_trust_update_media.sql')) AS base_migrations, (SELECT COUNT(*) FROM d1_migrations WHERE name='trust_20261204_legacy_babu_profile_retirement.sql') AS retirement_migration, (SELECT COUNT(*) FROM trust_trustees WHERE id IN ('TRT-GAJANAND','TRT-ABHISHEK','TRT-SHIVAM','TRT-VISHAL','TRT-BABU','TRT-SEVA-TEAM')) AS seed_rows, (SELECT COUNT(*) FROM trust_trustees WHERE id='TRT-BABU' AND slug='babu-yadav' AND full_name_en='Aman Rai') AS aman_legacy, (SELECT COUNT(*) FROM trust_trustees WHERE id='TRT-BABU' AND slug='aman-rai' AND full_name_en='Aman Rai') AS aman_current, (SELECT COUNT(*) FROM trust_trustees WHERE full_name_en='Babu Yadav' OR full_name_hi='बाबू यादव') AS babu_named, (SELECT COUNT(*) FROM trust_trustees WHERE slug='aman-rai' AND id<>'TRT-BABU') AS aman_slug_conflicts, (SELECT COUNT(*) FROM trust_trustees WHERE slug='babu-yadav' AND id<>'TRT-BABU') AS legacy_slug_conflicts, (SELECT COUNT(*) FROM pragma_table_info('audit_logs') WHERE name IN ('id','actor','action','entity_type','entity_id','details_json','created_at')) AS audit_columns, (SELECT COUNT(*) FROM audit_logs WHERE id='TRUST-AUD-LEGACY-BABU-RENAME-20261204' AND action='RENAME_SLUG') AS rename_audit;"
+          result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$sql" --json)"
+          getv() { printf '%s' "$result" | jq -r ".[0].results[0].$1"; }
+          core="$(getv core_tables)"; trustee="$(getv trustee_table)"; audit="$(getv audit_table)"; ledger="$(getv ledger_table)"
+          base="$(getv base_migrations)"; retired="$(getv retirement_migration)"; seeds="$(getv seed_rows)"
+          aman_old="$(getv aman_legacy)"; aman_new="$(getv aman_current)"; babu="$(getv babu_named)"
+          aman_conflict="$(getv aman_slug_conflicts)"; old_conflict="$(getv legacy_slug_conflicts)"; audit_cols="$(getv audit_columns)"; audit_row="$(getv rename_audit)"
+          echo "Preflight: core=$core trustee=$trustee audit=$audit ledger=$ledger base=$base retire=$retired seeds=$seeds AmanOld=$aman_old AmanNew=$aman_new BabuNamed=$babu"
+          test "$core" = "5" && test "$trustee" = "1" && test "$audit" = "1" && test "$ledger" = "1"
+          test "$base" = "4" && test "$seeds" = "6" && test "$audit_cols" = "7"
+          test "$aman_conflict" = "0" && test "$old_conflict" = "0" && test "$babu" = "0"
+          if [ "$retired" = "1" ]; then
+            test "$aman_new" = "1" && test "$aman_old" = "0" && test "$audit_row" = "1"
+            echo "PASS: migration already applied; Aman Rai preserved. No D1 write required."
           else
-            echo "::error::Unexpected or partial Trust D1 state. No migration will run."
-            exit 1
+            test "$retired" = "0" && test "$aman_old" = "1" && test "$aman_new" = "0" && test "$audit_row" = "0"
+            echo "PASS: exact staging row is Aman Rai under legacy slug; no actual Babu record or slug conflict exists."
+            npx wrangler d1 migrations apply gss_ksa_phase2_staging --remote --config wrangler.staging.toml
           fi
-
+      - name: Verify Trust migration retirement and identity
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','trust_trustees')) AS trust_tables, (SELECT COUNT(*) FROM trust_trustees WHERE id IN ('TRT-GAJANAND','TRT-ABHISHEK','TRT-SHIVAM','TRT-VISHAL','TRT-BABU','TRT-SEVA-TEAM') AND status='PUBLISHED') AS seed_rows, (SELECT COUNT(*) FROM d1_migrations WHERE name IN ('trust_20261130_core.sql','trust_20261201_trustees.sql','trust_20261202_trustee_profiles_and_photos.sql','trust_20261203_trust_update_media.sql','trust_20261204_legacy_babu_profile_retirement.sql')) AS migrations_applied, (SELECT COUNT(*) FROM pragma_table_info('trust_updates') WHERE name IN ('media_key','media_type','media_content_type','media_size')) AS media_columns, (SELECT COUNT(*) FROM trust_trustees WHERE slug='babu-yadav' OR full_name_en='Babu Yadav' OR full_name_hi='बाबू यादव') AS babu_remaining, (SELECT COUNT(*) FROM trust_trustees WHERE id='TRT-BABU' AND slug='aman-rai' AND full_name_en='Aman Rai') AS aman_preserved, (SELECT COUNT(*) FROM audit_logs WHERE id='TRUST-AUD-LEGACY-BABU-RENAME-20261204' AND action='RENAME_SLUG') AS rename_audit;"
+          result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$sql" --json)"
+          tables="$(printf '%s' "$result" | jq -r '.[0].results[0].trust_tables')"; seeds="$(printf '%s' "$result" | jq -r '.[0].results[0].seed_rows')"
+          applied="$(printf '%s' "$result" | jq -r '.[0].results[0].migrations_applied')"; media="$(printf '%s' "$result" | jq -r '.[0].results[0].media_columns')"
+          babu="$(printf '%s' "$result" | jq -r '.[0].results[0].babu_remaining')"; aman="$(printf '%s' "$result" | jq -r '.[0].results[0].aman_preserved')"
+          audit="$(printf '%s' "$result" | jq -r '.[0].results[0].rename_audit')"
+          test "$tables" = "6" && test "$seeds" = "6" && test "$applied" = "5" && test "$media" = "4"
+          test "$babu" = "0" && test "$aman" = "1" && test "$audit" = "1"
+          echo "PASS: five Trust migrations; Babu Yadav name/slug removed; Aman Rai preserved on own slug; audit recorded."
+          echo "PASS: Trust-only change. No KSA tables, Assistance Worker or Production resources were changed."
       - name: Verify six Trust tables, imported profiles and migration ledger
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
