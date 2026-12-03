@@ -734,7 +734,7 @@ assert.doesNotMatch(await page.locator("#trusteeDialog").innerText(),/Edit histo
 const profileSlug=await dynamicTrusteeButton.getAttribute("data-profile");
 const publicHistory=await page.request.get(base+"/api/trust/trustees/"+encodeURIComponent(profileSlug)+"/history");
 assert.equal(publicHistory.status(),404,"Trustee edit history API must be private to authenticated Admin");
-assert.equal(await page.locator("#trustees .trustee-dynamic").first().evaluate(el=>getComputedStyle(el,"::after").animationName),"gssTrusteeBackgroundZoom","Trustee work background must use the slow zoom animation");
+assert.equal(await page.locator("#trustees .trustee-dynamic").first().evaluate(el=>getComputedStyle(el,"::after").animationName),"gssTrusteeBackgroundZoomOut","Trustee work background must use the slow zoom-out animation");
 const backgroundAdminLock=await page.request.get(base+"/api/trust/admin/trustees/TRT-GAJANAND/background");
 assert.equal(backgroundAdminLock.status(),401,"Trustee background preview and upload endpoint must require Admin authentication");
 await page.locator("#trusteeDialog [data-dialog-close]").click();
