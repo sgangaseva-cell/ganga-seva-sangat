@@ -450,10 +450,12 @@ jobs:
 
       - name: Run mobile and desktop browser QA
         if: ${{ inputs.confirm_staging_deploy == 'yes' || github.event_name == 'push' }}
+        env:
+          TRUST_ADMIN_KEY: ${{ secrets.TRUST_ADMIN_KEY }}
         run: node scripts/qa-staging.mjs
 
       - name: Upload visual QA screenshots
-        if: ${{ always() && inputs.confirm_staging_deploy == 'yes' }}
+        if: ${{ always() && (inputs.confirm_staging_deploy == 'yes' || github.event_name == 'push') }}
         uses: actions/upload-artifact@v4
         with:
           name: gss-trust-staging-visual-qa
