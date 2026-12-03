@@ -418,10 +418,14 @@ jobs:
             echo "Staging homepage does not identify the current Dashashwamedh primary seva location."
             exit 1
           }
-          ! grep -Eiq 'AAFTG3662H|href=["'][^"']*80g-12a\.pdf' <<< "$staging_html" || {
-            echo "Staging homepage exposes Trust PAN or links to a non-existent 80G/12A certificate."
+          if grep -Fq 'AAFTG3662H' <<< "$staging_html"; then
+            echo "Staging homepage exposes the Trust PAN."
             exit 1
-          }
+          fi
+          if grep -Fq '80g-12a.pdf' <<< "$staging_html"; then
+            echo "Staging homepage links to a non-existent 80G/12A certificate."
+            exit 1
+          fi
           grep -Eiq '80G.{0,80}(not obtained|अभी प्राप्त नहीं)' <<< "$staging_html" || {
             echo "Staging homepage must state 80G has not been obtained."
             exit 1
