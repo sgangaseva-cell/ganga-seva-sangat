@@ -107,6 +107,8 @@ if(route==="/"){
     backgroundPosition:getComputedStyle(card,"::after").backgroundPosition,
     identityGlass:identity?getComputedStyle(identity).backgroundColor:"",
     identityBlur:identity?getComputedStyle(identity).backdropFilter:"",
+    workGlass:card.querySelector(".trustee-card-meta")?getComputedStyle(card.querySelector(".trustee-card-meta")).backgroundColor:"",
+    workBlur:card.querySelector(".trustee-card-meta")?getComputedStyle(card.querySelector(".trustee-card-meta")).backdropFilter:"",
     identityWraps:!!identity&&identity.contains(name)&&identity.contains(role),
     veil:getComputedStyle(card,"::before").backgroundImage,
     display:getComputedStyle(card).display,
@@ -137,7 +139,7 @@ if(route==="/"){
  assert.ok(trusteePresentation.cards.every(x=>x.display==="flex"&&x.layout==="column"&&x.roleDisplay!=="none"&&x.buttonDisplay!=="none"&&x.visible&&x.alignmentDelta<3&&x.flowOrder),"Trustee items must be centered and vertically stacked: "+JSON.stringify(trusteePresentation.cards));
  assert.ok(trusteePresentation.cards.every(card=>card.backgroundLayer.includes("url(")),"Every role-based Trustee background must include a GSS service image.");
  assert.ok(trusteePresentation.cards.every(card=>card.veil.includes("0.04")&&card.veil.includes("0.15")&&card.veil.includes("0.24")),"Trustee work photos must remain visible through translucent overlays.");
- assert.ok(trusteePresentation.cards.every(card=>card.identityWraps&&card.identityGlass.includes("0.84")&&card.identityBlur.includes("blur(12px)")),"Trustee name and role must sit together inside a translucent glass strip.");
+ assert.ok(trusteePresentation.cards.every(card=>card.identityWraps&&card.identityGlass.includes("0.22")&&card.identityBlur.includes("blur(8px)")&&card.workGlass.includes("0.2")&&card.workBlur.includes("blur(8px)")),"Trustee name/role and bio panels must remain translucent so the service photograph is visible.");
  assert.ok(trusteePresentation.cards.every(card=>card.backgroundPosition.startsWith("0%")),"Trustee background crop must keep the unwanted right-edge poster outside the visible crop.");
  for(const imagePath of ["/assets/img/gallery/community-01.jpg","/assets/img/gallery/annadan-04.jpg","/assets/img/gallery/annadan-02.jpg","/assets/img/gallery/jal-01.jpg"]){const photoResponse=await page.request.get(base+imagePath);assert.equal(photoResponse.status(),200,"Trustee service photo must load: "+imagePath);}
  const presidentButton=page.locator("#trustees .trustee-open[data-profile='gajanand-pandey-gaurav']");
