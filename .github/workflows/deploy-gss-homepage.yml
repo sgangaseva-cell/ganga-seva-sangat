@@ -78,6 +78,8 @@ jobs:
           test -s dist/robots.txt
           test -s dist/_redirects
           grep -Fxq '/ /index.html 200' dist/_redirects
+          ! grep -Fq 'Staging Preview' dist/index.html
+          ! grep -Fq 'Production deploy prohibited' dist/index.html
           grep -q '^name = "gss-homepage"$' wrangler.gss-homepage.toml
           grep -q '^directory = "./dist"$' wrangler.gss-homepage.toml
           grep -q '^html_handling = "none"$' wrangler.gss-homepage.toml
