@@ -609,10 +609,22 @@ export default {
       return Response.redirect(target, 301);
     }
     const legacyRedirects = {
+      "/seva-vistar": "/seva-vistar.html",
+      "/sangat-seva": "/sangat-seva.html",
+      "/sahyog-kendra": "/sahyog-kendra.html",
+      "/seva-abhilekh": "/seva-abhilekh.html",
+      "/seva": "/seva-vistar.html",
       "/rojgar": "/sangat-seva.html?type=rojgar",
+      "/kaushal.html": "/seva-vistar.html",
+      "/ganga-paryawaran-seva": "/seva-vistar.html",
+      "/ganga-paryawaran-seva.html": "/seva-vistar.html",
+      "/shiksha-bal-vikas": "/seva-vistar.html",
       "/drishti": "/seva-vistar.html",
       "/donation-receipt": "/sahyog-kendra.html#receipt-information",
-      "/pitru-smriti-ann-seva-23sep2026": "/seva-abhilekh.html#pitru-smriti-ann-seva"
+      "/pitru-smriti-ann-seva-23sep2026": "/seva-abhilekh.html#pitru-smriti-ann-seva",
+      "/gajanand-pandey-profile.html": "/#trustees",
+      "/sahyog": "/sahyog-kendra.html",
+      "/sahyog.html": "/sahyog-kendra.html"
     };
     if (legacyRedirects[path]) return Response.redirect(new URL(legacyRedirects[path], url.origin), 301);
 
