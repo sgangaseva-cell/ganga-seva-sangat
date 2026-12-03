@@ -57,6 +57,12 @@ async function testMockedTrustForm(page, type, fields, reference) {
 try{for(const v of viewports){const ctx=await browser.newContext({viewport:{width:v.width,height:v.height},deviceScaleFactor:v.deviceScaleFactor,reducedMotion:"no-preference"});await mkdir("qa-screenshots/"+v.name,{recursive:true});
 for(const route of routes){const page=await ctx.newPage();const errors=[];const bad=[];page.on("pageerror",e=>errors.push(e.message));page.on("response",r=>{if(new URL(r.url()).origin===new URL(base).origin&&r.status()>=400)bad.push(r.status()+" "+r.url())});
 try{const response=await page.goto(base+route,{waitUntil:"domcontentloaded",timeout:45000});assert.equal(response&&response.status(),200,"HTTP failure");await page.waitForTimeout(500);
+if(route.startsWith("/trustees/")){
+ await page.waitForFunction(()=>document.querySelector("#profile")&&!document.querySelector("#profile").classList.contains("hide"),null,{timeout:12000});
+ assert.equal(await page.locator("#profileHistory,#historyTitle,.history-list,.history-entry").count(),0,"Standalone public Trustee profile must not render edit history.");
+ const standaloneText=await page.locator("#profile").innerText();
+ assert.doesNotMatch(standaloneText,/Edit history|Profile edit history|Profile published|Before:|After:|परिवर्तन इतिहास|पहले:|अब:|अंतिम बदलाव|Last updated:|प्रकाशित:/i,"Standalone public Trustee profile must not expose audit events or internal update dates.");
+}
 if(route==="/"){
  await page.evaluate(async()=>{
   await Promise.all([
@@ -126,32 +132,24 @@ if(route==="/"){
  const president=(publicDirectory.items||[]).find(item=>item.slug==="gajanand-pandey-gaurav");
  assert.ok(president,"The published President profile must exist in the D1-backed public directory.");
  const profileView=await page.evaluate(()=>({
-  nameEn:document.querySelector("#trusteeDialogTitle")?.textContent||"",
-  nameHi:document.querySelector("#trusteeDialogNameHi")?.textContent||"",
-  roleHi:document.querySelector("#trusteeDialogRole")?.textContent||"",
-  roleEn:document.querySelector("#trusteeDialogRoleEn")?.textContent||"",
-  bioHi:document.querySelector("#trusteeDialogBioHi")?.textContent||"",
-  bioEn:document.querySelector("#trusteeDialogBioEn")?.textContent||"",
+  name:document.querySelector("#trusteeDialogTitle")?.textContent||"",
+  alternateName:document.querySelector("#trusteeDialogNameHi")?.textContent||"",
+  role:document.querySelector("#trusteeDialogRole")?.textContent||"",
+  bio:document.querySelector("#trusteeDialogBio")?.textContent||"",
   hasPhoto:document.querySelector("#trusteeDialogPhoto")?.hidden===false,
   placeholderHidden:document.querySelector("#trusteeDialogPlaceholder")?.hidden===true,
-  historyEntries:document.querySelectorAll("#trusteeDialogHistory .trustee-history-entry").length,
-  historyChanges:document.querySelectorAll("#trusteeDialogHistory .trustee-history-change").length,
-  meta:document.querySelector("#trusteeDialogMeta")?.textContent||"",
-  history:document.querySelector("#trusteeDialogHistory")?.innerText||"",
+  privateNodes:document.querySelectorAll("#trusteeDialogHistory,#trusteeDialogMeta,.trustee-history-entry,.trustee-history-list").length,
+  text:document.querySelector("#trusteeDialog")?.innerText||"",
   isEnglish:document.documentElement.lang==="en"
  }));
- assert.equal(profileView.nameEn,profileView.isEnglish?(president.full_name_en||president.full_name_hi):(president.full_name_hi||president.full_name_en),"View Profile primary name must follow the selected Hindi/English language.");
- assert.equal(profileView.nameHi,profileView.isEnglish?(president.full_name_hi||president.full_name_en):(president.full_name_en||president.full_name_hi),"View Profile secondary name must show the alternate language.");
- assert.equal(profileView.roleHi,president.role_hi||"","View Profile must render the current D1 Hindi role.");
- assert.equal(profileView.roleEn,president.role_en||"","View Profile must render the current D1 English role.");
- assert.equal(profileView.bioHi,president.bio_hi||"विस्तृत परिचय अभी जोड़ा नहीं गया है।","View Profile must render current Hindi bio or an honest empty-state.");
- assert.equal(profileView.bioEn,president.bio_en||"विस्तृत परिचय अभी जोड़ा नहीं गया है।","View Profile must render current English bio or an honest empty-state.");
+ assert.equal(profileView.name,profileView.isEnglish?(president.full_name_en||president.full_name_hi):(president.full_name_hi||president.full_name_en),"View Profile primary name must follow the selected Hindi/English language.");
+ assert.equal(profileView.alternateName,profileView.isEnglish?(president.full_name_hi||president.full_name_en):(president.full_name_en||president.full_name_hi),"View Profile secondary name must show the alternate language.");
+ assert.equal(profileView.role,profileView.isEnglish?(president.role_en||president.role_hi):(president.role_hi||president.role_en),"View Profile role must follow the selected language.");
+ assert.equal(profileView.bio,profileView.isEnglish?(president.bio_en||president.bio_hi||"A detailed introduction will be added after Trust approval."):(president.bio_hi||president.bio_en||"ट्रस्ट की स्वीकृति के बाद विस्तृत परिचय जोड़ा जाएगा।"),"View Profile must show only the selected-language approved introduction.");
  assert.equal(profileView.hasPhoto,Boolean(president.photo_url),"View Profile must use the published profile portrait.");
  assert.equal(profileView.placeholderHidden,Boolean(president.photo_url),"One profile portrait must not be followed by a duplicate placeholder avatar.");
- assert.ok(profileView.meta.includes("प्रकाशित")&&profileView.meta.includes("अंतिम बदलाव"),"View Profile must display publish and latest-edit dates.");
- assert.ok(profileView.history.length>0,"View Profile must explain the edit-history state.");
- assert.ok(profileView.historyEntries>0,"View Profile must show a dated edit-history entry, not only a blank panel.");
- assert.ok(profileView.historyChanges>0||/field-level|snapshot|फ़ील्ड|परिवर्तन/i.test(profileView.history),"View Profile must show recorded field changes or clearly explain legacy audit limits.");
+ assert.equal(profileView.privateNodes,0,"Public Trustee profile must not render audit history or update metadata.");
+ assert.doesNotMatch(profileView.text,/Edit history|Profile published|Before:|After:|परिवर्तन इतिहास|पहले:|अब:|अंतिम बदलाव|प्रकाशित:/i,"Public Trustee profile must not disclose internal history or change timestamps.");
  await page.locator("#trusteeDialog [data-dialog-close]").click();
 
  assert.deepEqual(trusteePresentation.admin,["नाम जोड़ें / अपडेट करें","नामों का ऑडिट देखें"],"Seva Parivaar Admin links must keep their own Hindi labels, not duplicate PDF labels.");
