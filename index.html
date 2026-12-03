@@ -968,7 +968,7 @@ html[lang="en"] #contact .contact form button[type="submit"]{font-family:Inter,"
  <div class="parivar-marquee" role="region" aria-label="Seva Parivar members">
   <div class="parivar-marquee-track"><div class="parivar-marquee-group"><span class="parivar-chip"><span class="hindi">रवि यादव</span><span class="eng">Ravi Yadav</span></span><span class="parivar-chip"><span class="hindi">प्रकाश तिवारी</span><span class="eng">Prakash Tiwari</span></span><span class="parivar-chip"><span class="hindi">विष्णु गुप्ता</span><span class="eng">Vishnu Gupta</span></span><span class="parivar-chip"><span class="hindi">आचार्य पवन पाण्डेय</span><span class="eng">Acharya Pawan Pandey</span></span><span class="parivar-chip"><span class="hindi">जीत शर्मा</span><span class="eng">Jeet Sharma</span></span><span class="parivar-chip"><span class="hindi">पंकज पाठक</span><span class="eng">Pankaj Pathak</span></span><span class="parivar-chip"><span class="hindi">हर्षित कुमार (रिशु)</span><span class="eng">Harshit Kumar (Rishu)</span></span><span class="parivar-chip"><span class="hindi">पिंटू वर्मा</span><span class="eng">Pintu Verma</span></span><span class="parivar-chip"><span class="hindi">अन्नपूर्णा किचन</span><span class="eng">Annapurna Kitchen</span></span></div><div class="parivar-marquee-group" aria-hidden="true"><span class="parivar-chip"><span class="hindi">रवि यादव</span><span class="eng">Ravi Yadav</span></span><span class="parivar-chip"><span class="hindi">प्रकाश तिवारी</span><span class="eng">Prakash Tiwari</span></span><span class="parivar-chip"><span class="hindi">विष्णु गुप्ता</span><span class="eng">Vishnu Gupta</span></span><span class="parivar-chip"><span class="hindi">आचार्य पवन पाण्डेय</span><span class="eng">Acharya Pawan Pandey</span></span><span class="parivar-chip"><span class="hindi">जीत शर्मा</span><span class="eng">Jeet Sharma</span></span><span class="parivar-chip"><span class="hindi">पंकज पाठक</span><span class="eng">Pankaj Pathak</span></span><span class="parivar-chip"><span class="hindi">हर्षित कुमार (रिशु)</span><span class="eng">Harshit Kumar (Rishu)</span></span><span class="parivar-chip"><span class="hindi">पिंटू वर्मा</span><span class="eng">Pintu Verma</span></span><span class="parivar-chip"><span class="hindi">अन्नपूर्णा किचन</span><span class="eng">Annapurna Kitchen</span></span></div></div>
  </div>
-</div><div class="parivar-actions" aria-label="Seva Parivar administration" style="display:flex;justify-content:center;gap:8px;margin:12px 0 4px;flex-wrap:wrap"><a class="btn btn-white" href="/trust-admin.html?page=trustees"><span class="hindi">नाम जोड़ें / अपडेट करें</span><span class="eng">Add / Update Names</span></a><a class="btn btn-dark" href="/trust-admin.html?page=audit"><span class="hindi">नामों का ऑडिट देखें</span><span class="eng">Review Name Audit</span></a></div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><a class="btn btn-dark" href="/pdf/trust-deed.pdf" target="_blank" rel="noopener">Public Redacted Trust Deed (PDF)</a><a class="btn btn-gold" href="/pdf/registration.pdf" target="_blank" rel="noopener">Registration Certificate (PDF)</a><span class="btn btn-white" role="note" aria-disabled="true"><span class="hindi">80G अभी प्राप्त नहीं • 12A स्थिति की पुष्टि करें</span><span class="eng">80G not obtained • 12A status to be confirmed</span></span></div></div></section>
+</div><div class="parivar-actions" aria-label="Seva Parivar administration" style="display:flex;justify-content:center;gap:8px;margin:12px 0 4px;flex-wrap:wrap"><a class="btn btn-white" href="/trust-admin.html?page=trustees"><span class="hindi">नाम जोड़ें / अपडेट करें</span><span class="eng">Add / Update Names</span></a><a class="btn btn-dark" href="/trust-admin.html?page=audit&amp;filter=names"><span class="hindi">नामों का ऑडिट देखें</span><span class="eng">Review Name Audit</span></a></div><div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><a class="btn btn-dark" href="/pdf/trust-deed.pdf" target="_blank" rel="noopener">Public Redacted Trust Deed (PDF)</a><a class="btn btn-gold" href="/pdf/registration.pdf" target="_blank" rel="noopener">Registration Certificate (PDF)</a><span class="btn btn-white" role="note" aria-disabled="true"><span class="hindi">80G अभी प्राप्त नहीं • 12A स्थिति की पुष्टि करें</span><span class="eng">80G not obtained • 12A status to be confirmed</span></span></div></div></section>
 
 
 <dialog class="gss-dialog trustee-dialog" id="trusteeDialog" aria-labelledby="trusteeDialogTitle">
@@ -1361,43 +1361,35 @@ document.addEventListener("gss-language-change",syncAssistantVisibility);
 syncAssistantVisibility();
 })();
 </script>
-<script id="gss-published-trustees">
+<script id="gss-seva-parivar-sync">
 (()=> {
  "use strict";
- const root=document.querySelector('#trustees [data-gss-carousel="trustees"]');
- if(!root)return;
- const track=root.querySelector(".gss-track");
- const lang=()=>document.documentElement.lang==="en"?"en":"hi";
- const field=(item,hi,en)=>lang()==="en"?(item[en]||item[hi]||""):(item[hi]||item[en]||"");
- function makeCard(item){
-  const slide=document.createElement("div");slide.className="gss-slide";
-  const link=document.createElement("a");link.className="trustee trustee-card-link";
-  const slug=item.slug||item.id;
-  if(item.photo_url){link.dataset.hasPortrait="true";link.style.setProperty("--trustee-bg",'url("'+String(item.photo_url).replace(/["\\]/g,"")+'")');}
-  link.href="/trustees/"+encodeURIComponent(slug);
-  link.setAttribute("aria-label",(field(item,"full_name_hi","full_name_en")||"Trustee")+" · "+(field(item,"role_hi","role_en")||"")+" · View profile");
-  const avatar=document.createElement("div");avatar.className="av";
-  if(item.photo_url){
-   const img=document.createElement("img");img.src=item.photo_url;img.alt=field(item,"full_name_hi","full_name_en");img.loading="lazy";img.width=72;img.height=72;img.decoding="async";
-   img.onerror=()=>{img.remove();avatar.textContent="👤"};avatar.append(img);
-  }else avatar.textContent=item.profile_type==="SEVA_TEAM"?"🤝":"👤";
-  const name=document.createElement("b");
-  const hi=document.createElement("span");hi.className="hindi";hi.textContent=item.full_name_hi||item.full_name_en||"";
-  const en=document.createElement("span");en.className="eng";en.textContent=item.full_name_en||item.full_name_hi||"";
-  name.append(hi,en);
-  const role=document.createElement("span");role.className="trustee-role";role.textContent=field(item,"role_hi","role_en");
-  const context=document.createElement("small");context.className="trustee-card-meta";
-  context.textContent=lang()==="en"?"Ganga Seva Sangat Trust · Kashi":"गंगा सेवा संगत ट्रस्ट • काशी";
-  const cta=document.createElement("span");cta.className="trustee-open";cta.textContent=lang()==="en"?"View full profile →":"पूरा परिचय देखें →";
-  link.append(avatar,name,role,context,cta);slide.append(link);return slide;
+ const track=document.querySelector("#trustees .parivar-marquee-track");
+ if(!track)return;
+ const primary=track.querySelector(".parivar-marquee-group:first-child");
+ const duplicate=track.querySelector(".parivar-marquee-group[aria-hidden='true']");
+ if(!primary||!duplicate)return;
+ const norm=value=>String(value||"").trim().toLocaleLowerCase().replace(/\s+/g," ");
+ const existing=new Set();
+ primary.querySelectorAll(".parivar-chip").forEach(chip=>chip.querySelectorAll(".hindi,.eng").forEach(span=>{const value=norm(span.textContent);if(value)existing.add(value)}));
+ function makeChip(item){
+  const hi=String(item.full_name_hi||item.full_name_en||"").trim();
+  const en=String(item.full_name_en||item.full_name_hi||"").trim();
+  if((!hi&&!en)||existing.has(norm(hi))||existing.has(norm(en)))return null;
+  existing.add(norm(hi));existing.add(norm(en));
+  const chip=document.createElement("span");chip.className="parivar-chip";chip.dataset.memberId=String(item.id||"");
+  const h=document.createElement("span");h.className="hindi";h.textContent=hi;
+  const e=document.createElement("span");e.className="eng";e.textContent=en;
+  chip.append(h,e);return chip;
  }
- function render(items){track.replaceChildren(...items.map(makeCard));root._gssRefresh?.();}
- let currentItems=[];
- fetch("/api/trust/trustees",{headers:{Accept:"application/json"},cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{
-  currentItems=Array.isArray(data?.items)?data.items.filter(item=>String(item.id||"").toUpperCase()!=="TRT-BABU"&&String(item.slug||"").toLowerCase()!=="babu-yadav"):[];
-  if(currentItems.length)render(currentItems);
- }).catch(()=>{});
- document.addEventListener("gss-language-change",()=>{if(currentItems.length)render(currentItems)});
+ fetch("/api/trust/seva-parivar",{headers:{Accept:"application/json"},cache:"no-store"})
+  .then(r=>r.ok?r.json():Promise.reject(new Error("Seva Parivar list unavailable")))
+  .then(data=>{
+   (Array.isArray(data?.items)?data.items:[]).forEach(item=>{const chip=makeChip(item);if(chip)primary.append(chip)});
+   duplicate.replaceChildren(...Array.from(primary.children).map(item=>item.cloneNode(true)));
+   track.dataset.sevaParivarLoaded="true";
+  })
+  .catch(()=>{track.dataset.sevaParivarLoaded="true"});
 })();
 </script>
 <script src="/assets/js/trust-forms.js" defer></script>

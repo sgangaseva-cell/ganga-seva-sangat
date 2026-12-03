@@ -457,6 +457,13 @@ async function handleTrustApi(request, env, url) {
     return serveTrustUpdateMedia(env.TRUST_MEDIA_BUCKET, row, request, false);
   }
 
+  if (path === "/api/trust/seva-parivar" && method === "GET") {
+    const result = await env.DB.prepare(
+      "SELECT id,full_name_hi,full_name_en,sort_order FROM trust_trustees WHERE status='PUBLISHED' AND profile_type='SEVA_TEAM' ORDER BY sort_order ASC,full_name_en ASC LIMIT 100"
+    ).all();
+    return json({ success: true, items: result.results || [] });
+  }
+
   if (path === "/api/trust/trustees" && method === "GET") {
     const result = await env.DB.prepare(
       "SELECT id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en," + trusteePublicPhotoSql() + " AS photo_url,sort_order,published_at FROM trust_trustees WHERE status='PUBLISHED' ORDER BY sort_order ASC,full_name_en ASC LIMIT 100"

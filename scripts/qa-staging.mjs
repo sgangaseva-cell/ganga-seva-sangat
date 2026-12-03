@@ -304,7 +304,8 @@ for(const item of updatePayload.items){
   assert.ok(["IMAGE","VIDEO"].includes(item.media_type),"Published media type must be IMAGE or VIDEO");
  }
 }
-const publicTrustees=await page.request.get(base+"/api/trust/trustees");assert.equal(publicTrustees.status(),200,"Public Trustee API must return 200");const publicTrusteeData=await publicTrustees.json();assert.equal(publicTrusteeData.success,true,"Public Trustee API response must be successful");assert.ok(Array.isArray(publicTrusteeData.items),"Public Trustee API must return an items array");assert.equal(publicTrusteeData.items.length,3,"Exactly three currently published public cards must be preloaded; archived cards stay hidden");const trustVerify=page.locator("#trust-verification"),trustSeal=trustVerify.locator(":scope > summary");
+const publicTrustees=await page.request.get(base+"/api/trust/trustees");assert.equal(publicTrustees.status(),200,"Public Trustee API must return 200");const publicTrusteeData=await publicTrustees.json();assert.equal(publicTrusteeData.success,true,"Public Trustee API response must be successful");assert.ok(Array.isArray(publicTrusteeData.items),"Public Trustee API must return an items array");assert.equal(publicTrusteeData.items.length,3,"Current directory data remains available to the Trust Admin review flow; no D1 records were removed");
+const publicSevaParivarResponse=await page.request.get(base+"/api/trust/seva-parivar");assert.equal(publicSevaParivarResponse.status(),200,"Public Seva Parivar API must return 200");const publicSevaParivarData=await publicSevaParivarResponse.json();assert.equal(publicSevaParivarData.success,true,"Seva Parivar API response must be successful");assert.ok(Array.isArray(publicSevaParivarData.items),"Seva Parivar API must return an items array");assert.ok(publicSevaParivarData.items.every(item=>item.id&&(item.full_name_hi||item.full_name_en)),"Seva Parivar API must return named published entries");const trustVerify=page.locator("#trust-verification"),trustSeal=trustVerify.locator(":scope > summary");
 assert.equal(await page.locator(".marquee .ticker-verify, .marquee .ticker-trust-logo").count(),0,"The glass ticker must remain free of the registration dropdown and logo");
 assert.equal(await page.locator(".hero .hero-reg-pill .hero-pill-verify").count(),1,"Registration dropdown must replace the green dot inside the hero registration badge");
 assert.equal(await page.locator(".hero-in > .verify").count(),0,"The old separate lower registration card must stay removed");
@@ -370,7 +371,7 @@ const closedFlow=await page.evaluate(()=>({hero:document.querySelector(".hero").
 // Permit up to 5 CSS px of browser layout rounding after the animated disclosure closes; the panel itself must still be fully collapsed at 0 px.\nassert.ok(Math.abs(closedFlow.hero-beforeFlow.hero.height)<=5,"Closing registration must restore compact hero height within 5 CSS px: "+JSON.stringify({before:beforeFlow.hero.height,after:closedFlow.hero,panel:closedFlow.panel}));
 assert.ok(Math.abs(closedFlow.updates-beforeFlow.updates.top)<=5,"Closing registration must restore following section position within 5 CSS px: "+JSON.stringify({before:beforeFlow.updates.top,after:closedFlow.updates}));
 
-assert.equal(await trustVerify.evaluate(el=>el.open),false,"Tapping the hero registration logo again must close registration details");await page.waitForFunction(()=>document.querySelectorAll("#trustees .trustee-card-link").length===2,null,{timeout:10000});
+assert.equal(await trustVerify.evaluate(el=>el.open),false,"Tapping the hero registration logo again must close registration details");await page.waitForFunction(()=>document.querySelectorAll('#trustees [data-gss-carousel="trustees"] .gss-track > .gss-slide').length===5,null,{timeout:10000});
 const carouselRoots=page.locator("[data-gss-carousel]");assert.equal(await carouselRoots.count(),4,"All four homepage carousels must initialize");
 assert.equal(await page.locator(".gss-arrow:visible, .carousel-btn:visible").count(),0,"Carousel arrows must be hidden everywhere");
 for(const carouselName of ["seva","stories","festivals","trustees"]){
@@ -380,10 +381,10 @@ for(const carouselName of ["seva","stories","festivals","trustees"]){
  await dots.nth(1).click();
  assert.notEqual(await track.evaluate(e=>e.style.transform),before,"Manual dot navigation failed: "+carouselName);
 }
-const trusteeCards=await page.locator("#trustees .trustee-card-link").evaluateAll(es=>es.map(e=>({portrait:!!e.querySelector(".av img"),portraitSrc:e.querySelector(".av img")?.getAttribute("src")||"",background:getComputedStyle(e).getPropertyValue("--trustee-bg").trim()})));
-assert.equal(trusteeCards.length,2,"Only the two current non-Babu published profiles should render on the homepage");
- assert.equal(await page.locator('#trustees .trustee-card-link[href="/trustees/babu-yadav"]').count(),0,"Babu Yadav must not appear as a Trustee card on the homepage");
-assert.ok(trusteeCards.filter(x=>x.portrait).every(x=>x.background&&x.background.includes(x.portraitSrc)),"Trustee card background must use that same person's own uploaded portrait, not unrelated photos");
+const trusteeCards=await page.locator("#trustees .gss-track > .gss-slide .trustee").evaluateAll(es=>es.map(e=>({name:e.querySelector("b")?.innerText||"",portrait:!!e.querySelector(".av img")})));
+assert.equal(trusteeCards.length,5,"Keep the five existing homepage Trustee/Seva Volunteer entries without importing additional Trustee rows");
+assert.doesNotMatch(trusteeCards.map(x=>x.name).join(" "),/बाबू यादव|Babu Yadav/i,"Babu Yadav must not appear in the homepage Trustee carousel");
+assert.ok(trusteeCards.some(x=>/गजानंद|Gajanand/.test(x.name))&&trusteeCards.some(x=>/अभिषेक|Abhishek/.test(x.name)),"Existing homepage Trustee entries must remain unchanged");
 const aartiPhoto=page.locator("#aarti .aarti-photo img");
 assert.equal(await aartiPhoto.count(),1,"A real Ganga Aarti photograph must be present");
 assert.match(await aartiPhoto.getAttribute("src"),/upload\.wikimedia\.org/,"Aarti should use the selected real Dashashwamedh Ghat photograph");
@@ -392,11 +393,14 @@ await aartiPhoto.scrollIntoViewIfNeeded();
 await page.waitForFunction(()=>{const i=document.querySelector("#aarti .aarti-photo img");return !!i&&i.complete&&i.naturalWidth>0},null,{timeout:20000});
 const parivarTicker=page.locator("#trustees .parivar-marquee-track");
 assert.equal(await parivarTicker.count(),1,"Premium Seva Parivar marquee missing");
+await page.waitForFunction(()=>document.querySelector("#trustees .parivar-marquee-track")?.dataset.sevaParivarLoaded==="true",null,{timeout:10000});
+const renderedParivarIds=await page.locator("#trustees .parivar-marquee-group:first-child .parivar-chip[data-member-id]").evaluateAll(es=>es.map(e=>e.dataset.memberId));
+assert.ok(renderedParivarIds.every(id=>publicSevaParivarData.items.some(item=>String(item.id)===id)),"Only published Seva Parivar records may be added to the ticker");
 assert.equal(await parivarTicker.evaluate(e=>getComputedStyle(e).animationName),"parivarContinuous","Seva family names must continuously scroll");
-assert.equal(await page.locator("#trustees .parivar-marquee-group:first-child .parivar-chip").count(),9,"All nine Seva Parivar members must appear as separate chips");
+assert.ok(await page.locator("#trustees .parivar-marquee-group:first-child .parivar-chip").count()>=9,"All nine existing Seva Parivar names must remain as separate chips");
 assert.match(await page.locator("#trustees .parivar").innerText(),/रवि यादव|Ravi Yadav/,"Seva family names missing");
  assert.equal(await page.locator('.parivar-actions a[href="/trust-admin.html?page=trustees"]').count(),1,"Seva Parivar add/update shortcut missing");
- assert.equal(await page.locator('.parivar-actions a[href="/trust-admin.html?page=audit"]').count(),1,"Seva Parivar audit shortcut missing");
+ assert.equal(await page.locator('.parivar-actions a[href="/trust-admin.html?page=audit&filter=names"]').count(),1,"Seva Parivar names audit shortcut missing");
 const festivalHeading=page.locator("#festivals .fest-row h3").first();
 assert.equal(await festivalHeading.evaluate(e=>getComputedStyle(e).whiteSpace),"normal","Festival titles must wrap instead of clipping");
 const sevaCarousel=page.locator('[data-gss-carousel="seva"]');
@@ -439,7 +443,7 @@ const imageGroups=await page.evaluate(()=>{
  document.querySelectorAll("#seva .cute-card").forEach(e=>urls.push(e.style.getPropertyValue("--card-image")));
  document.querySelectorAll("#stories .story-row").forEach(e=>urls.push(e.style.getPropertyValue("--card-image")));
  document.querySelectorAll("#gallery .slide img").forEach(e=>urls.push(e.getAttribute("src")));
- document.querySelectorAll("#trustees .trustee-card-link").forEach(e=>{const bg=e.style.getPropertyValue("--trustee-bg");if(bg)urls.push(bg)});
+ 
  return urls;
 });
 assert.equal(imageGroups.length,new Set(imageGroups).size,"The homepage sections must not reuse the same carousel photograph across unrelated sections");
@@ -451,7 +455,7 @@ assert.equal(await page.locator(".hero .hero-reg-pill .hero-pill-verify").count(
 assert.equal(await page.locator(".hero .hero-pill-logo").count(),1,"English language switch must preserve the Trust logo");
 assert.equal(await page.locator(".hero-reg-text").innerText(),"Registered Trust • Kashi, Varanasi • Reg. No. 44","English language switch must update only the registration text");
 assert.equal(await trustSeal.getAttribute("aria-label"),"Open Trust registration details","English language switch must update the logo's accessible label");
-await trustSeal.click();assert.equal(await trustVerify.evaluate(el=>el.open),true,"Registration dropdown must still open after switching to English");await trustSeal.click();assert.equal(await parivarTicker.count(),1,"English language switch must preserve the Seva Parivar marquee");assert.equal(await page.locator("#trustees .parivar-marquee-group:first-child .parivar-chip").count(),9,"English language switch must preserve all nine Seva Parivar chips");
+await trustSeal.click();assert.equal(await trustVerify.evaluate(el=>el.open),true,"Registration dropdown must still open after switching to English");await trustSeal.click();assert.equal(await parivarTicker.count(),1,"English language switch must preserve the Seva Parivar marquee");assert.ok(await page.locator("#trustees .parivar-marquee-group:first-child .parivar-chip").count()>=9,"English language switch must preserve the existing Seva Parivar chips");
 assert.equal(await page.locator('[data-gss-lang="en"]').getAttribute("aria-pressed"),"true");
 for(const selector of ["#seva","#gallery","#stories","#festivals","#trustees","#aarti","#contact",".hero",".verify"]){
 const text=await page.locator(selector).innerText();const leaked=text.match(/[\u0900-\u097F]+/g)||[];assert.equal(leaked.length,0,"Hindi text leaked into English view: "+selector+" | Visible text: "+text.slice(0,650));
@@ -461,14 +465,14 @@ const updatesChromeHindi=updatesChromeText.match(/[\u0900-\u097F]+/g)||[];
 assert.equal(updatesChromeHindi.length,0,"Trust Updates interface labels must follow English; editor-authored D1 update text remains in its authored language");
 assert.match(await page.locator("#seva h2").innerText(),/Four service areas/);
 assert.equal(await page.locator("#contact h2").innerText(),"Be Part of Seva");
-const englishCardHref=await page.locator("#trustees .trustee-card-link").first().getAttribute("href");assert.equal(englishCardHref,"/trustees/gajanand-pandey-gaurav","English-mode Trustee card must use the clean profile URL");
+const englishTrusteeText=await page.locator("#trustees .gss-track").innerText();assert.match(englishTrusteeText,/Gajanand Pandey/,"Existing Gajanand Trustee must remain visible in English");assert.match(englishTrusteeText,/Abhishek Jaiswal/,"Existing Abhishek Trustee must remain visible in English");assert.doesNotMatch(englishTrusteeText,/Babu Yadav|बाबू यादव/i,"Babu must not appear in the English Trustee list");
 await toggle.click();assert.equal(await menu.isVisible(),true);await page.locator('[data-gss-lang="hi"]').click();assert.equal(await menu.isVisible(),false);
 assert.equal(await page.locator('html').getAttribute("lang"),"hi");assert.equal(await page.locator('body').evaluate(e=>e.classList.contains("lang-hi")),true);
 assert.equal(await page.locator(".hero .hero-reg-pill .hero-pill-verify").count(),1,"Hindi language switch must preserve the hero registration dropdown");
 assert.equal(await page.locator(".hero .hero-pill-logo").count(),1,"Hindi language switch must preserve the Trust logo");
 assert.equal(await page.locator(".hero-reg-text").innerText(),"पंजीकृत ट्रस्ट • काशी, वाराणसी • पंजीकरण संख्या 44","Hindi language switch must update only the registration text");
 assert.equal(await trustSeal.getAttribute("aria-label"),"ट्रस्ट का पंजीकरण विवरण खोलें","Hindi language switch must restore the Hindi accessible label");
-await trustSeal.click();assert.equal(await trustVerify.evaluate(el=>el.open),true,"Registration dropdown must still open after switching to Hindi");await trustSeal.click();assert.equal(await parivarTicker.count(),1,"Hindi language switch must preserve the Seva Parivar marquee");assert.equal(await page.locator("#trustees .parivar-marquee-group:first-child .parivar-chip").count(),9,"Hindi language switch must preserve all nine Seva Parivar chips");
+await trustSeal.click();assert.equal(await trustVerify.evaluate(el=>el.open),true,"Registration dropdown must still open after switching to Hindi");await trustSeal.click();assert.equal(await parivarTicker.count(),1,"Hindi language switch must preserve the Seva Parivar marquee");assert.ok(await page.locator("#trustees .parivar-marquee-group:first-child .parivar-chip").count()>=9,"Hindi language switch must preserve the existing Seva Parivar chips");
 assert.equal(await page.locator('[data-gss-lang="hi"]').getAttribute("aria-pressed"),"true");
 assert.match(await page.locator("#seva h2").innerText(),/चार सेवा-क्षेत्र/);
 assert.equal(await page.locator("#contact h2").innerText(),"सेवा से जुड़ें");
@@ -543,25 +547,17 @@ assert.deepEqual(mediaSources,["./assets/video/GSS_Hero_Web_1600x900.webm","./as
 assert.equal(await page.locator("#seva .card-open").count(),4,"All four Seva cards need a visible destination");
 assert.equal(await page.locator("#stories .story-open").count(),7,"All seven Seva story cards need an archive action");
 assert.equal(await page.locator("#festivals .fest-open").count(),12,"All twelve festival cards need a details action");
-assert.equal(await page.locator("#trustees .trustee-open").count(),2,"Each currently published non-Babu profile card needs a profile action");
-assert.equal(await page.locator("#trustees .av img").count(),2,"The two published non-Babu cards with portraits must be mapped");
+assert.equal(await page.locator("#trustees .trustee-open").count(),5,"All five existing Trustee/Seva Volunteer cards retain their detail action");
+assert.equal(await page.locator("#trustees .av img").count(),4,"The four existing Trustee portraits must remain mapped");
 await page.waitForFunction(()=>[...document.querySelectorAll("#trustees .av img")].every(i=>i.complete&&i.naturalWidth>0),null,{timeout:15000});const portraits=await page.locator("#trustees .av img").evaluateAll(es=>es.map(i=>({src:i.getAttribute("src"),loaded:i.complete&&i.naturalWidth>0})));
-assert.deepEqual(portraits.map(p=>p.loaded),[true,true],"All published non-Babu profile portraits must load");
+assert.deepEqual(portraits.map(p=>p.loaded),[true,true,true,true],"All four existing Trustee portraits must load");
 const destinations=await page.locator("#seva .card-open").evaluateAll(es=>es.map(a=>a.getAttribute("href")));
 for(const destination of destinations){const response=await page.request.get(new URL(destination,base).href);assert.equal(response.status(),200,"Seva card destination failed: "+destination)}
-const gajanandHref=await page.locator("#trustees .trustee-card-link").first().getAttribute("href");assert.equal(gajanandHref,"/trustees/gajanand-pandey-gaurav","Trustee card must use the clean profile URL");
-const profileTab=await ctx.newPage();const profileResponse=await profileTab.goto(new URL(gajanandHref,base).href,{waitUntil:"domcontentloaded"});assert.equal(profileResponse.status(),200);await profileTab.waitForSelector("#profile:not(.hide)",{timeout:10000});assert.match(await profileTab.locator("#nameEn").innerText(),/Gajanand Pandey/);assert.ok((await profileTab.locator("#role").innerText()).trim());assert.ok((await profileTab.title()).includes("Ganga Seva Sangat Trust"));await profileTab.close();
-for (const [cardIndex,item] of publicTrusteeData.items.filter(item=>String(item.id||"").toUpperCase()!=="TRT-BABU"&&String(item.slug||"").toLowerCase()!=="babu-yadav").entries()) {
- const itemHref=await page.locator("#trustees .trustee-card-link").nth(cardIndex).getAttribute("href");
- assert.ok(itemHref&&itemHref.includes(encodeURIComponent(item.slug)),"Published card must link to its current slug");
- const itemTab=await ctx.newPage();
- const itemResponse=await itemTab.goto(new URL(itemHref,base).href,{waitUntil:"domcontentloaded"});
- assert.equal(itemResponse.status(),200,"Published Trustee profile must return HTTP 200");
- await itemTab.waitForSelector("#profile:not(.hide)",{timeout:10000});
- assert.ok((await itemTab.locator("#nameEn").innerText()).includes(item.full_name_en||item.full_name_hi),"Profile name must match current published record");
- assert.ok((await itemTab.locator("#role").innerText()).trim(),"Published profile role must be visible");
- await itemTab.close();
-}
+const gajanandButton=page.locator('#trustees .trustee-open[data-profile="gajanand"]');
+assert.equal(await gajanandButton.count(),1,"Existing Gajanand Trustee detail action must remain");
+await gajanandButton.click();assert.equal(await page.locator("#trusteeDialog").evaluate(dialog=>dialog.open),true,"Trustee detail dialog must open");
+assert.match(await page.locator("#trusteeDialogTitle").innerText(),/Gajanand Pandey/,"Trustee detail dialog must retain the existing profile name");
+await page.locator("#trusteeDialog [data-dialog-close]").click();
 const festivalCarousel=page.locator("#festivals .gss-carousel");
 await festivalCarousel.scrollIntoViewIfNeeded();
 await festivalCarousel.locator(".gss-dots button").first().click();
