@@ -3,6 +3,9 @@ main = "./worker/index.js"
 compatibility_date = "2026-11-29"
 workers_dev = true
 
+[ai]
+binding = "AI"
+
 [[d1_databases]]
 binding = "DB"
 database_name = "gss_ksa_phase2_staging"

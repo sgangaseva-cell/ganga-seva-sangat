@@ -316,14 +316,15 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','trust_trustees','audit_logs')) AS ready_tables, (SELECT COUNT(*) FROM d1_migrations WHERE name IN ('trust_20261130_core.sql','trust_20261201_trustees.sql','trust_20261202_trustee_profiles_and_photos.sql','trust_20261203_trust_update_media.sql','trust_20261204_legacy_babu_profile_retirement.sql')) AS applied_migrations, (SELECT COUNT(*) FROM trust_trustees WHERE id IN ('TRT-GAJANAND','TRT-ABHISHEK','TRT-SHIVAM','TRT-VISHAL','TRT-BABU','TRT-SEVA-TEAM')) AS trustee_seed_rows, (SELECT COUNT(*) FROM pragma_table_info('trust_updates') WHERE name IN ('media_key','media_type','media_content_type','media_size')) AS media_columns;"
+          sql="SELECT (SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','trust_trustees','audit_logs','trust_ai_daily_usage')) AS ready_tables, (SELECT COUNT(*) FROM d1_migrations WHERE name IN ('trust_20261130_core.sql','trust_20261201_trustees.sql','trust_20261202_trustee_profiles_and_photos.sql','trust_20261203_trust_update_media.sql','trust_20261204_legacy_babu_profile_retirement.sql','trust_20261204_assistant_usage_limit.sql')) AS applied_migrations, (SELECT COUNT(*) FROM trust_trustees WHERE id IN ('TRT-GAJANAND','TRT-ABHISHEK','TRT-SHIVAM','TRT-VISHAL','TRT-BABU','TRT-SEVA-TEAM')) AS trustee_seed_rows, (SELECT COUNT(*) FROM pragma_table_info('trust_updates') WHERE name IN ('media_key','media_type','media_content_type','media_size')) AS media_columns, (SELECT COUNT(*) FROM pragma_table_info('trust_ai_daily_usage') WHERE name IN ('utc_day','requests','reserved_neurons','updated_at')) AS ai_usage_columns;"
           result="$(npx wrangler d1 execute gss_ksa_phase2_staging --remote --config wrangler.staging.toml --command "$sql" --json)"
           count="$(printf '%s' "$result" | jq -r '.[0].results[0].ready_tables')"
           applied="$(printf '%s' "$result" | jq -r '.[0].results[0].applied_migrations')"
           seeds="$(printf '%s' "$result" | jq -r '.[0].results[0].trustee_seed_rows')"
           media_columns="$(printf '%s' "$result" | jq -r '.[0].results[0].media_columns')"
-          test "$count" = "7" && test "$applied" = "5" && test "$seeds" = "6" && test "$media_columns" = "4" || { echo "Trust D1 incomplete: tables=$count migrations=$applied seeded_profiles=$seeds media_columns=$media_columns."; exit 1; }
-          echo "PASS: Trust schema, six retained identity rows, five migrations and all media metadata columns."
+          ai_usage_columns="$(printf '%s' "$result" | jq -r '.[0].results[0].ai_usage_columns')"
+          test "$count" = "8" && test "$applied" = "6" && test "$seeds" = "6" && test "$media_columns" = "4" && test "$ai_usage_columns" = "4" || { echo "Trust D1 incomplete: tables=$count migrations=$applied seeded_profiles=$seeds media_columns=$media_columns ai_usage_columns=$ai_usage_columns."; exit 1; }
+          echo "PASS: Trust public schema, six retained identity rows, six migrations and bounded AI usage ledger."
 
       - name: Deploy isolated Trust website staging
         if: ${{ inputs.confirm_staging_deploy == 'yes' || github.event_name == 'push' }}
