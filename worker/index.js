@@ -219,7 +219,7 @@ function trusteeSlug(value, fallback) {
 }
 
 function trusteePublicPhotoSql() {
-  return "CASE WHEN photo_data IS NOT NULL AND COALESCE(photo_size,0)>0 THEN '/api/trust/trustees/' || id || '/photo' ELSE photo_url END";
+  return "CASE WHEN photo_data IS NOT NULL AND COALESCE(photo_size,0)>0 THEN '/api/trust/trustees/' || id || '/photo' WHEN photo_url LIKE '/api/trust/trustees/%/photo' THEN '' ELSE photo_url END";
 }
 
 
