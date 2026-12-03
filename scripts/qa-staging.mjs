@@ -102,6 +102,8 @@ for(const adminPage of ["enquiries","volunteers","seva","trustees","updates","me
  await page.locator("#page-"+adminPage).waitFor({state:"visible",timeout:5000});
  assert.ok(!(await page.locator("#connectionTag").innerText()).includes("API issue"),"Admin read-only page failed: "+adminPage);
 }
+await page.locator('#nav [data-page="updates"]').click();
+await page.locator("#page-updates").waitFor({state:"visible",timeout:5000});
 const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/Z5cAAAAASUVORK5CYII=","base64");
 await mediaInput.setInputFiles({name:"qa-preview.png",mimeType:"image/png",buffer:png});
 assert.equal(await page.locator("#updateMediaPreview img").count(),1,"Selecting a photo must show an image preview");
