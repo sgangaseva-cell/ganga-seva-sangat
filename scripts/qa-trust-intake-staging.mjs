@@ -364,16 +364,17 @@ try {
     throw new Error("The public D1 profile must contain every current edited name, role and bilingual bio.");
   }
   const publicHistory = await workerRequest("/api/trust/trustees/" + encodeURIComponent(publishedProfile.slug) + "/history");
-  const updateEvent = (publicHistory.payload.items || []).find(event => event.action === "UPDATE");
+  if (publicHistory.status !== 404) {
+    throw new Error("Public Trustee edit-history endpoint must remain private: HTTP " + publicHistory.status);
+  }
+  const adminHistory = await workerRequest("/api/trust/trustees/" + encodeURIComponent(publishedProfile.slug) + "/history", {}, adminToken);
+  const updateEvent = (adminHistory.payload.items || []).find(event => event.action === "UPDATE");
   const bioChange = updateEvent?.changes?.find(change => change.field === "bio_en");
-  if (publicHistory.status !== 200 || publicHistory.payload.success !== true ||
+  if (adminHistory.status !== 200 || adminHistory.payload.success !== true ||
       !bioChange || bioChange.before !== TEAM_PROFILE.bio_en || bioChange.after !== editedTeam.bio_en) {
-    throw new Error("Public edit history must show the exact old and new English bio: " + JSON.stringify(publicHistory.payload));
+    throw new Error("Authenticated Admin history must retain exact old and new values: " + JSON.stringify(adminHistory.payload));
   }
-  if (publicHistory.payload.items.some(event => "actor" in event || "entity_id" in event || "details_json" in event)) {
-    throw new Error("Public Trustee history must not expose internal audit actors or raw database IDs.");
-  }
-  console.log("PASS: published profile shows all edited fields and its exact before/after change history.");
+  console.log("PASS: public edit-history route is closed; authenticated Admin retains exact audit values.");
   console.log("PASS: Create -> Edit -> Approve -> Publish; public visibility starts only after publish.");
 
   const archived = await workerRequest("/api/trust/admin/trustees/" + encodeURIComponent(trusteeTestId) + "/archive", {
