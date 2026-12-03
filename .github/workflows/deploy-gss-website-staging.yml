@@ -432,6 +432,16 @@ jobs:
           }
           echo "PASS: deployed staging homepage contains accurate location, tax status and no public PAN; no Production host was contacted."
 
+      - name: End-to-end Trust enquiry lifecycle and automatic D1 cleanup
+        if: ${{ inputs.confirm_staging_deploy == 'yes' || github.event_name == 'push' }}
+        env:
+          TRUST_STAGING_BASE_URL: https://gss-website-staging.sgangaseva.workers.dev
+          TRUST_ADMIN_KEY: ${{ secrets.TRUST_ADMIN_KEY }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: bbc6849ddd983e1ba61747f0a5984b02
+          TRUST_D1_DATABASE_ID: d7703aea-4a65-418f-bb58-754235485ad3
+        run: node scripts/qa-trust-intake-staging.mjs
+
       - name: End-to-end Trust media upload and delivery test
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_staging_deploy == 'yes' && inputs.confirm_trust_media_storage == 'yes' }}
         env:
