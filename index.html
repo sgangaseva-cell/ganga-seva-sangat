@@ -1312,6 +1312,49 @@ footer.gss-footer .gss-footer-devotion{
 }
 @media(prefers-reduced-motion:reduce){footer.gss-footer *,footer.gss-footer::before{animation:none!important;transition:none!important}}
 </style>
+<style id="gss-seva-assistant-ai-chat">
+/* Trust-only public Seva Sahayak floating chat. */
+#acard.gss-ai-chat{
+ display:none;position:fixed;right:12px;bottom:68px;z-index:79;width:min(420px,calc(100vw - 24px));
+ max-width:420px;max-height:min(76vh,690px);overflow:hidden;padding:0;
+ border:1px solid rgba(255,255,255,.78);border-radius:22px;
+ background:rgba(244,235,222,.96);color:#30252a;
+ -webkit-backdrop-filter:blur(20px) saturate(145%);backdrop-filter:blur(20px) saturate(145%);
+ box-shadow:0 20px 50px rgba(45,21,30,.26),inset 0 1px rgba(255,255,255,.9)
+}
+#acard.gss-ai-chat.open{display:grid;grid-template-rows:auto minmax(110px,1fr) auto auto auto auto}
+#acard .gss-ai-header{display:flex;align-items:center;gap:10px;padding:13px 14px;border-bottom:1px solid rgba(189,150,80,.26);background:linear-gradient(110deg,rgba(53,25,35,.97),rgba(23,77,85,.97));color:#fff}
+#acard .gss-ai-avatar{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border:1px solid rgba(242,217,138,.75);border-radius:50%;background:rgba(255,255,255,.12);font-size:21px}
+#acard .gss-ai-heading{display:grid;gap:3px;min-width:0;flex:1}
+#acard .gss-ai-heading strong{font:800 15px/1.35 "Noto Sans Devanagari",Inter,sans-serif;color:#fff}
+#acard .gss-ai-heading span{font:500 11px/1.45 "Noto Sans Devanagari",Inter,sans-serif;color:rgba(255,255,255,.82)}
+#acard .gss-ai-close{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid rgba(255,255,255,.32);border-radius:50%;background:rgba(255,255,255,.12);color:#fff;font:400 24px/1 Inter,sans-serif;cursor:pointer}
+#acard .gss-ai-messages{display:flex;flex-direction:column;align-items:flex-start;gap:9px;min-height:110px;max-height:35vh;overflow-y:auto;overscroll-behavior:contain;padding:13px 12px;background:rgba(255,252,247,.62)}
+#acard .gss-ai-message{max-width:91%;padding:10px 12px;border:1px solid rgba(189,150,80,.22);border-radius:15px 15px 15px 5px;background:rgba(255,255,255,.90);color:#3c3035;font:500 13px/1.65 "Noto Sans Devanagari",Inter,sans-serif;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 4px 12px rgba(45,21,30,.06)}
+#acard .gss-ai-message.user{align-self:flex-end;border-color:rgba(23,77,85,.20);border-radius:15px 15px 5px 15px;background:linear-gradient(115deg,#351923,#174d55);color:#fff}
+#acard .gss-ai-message.typing{color:#80652d;font-style:italic}
+#acard .gss-ai-suggestions{display:flex;gap:6px;overflow-x:auto;padding:9px 11px 4px;scrollbar-width:none}
+#acard .gss-ai-suggestions::-webkit-scrollbar{display:none}
+#acard .gss-ai-suggestions button{flex:0 0 auto;min-height:32px;padding:6px 10px;border:1px solid rgba(189,150,80,.34);border-radius:999px;background:rgba(255,255,255,.68);color:#542633;font:700 10px/1.35 "Noto Sans Devanagari",Inter,sans-serif;cursor:pointer}
+#acard .gss-ai-compose{display:grid;grid-template-columns:minmax(0,1fr) 66px;align-items:end;gap:8px;padding:9px 11px}
+#acard .gss-ai-compose textarea{width:100%;min-width:0;min-height:44px;max-height:94px;resize:vertical;margin:0;padding:10px 11px;border:1px solid rgba(189,150,80,.40);border-radius:14px;background:rgba(255,255,255,.90);color:#30252a;font:500 13px/1.5 "Noto Sans Devanagari",Inter,sans-serif}
+#acard .gss-ai-compose textarea:focus{outline:2px solid rgba(189,150,80,.28);border-color:#bd9650}
+#acard .gss-ai-compose button{min-height:43px;padding:8px 10px;border:0;border-radius:13px;background:linear-gradient(115deg,#351923,#174d55);color:#fff;font:800 12px "Noto Sans Devanagari",Inter,sans-serif;cursor:pointer}
+#acard .gss-ai-compose button:disabled{opacity:.58;cursor:wait}
+#acard .gss-ai-status{min-height:0;padding:0 13px;color:#7b313c;font:600 11px/1.5 "Noto Sans Devanagari",Inter,sans-serif}
+#acard .gss-ai-status:not(:empty){padding-bottom:5px}
+#acard .gss-ai-privacy{margin:0;padding:8px 12px 11px;border-top:1px solid rgba(189,150,80,.20);color:#71646a;font:500 10px/1.55 "Noto Sans Devanagari",Inter,sans-serif}
+@media(max-width:520px){
+ #acard.gss-ai-chat{right:9px;bottom:66px;width:calc(100vw - 18px);max-height:min(76vh,650px);border-radius:19px}
+ #acard .gss-ai-header{padding:11px 12px}
+ #acard .gss-ai-messages{max-height:33vh;padding:11px 10px}
+ #acard .gss-ai-message{font-size:12px}
+ #acard .gss-ai-suggestions{padding-left:9px;padding-right:9px}
+ #acard .gss-ai-compose{grid-template-columns:minmax(0,1fr) 60px;padding:8px 9px}
+ #acard .gss-ai-privacy{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){#acard.gss-ai-chat *{animation:none!important;transition:none!important}}
+</style>
 </head>
 <body>
 <header><div class="hd"><div class="brand" id="gssAdminTrigger" role="button" tabindex="0" aria-label="Ganga Seva Sangat Trust"><img class="seal" src="./assets/img/logo.jpg" alt="Ganga Seva Sangat Trust logo" width="40" height="40"><div class="brand-txt"><b>Ganga Seva Sangat Trust</b><span class="hindi">गंगा सेवा संगत ट्रस्ट</span><span>KASHI • VARANASI • REG. NO. 44</span></div></div><nav><a href="#seva">Seva</a><a href="#gallery">Gallery</a><a href="#festivals">Festivals</a><a href="#trustees">Trustees</a><a href="#contact">Contact</a></nav><a class="btn btn-gold" href="#contact">Join Seva</a><button class="ham" onclick="document.getElementById('mnav').style.display=document.getElementById('mnav').style.display=='flex'?'none':'flex'" aria-label="Menu">☰</button></div><div id="mnav" style="display:none;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px"><a href="#seva" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Seva</a><a href="#gallery" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Gallery</a><a href="#festivals" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Festivals</a><a href="#contact" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Contact</a><div class="mnav-lang" aria-label="Language"><span>Language / भाषा</span><button type="button" data-gss-lang="hi" aria-pressed="true">हिन्दी</button><button type="button" data-gss-lang="en" aria-pressed="false">English</button></div></div></header>
@@ -1691,8 +1734,31 @@ footer.gss-footer .gss-footer-devotion{
  </div>
 </footer>
 <div style="height:48px"></div>
-<div class="acard" id="acard"><b>Seva Assistant • <span class="hindi" style="font-family:'Baloo 2',sans-serif">सेवा सहायक</span> • Kashi</b><p style="font-size:13px;color:var(--mut)">Keval verified jaankari. <span class="hindi">केवल सत्यापित जानकारी।</span></p><div style="display:grid;gap:6px;margin-top:10px"><button class="btn btn-dark" style="justify-content:flex-start" onclick="alert('Reg. No. 44 • 13 Mar 2026 • Kashi, Varanasi • NGO Darpan UP/2026/1112939 • 80G not obtained • 12A status to be confirmed')">Trust Verify</button><button class="btn btn-white" style="justify-content:flex-start" onclick="alert('Kashi Festivals: Mahashivratri, Holi, Ganga Dussehra, Guru Purnima, Shravan, Janmashtami, Navratri, Dussehra, Deepawali, Dev Deepawali — sab tithi anusaar')">Kashi Festivals</button></div></div>
-<div class="fab"><span>🪔 Seva Assistant</span><button onclick="document.getElementById('acard').classList.toggle('open')">Chat →</button></div>
+<section class="acard gss-ai-chat" id="acard" aria-label="Seva Sahayak AI chat">
+ <header class="gss-ai-header">
+  <div class="gss-ai-avatar" aria-hidden="true">🪔</div>
+  <div class="gss-ai-heading">
+   <strong id="gssAiTitle">सेवा सहायक • काशी</strong>
+   <span id="gssAiSubtitle">गंगा सेवा संगत ट्रस्ट की सत्यापित सार्वजनिक जानकारी</span>
+  </div>
+  <button class="gss-ai-close" type="button" data-ai-close aria-label="चैट बंद करें">×</button>
+ </header>
+ <div class="gss-ai-messages" id="gssAiMessages" role="log" aria-live="polite" aria-relevant="additions">
+  <div class="gss-ai-message assistant" data-ai-welcome>नमस्कार! मैं गंगा सेवा संगत ट्रस्ट का सेवा सहायक हूँ। ट्रस्ट की सेवाओं, स्वयंसेवा, प्रकाशित कार्यक्रमों और संपर्क की जानकारी पूछें।</div>
+ </div>
+ <div class="gss-ai-suggestions" aria-label="Suggested questions">
+  <button type="button" data-ai-prompt-hi="गंगा सेवा संगत ट्रस्ट कौन-कौन सी सेवाएँ करता है?" data-ai-prompt-en="What services does Ganga Seva Sangat Trust provide?">ट्रस्ट की सेवाएँ</button>
+  <button type="button" data-ai-prompt-hi="मैं स्वयंसेवक कैसे बन सकता हूँ?" data-ai-prompt-en="How can I join as a volunteer?">स्वयंसेवक कैसे बनें?</button>
+  <button type="button" data-ai-prompt-hi="ट्रस्ट से संपर्क कैसे करें?" data-ai-prompt-en="How can I contact the Trust?">संपर्क जानकारी</button>
+ </div>
+ <form class="gss-ai-compose" id="gssAiForm">
+  <textarea id="gssAiInput" rows="2" maxlength="650" required placeholder="अपना प्रश्न लिखें…" aria-label="अपना प्रश्न लिखें"></textarea>
+  <button id="gssAiSend" type="submit">भेजें ↑</button>
+ </form>
+ <div id="gssAiStatus" class="gss-ai-status" role="status" aria-live="polite"></div>
+ <p class="gss-ai-privacy" id="gssAiPrivacy">यह AI सहायक केवल प्रकाशित ट्रस्ट जानकारी उपयोग करता है। चैट इस पेज/टैब से बाहर सेव नहीं होती। निजी दस्तावेज़, OTP या बैंक जानकारी न भेजें।</p>
+</section>
+<div class="fab"><span>🪔 Seva Assistant</span><button type="button" data-ai-toggle aria-controls="acard" aria-expanded="false">चैट →</button></div>
 <script>
 (()=>{const img=document.querySelector('.hero img.bg');if(!img)return;const photos=[{src:'./assets/img/hero-kashi.jpg',alt:'वाराणसी के गंगा घाटों का विहंगम दृश्य'},{src:'./assets/img/collaboration/bhandara-action.jpg',alt:'भंडारा सेवा में सहभागिता'},{src:'./assets/img/collaboration/ghat-family-namaste.jpg',alt:'घाट पर परिवार और संगत की भागीदारी'}];if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;let i=0,busy=false;photos.slice(1).forEach(p=>{const pre=new Image();pre.src=p.src;});function next(){if(busy)return;busy=true;const n=(i+1)%photos.length;img.classList.add('is-photo-fading');window.setTimeout(()=>{img.src=photos[n].src;img.alt=photos[n].alt;const done=()=>{img.classList.remove('is-photo-fading');i=n;busy=false;};if(img.complete)done();else{img.addEventListener('load',done,{once:true});img.addEventListener('error',done,{once:true});}},850);}window.setInterval(next,6500);})();const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');io.unobserve(e.target)}}),{threshold:.08});document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
 let cur=0,total=document.querySelectorAll('#carousel .slide').length||4,timer=0,sx=0,galleryInView=false;
@@ -1786,15 +1852,74 @@ const languageCopy=[
 ["footer .wrap:first-child > div:nth-child(3) a",["काशी के पर्व","स्वयंसेवक बनें","दस्तावेज़"],["Kashi Festivals","Volunteer","Documents"]],
 ["footer .wrap:first-child > div:nth-child(4) a",["sgangaseva@gmail.com","+91 85287 22524","दशाश्वमेध घाट • काशी, वाराणसी"],["sgangaseva@gmail.com","+91 85287 22524","Dashashwamedh Ghat • Kashi, Varanasi"]],
 ["footer .copy > span",["© 2026 गंगा सेवा संगत ट्रस्ट • पंजीकरण संख्या 44 • 13 मार्च 2026 • दशाश्वमेध घाट, काशी, वाराणसी","NGO दर्पण UP/2026/1112939 • 80G अभी प्राप्त नहीं • 12A स्थिति की पुष्टि आवश्यक"],["© 2026 Ganga Seva Sangat Trust • Reg. No. 44 • 13 March 2026 • Dashashwamedh Ghat, Kashi, Varanasi","NGO Darpan UP/2026/1112939 • 80G not obtained • 12A status to be confirmed"]],
-[".acard b",["सेवा सहायक • काशी"],["Seva Assistant • Kashi"]],
-[".acard p",["केवल सत्यापित जानकारी।"],["Verified information only."]],
-[".acard button",["ट्रस्ट विवरण जाँचें","काशी के पर्व"],["View Trust Details","Kashi Festivals"]],
 [".fab button",["चैट →"],["Chat →"]]
 ];
 function put(selector,hi,en,useHTML=false){
  const nodes=document.querySelectorAll(selector);
  if(nodes.length!==hi.length||hi.length!==en.length) console.warn("GSS language count",selector,nodes.length,hi.length,en.length);
  nodes.forEach((node,i)=>{const value=(document.documentElement.lang==="en"?en:hi)[i];if(value===undefined)return;if(useHTML)node.innerHTML=value;else node.textContent=value;});
+}
+function applySevaAssistantLanguage(code){
+ const en=code==="en";
+ const set=(id,value)=>{const node=document.getElementById(id);if(node)node.textContent=value;};
+ set("gssAiTitle",en?"Seva Assistant • Kashi":"सेवा सहायक • काशी");
+ set("gssAiSubtitle",en?"Verified public information from Ganga Seva Sangat Trust":"गंगा सेवा संगत ट्रस्ट की सत्यापित सार्वजनिक जानकारी");
+ set("gssAiPrivacy",en?"This assistant uses published Trust information only. Chat stays in this page tab and is not saved by the Trust. Do not send private documents, OTPs or bank details.":"यह AI सहायक केवल प्रकाशित ट्रस्ट जानकारी उपयोग करता है। चैट इस पेज/टैब से बाहर सेव नहीं होती। निजी दस्तावेज़, OTP या बैंक जानकारी न भेजें।");
+ const input=document.getElementById("gssAiInput");
+ if(input){input.placeholder=en?"Ask about Trust services, volunteering or contact…":"ट्रस्ट की सेवाओं, स्वयंसेवा या संपर्क के बारे में पूछें…";input.setAttribute("aria-label",input.placeholder);}
+ const send=document.getElementById("gssAiSend");if(send)send.textContent=en?"Send ↑":"भेजें ↑";
+ const close=document.querySelector("[data-ai-close]");if(close)close.setAttribute("aria-label",en?"Close chat":"चैट बंद करें");
+ const welcome=document.querySelector("[data-ai-welcome]");
+ if(welcome)welcome.textContent=en
+  ?"Hello! I am the Ganga Seva Sangat Trust public information assistant. Ask about Trust services, volunteering, published programmes and official contact details."
+  :"नमस्कार! मैं गंगा सेवा संगत ट्रस्ट का सेवा सहायक हूँ। ट्रस्ट की सेवाओं, स्वयंसेवा, प्रकाशित कार्यक्रमों और संपर्क की जानकारी पूछें।";
+ document.querySelectorAll("[data-ai-prompt-hi]").forEach(button=>{button.textContent=en?button.dataset.aiPromptEn:button.dataset.aiPromptHi;});
+ const fabButton=document.querySelector(".fab button[data-ai-toggle]");if(fabButton)fabButton.textContent=en?"Chat →":"चैट →";
+}
+function initSevaAssistantChat(){
+ const panel=document.getElementById("acard"),toggle=document.querySelector("[data-ai-toggle]");
+ const close=document.querySelector("[data-ai-close]"),form=document.getElementById("gssAiForm");
+ const input=document.getElementById("gssAiInput"),send=document.getElementById("gssAiSend");
+ const messages=document.getElementById("gssAiMessages"),status=document.getElementById("gssAiStatus");
+ if(!panel||!toggle||!form||!input||!send||!messages||!status)return;
+ const history=[];let busy=false;
+ const language=()=>document.documentElement.lang==="en"?"en":"hi";
+ const open=()=>{panel.classList.add("open");toggle.setAttribute("aria-expanded","true");input.focus();};
+ const shut=()=>{panel.classList.remove("open");toggle.setAttribute("aria-expanded","false");};
+ toggle.removeAttribute("onclick");toggle.addEventListener("click",()=>panel.classList.contains("open")?shut():open());
+ close?.addEventListener("click",shut);
+ document.addEventListener("keydown",event=>{if(event.key==="Escape"&&panel.classList.contains("open"))shut();});
+ const append=(role,value,typing=false)=>{
+  const node=document.createElement("div");node.className="gss-ai-message "+role+(typing?" typing":"");
+  node.textContent=value;messages.appendChild(node);messages.scrollTop=messages.scrollHeight;return node;
+ };
+ const sendMessage=async raw=>{
+  const message=String(raw||"").trim().slice(0,650);if(message.length<2||busy)return;
+  busy=true;status.textContent="";input.value="";send.disabled=true;append("user",message);
+  const waiting=append("assistant",language()==="en"?"Checking published Trust information…":"ट्रस्ट की प्रकाशित जानकारी देख रहा हूँ…",true);
+  try{
+   const response=await fetch("/api/trust/assistant/chat",{
+    method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+    body:JSON.stringify({message,language:language(),history:history.slice(-4)})
+   });
+   const data=await response.json().catch(()=>({}));waiting.remove();
+   if(!response.ok||!data.success){
+    const note=data.message||(language()==="en"?"The assistant is temporarily unavailable. Please try again later.":"सेवा सहायक अभी उपलब्ध नहीं है। कृपया कुछ देर बाद प्रयास करें।");
+    status.textContent=note;
+    if(response.status===429)append("assistant",note);
+   }else{
+    const answer=String(data.answer||"").trim();if(!answer)throw new Error("EMPTY_RESPONSE");
+    append("assistant",answer);history.push({role:"user",content:message},{role:"assistant",content:answer});
+    if(history.length>4)history.splice(0,history.length-4);
+   }
+  }catch{
+   waiting.remove();status.textContent=language()==="en"?"Connection error. Please try again.":"कनेक्शन में समस्या है। कृपया फिर प्रयास करें।";
+  }finally{busy=false;send.disabled=false;input.focus();}
+ };
+ form.addEventListener("submit",event=>{event.preventDefault();sendMessage(input.value);});
+ document.querySelectorAll("[data-ai-prompt-hi]").forEach(button=>button.addEventListener("click",()=>{
+  open();sendMessage(language()==="en"?button.dataset.aiPromptEn:button.dataset.aiPromptHi);
+ }));
 }
 function animateHeroHeadlineWords(element){
  if(!element)return;
@@ -1869,13 +1994,12 @@ function applyLanguage(lang){
  const brandSecondary=document.querySelector(".brand-txt .hindi");if(brandSecondary)brandSecondary.style.display="none";
  const footerBrand=document.querySelector("footer .footer-identity-copy > b");if(footerBrand)footerBrand.textContent=code==="en"?"Ganga Seva Sangat Trust":"गंगा सेवा संगत ट्रस्ट";
  const footerBrandHindi=document.querySelector("footer .footer-identity-copy > .hindi");if(footerBrandHindi)footerBrandHindi.style.display="none";
- const trustActions=document.querySelectorAll(".acard button");
- if(trustActions[0])trustActions[0].onclick=()=>alert(code==="en"?"Registration No. 44 • 13 March 2026 • Kashi, Varanasi • NGO Darpan UP/2026/1112939 • 80G not obtained • 12A status to be confirmed":"पंजीकरण संख्या 44 • 13 मार्च 2026 • काशी, वाराणसी • NGO दर्पण UP/2026/1112939 • 80G अभी प्राप्त नहीं • 12A स्थिति की पुष्टि आवश्यक");
- if(trustActions[1])trustActions[1].onclick=()=>alert(code==="en"?"Kashi festivals follow the Hindu calendar. Please confirm dates with the relevant temple or official source.":"काशी के पर्व हिंदू पंचांग के अनुसार होते हैं। कृपया अंतिम तिथि संबंधित मंदिर या आधिकारिक स्रोत से सुनिश्चित करें।");
+ applySevaAssistantLanguage(code);
  document.title=code==="en"?"Ganga Seva Sangat Trust | Kashi, Varanasi":"गंगा सेवा संगत ट्रस्ट — काशी, वाराणसी";
  const description=document.querySelector('meta[name="description"]');if(description)description.content=code==="en"?"Ganga Seva Sangat Trust, Kashi, Varanasi — service, community programmes and verified public information.":"गंगा सेवा संगत ट्रस्ट, काशी, वाराणसी — सेवा, सामुदायिक कार्यक्रम और सत्यापित सार्वजनिक जानकारी।";
  document.dispatchEvent(new CustomEvent("gss-language-change",{detail:{language:code}}));
 }
+initSevaAssistantChat();
 buttons.forEach(b=>b.addEventListener("click",()=>applyLanguage(b.dataset.gssLang)));
 if(hamburger&&mobileMenu){
  hamburger.removeAttribute("onclick");
