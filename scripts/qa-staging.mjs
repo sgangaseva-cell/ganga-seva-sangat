@@ -123,6 +123,8 @@ if(route==="/"){
   bioEn:document.querySelector("#trusteeDialogBioEn")?.textContent||"",
   hasPhoto:document.querySelector("#trusteeDialogPhoto")?.hidden===false,
   placeholderHidden:document.querySelector("#trusteeDialogPlaceholder")?.hidden===true,
+  historyEntries:document.querySelectorAll("#trusteeDialogHistory .trustee-history-entry").length,
+  historyChanges:document.querySelectorAll("#trusteeDialogHistory .trustee-history-change").length,
   meta:document.querySelector("#trusteeDialogMeta")?.textContent||"",
   history:document.querySelector("#trusteeDialogHistory")?.innerText||""
  }));
@@ -136,6 +138,8 @@ if(route==="/"){
  assert.equal(profileView.placeholderHidden,Boolean(president.photo_url),"One profile portrait must not be followed by a duplicate placeholder avatar.");
  assert.ok(profileView.meta.includes("प्रकाशित")&&profileView.meta.includes("अंतिम बदलाव"),"View Profile must display publish and latest-edit dates.");
  assert.ok(profileView.history.length>0,"View Profile must explain the edit-history state.");
+ assert.ok(profileView.historyEntries>0,"View Profile must show a dated edit-history entry, not only a blank panel.");
+ assert.ok(profileView.historyChanges>0||/field-level|snapshot|फ़ील्ड|परिवर्तन/i.test(profileView.history),"View Profile must show recorded field changes or clearly explain legacy audit limits.");
  await page.locator("#trusteeDialog [data-dialog-close]").click();
 
  assert.deepEqual(trusteePresentation.admin,["नाम जोड़ें / अपडेट करें","नामों का ऑडिट देखें"],"Seva Parivaar Admin links must keep their own Hindi labels, not duplicate PDF labels.");

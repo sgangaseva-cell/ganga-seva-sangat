@@ -238,7 +238,8 @@ const TRUSTEE_HISTORY_FIELDS = {
   role_hi: { hi: "हिंदी पद", en: "Hindi role" },
   role_en: { hi: "अंग्रेज़ी पद", en: "English role" },
   bio_hi: { hi: "हिंदी परिचय", en: "Hindi introduction" },
-  bio_en: { hi: "अंग्रेज़ी परिचय", en: "English introduction" }
+  bio_en: { hi: "अंग्रेज़ी परिचय", en: "English introduction" },
+  sort_order: { hi: "प्रदर्शन क्रम", en: "Display order" }
 };
 
 function trusteeProfileSnapshot(fields) {
@@ -249,7 +250,8 @@ function trusteeProfileSnapshot(fields) {
     role_hi: fields.roleHi,
     role_en: fields.roleEn,
     bio_hi: fields.bioHi,
-    bio_en: fields.bioEn
+    bio_en: fields.bioEn,
+    sort_order: String(fields.sortOrder)
   };
 }
 
@@ -505,6 +507,10 @@ async function handleTrustApi(request, env, url) {
           const value = clean(details.profile[key], 800);
           if (value) changes.push({ field: key, label_hi: label.hi, label_en: label.en, before: "", after: value });
         }
+      } else if (row.action === "PHOTO_UPLOAD") {
+        changes.push({ field: "photo", label_hi: "प्रोफ़ाइल फ़ोटो", label_en: "Profile photograph", before: [details.previous_content_type, details.previous_photo_size ? details.previous_photo_size + " bytes" : ""].filter(Boolean).join(" · ") || "—", after: [details.content_type, details.photo_size ? details.photo_size + " bytes" : ""].filter(Boolean).join(" · ") || "अपडेट" });
+      } else if (row.action === "PUBLISH") {
+        changes.push({ field: "status", label_hi: "प्रकाशन स्थिति", label_en: "Publication status", before: clean(details.from, 40) || "APPROVED", after: clean(details.to, 40) || "PUBLISHED" });
       } else if (row.action === "UPDATE" && details.changes && typeof details.changes === "object") {
         for (const [key, label] of Object.entries(TRUSTEE_HISTORY_FIELDS)) {
           const change = details.changes[key];
@@ -684,7 +690,7 @@ async function handleTrustApi(request, env, url) {
       const data = await readBody(request, 12000);
       const fields = trusteeFields(data);
       const old = await env.DB.prepare(
-        "SELECT id,status,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en FROM trust_trustees WHERE id=?"
+        "SELECT id,status,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en,sort_order FROM trust_trustees WHERE id=?"
       ).bind(trusteeId).first();
       if (!old) return json({ success: false, error: "NOT_FOUND" }, 404);
       const now = new Date().toISOString();
