@@ -108,6 +108,10 @@ for (const page of pages) {
   if (page === "index.html") {
     if (!/दशाश्वमेध|Dashashwamedh/i.test(description)) fail("Homepage SEO description must identify Dashashwamedh as the current primary seva area.");
     if (/मीर घाट पर सेवा|Meer Ghat.*primary/i.test(description)) fail("Homepage SEO description contains a stale primary-location reference.");
+    if (/\\bPAN\\b|\\b[A-Z]{5}[0-9]{4}[A-Z]\\b/.test(html)) fail("Homepage must not expose the Trust PAN or a PAN-format identifier.");
+    if (/href=["'][^"']*80g-12a\\.pdf/i.test(html)) fail("Do not link a non-existent 80G/12A certificate before it is issued.");
+    if (!/80G[^<]{0,80}(?:अभी प्राप्त नहीं|not obtained)/i.test(html)) fail("Homepage must state accurately that 80G has not been obtained.");
+    if (!/12A[^<]{0,100}(?:पुष्टि आवश्यक|status to be confirmed)/i.test(html)) fail("Homepage must say 12A status requires confirmation, not imply 80G is pending.");
   }
   pass(page + ": title, language, H1, robots, description/canonical and structured-data checks.");
 }
