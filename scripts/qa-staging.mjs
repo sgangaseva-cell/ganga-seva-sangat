@@ -184,7 +184,7 @@ if(route.startsWith("/trustees/")){
  }));
  assert.match(adminFont.family,/Noto Sans Devanagari/,"Trust Admin must explicitly declare a Devanagari font fallback");
  assert.equal(adminFont.loaded,true,"Noto Sans Devanagari must load on the Admin Desk");
- assert.equal(await page.locator("#loginForm").count(),1,"Trust Admin login missing");assert.equal(await page.locator("#loginView").isVisible(),true,"Trust Admin login should be visible before authentication");assert.equal(await page.locator("#appView").isVisible(),false,"Trust Admin data should remain hidden before authentication");assert.equal(await page.locator("#page-trustees").count(),1,"Trustee Directory admin page missing");assert.equal(await page.locator("#trusteeForm").count(),1,"Trustee edit form missing");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("type"),"file");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("accept"),"image/jpeg,image/png,image/webp");
+ assert.equal(await page.locator("#loginForm").count(),1,"Trust Admin login missing");assert.equal(await page.locator("#loginView").isVisible(),true,"Trust Admin login should be visible before authentication");assert.equal(await page.locator("#appView").isVisible(),false,"Trust Admin data should remain hidden before authentication");assert.equal(await page.locator("#page-trustees").count(),1,"Seva Parivar / Trustee Directory admin page missing");assert.equal(await page.locator("#trusteeForm").count(),1,"Trustee edit form missing");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("type"),"file");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("accept"),"image/jpeg,image/png,image/webp");
 assert.equal(await page.locator("#updateForm").count(),1,"Trust Updates form must be present in Admin Desk");
 const mediaInput=page.locator("#updateMediaFile");
 assert.equal(await mediaInput.getAttribute("type"),"file","Trust Updates must provide a native media file picker");
@@ -370,7 +370,7 @@ const closedFlow=await page.evaluate(()=>({hero:document.querySelector(".hero").
 // Permit up to 5 CSS px of browser layout rounding after the animated disclosure closes; the panel itself must still be fully collapsed at 0 px.\nassert.ok(Math.abs(closedFlow.hero-beforeFlow.hero.height)<=5,"Closing registration must restore compact hero height within 5 CSS px: "+JSON.stringify({before:beforeFlow.hero.height,after:closedFlow.hero,panel:closedFlow.panel}));
 assert.ok(Math.abs(closedFlow.updates-beforeFlow.updates.top)<=5,"Closing registration must restore following section position within 5 CSS px: "+JSON.stringify({before:beforeFlow.updates.top,after:closedFlow.updates}));
 
-assert.equal(await trustVerify.evaluate(el=>el.open),false,"Tapping the hero registration logo again must close registration details");await page.waitForFunction(()=>document.querySelectorAll("#trustees .trustee-card-link").length===3,null,{timeout:10000});
+assert.equal(await trustVerify.evaluate(el=>el.open),false,"Tapping the hero registration logo again must close registration details");await page.waitForFunction(()=>document.querySelectorAll("#trustees .trustee-card-link").length===2,null,{timeout:10000});
 const carouselRoots=page.locator("[data-gss-carousel]");assert.equal(await carouselRoots.count(),4,"All four homepage carousels must initialize");
 assert.equal(await page.locator(".gss-arrow:visible, .carousel-btn:visible").count(),0,"Carousel arrows must be hidden everywhere");
 for(const carouselName of ["seva","stories","festivals","trustees"]){
@@ -381,7 +381,8 @@ for(const carouselName of ["seva","stories","festivals","trustees"]){
  assert.notEqual(await track.evaluate(e=>e.style.transform),before,"Manual dot navigation failed: "+carouselName);
 }
 const trusteeCards=await page.locator("#trustees .trustee-card-link").evaluateAll(es=>es.map(e=>({portrait:!!e.querySelector(".av img"),portraitSrc:e.querySelector(".av img")?.getAttribute("src")||"",background:getComputedStyle(e).getPropertyValue("--trustee-bg").trim()})));
-assert.ok(trusteeCards.length>0,"Published Trustee/Seva Team cards must render");
+assert.equal(trusteeCards.length,2,"Only the two current non-Babu published profiles should render on the homepage");
+ assert.equal(await page.locator('#trustees .trustee-card-link[href="/trustees/babu-yadav"]').count(),0,"Babu Yadav must not appear as a Trustee card on the homepage");
 assert.ok(trusteeCards.filter(x=>x.portrait).every(x=>x.background&&x.background.includes(x.portraitSrc)),"Trustee card background must use that same person's own uploaded portrait, not unrelated photos");
 const aartiPhoto=page.locator("#aarti .aarti-photo img");
 assert.equal(await aartiPhoto.count(),1,"A real Ganga Aarti photograph must be present");
@@ -394,6 +395,8 @@ assert.equal(await parivarTicker.count(),1,"Premium Seva Parivar marquee missing
 assert.equal(await parivarTicker.evaluate(e=>getComputedStyle(e).animationName),"parivarContinuous","Seva family names must continuously scroll");
 assert.equal(await page.locator("#trustees .parivar-marquee-group:first-child .parivar-chip").count(),9,"All nine Seva Parivar members must appear as separate chips");
 assert.match(await page.locator("#trustees .parivar").innerText(),/रवि यादव|Ravi Yadav/,"Seva family names missing");
+ assert.equal(await page.locator('.parivar-actions a[href="/trust-admin.html?page=trustees"]').count(),1,"Seva Parivar add/update shortcut missing");
+ assert.equal(await page.locator('.parivar-actions a[href="/trust-admin.html?page=audit"]').count(),1,"Seva Parivar audit shortcut missing");
 const festivalHeading=page.locator("#festivals .fest-row h3").first();
 assert.equal(await festivalHeading.evaluate(e=>getComputedStyle(e).whiteSpace),"normal","Festival titles must wrap instead of clipping");
 const sevaCarousel=page.locator('[data-gss-carousel="seva"]');
@@ -540,16 +543,15 @@ assert.deepEqual(mediaSources,["./assets/video/GSS_Hero_Web_1600x900.webm","./as
 assert.equal(await page.locator("#seva .card-open").count(),4,"All four Seva cards need a visible destination");
 assert.equal(await page.locator("#stories .story-open").count(),7,"All seven Seva story cards need an archive action");
 assert.equal(await page.locator("#festivals .fest-open").count(),12,"All twelve festival cards need a details action");
-assert.equal(await page.locator("#trustees .trustee-open").count(),3,"Each currently published Trustee/Seva Team card needs a profile action");
-assert.equal(await page.locator("#trustees .av img").count(),3,"Three published cards with portraits must be mapped");
+assert.equal(await page.locator("#trustees .trustee-open").count(),2,"Each currently published non-Babu profile card needs a profile action");
+assert.equal(await page.locator("#trustees .av img").count(),2,"The two published non-Babu cards with portraits must be mapped");
 await page.waitForFunction(()=>[...document.querySelectorAll("#trustees .av img")].every(i=>i.complete&&i.naturalWidth>0),null,{timeout:15000});const portraits=await page.locator("#trustees .av img").evaluateAll(es=>es.map(i=>({src:i.getAttribute("src"),loaded:i.complete&&i.naturalWidth>0})));
-assert.deepEqual(portraits.map(p=>p.loaded),[true,true,true],"All published Trustee portraits must load");
+assert.deepEqual(portraits.map(p=>p.loaded),[true,true],"All published non-Babu profile portraits must load");
 const destinations=await page.locator("#seva .card-open").evaluateAll(es=>es.map(a=>a.getAttribute("href")));
 for(const destination of destinations){const response=await page.request.get(new URL(destination,base).href);assert.equal(response.status(),200,"Seva card destination failed: "+destination)}
 const gajanandHref=await page.locator("#trustees .trustee-card-link").first().getAttribute("href");assert.equal(gajanandHref,"/trustees/gajanand-pandey-gaurav","Trustee card must use the clean profile URL");
 const profileTab=await ctx.newPage();const profileResponse=await profileTab.goto(new URL(gajanandHref,base).href,{waitUntil:"domcontentloaded"});assert.equal(profileResponse.status(),200);await profileTab.waitForSelector("#profile:not(.hide)",{timeout:10000});assert.match(await profileTab.locator("#nameEn").innerText(),/Gajanand Pandey/);assert.ok((await profileTab.locator("#role").innerText()).trim());assert.ok((await profileTab.title()).includes("Ganga Seva Sangat Trust"));await profileTab.close();
-for (const item of publicTrusteeData.items.slice(1)) {
- const cardIndex=publicTrusteeData.items.indexOf(item);
+for (const [cardIndex,item] of publicTrusteeData.items.filter(item=>String(item.id||"").toUpperCase()!=="TRT-BABU"&&String(item.slug||"").toLowerCase()!=="babu-yadav").entries()) {
  const itemHref=await page.locator("#trustees .trustee-card-link").nth(cardIndex).getAttribute("href");
  assert.ok(itemHref&&itemHref.includes(encodeURIComponent(item.slug)),"Published card must link to its current slug");
  const itemTab=await ctx.newPage();
