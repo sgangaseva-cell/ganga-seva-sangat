@@ -106,6 +106,38 @@ if(route==="/"){
  assert.deepEqual(trusteePresentation.cards.map(x=>x.classes.find(c=>c.startsWith("trustee-"))),["trustee-president","trustee-secretary","trustee-treasurer","trustee-media"],"Each Trustee card must have its own profession/role theme.");
  assert.equal(new Set(trusteePresentation.cards.map(x=>x.background)).size,4,"Each Trustee role must have a distinct premium background.");
  assert.ok(trusteePresentation.cards.every(x=>x.display==="flex"&&x.layout==="column"&&x.roleDisplay!=="none"&&x.buttonDisplay!=="none"&&x.visible&&x.alignmentDelta<3&&x.flowOrder),"Trustee items must be centered and vertically stacked: "+JSON.stringify(trusteePresentation.cards));
+ const roleBackgroundFiles=["community-01.jpg","annadan-04.jpg","annadan-02.jpg","jal-01.jpg"];
+ assert.ok(trusteePresentation.cards.every((card,index)=>card.background.includes(roleBackgroundFiles[index])),"Role-specific cards must use their assigned GSS work photographs: "+JSON.stringify(trusteePresentation.cards.map(x=>x.background)));
+ const presidentButton=page.locator("#trustees .trustee-open[data-profile='gajanand-pandey-gaurav']");
+ await presidentButton.click();
+ await page.waitForFunction(()=>document.querySelector("#trusteeDialog")?.dataset.loaded==="true",{timeout:12000});
+ const publicDirectory=await page.evaluate(async()=>{const r=await fetch("/api/trust/trustees",{cache:"no-store"});return r.json()});
+ const president=(publicDirectory.items||[]).find(item=>item.slug==="gajanand-pandey-gaurav");
+ assert.ok(president,"The published President profile must exist in the D1-backed public directory.");
+ const profileView=await page.evaluate(()=>({
+  nameEn:document.querySelector("#trusteeDialogTitle")?.textContent||"",
+  nameHi:document.querySelector("#trusteeDialogNameHi")?.textContent||"",
+  roleHi:document.querySelector("#trusteeDialogRole")?.textContent||"",
+  roleEn:document.querySelector("#trusteeDialogRoleEn")?.textContent||"",
+  bioHi:document.querySelector("#trusteeDialogBioHi")?.textContent||"",
+  bioEn:document.querySelector("#trusteeDialogBioEn")?.textContent||"",
+  hasPhoto:document.querySelector("#trusteeDialogPhoto")?.hidden===false,
+  placeholderHidden:document.querySelector("#trusteeDialogPlaceholder")?.hidden===true,
+  meta:document.querySelector("#trusteeDialogMeta")?.textContent||"",
+  history:document.querySelector("#trusteeDialogHistory")?.innerText||""
+ }));
+ assert.equal(profileView.nameEn,president.full_name_en||president.full_name_hi,"View Profile must render the current D1 English name.");
+ assert.equal(profileView.nameHi,president.full_name_hi||"","View Profile must render the current D1 Hindi name.");
+ assert.equal(profileView.roleHi,president.role_hi||"","View Profile must render the current D1 Hindi role.");
+ assert.equal(profileView.roleEn,president.role_en||"","View Profile must render the current D1 English role.");
+ assert.equal(profileView.bioHi,president.bio_hi||"विस्तृत परिचय अभी जोड़ा नहीं गया है।","View Profile must render current Hindi bio or an honest empty-state.");
+ assert.equal(profileView.bioEn,president.bio_en||"विस्तृत परिचय अभी जोड़ा नहीं गया है।","View Profile must render current English bio or an honest empty-state.");
+ assert.equal(profileView.hasPhoto,Boolean(president.photo_url),"View Profile must use the published profile portrait.");
+ assert.equal(profileView.placeholderHidden,Boolean(president.photo_url),"One profile portrait must not be followed by a duplicate placeholder avatar.");
+ assert.ok(profileView.meta.includes("प्रकाशित")&&profileView.meta.includes("अंतिम बदलाव"),"View Profile must display publish and latest-edit dates.");
+ assert.ok(profileView.history.length>0,"View Profile must explain the edit-history state.");
+ await page.locator("#trusteeDialog [data-dialog-close]").click();
+
  assert.deepEqual(trusteePresentation.admin,["नाम जोड़ें / अपडेट करें","नामों का ऑडिट देखें"],"Seva Parivaar Admin links must keep their own Hindi labels, not duplicate PDF labels.");
  assert.deepEqual(trusteePresentation.docs.map(x=>x.href),["/pdf/trust-deed.pdf","/pdf/registration.pdf"],"Only the two real Trust document links must remain in the document row.");
  await page.evaluate(()=>{
