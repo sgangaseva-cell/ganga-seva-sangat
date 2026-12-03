@@ -58,6 +58,17 @@ try{for(const v of viewports){const ctx=await browser.newContext({viewport:{widt
 for(const route of routes){const page=await ctx.newPage();const errors=[];const bad=[];page.on("pageerror",e=>errors.push(e.message));page.on("response",r=>{if(new URL(r.url()).origin===new URL(base).origin&&r.status()>=400)bad.push(r.status()+" "+r.url())});
 try{const response=await page.goto(base+route,{waitUntil:"domcontentloaded",timeout:45000});assert.equal(response&&response.status(),200,"HTTP failure");await page.waitForTimeout(500);
 const s=await page.evaluate(()=>({title:document.title,h1:document.querySelectorAll("h1").length,w:document.documentElement.scrollWidth,v:document.documentElement.clientWidth,b:document.body.getBoundingClientRect().width}));assert.ok(s.title);assert.equal(s.h1,1);assert.ok(s.w<=s.v+2,"Horizontal overflow "+s.w+"/"+s.v);assert.ok(Math.abs(s.b-s.v)<=2,"Body width mismatch");
+if(!route.startsWith("/trust-admin.html")&&!route.startsWith("/trustee-profile.html")){
+ const footerText=await page.locator("footer").innerText();
+ assert.match(footerText,/Dashashwamedh|दशाश्वमेध/i,"Current public footer must show Dashashwamedh Ghat");
+ assert.doesNotMatch(footerText,/Meer Ghat|मीर घाट/i,"Old Meer Ghat must not remain as the current footer location");
+}
+if(route==="/sahyog.html"){
+ const eventText=await page.locator(".event").innerText();
+ assert.match(eventText,/पूर्व आयोजन|Past Programme/i,"The 24 November 2026 Dev Deepawali programme must be labelled as a past event");
+ assert.match(eventText,/24 नवम्बर 2026/,"The historical Dev Deepawali event date must remain intact");
+ assert.match(eventText,/मीर घाट/,"The historic event's former venue must remain as historical context");
+}
 if(route.startsWith("/trustee-profile.html")){await page.waitForSelector("#profile:not(.hide)",{timeout:10000});assert.match(await page.locator("#nameEn").innerText(),/Gajanand Pandey/)}if(route==="/sangat-seva.html"){
  assert.equal(await page.locator('form[data-trust-form="volunteers"]').count(),1,"Volunteer form missing");
  await testMockedTrustForm(page,"volunteers",{
