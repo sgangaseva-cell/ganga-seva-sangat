@@ -109,8 +109,8 @@ if (existsSync(path.join(out, "pdf"))) {
 }
 const homepagePath = path.join(out, "index.html");
 let homepage = await readFile(homepagePath, "utf8");
-const stagingNotice = /<p style="font-size:12px;opacity:\\.6;margin-top:6px">Staging Preview — Branch website-redesign-2026-11-23 • Production deploy prohibited without separate final approval\\.<\\/p>/;
-if (!stagingNotice.test(homepage)) {
+const stagingNotice = '<p style="font-size:12px;opacity:.6;margin-top:6px">Staging Preview — Branch website-redesign-2026-11-23 • Production deploy prohibited without separate final approval.</p>';
+if (!homepage.includes(stagingNotice)) {
   throw new Error("Production build blocked: expected staging notice was not found in the source homepage.");
 }
 homepage = homepage.replace(stagingNotice, "");
