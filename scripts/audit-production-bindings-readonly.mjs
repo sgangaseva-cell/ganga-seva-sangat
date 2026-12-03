@@ -23,13 +23,42 @@ async function get(path) {
 
 async function collect(path) {
   const items = [];
+  let cursor = "";
   for (let page = 1; page <= 20; page++) {
+    const params = new URLSearchParams({ per_page: "100" });
+    if (cursor) params.set("cursor", cursor);
+    else params.set("page", String(page));
     const separator = path.includes("?") ? "&" : "?";
-    const payload = await get(path + separator + "page=" + page + "&per_page=100");
-    const result = payload.result || [];
-    items.push(...result);
-    const pages = Number(payload.result_info?.total_pages || 0);
-    if (result.length < 100 || (pages > 0 && page >= pages)) break;
+    const payload = await get(path + separator + params.toString());
+    const result = payload.result ?? [];
+    let batch = null;
+    if (Array.isArray(result)) {
+      batch = result;
+    } else if (result && typeof result === "object") {
+      for (const key of ["buckets", "routes", "scripts", "databases", "items"]) {
+        if (Array.isArray(result[key])) {
+          batch = result[key];
+          break;
+        }
+      }
+    }
+    if (!batch) {
+      const shape = result && typeof result === "object"
+        ? Object.keys(result).join(",")
+        : typeof result;
+      throw new Error("Cloudflare list response at " + path +
+        " has an unsupported result shape (" + shape + "). Refusing to produce an incomplete inventory.");
+    }
+    items.push(...batch);
+    const info = payload.result_info || {};
+    const nextCursor = typeof info.cursor === "string" ? info.cursor : "";
+    if (nextCursor && batch.length > 0) {
+      cursor = nextCursor;
+      continue;
+    }
+    const totalPages = Number(info.total_pages || 0);
+    if (Array.isArray(result) && totalPages > page && batch.length > 0) continue;
+    break;
   }
   return items;
 }
