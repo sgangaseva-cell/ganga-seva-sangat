@@ -68,6 +68,39 @@ if(route.startsWith("/trustees/")){
  if(publishedBio)assert.equal(await page.locator("#bioText").innerText(),publishedBio,"Standalone profile must show the published intro in the selected language without duplicate filler.");
 }
 if(route==="/"){
+ await page.route("**/api/trust/assistant/chat",async route=>{
+  if(route.request().method()!=="POST")return route.continue();
+  const payload=JSON.parse(route.request().postData()||"{}");
+  assert.equal(typeof payload.message,"string","AI assistant must send a visitor question");
+  assert.ok(["hi","en"].includes(payload.language),"AI assistant must send selected language");
+  await route.fulfill({status:200,contentType:"application/json",body:JSON.stringify({
+   success:true,
+   answer:payload.language==="en"?"Mocked answer from published Trust information.":"प्रकाशित ट्रस्ट जानकारी पर आधारित परीक्षण उत्तर।",
+   remaining_requests:24
+  })});
+ });
+ assert.equal(await page.locator("#acard").count(),1,"Seva Assistant panel must exist once");
+ assert.equal(await page.locator("#gssAiForm").count(),1,"Seva Assistant must expose a chat form");
+ const aiToggle=page.locator("[data-ai-toggle]");
+ await aiToggle.click();
+ assert.equal(await page.locator("#acard").evaluate(node=>node.classList.contains("open")),true,"Seva Assistant must open");
+ await page.locator("#gssAiInput").fill("ट्रस्ट की सेवाएँ क्या हैं?");
+ await page.locator("#gssAiSend").click();
+ await page.waitForFunction(()=>document.querySelector("#gssAiMessages")?.innerText.includes("प्रकाशित ट्रस्ट जानकारी पर आधारित परीक्षण उत्तर।"),null,{timeout:5000});
+ assert.equal(await page.locator("#gssAiMessages .gss-ai-message.user").count(),1,"Visitor message must be rendered");
+ assert.equal(await page.locator("#gssAiMessages .gss-ai-message.assistant").count(),2,"Welcome and mocked reply must be rendered");
+ assert.equal(await aiToggle.getAttribute("aria-expanded"),"true");
+ await page.locator("[data-ai-close]").click();
+ assert.equal(await page.locator("#acard").evaluate(node=>node.classList.contains("open")),false,"Close control must close the Assistant");
+ await page.unroute("**/api/trust/assistant/chat");
+ await page.evaluate(()=>document.querySelector("[data-gss-lang='en']")?.click());
+ assert.equal(await page.locator("#gssAiTitle").innerText(),"Seva Assistant • Kashi","Assistant title must follow English language selection");
+ assert.match(await page.locator("#gssAiInput").getAttribute("placeholder"),/Ask about Trust services/);
+ await page.evaluate(()=>document.querySelector("[data-gss-lang='hi']")?.click());
+ assert.equal(await page.locator("#gssAiTitle").innerText(),"सेवा सहायक • काशी","Assistant title must restore Hindi");
+ await page.waitForTimeout(100);
+}
+if(route==="/"){
  await page.evaluate(async()=>{
   await Promise.all([
    document.fonts.load('700 15px "Noto Sans Devanagari"',"गंगा सेवा संगत ट्रस्ट"),
