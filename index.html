@@ -1482,7 +1482,7 @@ function renderTrusteeProfileDialog(){
  const useFallback=()=>{if(fallback&&profilePhoto.dataset.fallbackTried!=="true"){profilePhoto.dataset.fallbackTried="true";profilePhoto.hidden=false;profilePlaceholder.hidden=true;profilePhoto.src=fallback;return}profilePhoto.hidden=true;profilePhoto.removeAttribute("src");profilePlaceholder.hidden=false};
  profilePhoto.dataset.fallbackTried="false";
  profilePhoto.onerror=()=>{if(profilePhoto.dataset.fallbackTried==="false"){useFallback();return}profilePhoto.hidden=true;profilePhoto.removeAttribute("src");profilePlaceholder.hidden=false};
- if(photoUrl){profilePhoto.hidden=false;profilePlaceholder.hidden=true;profilePhoto.alt=p.full_name_en||p.full_name_hi||"Trustee";const imageUrl=new URL(photoUrl,location.origin+"/");if(p.updated_at)imageUrl.searchParams.set("v",p.updated_at);profilePhoto.src=imageUrl.href}
+ if(photoUrl){profilePhoto.hidden=false;profilePlaceholder.hidden=true;profilePhoto.alt=p.full_name_en||p.full_name_hi||"Trustee";const imageUrl=new URL(photoUrl,location.origin+"/");profilePhoto.src=imageUrl.href}
  else if(fallback)useFallback();else{profilePhoto.hidden=true;profilePhoto.removeAttribute("src");profilePlaceholder.hidden=false}
  document.getElementById("trusteeDialogNote").textContent=english?"Showing details approved and published by the Trust.":"ट्रस्ट द्वारा स्वीकृत और प्रकाशित विवरण।";
 }
@@ -1512,7 +1512,7 @@ function applyTrusteeCardBackground(card,row){
  const value=String(row?.background_url||"").trim();if(!value)return;
  try{
   const url=new URL(value,location.origin+"/");if(!["http:","https:"].includes(url.protocol))return;
-  if(row.background_updated_at)url.searchParams.set("v",row.background_updated_at);
+  if(row.background_version)url.searchParams.set("v",row.background_version);
   const image=new Image();image.onload=()=>card.style.setProperty("--trustee-background-image","url("+JSON.stringify(image.src)+")");image.src=url.href;
  }catch{}
 }
@@ -1550,7 +1550,7 @@ async function refreshPublishedTrusteeCardFromD1(){
    else if(/मीडिया|media|communication|social|प्रचार|प्रसार/.test(roleText.toLowerCase()))theme="trustee-media";
    card.classList.remove(...themes);card.classList.add(theme);applyTrusteeCardBackground(card,row);
    const image=card.querySelector(".av img");
-   if(image&&row.photo_url){const photo=new URL(row.photo_url,location.origin);photo.searchParams.set("v",row.updated_at||Date.now());if(image.src!==photo.href)image.src=photo.href;image.alt=row.full_name_en||row.full_name_hi||"Trustee";}
+   if(image&&row.photo_url){const photo=new URL(row.photo_url,location.origin);photo.searchParams.set("refresh",String(Date.now()));if(image.src!==photo.href)image.src=photo.href;image.alt=row.full_name_en||row.full_name_hi||"Trustee";}
   }
   syncPublishedTrusteeCardLanguage();
   root.dataset.languageRefresh=String(Date.now());

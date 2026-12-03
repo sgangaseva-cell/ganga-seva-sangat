@@ -283,7 +283,7 @@ function trusteeBackgroundFromAudit(trusteeId, action, detailsJson, createdAt = 
   const contentType = clean(details.content_type, 80).toLowerCase();
   if (!key || !key.startsWith("trustee-backgrounds/" + trusteeId + "/")) return null;
   if (!["image/jpeg", "image/png", "image/webp"].includes(contentType)) return null;
-  return { media_key: key, media_type: "IMAGE", media_content_type: contentType, media_size: Number(details.size || 0), version: clean(createdAt, 80) };
+  return { media_key: key, media_type: "IMAGE", media_content_type: contentType, media_size: Number(details.size || 0), version: key.split("/").pop() };
 }
 
 async function latestTrusteeBackground(env, trusteeId) {
@@ -573,7 +573,9 @@ async function handleTrustApi(request, env, url) {
     return new Response(bytes, { headers: {
       "Content-Type": row.photo_content_type,
       "Content-Length": String(row.photo_size || bytes.byteLength),
-      "Cache-Control": "public, max-age=300, stale-while-revalidate=60",
+      "Cache-Control": "no-store",
+      "CDN-Cache-Control": "no-store",
+      "Cloudflare-CDN-Cache-Control": "no-store",
       "X-Content-Type-Options": "nosniff",
       "Content-Disposition": "inline"
     }});
@@ -607,12 +609,12 @@ async function handleTrustApi(request, env, url) {
     const result = await env.DB.prepare(
       "SELECT id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en," + trusteePublicPhotoSql() +
       " AS photo_url," + bgActionSql + " AS background_action," + bgDetailsSql + " AS background_details," +
-      bgDateSql + " AS background_updated_at,sort_order,created_at,updated_at,published_at FROM trust_trustees WHERE status='PUBLISHED' ORDER BY sort_order ASC,full_name_en ASC LIMIT 100"
+      bgDateSql + " AS background_ordering_value,sort_order FROM trust_trustees WHERE status='PUBLISHED' ORDER BY sort_order ASC,full_name_en ASC LIMIT 100
     ).all();
     const items = (result.results || []).map(row => {
-      const background = trusteeBackgroundFromAudit(row.id, row.background_action, row.background_details, row.background_updated_at);
-      const { background_action, background_details, ...profile } = row;
-      return { ...profile, background_url: background ? "/api/trust/trustees/" + encodeURIComponent(row.id) + "/background" : "", background_updated_at: background?.version || "" };
+      const background = trusteeBackgroundFromAudit(row.id, row.background_action, row.background_details, row.background_ordering_value);
+      const { background_action, background_details, background_ordering_value, ...profile } = row;
+      return { ...profile, background_url: background ? "/api/trust/trustees/" + encodeURIComponent(row.id) + "/background" : "", background_version: background?.version || "" };
     });
     return json({ success: true, items });
   }

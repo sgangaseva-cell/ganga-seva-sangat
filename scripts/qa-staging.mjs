@@ -63,7 +63,7 @@ if(route.startsWith("/trustees/")){
  const standaloneText=await page.locator("#profile").innerText();
  assert.doesNotMatch(standaloneText,/Edit history|Profile edit history|Profile published|Before:|After:|परिवर्तन इतिहास|पहले:|अब:|अंतिम बदलाव|Last updated:|प्रकाशित:/i,"Standalone public Trustee profile must not expose audit events or internal update dates.");
  const profileRecord=await page.evaluate(async slug=>{const r=await fetch("/api/trust/trustees",{cache:"no-store"});const d=await r.json();return (d.items||[]).find(x=>x.slug===slug)},route.split("/").filter(Boolean).pop());
- const publishedBio=pageRecordBio(profileRecord);
+ const publishedBio=await page.evaluate(item=>document.documentElement.lang==="en"?(item?.bio_en||item?.bio_hi||""):(item?.bio_hi||item?.bio_en||""),profileRecord);
  assert.equal(await page.locator("#bioPanel").isVisible(),!!publishedBio,"Standalone profile must show one intro card only when an approved bio exists.");
  if(publishedBio)assert.equal(await page.locator("#bioText").innerText(),publishedBio,"Standalone profile must show the published intro in the selected language without duplicate filler.");
 }
@@ -537,6 +537,14 @@ for(const carouselName of ["seva","stories","festivals","trustees"]){
 }
 const trusteeCards=await page.locator("#trustees .gss-track > .gss-slide .trustee").evaluateAll(es=>es.map(e=>({id:e.dataset.trusteeId,name:e.querySelector("b")?.textContent||"",portrait:!!e.querySelector(".av img")})));
 const trusteeApiCheck=await page.request.get(base+"/api/trust/trustees");const trusteeApiRows=(await trusteeApiCheck.json()).items.filter(x=>x.profile_type==="TRUSTEE");
+for(const row of trusteeApiRows){
+ assert.equal("created_at" in row,false,"Public Trustee API must not expose creation timestamps");
+ assert.equal("updated_at" in row,false,"Public Trustee API must not expose edit timestamps");
+ assert.equal("published_at" in row,false,"Public Trustee API must not expose publication timestamps");
+ assert.equal("background_action" in row,false,"Public Trustee API must not expose internal background audit actions");
+ assert.equal("background_details" in row,false,"Public Trustee API must not expose raw background audit details");
+ assert.equal("background_ordering_value" in row,false,"Public Trustee API must not expose internal background ordering values");
+}
 assert.equal(trusteeCards.length,trusteeApiRows.length,"Homepage must display every published Trustee in D1");
 assert.deepEqual(trusteeCards.map(x=>x.id).sort(),trusteeApiRows.map(x=>String(x.id)).sort(),"Homepage Trustee IDs must exactly match published D1 Trustee IDs");
 assert.doesNotMatch(trusteeCards.map(x=>x.name).join(" "),/बाबू यादव|Babu Yadav/i,"Retired Babu Yadav Trustee identity must not appear in the homepage Trustee carousel");
