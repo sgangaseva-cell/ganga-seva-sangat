@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 const base="https://gss-website-staging.sgangaseva.workers.dev";
-const routes=["/","/seva-vistar.html","/sangat-seva.html","/sangat-seva.html?type=rojgar","/sangat-seva.html?type=rojgar-need","/sangat-seva.html?type=rojgar-offer","/sangat-seva.html?skill=share","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html","/trust-admin.html","/trustee-profile.html?slug=gajanand-pandey-gaurav"];
+const routes=["/","/seva-vistar.html","/sangat-seva.html","/sangat-seva.html?type=rojgar","/sangat-seva.html?type=rojgar-need","/sangat-seva.html?type=rojgar-offer","/sangat-seva.html?skill=share","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html","/trust-admin.html","/trustee-profile.html?slug=gajanand-pandey-gaurav","/trustee-profile.html?slug=babu-yadav","/trustee-profile.html?slug=aman-rai-gaurav-keshri"];
 const viewports=[{name:"mobile",width:390,height:844,deviceScaleFactor:2},{name:"desktop",width:1440,height:960,deviceScaleFactor:1}];
 const browser=await chromium.launch({headless:true});const failures=[];
 
@@ -66,7 +66,47 @@ if(route!=="/"&&!route.startsWith("/trust-admin.html")&&!route.startsWith("/trus
 if(route==="/sahyog.html"){
  assert.equal(new URL(page.url()).pathname,"/sahyog-kendra.html","The legacy Sahyog URL must redirect to the current Sahyog Kendra page");
 }
-if(route.startsWith("/trustee-profile.html")){await page.waitForSelector("#profile:not(.hide)",{timeout:10000});assert.match(await page.locator("#nameEn").innerText(),/Gajanand Pandey/)}if(route.startsWith("/sangat-seva.html?")){
+if(route.startsWith("/trustee-profile.html")){
+ const expectedProfiles={
+  "gajanand-pandey-gaurav":"Gajanand Pandey (Gaurav)",
+  "babu-yadav":"Aman Rai",
+  "aman-rai-gaurav-keshri":"Gaurav Keshri"
+ };
+ const slug=new URL(page.url()).searchParams.get("slug");
+ await page.waitForSelector("#profile:not(.hide)",{timeout:10000});
+ const expectedName=expectedProfiles[slug];
+ assert.ok(expectedName,"QA must know the currently published profile slug: "+slug);
+ assert.equal((await page.locator("#nameEn").innerText()).trim(),expectedName,"Profile name must match the published Trust API record");
+ assert.ok((await page.locator("#role").innerText()).trim(),"Published profile role must be visible");
+ await page.evaluate(async()=>{
+  await Promise.all([
+   document.fonts.load('16px "Noto Sans Devanagari"',"गंगा सेवा संगत"),
+   document.fonts.load('700 24px "Noto Serif Devanagari"',"गंगा सेवा संगत")
+  ]);
+  await document.fonts.ready;
+ });
+ const profileSeo=await page.evaluate(()=>({
+  title:document.title,
+  description:document.querySelector('meta[name="description"]')?.content||"",
+  canonical:document.querySelector('link[rel="canonical"]')?.href||"",
+  ogTitle:document.querySelector('meta[property="og:title"]')?.content||"",
+  ogUrl:document.querySelector('meta[property="og:url"]')?.content||"",
+  robots:document.querySelector('meta[name="robots"]')?.content||"",
+  bodyFont:getComputedStyle(document.body).fontFamily,
+  hindiFontLoaded:document.fonts.check('16px "Noto Sans Devanagari"',"गंगा सेवा संगत"),
+  serifFontLoaded:document.fonts.check('700 24px "Noto Serif Devanagari"',"गंगा सेवा संगत")
+ }));
+ const expectedUrl=new URL("/trustee-profile.html",base);expectedUrl.searchParams.set("slug",slug);
+ assert.ok(profileSeo.title.includes(expectedName),"Each profile must have its own title: "+JSON.stringify(profileSeo));
+ assert.ok(profileSeo.description.includes(expectedName),"Each profile must have its own description: "+JSON.stringify(profileSeo));
+ assert.equal(profileSeo.canonical,expectedUrl.href,"Profile canonical must retain the published slug");
+ assert.equal(profileSeo.ogUrl,expectedUrl.href,"Open Graph URL must match the canonical profile URL");
+ assert.ok(profileSeo.ogTitle.includes(expectedName),"Open Graph title must be profile-specific");
+ assert.equal(profileSeo.robots,"index,follow","Published profiles must be indexable");
+ assert.match(profileSeo.bodyFont,/Noto Sans Devanagari/,"Trustee profile body must explicitly use a Devanagari font");
+ assert.equal(profileSeo.hindiFontLoaded,true,"Noto Sans Devanagari font must load in Chromium");
+ assert.equal(profileSeo.serifFontLoaded,true,"Noto Serif Devanagari font must load in Chromium");
+}if(route.startsWith("/sangat-seva.html?")){
  const params=new URL(page.url()).searchParams;
  const expected=params.get("type")==="rojgar-offer"?"OPPORTUNITY_PROVIDER":(params.get("type")==="rojgar"||params.get("type")==="rojgar-need")?"JOB_SEEKER":params.get("skill")==="share"?"SKILL_SHARE":"";
  assert.equal(await page.locator("#sevaInterest").inputValue(),expected,"Legacy query parameters must preselect the matching Trust request type");
@@ -85,7 +125,18 @@ if(route.startsWith("/trustee-profile.html")){await page.waitForSelector("#profi
   seva_type:"Automated staging UI check",event_date:"QA only",location:"Dashashwamedh Ghat (QA only)",
   message:"Automated browser test only. No real booking or seva request."
  },"QA-SEVA-UI");
-}if(route==="/trust-admin.html"){assert.equal(await page.locator("#loginForm").count(),1,"Trust Admin login missing");assert.equal(await page.locator("#loginView").isVisible(),true,"Trust Admin login should be visible before authentication");assert.equal(await page.locator("#appView").isVisible(),false,"Trust Admin data should remain hidden before authentication");assert.equal(await page.locator("#page-trustees").count(),1,"Trustee Directory admin page missing");assert.equal(await page.locator("#trusteeForm").count(),1,"Trustee edit form missing");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("type"),"file");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("accept"),"image/jpeg,image/png,image/webp");
+}if(route==="/trust-admin.html"){
+ await page.evaluate(async()=>{
+  await document.fonts.load('14px "Noto Sans Devanagari"',"ट्रस्ट सेवा");
+  await document.fonts.ready;
+ });
+ const adminFont=await page.evaluate(()=>({
+  family:getComputedStyle(document.body).fontFamily,
+  loaded:document.fonts.check('14px "Noto Sans Devanagari"',"ट्रस्ट सेवा")
+ }));
+ assert.match(adminFont.family,/Noto Sans Devanagari/,"Trust Admin must explicitly declare a Devanagari font fallback");
+ assert.equal(adminFont.loaded,true,"Noto Sans Devanagari must load on the Admin Desk");
+ assert.equal(await page.locator("#loginForm").count(),1,"Trust Admin login missing");assert.equal(await page.locator("#loginView").isVisible(),true,"Trust Admin login should be visible before authentication");assert.equal(await page.locator("#appView").isVisible(),false,"Trust Admin data should remain hidden before authentication");assert.equal(await page.locator("#page-trustees").count(),1,"Trustee Directory admin page missing");assert.equal(await page.locator("#trusteeForm").count(),1,"Trustee edit form missing");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("type"),"file");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("accept"),"image/jpeg,image/png,image/webp");
 assert.equal(await page.locator("#updateForm").count(),1,"Trust Updates form must be present in Admin Desk");
 const mediaInput=page.locator("#updateMediaFile");
 assert.equal(await mediaInput.getAttribute("type"),"file","Trust Updates must provide a native media file picker");
@@ -169,7 +220,25 @@ assert.equal(await page.locator("#updateMediaPreview").isVisible(),false,"Reset 
 await page.locator("#page-updates").evaluate(el=>el.classList.add("hidden"));
 await page.locator("#appView").evaluate(el=>el.classList.add("hidden"));
 await page.locator("#loginView").evaluate(el=>el.classList.remove("hidden"));
-}if(route==="/"){const publicUpdates=await page.request.get(base+"/api/trust/updates?limit=8");
+}if(route==="/"){
+ const homeSeo=await page.evaluate(()=>({
+  title:document.title,
+  description:document.querySelector('meta[name="description"]')?.content||"",
+  canonical:document.querySelector('link[rel="canonical"]')?.href||"",
+  robots:document.querySelector('meta[name="robots"]')?.content||""
+ }));
+ assert.ok(homeSeo.title.includes("गंगा सेवा संगत ट्रस्ट"),"Homepage title should contain the official Trust name");
+ assert.ok(homeSeo.description.length>=70,"Homepage meta description should be substantive");
+ assert.equal(homeSeo.canonical,"https://gangasevasangat.com/","Homepage canonical must use the production HTTPS root");
+ assert.equal(homeSeo.robots,"index,follow","Public homepage must remain indexable");
+ const sitemapResponse=await page.request.get(base+"/sitemap.xml");
+ assert.equal(sitemapResponse.status(),200,"Trust sitemap must return HTTP 200");
+ const sitemapText=await sitemapResponse.text();
+ for(const slug of ["gajanand-pandey-gaurav","babu-yadav","aman-rai-gaurav-keshri"]){
+  assert.ok(sitemapText.includes("trustee-profile.html?slug="+slug),"Published profile missing from sitemap: "+slug);
+ }
+ assert.equal((sitemapText.match(/<loc>/g)||[]).length,8,"Sitemap must list five public Trust pages and three published profiles");
+ const publicUpdates=await page.request.get(base+"/api/trust/updates?limit=8");
 assert.equal(publicUpdates.status(),200,"Public Trust Updates API must return 200");
 const updatePayload=await publicUpdates.json();
 assert.equal(updatePayload.success,true,"Public Trust Updates payload must be successful");

@@ -6,6 +6,20 @@
     "seva-requests": "/api/trust/seva-requests"
   };
   const language = () => document.documentElement.lang === "en" ? "en" : "hi";
+  const hasHindiFont = [...document.querySelectorAll('link[rel="stylesheet"]')]
+    .some(link => link.href.includes("fonts.googleapis.com") && link.href.includes("Noto+Sans+Devanagari"));
+  if (!hasHindiFont) {
+    const fontLink = document.createElement("link");
+    fontLink.rel = "stylesheet";
+    fontLink.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap";
+    document.head.append(fontLink);
+  }
+  if (!document.getElementById("gss-trust-form-font-style")) {
+    const fontStyle = document.createElement("style");
+    fontStyle.id = "gss-trust-form-font-style";
+    fontStyle.textContent = 'html[lang="hi"] form[data-trust-form] button[type="submit"]{font-family:"Noto Sans Devanagari",sans-serif;letter-spacing:0}html[lang="en"] form[data-trust-form] button[type="submit"]{font-family:Inter,"Noto Sans Devanagari",sans-serif}';
+    document.head.append(fontStyle);
+  }
   const messages = {
     CONSENT_REQUIRED: ["कृपया सहमति दें।", "Please provide your consent."],
     NAME_AND_VALID_MOBILE_REQUIRED: ["नाम और सही मोबाइल नंबर भरें।", "Enter your name and a valid mobile number."],
@@ -19,10 +33,13 @@
     let reference = "";
     let errorKey = "";
     const setButtonLabel = () => {
-      if (button) button.textContent = language() === "en"
+      if (!button) return;
+      button.classList.add("trust-form-submit");
+      button.textContent = language() === "en"
         ? "Send enquiry to the Trust →"
         : "ट्रस्ट को अनुरोध भेजें →";
     };
+    setButtonLabel();
     const renderStatus = () => {
       if (!status) return;
       const en = language() === "en";
