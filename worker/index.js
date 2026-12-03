@@ -56,6 +56,7 @@ function renderTrusteeProfile(template, row) {
 
   let html = template.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i,
     "<title id=\"pageTitle\">" + htmlEscape(title) + "</title>");
+  html = html.replaceAll('src="./assets/', 'src="/assets/').replaceAll("src='./assets/", "src='/assets/");
   html = html.replace(/(<meta\b[^>]*\bid="metaDescription"[^>]*\bcontent=")[^"]*(")/i,
     "$1" + htmlEscape(description) + "$2");
   html = html.replace(/(<link\b[^>]*\bid="canonicalUrl"[^>]*\bhref=")[^"]*(")/i,

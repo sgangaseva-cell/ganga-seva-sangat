@@ -38,7 +38,7 @@ h1{font:700 clamp(30px,6vw,48px)/1.2 Georgia,"Noto Serif Devanagari",serif;color
 </head>
 <body>
 <header class="top">
-<a class="brand" href="/"><img src="./assets/img/logo.jpg" alt="Ganga Seva Sangat Trust"><span><strong>Ganga Seva Sangat Trust</strong><small>KASHI • VARANASI • REG. NO. 44</small></span></a>
+<a class="brand" href="/"><img src="/assets/img/logo.jpg" alt="Ganga Seva Sangat Trust"><span><strong>Ganga Seva Sangat Trust</strong><small>KASHI • VARANASI • REG. NO. 44</small></span></a>
 <a class="btn primary" href="/#trustees">सभी न्यासी</a>
 </header>
 <main>
@@ -91,7 +91,7 @@ fetch("/api/trust/trustees",{headers:{Accept:"application/json"},cache:"no-store
  const bio=field(item,"bio_hi","bio_en");
  $("bio").textContent=bio||(lang==="en"?"A detailed introduction has not yet been provided by the Trust.":"ट्रस्ट की ओर से विस्तृत परिचय अभी उपलब्ध नहीं कराया गया है।");
  $("detailsTitle").textContent=lang==="en"?"Profile details":"परिचय • Profile details";
- if(item.photo_url){$("photo").src=item.photo_url;$("photo").alt=en||hi;$("photo").classList.remove("hide");$("placeholder").classList.add("hide");$("photo").onerror=()=>{$("photo").classList.add("hide");$("placeholder").classList.remove("hide")}}
+ if(item.photo_url){const photoUrl=new URL(item.photo_url,location.origin+"/").href;$("photo").src=photoUrl;$("photo").alt=en||hi;$("photo").classList.remove("hide");$("placeholder").classList.add("hide");$("photo").onerror=()=>{$("photo").classList.add("hide");$("placeholder").classList.remove("hide")}}
  const roleHi=item.role_hi||"",roleEn=item.role_en||"";
  const roleText=field(item,"role_hi","role_en");
  const profileUrl=new URL("/trustees/"+encodeURIComponent(slug),"https://gangasevasangat.com");
