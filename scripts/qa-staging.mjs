@@ -98,6 +98,8 @@ if(route==="/"){
     id:card.dataset.trusteeId,
     classes:[...card.classList],
     background:getComputedStyle(card).backgroundImage,
+    backgroundLayer:getComputedStyle(card,"::after").backgroundImage,
+    backgroundAnimation:getComputedStyle(card,"::after").animationName,
     veil:getComputedStyle(card,"::before").backgroundImage,
     display:getComputedStyle(card).display,
     layout:getComputedStyle(card).flexDirection,
@@ -116,14 +118,17 @@ if(route==="/"){
  assert.ok(expectedTrustees.length>0,"At least one published Trustee profile must be available.");
  assert.equal(trusteePresentation.cards.length,expectedTrustees.length,"Every published D1 Trustee must appear once in the homepage carousel.");
  assert.deepEqual(trusteePresentation.cards.map(x=>x.id).sort(),expectedTrustees.map(x=>String(x.id)).sort(),"Homepage cards must exactly match published D1 Trustee IDs.");
- assert.ok(trusteePresentation.cards.every(x=>x.classes.includes("trustee-dynamic")&&x.background.includes("url(")),"Every Trustee card must have a service-themed image background.");
- const cardWorkCount=await page.locator("#trustees .trustee-dynamic .trustee-card-meta").count();
- assert.equal(cardWorkCount,expectedTrustees.length,"Every published Trustee card must show its service/work summary.");
+ assert.ok(trusteePresentation.cards.every(x=>x.classes.includes("trustee-dynamic")&&x.backgroundLayer.includes("url(")&&x.backgroundAnimation==="gssTrusteeBackgroundZoom"),"Every Trustee card must have a service-themed image background with slow zoom.");
+ const expectedWorkCount=expectedTrustees.filter(item=>String(item.bio_hi||"").trim()||String(item.bio_en||"").trim()).length;
+ const cardWorkCount=await page.locator("#trustees .trustee-dynamic .trustee-card-meta:not([hidden])").count();
+ assert.equal(cardWorkCount,expectedWorkCount,"Only Trustee profiles with an approved bio should show a work summary; empty profiles must not show filler copy.");
+ assert.equal(await page.locator("#trustees .trustee-dynamic .trustee-card-meta").evaluateAll(es=>es.filter(el=>el.hidden).length),expectedTrustees.length-expectedWorkCount,"Trustee cards without approved introduction must hide the empty work slot.");
+ assert.doesNotMatch(await page.locator("#trustees .gss-track").innerText(),/Service introduction has not been added yet|सेवा कार्य का परिचय शीघ्र जोड़ा जाएगा/i,"Public Trustee cards must not show placeholder profile copy.");
  const sevaTeamIds=(directoryData.items||[]).filter(x=>x.profile_type==="SEVA_TEAM").map(x=>String(x.id));
  assert.ok(trusteePresentation.cards.every(x=>!sevaTeamIds.includes(String(x.id))),"Seva Team entries must remain in the lower Seva Parivaar ticker, not the Trustee carousel.");
  assert.ok(trusteePresentation.cards.every(x=>x.display==="flex"&&x.layout==="column"&&x.roleDisplay!=="none"&&x.buttonDisplay!=="none"&&x.visible&&x.alignmentDelta<3&&x.flowOrder),"Trustee items must be centered and vertically stacked: "+JSON.stringify(trusteePresentation.cards));
- assert.ok(trusteePresentation.cards.every(card=>card.background.includes("url(")),"Every role-based Trustee background must include a GSS service image.");
- assert.ok(trusteePresentation.cards.every(card=>card.background.includes("0.22")&&card.background.includes("0.36")&&card.veil.includes("0.06")&&card.veil.includes("0.14")&&card.veil.includes("0.25")),"Trustee work photos must remain visible through translucent overlays.");
+ assert.ok(trusteePresentation.cards.every(card=>card.backgroundLayer.includes("url(")),"Every role-based Trustee background must include a GSS service image.");
+ assert.ok(trusteePresentation.cards.every(card=>card.veil.includes("0.04")&&card.veil.includes("0.15")&&card.veil.includes("0.24")),"Trustee work photos must remain visible through translucent overlays.");
  for(const imagePath of ["/assets/img/gallery/community-01.jpg","/assets/img/gallery/annadan-04.jpg","/assets/img/gallery/annadan-02.jpg","/assets/img/gallery/jal-01.jpg"]){const photoResponse=await page.request.get(base+imagePath);assert.equal(photoResponse.status(),200,"Trustee service photo must load: "+imagePath);}
  const presidentButton=page.locator("#trustees .trustee-open[data-profile='gajanand-pandey-gaurav']");
  await presidentButton.click();
@@ -336,6 +341,11 @@ for(const endpoint of protectedEndpoints){
  assert.equal(probe.status(),200,"Trust Admin protected endpoint failed: "+endpoint+" status="+probe.status());
  assert.equal(payload.success,true,"Trust Admin endpoint returned unsuccessful payload: "+endpoint+" error="+(payload.error||"none"));
 }
+const trusteeAdminProbe=await page.request.get(base+"/api/trust/admin/trustees?limit=300",{headers:{Authorization:"Bearer "+authPayload.token,Accept:"application/json"}});
+const trusteeAdminPayload=await trusteeAdminProbe.json();
+assert.equal(trusteeAdminProbe.status(),200,"Authenticated Trustee Admin directory endpoint must load; error="+(trusteeAdminPayload.error||"none"));
+assert.equal(trusteeAdminPayload.success,true,"Authenticated Trustee Admin directory must return a successful response.");
+assert.ok(Array.isArray(trusteeAdminPayload.items)&&trusteeAdminPayload.items.length>0,"Authenticated Trustee Admin directory must return the saved profiles.");
 await page.locator("#adminKey").fill(adminKey);
 await page.locator("#loginButton").click();
 await page.waitForFunction(()=>!document.querySelector("#appView")?.classList.contains("hidden"),null,{timeout:15000});
@@ -369,7 +379,10 @@ for(const [adminPage,tableId] of Object.entries(adminTables)){
   throw new Error("Admin navigation click failed for "+adminPage+": "+JSON.stringify(state)+"; "+error.message);
  });
  await page.locator("#page-"+adminPage).waitFor({state:"visible",timeout:5000});
- await page.waitForFunction((id)=>{const table=document.getElementById(id);return !!table&&!!table.querySelector("tr")},tableId,{timeout:12000});
+ await page.waitForFunction((id)=>{const table=document.getElementById(id);return !!table&&!!table.querySelector("tr")},tableId,{timeout:12000}).catch(async error=>{
+ const state=await page.evaluate(id=>({table:id,rowCount:document.getElementById(id)?.querySelectorAll("tr").length||0,connection:document.querySelector("#connectionTag")?.textContent||"",trusteeForm:!!document.querySelector("#trusteeForm")}),tableId);
+ throw new Error("Admin directory/table did not populate for "+adminPage+": "+JSON.stringify(state)+"; "+error.message);
+});
  assert.equal(await page.locator("#connectionTag").innerText(),"D1 Connected","Admin read-only page failed: "+adminPage);
 }
 if(v.width<900) await page.locator("#sidebar").evaluate(el=>el.classList.add("open"));
