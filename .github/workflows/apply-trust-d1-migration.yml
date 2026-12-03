@@ -65,7 +65,7 @@ jobs:
           dbs=config.get('d1_databases',[]); assert len(dbs)==1
           d1=dbs[0]; assert d1.get('binding')=='DB' and d1.get('database_name')=='gss_ksa_phase2_staging'
           assert d1.get('database_id')=='d7703aea-4a65-418f-bb58-754235485ad3' and d1.get('migrations_dir')=='db/trust-migrations'
-          names=['trust_20261130_core.sql','trust_20261201_trustees.sql','trust_20261202_trustee_profiles_and_photos.sql','trust_20261203_trust_update_media.sql','trust_20261204_legacy_babu_profile_retirement.sql','trust_20261204_assistant_usage_limit.sql']
+          names=['trust_20261130_core.sql','trust_20261201_trustees.sql','trust_20261202_trustee_profiles_and_photos.sql','trust_20261203_trust_update_media.sql','trust_20261204_assistant_usage_limit.sql','trust_20261204_legacy_babu_profile_retirement.sql']
           migrations_dir=Path('db/trust-migrations'); paths=sorted(migrations_dir.glob('*.sql'))
           assert [p.name for p in paths]==names, [p.name for p in paths]
           migrations=[migrations_dir/name for name in names]
@@ -84,7 +84,7 @@ jobs:
               elif p.name==names[3]:
                   assert sql.count('ALTER TABLE trust_updates ADD COLUMN ')==4
                   assert all(x in sql for x in ['media_key TEXT NOT NULL DEFAULT','media_type TEXT NOT NULL DEFAULT','media_content_type TEXT NOT NULL DEFAULT','media_size INTEGER NOT NULL DEFAULT'])
-              elif p.name==names[4]:
+              elif p.name==names[5]:
                   assert sql.count('DELETE FROM trust_trustees')==1
                   assert "WHERE id='TRT-BABU' AND slug='babu-yadav' AND full_name_en='Babu Yadav' AND full_name_hi='बाबू यादव'" in sql
                   assert "full_name_en='Aman Rai'" in sql and 'CREATE TABLE' not in upper
@@ -99,8 +99,8 @@ jobs:
           before={r[0]:r[1] for r in db.execute("SELECT name,sql FROM sqlite_master WHERE type='table'")}
           for p in migrations[:4]: db.executescript(p.read_text())
           db.execute("UPDATE trust_trustees SET full_name_hi='अमन राय',full_name_en='Aman Rai',role_hi='कोषाध्यक्ष प्रभारी',role_en='Vice Treasurer' WHERE id='TRT-BABU'")
-          retirement=migrations[4].read_text(); db.executescript(retirement)
-          assistant_usage=migrations[5].read_text(); db.executescript(assistant_usage)
+          assistant_usage=migrations[4].read_text(); db.executescript(assistant_usage)
+          retirement=migrations[5].read_text(); db.executescript(retirement)
           assert db.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='trust_ai_daily_usage'").fetchone()[0]==1
           quota_sql="INSERT INTO trust_ai_daily_usage(utc_day,requests,reserved_neurons,updated_at) VALUES(?,1,200,?) ON CONFLICT(utc_day) DO UPDATE SET requests=requests+1,reserved_neurons=reserved_neurons+200,updated_at=excluded.updated_at WHERE requests<25 AND reserved_neurons+200<=5000 RETURNING requests,reserved_neurons"
           for n in range(25):
@@ -118,8 +118,8 @@ jobs:
           db2=sqlite3.connect(':memory:')
           db2.executescript("CREATE TABLE people(id TEXT PRIMARY KEY); CREATE TABLE messages(id TEXT PRIMARY KEY); CREATE TABLE seva_records(id TEXT PRIMARY KEY); CREATE TABLE audit_logs(id TEXT PRIMARY KEY,actor TEXT NOT NULL,action TEXT NOT NULL,entity_type TEXT NOT NULL,entity_id TEXT NOT NULL,details_json TEXT NOT NULL,created_at TEXT NOT NULL);")
           for p in migrations[:4]: db2.executescript(p.read_text())
-          db2.executescript(retirement)
           db2.executescript(assistant_usage)
+          db2.executescript(retirement)
           assert db2.execute("SELECT COUNT(*) FROM trust_trustees WHERE id='TRT-BABU'").fetchone()[0]==0
           assert db2.execute("SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='trust_ai_daily_usage'").fetchone()[0]==1
           assert db2.execute("SELECT COUNT(*) FROM audit_logs WHERE id='TRUST-AUD-LEGACY-BABU-DELETE-20261204' AND action='DELETE'").fetchone()[0]==1
