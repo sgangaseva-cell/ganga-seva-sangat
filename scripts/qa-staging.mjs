@@ -663,7 +663,7 @@ await page.waitForFunction(()=>[...document.querySelectorAll("#trustees .av img"
 assert.deepEqual(portraits.map(p=>p.loaded),[true,true,true,true],"All four existing Trustee portraits must load");
 const destinations=await page.locator("#seva .card-open").evaluateAll(es=>es.map(a=>a.getAttribute("href")));
 for(const destination of destinations){const response=await page.request.get(new URL(destination,base).href);assert.equal(response.status(),200,"Seva card destination failed: "+destination)}
-const gajanandButton=page.locator('#trustees .trustee-open[data-profile="gajanand"]');
+const gajanandButton=page.locator('#trustees .trustee-open[data-profile="gajanand-pandey-gaurav"]');
 assert.equal(await gajanandButton.count(),1,"Existing Gajanand Trustee detail action must remain");
 await gajanandButton.click();assert.equal(await page.locator("#trusteeDialog").evaluate(dialog=>dialog.open),true,"Trustee detail dialog must open");
 assert.match(await page.locator("#trusteeDialogTitle").innerText(),/Gajanand Pandey|गजानंद पांडेय/,"Trustee detail dialog must retain the existing profile name in the active language");
