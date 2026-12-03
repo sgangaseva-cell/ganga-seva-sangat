@@ -1,4 +1,4 @@
-import { cp, mkdir, readFile, rm, stat } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import { existsSync } from "node:fs";
 import path from "node:path";
 
@@ -107,7 +107,17 @@ if (copiedPages.length !== 8) {
 if (existsSync(path.join(out, "pdf"))) {
   throw new Error("Unexpected /pdf directory in static output. Governance PDFs must remain on their existing approved handler.");
 }
-const homepage = await readFile(path.join(out, "index.html"), "utf8");
+const homepagePath = path.join(out, "index.html");
+let homepage = await readFile(homepagePath, "utf8");
+const stagingNotice = /<p style="font-size:12px;opacity:\\.6;margin-top:6px">Staging Preview — Branch website-redesign-2026-11-23 • Production deploy prohibited without separate final approval\\.<\\/p>/;
+if (!stagingNotice.test(homepage)) {
+  throw new Error("Production build blocked: expected staging notice was not found in the source homepage.");
+}
+homepage = homepage.replace(stagingNotice, "");
+await writeFile(homepagePath, homepage, "utf8");
+if (/Staging Preview|Production deploy prohibited/i.test(homepage)) {
+  throw new Error("Production output must not contain the staging-only preview notice.");
+}
 for (const marker of [
   "Dashashwamedh Ghat",
   "दशाश्वमेध घाट",
