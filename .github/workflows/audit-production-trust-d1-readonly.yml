@@ -1,0 +1,37 @@
+name: Read-only Production Trust D1 candidate audit
+on:
+  push:
+    branches:
+      - website-redesign-2026-11-23
+    paths:
+      - ".github/workflows/audit-production-trust-d1-readonly.yml"
+      - "scripts/audit-production-trust-d1-readonly.mjs"
+permissions:
+  contents: read
+concurrency:
+  group: gss-production-trust-d1-readonly-audit
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    steps:
+      - name: Checkout the single approved GSS website branch
+        uses: actions/checkout@v4
+        with:
+          ref: website-redesign-2026-11-23
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run read-only Production Trust D1 candidate audit
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/audit-production-trust-d1-readonly.mjs
+      - name: Upload read-only D1 audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: gss-production-trust-d1-audit
+          path: production-trust-d1-audit.json
+          retention-days: 7

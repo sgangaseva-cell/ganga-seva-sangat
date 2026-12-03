@@ -4,6 +4,10 @@ on:
   push:
     branches:
       - website-redesign-2026-11-23
+    paths-ignore:
+      - ".github/workflows/deploy-gss-website-staging.yml"
+      - ".github/workflows/audit-production-trust-d1-readonly.yml"
+      - "scripts/audit-production-trust-d1-readonly.mjs"
   workflow_dispatch:
     inputs:
       confirm_staging_deploy:
