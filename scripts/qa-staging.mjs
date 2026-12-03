@@ -93,10 +93,23 @@ assert.equal(await page.locator("#updateMediaPreview").count(),1,"Trust Updates 
 assert.equal(await page.locator("#removeUpdateMediaButton").count(),1,"Existing media removal control missing");
 const adminKey=process.env.TRUST_ADMIN_KEY;
 assert.ok(adminKey&&adminKey.length>0,"Trust Admin secret must be injected securely from the staging GitHub Environment");
+const authProbe=await page.request.post(base+"/api/trust/auth",{
+ data:{key:adminKey},
+ headers:{"Content-Type":"application/json","Accept":"application/json"}
+});
+const authPayload=await authProbe.json();
+assert.equal(authProbe.status(),200,"Trust Admin auth endpoint must accept the configured staging key; status="+authProbe.status()+" error="+(authPayload.error||"none"));
+assert.ok(authPayload.token,"Trust Admin auth must return a session token");
+const protectedProbe=await page.request.get(base+"/api/trust/admin/enquiries?limit=1",{
+ headers:{Authorization:"Bearer "+authPayload.token,Accept:"application/json"}
+});
+assert.equal(protectedProbe.status(),200,"The issued Trust Admin token must read the protected Enquiries endpoint");
 await page.locator("#adminKey").fill(adminKey);
 await page.locator("#loginButton").click();
 await page.waitForFunction(()=>!document.querySelector("#appView")?.classList.contains("hidden"),null,{timeout:15000});
-assert.equal(await page.locator("#connectionTag").innerText(),"Trust D1 API","Trust Admin must authenticate against its own Trust API");
+const adminConnection=await page.locator("#connectionTag").innerText();
+const adminLoginMessage=await page.locator("#loginStatus").innerText();
+assert.equal(adminConnection,"Trust D1 API","Trust Admin UI must authenticate and load its own API; tag="+adminConnection+" loginStatus="+adminLoginMessage);
 for(const adminPage of ["enquiries","volunteers","seva","trustees","updates","messages","audit"]){
  await page.locator('#nav [data-page="'+adminPage+'"]').click();
  await page.locator("#page-"+adminPage).waitFor({state:"visible",timeout:5000});
@@ -181,7 +194,7 @@ assert.ok(await trustVerify.locator(".verify-paper").isVisible(),"Registration d
 const publicTrustDetails = await trustVerify.innerText();
 assert.ok(publicTrustDetails.includes("44") && publicTrustDetails.includes("UP/2026/1112939") && publicTrustDetails.includes("80G") && /(अभी प्राप्त नहीं|Not obtained yet)/i.test(publicTrustDetails) && publicTrustDetails.includes("12A") && /(स्थिति की पुष्टि आवश्यक|Status to be confirmed)/i.test(publicTrustDetails),"Expanded hero details must show registration number, NGO Darpan ID, accurate 80G status and unconfirmed 12A status");
 assert.doesNotMatch(publicTrustDetails,/AAFTG3662H|PAN/i,"Private Trust PAN details must not be displayed in the public registration details");
-assert.ok(publicTrustDetails.includes("Dashashwamedh Ghat")&&publicTrustDetails.includes("दशाश्वमेध घाट"),"Homepage registration details must identify Dashashwamedh as the current primary seva location");
+assert.ok(publicTrustDetails.includes("Dashashwamedh Ghat")||publicTrustDetails.includes("दशाश्वमेध घाट"),"Homepage registration details must identify Dashashwamedh as the current primary seva location in the selected language");
 
 await page.screenshot({path:"qa-screenshots/"+v.name+"/home-registration-glass-open.png",fullPage:false});
 await trustSeal.click();
