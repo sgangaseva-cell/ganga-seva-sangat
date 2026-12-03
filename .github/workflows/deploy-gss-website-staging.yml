@@ -473,6 +473,21 @@ jobs:
           if-no-files-found: warn
           retention-days: 7
 
+      - name: Validate isolated Production homepage bundle and deployment workflow syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/deploy-gss-homepage.yml"); puts "PASS: guarded Production workflow YAML parses."'
+          npm run build:homepage
+          test "$(find dist -maxdepth 1 -type f -name '*.html' | wc -l | tr -d ' ')" = "8"
+          test "$(find dist -maxdepth 1 -type f -name '*.jpg' | wc -l | tr -d ' ')" = "16"
+          test "$(find dist/assets/docs -maxdepth 1 -type f -name '*.pdf' | wc -l | tr -d ' ')" = "4"
+          test ! -d dist/pdf
+          grep -Fq "Dashashwamedh Ghat" dist/index.html
+          grep -Fq "80G not obtained" dist/index.html
+          grep -Eiq '<meta[^>]+name="robots"[^>]+content="noindex,nofollow"' dist/trust-admin.html || grep -Eiq '<meta[^>]+content="noindex,nofollow"[^>]+name="robots"' dist/trust-admin.html
+          echo "PASS: isolated Production static bundle is complete and excludes D1/API code and governance PDFs."
+
       - name: Validation-only notice
         if: ${{ inputs.confirm_staging_deploy != 'yes' && github.event_name != 'push' }}
         run: echo "Validation and dry-run only. No Cloudflare deployment was attempted."
