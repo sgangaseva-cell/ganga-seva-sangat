@@ -411,15 +411,15 @@ for(const carouselName of ["seva","stories","festivals","trustees"]){
  await dots.nth(1).click();
  assert.notEqual(await track.evaluate(e=>e.style.transform),before,"Manual dot navigation failed: "+carouselName);
 }
-const trusteeCards=await page.locator("#trustees .gss-track > .gss-slide .trustee").evaluateAll(es=>es.map(e=>({name:(e.querySelector("b")?.textContent||"").replace(/\\s+/g," ").trim(),portrait:!!e.querySelector(".av img")})));
+const trusteeCards=await page.locator("#trustees .gss-track > .gss-slide .trustee").evaluateAll(es=>es.map(e=>({name:e.querySelector("b")?.textContent||"",portrait:!!e.querySelector(".av img")})));
 assert.equal(trusteeCards.length,4,"Homepage must show only the four confirmed Trustees");
 assert.doesNotMatch(trusteeCards.map(x=>x.name).join(" "),/बाबू यादव|Babu Yadav|अमन राय|Aman Rai|गौरव केशरी|Gaurav Keshri/i,"Former Trustee and Seva Volunteer profiles must not appear in the homepage Trustee carousel");
 for(const [label,pattern] of [
  ["Gajanand Pandey",/गजानंद पांडेय|Gajanand Pandey/],
  ["Abhishek Jaiswal",/अभिषेक जायसवाल|Abhishek Jaiswal/],
- ["Shivam Chaurasia",/शिवम् चौरसिया|Shivam Chaurasia/],
+ ["Shivam Chaurasia",/शिवम चौरसिया|Shivam Chaurasia/],
  ["Vishal Jaiswal",/विशाल जायसवाल|Vishal Jaiswal/]
-])assert.ok(trusteeCards.some(x=>pattern.test(x.name)),"Confirmed homepage Trustee is missing: "+label);
+])assert.ok(trusteeCards.some(x=>pattern.test(x.name)),"Confirmed homepage Trustee is missing: "+label+"; rendered names="+JSON.stringify(trusteeCards.map(x=>x.name)));
 const aartiPhoto=page.locator("#aarti .aarti-photo img");
 assert.equal(await aartiPhoto.count(),1,"A real Ganga Aarti photograph must be present");
 assert.match(await aartiPhoto.getAttribute("src"),/upload\.wikimedia\.org/,"Aarti should use the selected real Dashashwamedh Ghat photograph");
