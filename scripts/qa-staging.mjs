@@ -57,6 +57,33 @@ async function testMockedTrustForm(page, type, fields, reference) {
 try{for(const v of viewports){const ctx=await browser.newContext({viewport:{width:v.width,height:v.height},deviceScaleFactor:v.deviceScaleFactor,reducedMotion:"no-preference"});await mkdir("qa-screenshots/"+v.name,{recursive:true});
 for(const route of routes){const page=await ctx.newPage();const errors=[];const bad=[];page.on("pageerror",e=>errors.push(e.message));page.on("response",r=>{if(new URL(r.url()).origin===new URL(base).origin&&r.status()>=400)bad.push(r.status()+" "+r.url())});
 try{const response=await page.goto(base+route,{waitUntil:"domcontentloaded",timeout:45000});assert.equal(response&&response.status(),200,"HTTP failure");await page.waitForTimeout(500);
+if(route==="/"){
+ await page.evaluate(async()=>{
+  await Promise.all([
+   document.fonts.load('700 15px "Noto Sans Devanagari"',"गंगा सेवा संगत ट्रस्ट"),
+   document.fonts.load('700 16px "Noto Sans Devanagari"',"गंगा सेवा संगत ट्रस्ट")
+  ]);
+  await document.fonts.ready;
+ });
+ const brandFonts=await page.evaluate(()=>{
+  const header=document.querySelector(".brand-txt b"),footer=document.querySelector("footer .footer-identity-copy > b");
+  return {
+   headerText:header?.textContent?.trim()||"",
+   headerFamily:header?getComputedStyle(header).fontFamily:"",
+   footerText:footer?.textContent?.trim()||"",
+   footerFamily:footer?getComputedStyle(footer).fontFamily:"",
+   headerHindiFontLoaded:document.fonts.check('700 15px "Noto Sans Devanagari"',"गंगा सेवा संगत ट्रस्ट"),
+   footerHindiFontLoaded:document.fonts.check('700 16px "Noto Sans Devanagari"',"गंगा सेवा संगत ट्रस्ट")
+  };
+ });
+ assert.equal(brandFonts.headerText,"गंगा सेवा संगत ट्रस्ट","Hindi header Trust name must render as Hindi");
+ assert.match(brandFonts.headerFamily,/Noto Sans Devanagari/,"Hindi header must have a Devanagari-capable font fallback");
+ assert.equal(brandFonts.headerHindiFontLoaded,true,"Noto Sans Devanagari must load for the header");
+ assert.equal(brandFonts.footerText,"गंगा सेवा संगत ट्रस्ट","Hindi footer Trust name must render as Hindi");
+ assert.match(brandFonts.footerFamily,/Noto Sans Devanagari/,"Hindi footer must have a Devanagari-capable font fallback");
+ assert.equal(brandFonts.footerHindiFontLoaded,true,"Noto Sans Devanagari must load for the footer");
+}
+
 const s=await page.evaluate(()=>({title:document.title,h1:document.querySelectorAll("h1").length,w:document.documentElement.scrollWidth,v:document.documentElement.clientWidth,b:document.body.getBoundingClientRect().width}));assert.ok(s.title);assert.equal(s.h1,1);assert.ok(s.w<=s.v+2,"Horizontal overflow "+s.w+"/"+s.v);assert.ok(Math.abs(s.b-s.v)<=2,"Body width mismatch");
 if(route!=="/"&&!route.startsWith("/trust-admin.html")&&!route.startsWith("/trustee-profile.html")&&!route.startsWith("/trustees/")){
  const footerText=await page.locator("footer").innerText();
@@ -374,7 +401,7 @@ const closedFlow=await page.evaluate(()=>({hero:document.querySelector(".hero").
 // Permit up to 5 CSS px of browser layout rounding after the animated disclosure closes; the panel itself must still be fully collapsed at 0 px.\nassert.ok(Math.abs(closedFlow.hero-beforeFlow.hero.height)<=5,"Closing registration must restore compact hero height within 5 CSS px: "+JSON.stringify({before:beforeFlow.hero.height,after:closedFlow.hero,panel:closedFlow.panel}));
 assert.ok(Math.abs(closedFlow.updates-beforeFlow.updates.top)<=5,"Closing registration must restore following section position within 5 CSS px: "+JSON.stringify({before:beforeFlow.updates.top,after:closedFlow.updates}));
 
-assert.equal(await trustVerify.evaluate(el=>el.open),false,"Tapping the hero registration logo again must close registration details");await page.waitForFunction(()=>document.querySelectorAll('#trustees [data-gss-carousel="trustees"] .gss-track > .gss-slide').length===5,null,{timeout:10000});
+assert.equal(await trustVerify.evaluate(el=>el.open),false,"Tapping the hero registration logo again must close registration details");await page.waitForFunction(()=>document.querySelectorAll('#trustees [data-gss-carousel="trustees"] .gss-track > .gss-slide').length===4,null,{timeout:10000});
 const carouselRoots=page.locator("[data-gss-carousel]");assert.equal(await carouselRoots.count(),4,"All four homepage carousels must initialize");
 assert.equal(await page.locator(".gss-arrow:visible, .carousel-btn:visible").count(),0,"Carousel arrows must be hidden everywhere");
 for(const carouselName of ["seva","stories","festivals","trustees"]){
@@ -385,9 +412,14 @@ for(const carouselName of ["seva","stories","festivals","trustees"]){
  assert.notEqual(await track.evaluate(e=>e.style.transform),before,"Manual dot navigation failed: "+carouselName);
 }
 const trusteeCards=await page.locator("#trustees .gss-track > .gss-slide .trustee").evaluateAll(es=>es.map(e=>({name:e.querySelector("b")?.innerText||"",portrait:!!e.querySelector(".av img")})));
-assert.equal(trusteeCards.length,5,"Keep the five existing homepage Trustee/Seva Volunteer entries without importing additional Trustee rows");
-assert.doesNotMatch(trusteeCards.map(x=>x.name).join(" "),/बाबू यादव|Babu Yadav/i,"Babu Yadav must not appear in the homepage Trustee carousel");
-assert.ok(trusteeCards.some(x=>/गजानंद|Gajanand/.test(x.name))&&trusteeCards.some(x=>/अभिषेक|Abhishek/.test(x.name)),"Existing homepage Trustee entries must remain unchanged");
+assert.equal(trusteeCards.length,4,"Homepage must show only the four confirmed Trustees");
+assert.doesNotMatch(trusteeCards.map(x=>x.name).join(" "),/बाबू यादव|Babu Yadav|अमन राय|Aman Rai|गौरव केशरी|Gaurav Keshri/i,"Former Trustee and Seva Volunteer profiles must not appear in the homepage Trustee carousel");
+for(const [label,pattern] of [
+ ["Gajanand Pandey",/गजानंद पांडेय|Gajanand Pandey/],
+ ["Abhishek Jaiswal",/अभिषेक जायसवाल|Abhishek Jaiswal/],
+ ["Shivam Chaurasia",/शिवम् चौरसिया|Shivam Chaurasia/],
+ ["Vishal Jaiswal",/विशाल जायसवाल|Vishal Jaiswal/]
+])assert.ok(trusteeCards.some(x=>pattern.test(x.name)),"Confirmed homepage Trustee is missing: "+label);
 const aartiPhoto=page.locator("#aarti .aarti-photo img");
 assert.equal(await aartiPhoto.count(),1,"A real Ganga Aarti photograph must be present");
 assert.match(await aartiPhoto.getAttribute("src"),/upload\.wikimedia\.org/,"Aarti should use the selected real Dashashwamedh Ghat photograph");
@@ -550,7 +582,7 @@ assert.deepEqual(mediaSources,["./assets/video/GSS_Hero_Web_1600x900.webm","./as
 assert.equal(await page.locator("#seva .card-open").count(),4,"All four Seva cards need a visible destination");
 assert.equal(await page.locator("#stories .story-open").count(),7,"All seven Seva story cards need an archive action");
 assert.equal(await page.locator("#festivals .fest-open").count(),12,"All twelve festival cards need a details action");
-assert.equal(await page.locator("#trustees .trustee-open").count(),5,"All five existing Trustee/Seva Volunteer cards retain their detail action");
+assert.equal(await page.locator("#trustees .trustee-open").count(),4,"All four confirmed Trustee cards must retain their detail action");
 assert.equal(await page.locator("#trustees .av img").count(),4,"The four existing Trustee portraits must remain mapped");
 await page.waitForFunction(()=>[...document.querySelectorAll("#trustees .av img")].every(i=>i.complete&&i.naturalWidth>0),null,{timeout:15000});const portraits=await page.locator("#trustees .av img").evaluateAll(es=>es.map(i=>({src:i.getAttribute("src"),loaded:i.complete&&i.naturalWidth>0})));
 assert.deepEqual(portraits.map(p=>p.loaded),[true,true,true,true],"All four existing Trustee portraits must load");
