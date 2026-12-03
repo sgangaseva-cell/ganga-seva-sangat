@@ -97,16 +97,32 @@ const authProbe=await page.request.post(base+"/api/trust/auth",{
 const authPayload=await authProbe.json();
 assert.equal(authProbe.status(),200,"Trust Admin auth endpoint must accept the configured staging key; status="+authProbe.status()+" error="+(authPayload.error||"none"));
 assert.ok(authPayload.token,"Trust Admin auth must return a session token");
-const protectedProbe=await page.request.get(base+"/api/trust/admin/enquiries?limit=1",{
- headers:{Authorization:"Bearer "+authPayload.token,Accept:"application/json"}
-});
-assert.equal(protectedProbe.status(),200,"The issued Trust Admin token must read the protected Enquiries endpoint");
+const protectedEndpoints=[
+ "/api/trust/admin/enquiries?limit=1",
+ "/api/trust/admin/volunteers?limit=1",
+ "/api/trust/admin/seva-requests?limit=1",
+ "/api/trust/admin/updates?limit=1"
+];
+for(const endpoint of protectedEndpoints){
+ const probe=await page.request.get(base+endpoint,{
+  headers:{Authorization:"Bearer "+authPayload.token,Accept:"application/json"}
+ });
+ const payload=await probe.json();
+ assert.equal(probe.status(),200,"Trust Admin protected endpoint failed: "+endpoint+" status="+probe.status());
+ assert.equal(payload.success,true,"Trust Admin endpoint returned unsuccessful payload: "+endpoint+" error="+(payload.error||"none"));
+}
 await page.locator("#adminKey").fill(adminKey);
 await page.locator("#loginButton").click();
 await page.waitForFunction(()=>!document.querySelector("#appView")?.classList.contains("hidden"),null,{timeout:15000});
-await page.waitForFunction(()=>document.querySelector("#connectionTag")?.textContent==="D1 Connected"&&["countEnquiries","countVolunteers","countSeva","countUpdates"].every(id=>/^\\d+$/.test(document.getElementById(id)?.textContent||"")),null,{timeout:15000});
+await page.waitForFunction(()=>{
+ const tag=document.querySelector("#connectionTag")?.textContent||"";
+ return tag==="D1 Connected"||tag==="Connection issue"||tag==="API issue";
+},null,{timeout:15000});
 const adminConnection=await page.locator("#connectionTag").innerText();
-assert.equal(adminConnection,"D1 Connected","Trust Admin UI must finish the D1 dashboard load; current status="+adminConnection);
+const adminCounts=await page.locator(".stat-value").allInnerTexts();
+assert.equal(adminConnection,"D1 Connected","Trust Admin UI must finish the D1 dashboard load; status="+adminConnection+"; counters="+JSON.stringify(adminCounts));
+assert.equal(adminCounts.length,4,"Trust Admin dashboard must show four operational counters");
+assert.ok(adminCounts.every(value=>value.trim()!==""&&value.trim()!=="—"&&Number.isFinite(Number(value))),"Trust Admin dashboard counters must be numeric: "+JSON.stringify(adminCounts));
 const adminTables={enquiries:"enquiryRows",volunteers:"volunteerRows",seva:"sevaRows",trustees:"trusteeRows",updates:"updateRows",messages:"messageRows",audit:"auditRows"};
 for(const [adminPage,tableId] of Object.entries(adminTables)){
  await page.locator('#nav [data-page="'+adminPage+'"]').click();
