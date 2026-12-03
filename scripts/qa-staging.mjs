@@ -126,13 +126,29 @@ assert.equal(adminConnection,"D1 Connected","Trust Admin UI must finish the D1 d
 assert.equal(adminCounts.length,4,"Trust Admin dashboard must show four operational counters");
 assert.ok(adminCounts.every(value=>value.trim()!==""&&value.trim()!=="—"&&Number.isFinite(Number(value))),"Trust Admin dashboard counters must be numeric: "+JSON.stringify(adminCounts));
 const adminTables={enquiries:"enquiryRows",volunteers:"volunteerRows",seva:"sevaRows",trustees:"trusteeRows",updates:"updateRows",messages:"messageRows",audit:"auditRows"};
+if(v.width<900){
+ const menuButton=page.locator("#menuButton");
+ assert.equal(await menuButton.count(),1,"Mobile Trust Admin must provide its sidebar menu button");
+ await menuButton.click({timeout:7000}).catch(async error=>{
+  const state=await menuButton.evaluate(el=>({visible:!!(el.offsetWidth||el.offsetHeight),rect:el.getBoundingClientRect().toJSON(),display:getComputedStyle(el).display,sidebar:document.querySelector("#sidebar")?.className}));
+  throw new Error("Mobile menu button could not open the Admin sidebar: "+JSON.stringify(state)+"; "+error.message);
+ });
+ await page.waitForFunction(()=>document.querySelector("#sidebar")?.classList.contains("open"),null,{timeout:3000});
+ assert.ok(await page.locator("#sidebar").evaluate(el=>el.classList.contains("open")),"Mobile hamburger must open the Admin sidebar");
+ await page.locator("#sidebar").evaluate(el=>el.classList.remove("open"));
+}
 for(const [adminPage,tableId] of Object.entries(adminTables)){
- await page.locator('#nav [data-page="'+adminPage+'"]').click();
+ if(v.width<900) await page.locator("#sidebar").evaluate(el=>el.classList.add("open"));
+ await page.locator('#nav [data-page="'+adminPage+'"]').click({timeout:7000}).catch(async error=>{
+  const state=await page.locator('#nav [data-page="'+adminPage+'"]').evaluate(el=>({visible:!!(el.offsetWidth||el.offsetHeight),rect:el.getBoundingClientRect().toJSON(),sidebar:document.querySelector("#sidebar")?.className}));
+  throw new Error("Admin navigation click failed for "+adminPage+": "+JSON.stringify(state)+"; "+error.message);
+ });
  await page.locator("#page-"+adminPage).waitFor({state:"visible",timeout:5000});
  await page.waitForFunction((id)=>{const table=document.getElementById(id);return !!table&&!!table.querySelector("tr")},tableId,{timeout:12000});
  assert.equal(await page.locator("#connectionTag").innerText(),"D1 Connected","Admin read-only page failed: "+adminPage);
 }
-await page.locator('#nav [data-page="updates"]').click();
+if(v.width<900) await page.locator("#sidebar").evaluate(el=>el.classList.add("open"));
+await page.locator('#nav [data-page="updates"]').click({timeout:7000});
 await page.locator("#page-updates").waitFor({state:"visible",timeout:5000});
 const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/Z5cAAAAASUVORK5CYII=","base64");
 await mediaInput.setInputFiles({name:"qa-preview.png",mimeType:"image/png",buffer:png});
