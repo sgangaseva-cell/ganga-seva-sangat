@@ -8,6 +8,7 @@ on:
       - ".github/workflows/deploy-gss-website-staging.yml"
       - ".github/workflows/apply-trust-d1-migration.yml"
       - "db/trust-migrations/trust_20261204_legacy_babu_profile_retirement.sql"
+      - "db/trust-migrations/trust_20261204_assistant_usage_limit.sql"
       - ".github/workflows/audit-production-trust-d1-readonly.yml"
       - "scripts/audit-production-trust-d1-readonly.mjs"
   workflow_dispatch:
