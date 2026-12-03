@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 const base="https://gss-website-staging.sgangaseva.workers.dev";
-const routes=["/","/seva-vistar.html","/sangat-seva.html","/sangat-seva.html?type=rojgar","/sangat-seva.html?type=rojgar-need","/sangat-seva.html?type=rojgar-offer","/sangat-seva.html?skill=share","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html","/trust-admin.html","/trustee-profile.html?slug=gajanand-pandey-gaurav","/trustee-profile.html?slug=babu-yadav","/trustee-profile.html?slug=aman-rai-gaurav-keshri"];
+const routes=["/","/seva-vistar.html","/sangat-seva.html","/sangat-seva.html?type=rojgar","/sangat-seva.html?type=rojgar-need","/sangat-seva.html?type=rojgar-offer","/sangat-seva.html?skill=share","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html","/trust-admin.html","/trustees/gajanand-pandey-gaurav","/trustees/babu-yadav","/trustees/aman-rai-gaurav-keshri"];
 const viewports=[{name:"mobile",width:390,height:844,deviceScaleFactor:2},{name:"desktop",width:1440,height:960,deviceScaleFactor:1}];
 const browser=await chromium.launch({headless:true});const failures=[];
 
@@ -58,7 +58,7 @@ try{for(const v of viewports){const ctx=await browser.newContext({viewport:{widt
 for(const route of routes){const page=await ctx.newPage();const errors=[];const bad=[];page.on("pageerror",e=>errors.push(e.message));page.on("response",r=>{if(new URL(r.url()).origin===new URL(base).origin&&r.status()>=400)bad.push(r.status()+" "+r.url())});
 try{const response=await page.goto(base+route,{waitUntil:"domcontentloaded",timeout:45000});assert.equal(response&&response.status(),200,"HTTP failure");await page.waitForTimeout(500);
 const s=await page.evaluate(()=>({title:document.title,h1:document.querySelectorAll("h1").length,w:document.documentElement.scrollWidth,v:document.documentElement.clientWidth,b:document.body.getBoundingClientRect().width}));assert.ok(s.title);assert.equal(s.h1,1);assert.ok(s.w<=s.v+2,"Horizontal overflow "+s.w+"/"+s.v);assert.ok(Math.abs(s.b-s.v)<=2,"Body width mismatch");
-if(route!=="/"&&!route.startsWith("/trust-admin.html")&&!route.startsWith("/trustee-profile.html")){
+if(route!=="/"&&!route.startsWith("/trust-admin.html")&&!route.startsWith("/trustee-profile.html")&&!route.startsWith("/trustees/")){
  const footerText=await page.locator("footer").innerText();
  assert.match(footerText,/Dashashwamedh|दशाश्वमेध/i,"Current public footer must show Dashashwamedh Ghat");
  assert.doesNotMatch(footerText,/Meer Ghat|मीर घाट/i,"Old Meer Ghat must not remain as the current footer location");
@@ -66,13 +66,13 @@ if(route!=="/"&&!route.startsWith("/trust-admin.html")&&!route.startsWith("/trus
 if(route==="/sahyog.html"){
  assert.equal(new URL(page.url()).pathname,"/sahyog-kendra.html","The legacy Sahyog URL must redirect to the current Sahyog Kendra page");
 }
-if(route.startsWith("/trustee-profile.html")){
+if(route.startsWith("/trustees/")){
  const expectedProfiles={
   "gajanand-pandey-gaurav":"Gajanand Pandey (Gaurav)",
   "babu-yadav":"Aman Rai",
   "aman-rai-gaurav-keshri":"Gaurav Keshri"
  };
- const slug=new URL(page.url()).searchParams.get("slug");
+ const slug=new URL(page.url()).pathname.split("/").filter(Boolean).pop();
  await page.waitForSelector("#profile:not(.hide)",{timeout:10000});
  const expectedName=expectedProfiles[slug];
  assert.ok(expectedName,"QA must know the currently published profile slug: "+slug);
@@ -96,16 +96,45 @@ if(route.startsWith("/trustee-profile.html")){
   hindiFontLoaded:document.fonts.check('16px "Noto Sans Devanagari"',"गंगा सेवा संगत"),
   serifFontLoaded:document.fonts.check('700 24px "Noto Serif Devanagari"',"गंगा सेवा संगत")
  }));
- const expectedUrl=new URL("/trustee-profile.html",base);expectedUrl.searchParams.set("slug",slug);
+ const expectedUrl="https://gangasevasangat.com/trustees/"+slug;
  assert.ok(profileSeo.title.includes(expectedName),"Each profile must have its own title: "+JSON.stringify(profileSeo));
  assert.ok(profileSeo.description.includes(expectedName),"Each profile must have its own description: "+JSON.stringify(profileSeo));
- assert.equal(profileSeo.canonical,expectedUrl.href,"Profile canonical must retain the published slug");
- assert.equal(profileSeo.ogUrl,expectedUrl.href,"Open Graph URL must match the canonical profile URL");
+ assert.equal(profileSeo.canonical,expectedUrl,"Profile canonical must use its clean production URL");
+ assert.equal(profileSeo.ogUrl,expectedUrl,"Open Graph URL must match the canonical profile URL");
  assert.ok(profileSeo.ogTitle.includes(expectedName),"Open Graph title must be profile-specific");
  assert.equal(profileSeo.robots,"index,follow","Published profiles must be indexable");
  assert.match(profileSeo.bodyFont,/Noto Sans Devanagari/,"Trustee profile body must explicitly use a Devanagari font");
  assert.equal(profileSeo.hindiFontLoaded,true,"Noto Sans Devanagari font must load in Chromium");
  assert.equal(profileSeo.serifFontLoaded,true,"Noto Serif Devanagari font must load in Chromium");
+
+ // Simulate a search/social crawler that does not execute JavaScript.
+ const crawlerPage=await ctx.newPage();
+ await crawlerPage.setJavaScriptEnabled(false);
+ const crawlerResponse=await crawlerPage.goto(base+route,{waitUntil:"domcontentloaded",timeout:30000});
+ assert.equal(crawlerResponse.status(),200,"No-JS crawler must receive HTTP 200 for published profile");
+ const crawlerSeo=await crawlerPage.evaluate(()=>({
+  title:document.title,
+  description:document.querySelector('meta[name="description"]')?.content||"",
+  canonical:document.querySelector('link[rel="canonical"]')?.href||"",
+  ogTitle:document.querySelector('meta[property="og:title"]')?.content||"",
+  ogImage:document.querySelector('meta[property="og:image"]')?.content||"",
+  robots:document.querySelector('meta[name="robots"]')?.content||"",
+  name:document.querySelector("#nameEn")?.textContent?.trim()||"",
+  role:document.querySelector("#role")?.textContent?.trim()||"",
+  jsonLd:document.querySelector("#trusteeProfileStructuredData")?.textContent||""
+ }));
+ assert.ok(crawlerSeo.title.includes(expectedName),"No-JS crawler must receive the profile title");
+ assert.ok(crawlerSeo.description.includes(expectedName),"No-JS crawler must receive the profile description");
+ assert.equal(crawlerSeo.canonical,expectedUrl,"No-JS crawler must receive production canonical URL");
+ assert.ok(crawlerSeo.ogTitle.includes(expectedName),"No-JS crawler must receive profile-specific OG title");
+ assert.ok(crawlerSeo.ogImage.startsWith("https://gangasevasangat.com/"),"No-JS crawler must receive absolute production profile image");
+ assert.equal(crawlerSeo.robots,"index,follow","No-JS crawler must receive indexable published profile");
+ assert.equal(crawlerSeo.name,expectedName,"Profile name must be present without JavaScript");
+ assert.ok(crawlerSeo.role,"Profile role must be present without JavaScript");
+ const schema=JSON.parse(crawlerSeo.jsonLd);
+ assert.equal(schema["@type"],"ProfilePage","Server HTML must include ProfilePage structured data");
+ assert.equal(schema.mainEntity.name,expectedName,"Structured data must describe the matching profile");
+ await crawlerPage.close();
 }if(route.startsWith("/sangat-seva.html?")){
  const params=new URL(page.url()).searchParams;
  const expected=params.get("type")==="rojgar-offer"?"OPPORTUNITY_PROVIDER":(params.get("type")==="rojgar"||params.get("type")==="rojgar-need")?"JOB_SEEKER":params.get("skill")==="share"?"SKILL_SHARE":"";
@@ -235,9 +264,16 @@ await page.locator("#loginView").evaluate(el=>el.classList.remove("hidden"));
  assert.equal(sitemapResponse.status(),200,"Trust sitemap must return HTTP 200");
  const sitemapText=await sitemapResponse.text();
  for(const slug of ["gajanand-pandey-gaurav","babu-yadav","aman-rai-gaurav-keshri"]){
-  assert.ok(sitemapText.includes("trustee-profile.html?slug="+slug),"Published profile missing from sitemap: "+slug);
+  assert.ok(sitemapText.includes("https://gangasevasangat.com/trustees/"+slug),"Published clean profile missing from dynamic sitemap: "+slug);
+  assert.ok(!sitemapText.includes("trustee-profile.html?slug="+slug),"Old query profile URL must not remain in sitemap: "+slug);
  }
- assert.equal((sitemapText.match(/<loc>/g)||[]).length,8,"Sitemap must list five public Trust pages and three published profiles");
+ assert.equal((sitemapText.match(/<loc>/g)||[]).length,8,"Dynamic sitemap must list five stable Trust pages and three published profiles");
+ const legacyProfile=await page.request.get(base+"/trustee-profile.html?slug=gajanand-pandey-gaurav",{maxRedirects:0});
+ assert.equal(legacyProfile.status(),301,"Legacy profile URL must redirect permanently");
+ assert.equal(legacyProfile.headers().location,"/trustees/gajanand-pandey-gaurav","Legacy redirect must preserve the published slug");
+ const unpublishedProfile=await page.request.get(base+"/trustees/unpublished-qa-profile",{maxRedirects:0});
+ assert.equal(unpublishedProfile.status(),404,"Unpublished Trustee profile must return 404");
+ assert.equal(unpublishedProfile.headers()["x-robots-tag"],"noindex, follow","Unpublished profile must be excluded from indexing");
  const publicUpdates=await page.request.get(base+"/api/trust/updates?limit=8");
 assert.equal(publicUpdates.status(),200,"Public Trust Updates API must return 200");
 const updatePayload=await publicUpdates.json();
@@ -403,7 +439,7 @@ const updatesChromeHindi=updatesChromeText.match(/[\u0900-\u097F]+/g)||[];
 assert.equal(updatesChromeHindi.length,0,"Trust Updates interface labels must follow English; editor-authored D1 update text remains in its authored language");
 assert.match(await page.locator("#seva h2").innerText(),/Four service areas/);
 assert.equal(await page.locator("#contact h2").innerText(),"Be Part of Seva");
-const englishCardHref=await page.locator("#trustees .trustee-card-link").first().getAttribute("href");assert.match(englishCardHref,/trustee-profile\.html\?slug=/);
+const englishCardHref=await page.locator("#trustees .trustee-card-link").first().getAttribute("href");assert.equal(englishCardHref,"/trustees/gajanand-pandey-gaurav","English-mode Trustee card must use the clean profile URL");
 await toggle.click();assert.equal(await menu.isVisible(),true);await page.locator('[data-gss-lang="hi"]').click();assert.equal(await menu.isVisible(),false);
 assert.equal(await page.locator('html').getAttribute("lang"),"hi");assert.equal(await page.locator('body').evaluate(e=>e.classList.contains("lang-hi")),true);
 assert.equal(await page.locator(".hero .hero-reg-pill .hero-pill-verify").count(),1,"Hindi language switch must preserve the hero registration dropdown");
@@ -491,7 +527,7 @@ await page.waitForFunction(()=>[...document.querySelectorAll("#trustees .av img"
 assert.deepEqual(portraits.map(p=>p.loaded),[true,true,true],"All published Trustee portraits must load");
 const destinations=await page.locator("#seva .card-open").evaluateAll(es=>es.map(a=>a.getAttribute("href")));
 for(const destination of destinations){const response=await page.request.get(new URL(destination,base).href);assert.equal(response.status(),200,"Seva card destination failed: "+destination)}
-const gajanandHref=await page.locator("#trustees .trustee-card-link").first().getAttribute("href");assert.match(gajanandHref,/trustee-profile\.html\?slug=/,"Entire Trustee card must link to its profile page");
+const gajanandHref=await page.locator("#trustees .trustee-card-link").first().getAttribute("href");assert.equal(gajanandHref,"/trustees/gajanand-pandey-gaurav","Trustee card must use the clean profile URL");
 const profileTab=await ctx.newPage();const profileResponse=await profileTab.goto(new URL(gajanandHref,base).href,{waitUntil:"domcontentloaded"});assert.equal(profileResponse.status(),200);await profileTab.waitForSelector("#profile:not(.hide)",{timeout:10000});assert.match(await profileTab.locator("#nameEn").innerText(),/Gajanand Pandey/);assert.ok((await profileTab.locator("#role").innerText()).trim());assert.ok((await profileTab.title()).includes("Ganga Seva Sangat Trust"));await profileTab.close();
 for (const item of publicTrusteeData.items.slice(1)) {
  const cardIndex=publicTrusteeData.items.indexOf(item);

@@ -17,6 +17,177 @@ function clean(value, max = 1000) {
   return String(value ?? "").trim().slice(0, max);
 }
 
+function htmlEscape(value) {
+  return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function xmlEscape(value) {
+  return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
+}
+
+function trusteeCanonicalUrl(slug) {
+  return "https://gangasevasangat.com/trustees/" + encodeURIComponent(slug);
+}
+
+function renderTrusteeProfile(template, row) {
+  const nameHi = clean(row.full_name_hi, 120);
+  const nameEn = clean(row.full_name_en, 120);
+  const roleHi = clean(row.role_hi, 120);
+  const roleEn = clean(row.role_en, 120);
+  const bioHi = clean(row.bio_hi, 800);
+  const displayName = nameEn || nameHi;
+  const profileType = row.profile_type === "SEVA_TEAM" ? "सेवा सहयोगी" : "न्यासी / पदाधिकारी";
+  const title = (nameHi ? nameHi + (nameEn && nameEn !== nameHi ? " (" + nameEn + ")" : "") : nameEn)
+    + " | " + (roleHi || roleEn) + " | Ganga Seva Sangat Trust";
+  const description = [
+    nameHi || nameEn,
+    nameEn && nameEn !== nameHi ? nameEn : "",
+    roleHi || roleEn,
+    roleEn && roleEn !== roleHi ? roleEn : "",
+    "Ganga Seva Sangat Trust, Kashi, Varanasi"
+  ].filter(Boolean).join(" — ").slice(0, 158);
+  const canonical = trusteeCanonicalUrl(row.slug);
+  const photoPath = clean(row.photo_url, 1000);
+  const image = photoPath
+    ? new URL(photoPath, "https://gangasevasangat.com/").href
+    : "https://gangasevasangat.com/assets/img/logo.jpg";
+
+  let html = template.replace(/<title\b[^>]*>[\s\S]*?<\/title>/i,
+    "<title id=\"pageTitle\">" + htmlEscape(title) + "</title>");
+  html = html.replace(/(<meta\b[^>]*\bid="metaDescription"[^>]*\bcontent=")[^"]*(")/i,
+    "$1" + htmlEscape(description) + "$2");
+  html = html.replace(/(<link\b[^>]*\bid="canonicalUrl"[^>]*\bhref=")[^"]*(")/i,
+    "$1" + htmlEscape(canonical) + "$2");
+  html = html.replace(/(<meta\b[^>]*\bid="ogTitle"[^>]*\bcontent=")[^"]*(")/i,
+    "$1" + htmlEscape(title) + "$2");
+  html = html.replace(/(<meta\b[^>]*\bid="ogDescription"[^>]*\bcontent=")[^"]*(")/i,
+    "$1" + htmlEscape(description) + "$2");
+  html = html.replace(/(<meta\b[^>]*\bid="ogUrl"[^>]*\bcontent=")[^"]*(")/i,
+    "$1" + htmlEscape(canonical) + "$2");
+  html = html.replace(/(<meta\b[^>]*\bid="ogImage"[^>]*\bcontent=")[^"]*(")/i,
+    "$1" + htmlEscape(image) + "$2");
+  html = html.replace(/(<meta\b[^>]*\bid="twitterTitle"[^>]*\bcontent=")[^"]*(")/i,
+    "$1" + htmlEscape(title) + "$2");
+  html = html.replace(/(<meta\b[^>]*\bid="twitterDescription"[^>]*\bcontent=")[^"]*(")/i,
+    "$1" + htmlEscape(description) + "$2");
+  html = html.replace(/(<meta\b[^>]*\bid="twitterImage"[^>]*\bcontent=")[^"]*(")/i,
+    "$1" + htmlEscape(image) + "$2");
+  html = html.replace(/(<meta\b[^>]*\bname="robots"[^>]*\bcontent=")[^"]*(")/i,
+    "$1index,follow$2");
+
+  html = html.replace('<div id="loading" class="status">', '<div id="loading" class="status hide">');
+  html = html.replace('<div id="profile" class="hide">', '<div id="profile">');
+  html = html.replace(/(<div id="profileType"[^>]*>)[\s\S]*?(<\/div>)/i, "$1" + htmlEscape(profileType) + "$2");
+  html = html.replace(/(<span id="nameHi"[^>]*>)[\s\S]*?(<\/span>)/i, "$1" + htmlEscape(nameHi) + "$2");
+  html = html.replace(/(<h1 id="nameEn"[^>]*>)[\s\S]*?(<\/h1>)/i, "$1" + htmlEscape(displayName) + "$2");
+  html = html.replace(/(<div id="role"[^>]*>)[\s\S]*?(<\/div>)/i, "$1" + htmlEscape(roleHi || roleEn) + "$2");
+  html = html.replace(/(<p id="bio"[^>]*>)[\s\S]*?(<\/p>)/i,
+    "$1" + htmlEscape(bioHi || "ट्रस्ट की ओर से विस्तृत परिचय अभी उपलब्ध नहीं कराया गया है।") + "$2");
+
+  if (photoPath) {
+    html = html.replace(/<img\b(?=[^>]*\bid="photo")[^>]*>/i, tag => {
+      let next = tag.replace(/\s+src="[^"]*"/i, "").replace(/\s+alt="[^"]*"/i, "");
+      next = next.replace(/\s+class="([^"]*)"/i, (_m, cls) => ' class="' + cls.split(/\s+/).filter(x => x && x !== "hide").join(" ") + '"');
+      return next.replace(/>$/, ' src="' + htmlEscape(image) + '" alt="' + htmlEscape(displayName) + '">');
+    });
+    html = html.replace(/(<div id="placeholder"[^>]*\bclass=")([^"]*)(")/i,
+      (_m, a, cls, z) => a + (cls.split(/\s+/).filter(Boolean).includes("hide") ? cls : cls + " hide") + z);
+  }
+
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "ProfilePage",
+    "url": canonical,
+    "mainEntity": {
+      "@type": "Person",
+      "name": displayName,
+      "alternateName": nameHi && nameEn && nameHi !== nameEn ? nameHi : undefined,
+      "jobTitle": roleEn || roleHi,
+      "image": image,
+      "url": canonical,
+      "memberOf": {
+        "@type": "Organization",
+        "name": "Ganga Seva Sangat Trust",
+        "url": "https://gangasevasangat.com/"
+      }
+    }
+  };
+  const jsonLd = JSON.stringify(schema).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
+  html = html.replace(/<\/head>/i,
+    '<script id="trusteeProfileStructuredData" type="application/ld+json">' + jsonLd + '</script>\n</head>');
+  return html;
+}
+
+async function serveTrusteeProfile(request, env, url, slug) {
+  if (!["GET", "HEAD"].includes(request.method)) {
+    return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+  if (!env.DB || !env.ASSETS) {
+    return new Response("Trust profile service unavailable", { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
+  const row = await env.DB.prepare(
+    "SELECT id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en," +
+    trusteePublicPhotoSql() + " AS photo_url,published_at FROM trust_trustees WHERE slug=? AND status='PUBLISHED' LIMIT 1"
+  ).bind(slug).first();
+  if (!row) {
+    return new Response(request.method === "HEAD" ? null : "Trustee profile not found", {
+      status: 404,
+      headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex, follow", "Cache-Control": "no-store" }
+    });
+  }
+  const templateUrl = new URL("/trustee-profile.html?slug=" + encodeURIComponent(slug), url.origin);
+  const templateResponse = await env.ASSETS.fetch(new Request(templateUrl, { method: "GET" }));
+  if (!templateResponse.ok) {
+    return new Response("Trustee profile template unavailable", { status: 502, headers: { "Cache-Control": "no-store" } });
+  }
+  const html = renderTrusteeProfile(await templateResponse.text(), row);
+  const headers = new Headers(templateResponse.headers);
+  headers.set("Content-Type", "text/html; charset=utf-8");
+  headers.set("Cache-Control", "no-store");
+  headers.set("CDN-Cache-Control", "no-store");
+  headers.set("Cloudflare-CDN-Cache-Control", "no-store");
+  headers.set("X-GSS-Trustee-SSR", "1");
+  headers.set("X-Robots-Tag", "index, follow");
+  headers.delete("ETag");
+  headers.delete("Last-Modified");
+  return new Response(request.method === "HEAD" ? null : html, { status: 200, headers });
+}
+
+async function serveTrustSitemap(request, env, url) {
+  if (!["GET", "HEAD"].includes(request.method)) {
+    return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
+  }
+  if (!env.DB || !env.ASSETS) {
+    return new Response("Sitemap service unavailable", { status: 503, headers: { "Cache-Control": "no-store" } });
+  }
+  const assetResponse = await env.ASSETS.fetch(new Request(new URL("/sitemap.xml", url.origin), { method: "GET" }));
+  if (!assetResponse.ok) return new Response("Sitemap not found", { status: 404 });
+  let xml = await assetResponse.text();
+  xml = xml.replace(/<url>\s*<loc>https:\/\/gangasevasangat\.com\/trustee-profile\.html\?slug=[^<]*<\/loc>[\s\S]*?<\/url>/gi, "");
+  const result = await env.DB.prepare(
+    "SELECT slug,COALESCE(published_at,updated_at) AS lastmod FROM trust_trustees " +
+    "WHERE status='PUBLISHED' ORDER BY sort_order ASC,full_name_en ASC LIMIT 100"
+  ).all();
+  const entries = (result.results || []).map(item => {
+    const loc = "https://gangasevasangat.com/trustees/" + encodeURIComponent(item.slug);
+    const date = String(item.lastmod || "").slice(0, 10);
+    return "  <url><loc>" + xmlEscape(loc) + "</loc>" +
+      (date ? "<lastmod>" + xmlEscape(date) + "</lastmod>" : "") +
+      "<changefreq>monthly</changefreq><priority>0.6</priority></url>";
+  }).join("\n");
+  if (entries) xml = xml.replace(/<\/urlset>/i, entries + "\n</urlset>");
+  const headers = new Headers(assetResponse.headers);
+  headers.set("Content-Type", "application/xml; charset=utf-8");
+  headers.set("Cache-Control", "no-store");
+  headers.set("CDN-Cache-Control", "no-store");
+  headers.set("Cloudflare-CDN-Cache-Control", "no-store");
+  headers.delete("ETag");
+  headers.delete("Last-Modified");
+  return new Response(request.method === "HEAD" ? null : xml, { status: 200, headers });
+}
+
 function constantTimeEqual(left, right) {
   const a = new TextEncoder().encode(String(left));
   const b = new TextEncoder().encode(String(right));
@@ -597,6 +768,17 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const path = url.pathname;
+
+    if (path === "/trustee-profile.html") {
+      const slug = clean(url.searchParams.get("slug"), 120).toLowerCase();
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+        return Response.redirect(new URL("/#trustees", url.origin), 301);
+      }
+      return Response.redirect(new URL("/trustees/" + slug, url.origin), 301);
+    }
+    const profileMatch = path.match(/^\/trustees\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/i);
+    if (profileMatch) return serveTrusteeProfile(request, env, url, profileMatch[1].toLowerCase());
+    if (path === "/sitemap.xml") return serveTrustSitemap(request, env, url);
 
     // Retired public Trust URLs: map only documented, equivalent destinations.
     // Preserve only the known legacy employment/skills selectors; discard arbitrary query data.

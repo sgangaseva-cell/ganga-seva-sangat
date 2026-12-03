@@ -1374,7 +1374,7 @@ syncAssistantVisibility();
   const link=document.createElement("a");link.className="trustee trustee-card-link";
   const slug=item.slug||item.id;
   if(item.photo_url){link.dataset.hasPortrait="true";link.style.setProperty("--trustee-bg",'url("'+String(item.photo_url).replace(/["\\]/g,"")+'")');}
-  link.href="/trustee-profile.html?slug="+encodeURIComponent(slug);
+  link.href="/trustees/"+encodeURIComponent(slug);
   link.setAttribute("aria-label",(field(item,"full_name_hi","full_name_en")||"Trustee")+" · "+(field(item,"role_hi","role_en")||"")+" · View profile");
   const avatar=document.createElement("div");avatar.className="av";
   if(item.photo_url){

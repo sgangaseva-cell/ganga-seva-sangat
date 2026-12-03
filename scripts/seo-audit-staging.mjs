@@ -58,7 +58,8 @@ for (const page of pages) {
   const lang = html.match(/<html\b[^>]*lang=["']([^"']+)["']/i)?.[1] ?? "";
   const h1Count = (html.match(/<h1\b/gi) ?? []).length;
   const isAdmin = page === "trust-admin.html";
-  const isPublic = !isAdmin;
+  const isTemplateOrAlias = page === "trustee-profile.html" || page === "sahyog.html";
+  const isPublic = !isAdmin && !isTemplateOrAlias;
 
   if (!title.trim() || cleanText(title).length < 8) fail(page + ": missing or too-short title.");
   if (!lang) fail(page + ": html lang attribute is missing.");
@@ -66,9 +67,21 @@ for (const page of pages) {
   if (isPublic && !description) fail(page + ": public page has no meta description.");
   if (description && (description.length < 30 || description.length > 320)) warn(page + ": meta description length is " + description.length + " characters; review the snippet.");
   if (isPublic && (!robots || /noindex/.test(robots))) fail(page + ": public page is missing indexable robots metadata.");
-  if (isAdmin && !/noindex/.test(robots)) fail(page + ": Trust Admin Desk must remain noindex.");
-  if (isPublic && page !== "trustee-profile.html" && !canonical) fail(page + ": canonical URL is missing.");
-  if (canonical) {
+  if ((isAdmin || isTemplateOrAlias) && !/noindex/.test(robots)) fail(page + ": internal Admin/template/redirect page must remain noindex.");
+  if (isPublic && !canonical) fail(page + ": canonical URL is missing.");
+  if (isPublic) {
+    const socialMarkers = [
+      'property="og:title"', 'property="og:description"', 'property="og:url"', 'property="og:image"',
+      'name="twitter:card"', 'name="twitter:title"', 'name="twitter:description"', 'name="twitter:image"'
+    ];
+    for (const marker of socialMarkers) {
+      if (!html.toLowerCase().includes(marker.toLowerCase())) fail(page + ": missing social metadata " + marker + ".");
+    }
+  }
+  if (page === "sahyog.html" && canonical !== "https://gangasevasangat.com/sahyog-kendra.html") {
+    fail("sahyog.html must canonicalize to the active Sahyog Kendra page.");
+  }
+  if (canonical && isPublic) {
     const prior = canonicalOwners.get(canonical);
     if (prior) warn("Duplicate canonical URL " + canonical + " is used by " + prior + " and " + page + ".");
     else canonicalOwners.set(canonical, page);
@@ -150,7 +163,9 @@ if (sitemap) {
     const info = await stat(target).catch(() => null);
     if (!info?.isFile()) fail("Sitemap URL has no matching built page: " + loc);
   }
-  if (locs.length) pass("Sitemap has " + locs.length + " HTTPS canonical URLs matching built pages.");
+  if (locs.length !== 5) fail("Static sitemap must contain exactly five stable Trust pages; current published Trustee profiles are appended dynamically from D1.");
+  if (/trustee-profile\\.html|\\/trustees\\//i.test(sitemap)) fail("Static sitemap must not contain old profile template URLs; published profile URLs are generated dynamically from D1.");
+  if (locs.length) pass("Static sitemap has " + locs.length + " stable HTTPS canonical URLs matching built pages; published Trustee profiles are added at request time.");
 }
 if (robots && !/User-agent:\s*\*/i.test(robots)) fail("robots.txt has no wildcard user-agent policy.");
 if (robots && !/Sitemap:\s*https:\/\/gangasevasangat\.com\/sitemap\.xml/i.test(robots)) fail("robots.txt does not point to the official sitemap.");
