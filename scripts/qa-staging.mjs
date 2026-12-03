@@ -111,18 +111,33 @@ if(route.startsWith("/trustees/")){
  const crawlerResponse=await page.request.get(base+route,{headers:{"Cache-Control":"no-cache"}});
  assert.equal(crawlerResponse.status(),200,"Raw no-JS HTTP request must receive HTTP 200 for published profile");
  const crawlerHtml=await crawlerResponse.text();
- const tagById=id=>crawlerHtml.match(new RegExp("<(?:meta|link)\\\\b(?=[^>]*\\\\bid=\"" + id + "\")[^>]*>","i"))?.[0]||"";
- const attr=(tag,name)=>tag.match(new RegExp("\\\\b"+name+"=\"([^\"]*)\"","i"))?.[1]||"";
- const title=crawlerHtml.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]||"";
+ const htmlTags=crawlerHtml.match(/<[^>]+>/g)||[];
+ const tagById=id=>htmlTags.find(tag=>tag.includes('id="'+id+'"'))||"";
+ const tagByName=name=>htmlTags.find(tag=>tag.startsWith("<meta")&&tag.includes('name="'+name+'"'))||"";
+ const attr=(tag,name)=>{
+  const marker=name+'="',at=tag.indexOf(marker);
+  if(at<0)return "";
+  const start=at+marker.length,end=tag.indexOf('"',start);
+  return end<0?"":tag.slice(start,end);
+ };
+ const textById=(tagName,id)=>{
+  const open='<'+tagName+' id="'+id+'"',start=crawlerHtml.indexOf(open);
+  if(start<0)return "";
+  const contentStart=crawlerHtml.indexOf(">",start)+1,contentEnd=crawlerHtml.indexOf("</"+tagName+">",contentStart);
+  return contentEnd<0?"":crawlerHtml.slice(contentStart,contentEnd);
+ };
+ const title=textById("title","pageTitle");
  const description=attr(tagById("metaDescription"),"content");
  const canonical=attr(tagById("canonicalUrl"),"href");
  const ogTitle=attr(tagById("ogTitle"),"content");
  const ogImage=attr(tagById("ogImage"),"content");
- const robotsTag=crawlerHtml.match(/<meta\\\\b(?=[^>]*\\\\bname=\"robots\")[^>]*>/i)?.[0]||"";
- const robots=attr(robotsTag,"content");
- const name=crawlerHtml.match(/<h1 id=\"nameEn\"[^>]*>([\\s\\S]*?)<\\/h1>/i)?.[1]||"";
- const role=crawlerHtml.match(/<div id=\"role\"[^>]*>([\\s\\S]*?)<\\/div>/i)?.[1]||"";
- const schemaMatch=crawlerHtml.match(/<script id=\"trusteeProfileStructuredData\" type=\"application\\\\/ld\\\\+json\">([\\s\\S]*?)<\\/script>/i);
+ const robots=attr(tagByName("robots"),"content");
+ const name=textById("h1","nameEn");
+ const role=textById("div","role");
+ const schemaStart=crawlerHtml.indexOf('<script id="trusteeProfileStructuredData"');
+ const schemaOpenEnd=crawlerHtml.indexOf(">",schemaStart)+1;
+ const schemaClose=crawlerHtml.indexOf("</script>",schemaOpenEnd);
+ const schemaJson=schemaStart<0||schemaClose<0?"":crawlerHtml.slice(schemaOpenEnd,schemaClose);
  assert.ok(title.includes(expectedName),"No-JS response must include the profile title");
  assert.ok(description.includes(expectedName),"No-JS response must include the profile description");
  assert.equal(canonical,expectedUrl,"No-JS response must include production canonical URL");
@@ -131,8 +146,8 @@ if(route.startsWith("/trustees/")){
  assert.equal(robots,"index,follow","No-JS response must remain indexable");
  assert.equal(name,expectedName,"Profile name must be server-rendered without JavaScript");
  assert.ok(role.trim(),"Profile role must be server-rendered without JavaScript");
- assert.ok(schemaMatch,"Server HTML must include ProfilePage structured data");
- const schema=JSON.parse(schemaMatch[1]);
+ assert.ok(schemaJson,"Server HTML must include ProfilePage structured data");
+ const schema=JSON.parse(schemaJson);
  assert.equal(schema["@type"],"ProfilePage","Server HTML must include ProfilePage structured data");
  assert.equal(schema.mainEntity.name,expectedName,"Structured data must describe the matching profile");
 }if(route.startsWith("/sangat-seva.html?")){
