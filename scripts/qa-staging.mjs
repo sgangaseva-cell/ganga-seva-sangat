@@ -108,33 +108,33 @@ if(route.startsWith("/trustees/")){
  assert.equal(profileSeo.serifFontLoaded,true,"Noto Serif Devanagari font must load in Chromium");
 
  // Simulate a search/social crawler that does not execute JavaScript.
- const crawlerPage=await ctx.newPage();
- await crawlerPage.setJavaScriptEnabled(false);
- const crawlerResponse=await crawlerPage.goto(base+route,{waitUntil:"domcontentloaded",timeout:30000});
- assert.equal(crawlerResponse.status(),200,"No-JS crawler must receive HTTP 200 for published profile");
- const crawlerSeo=await crawlerPage.evaluate(()=>({
-  title:document.title,
-  description:document.querySelector('meta[name="description"]')?.content||"",
-  canonical:document.querySelector('link[rel="canonical"]')?.href||"",
-  ogTitle:document.querySelector('meta[property="og:title"]')?.content||"",
-  ogImage:document.querySelector('meta[property="og:image"]')?.content||"",
-  robots:document.querySelector('meta[name="robots"]')?.content||"",
-  name:document.querySelector("#nameEn")?.textContent?.trim()||"",
-  role:document.querySelector("#role")?.textContent?.trim()||"",
-  jsonLd:document.querySelector("#trusteeProfileStructuredData")?.textContent||""
- }));
- assert.ok(crawlerSeo.title.includes(expectedName),"No-JS crawler must receive the profile title");
- assert.ok(crawlerSeo.description.includes(expectedName),"No-JS crawler must receive the profile description");
- assert.equal(crawlerSeo.canonical,expectedUrl,"No-JS crawler must receive production canonical URL");
- assert.ok(crawlerSeo.ogTitle.includes(expectedName),"No-JS crawler must receive profile-specific OG title");
- assert.ok(crawlerSeo.ogImage.startsWith("https://gangasevasangat.com/"),"No-JS crawler must receive absolute production profile image");
- assert.equal(crawlerSeo.robots,"index,follow","No-JS crawler must receive indexable published profile");
- assert.equal(crawlerSeo.name,expectedName,"Profile name must be present without JavaScript");
- assert.ok(crawlerSeo.role,"Profile role must be present without JavaScript");
- const schema=JSON.parse(crawlerSeo.jsonLd);
+ const crawlerResponse=await page.request.get(base+route,{headers:{"Cache-Control":"no-cache"}});
+ assert.equal(crawlerResponse.status(),200,"Raw no-JS HTTP request must receive HTTP 200 for published profile");
+ const crawlerHtml=await crawlerResponse.text();
+ const tagById=id=>crawlerHtml.match(new RegExp("<(?:meta|link)\\\\b(?=[^>]*\\\\bid=\"" + id + "\")[^>]*>","i"))?.[0]||"";
+ const attr=(tag,name)=>tag.match(new RegExp("\\\\b"+name+"=\"([^\"]*)\"","i"))?.[1]||"";
+ const title=crawlerHtml.match(/<title[^>]*>([\\s\\S]*?)<\\/title>/i)?.[1]||"";
+ const description=attr(tagById("metaDescription"),"content");
+ const canonical=attr(tagById("canonicalUrl"),"href");
+ const ogTitle=attr(tagById("ogTitle"),"content");
+ const ogImage=attr(tagById("ogImage"),"content");
+ const robotsTag=crawlerHtml.match(/<meta\\\\b(?=[^>]*\\\\bname=\"robots\")[^>]*>/i)?.[0]||"";
+ const robots=attr(robotsTag,"content");
+ const name=crawlerHtml.match(/<h1 id=\"nameEn\"[^>]*>([\\s\\S]*?)<\\/h1>/i)?.[1]||"";
+ const role=crawlerHtml.match(/<div id=\"role\"[^>]*>([\\s\\S]*?)<\\/div>/i)?.[1]||"";
+ const schemaMatch=crawlerHtml.match(/<script id=\"trusteeProfileStructuredData\" type=\"application\\\\/ld\\\\+json\">([\\s\\S]*?)<\\/script>/i);
+ assert.ok(title.includes(expectedName),"No-JS response must include the profile title");
+ assert.ok(description.includes(expectedName),"No-JS response must include the profile description");
+ assert.equal(canonical,expectedUrl,"No-JS response must include production canonical URL");
+ assert.ok(ogTitle.includes(expectedName),"No-JS response must include profile-specific OG title");
+ assert.ok(ogImage.startsWith("https://gangasevasangat.com/"),"No-JS response must include absolute production profile image");
+ assert.equal(robots,"index,follow","No-JS response must remain indexable");
+ assert.equal(name,expectedName,"Profile name must be server-rendered without JavaScript");
+ assert.ok(role.trim(),"Profile role must be server-rendered without JavaScript");
+ assert.ok(schemaMatch,"Server HTML must include ProfilePage structured data");
+ const schema=JSON.parse(schemaMatch[1]);
  assert.equal(schema["@type"],"ProfilePage","Server HTML must include ProfilePage structured data");
  assert.equal(schema.mainEntity.name,expectedName,"Structured data must describe the matching profile");
- await crawlerPage.close();
 }if(route.startsWith("/sangat-seva.html?")){
  const params=new URL(page.url()).searchParams;
  const expected=params.get("type")==="rojgar-offer"?"OPPORTUNITY_PROVIDER":(params.get("type")==="rojgar"||params.get("type")==="rojgar-need")?"JOB_SEEKER":params.get("skill")==="share"?"SKILL_SHARE":"";
@@ -270,7 +270,7 @@ await page.locator("#loginView").evaluate(el=>el.classList.remove("hidden"));
  assert.equal((sitemapText.match(/<loc>/g)||[]).length,8,"Dynamic sitemap must list five stable Trust pages and three published profiles");
  const legacyProfile=await page.request.get(base+"/trustee-profile.html?slug=gajanand-pandey-gaurav",{maxRedirects:0});
  assert.equal(legacyProfile.status(),301,"Legacy profile URL must redirect permanently");
- assert.equal(legacyProfile.headers().location,"/trustees/gajanand-pandey-gaurav","Legacy redirect must preserve the published slug");
+ assert.equal(new URL(legacyProfile.headers().location,base).pathname,"/trustees/gajanand-pandey-gaurav","Legacy redirect must preserve the published slug");
  const unpublishedProfile=await page.request.get(base+"/trustees/unpublished-qa-profile",{maxRedirects:0});
  assert.equal(unpublishedProfile.status(),404,"Unpublished Trustee profile must return 404");
  assert.equal(unpublishedProfile.headers()["x-robots-tag"],"noindex, follow","Unpublished profile must be excluded from indexing");
