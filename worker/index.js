@@ -125,6 +125,17 @@ async function serveTrusteeProfile(request, env, url, slug) {
   if (!["GET", "HEAD"].includes(request.method)) {
     return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   }
+  if (slug === "babu-yadav") {
+    return new Response(null, {
+      status: 301,
+      headers: {
+        Location: new URL("/trustees/aman-rai", url.origin).toString(),
+        "Cache-Control": "no-store",
+        "CDN-Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, follow"
+      }
+    });
+  }
   if (!env.DB || !env.ASSETS) {
     return new Response("Trust profile service unavailable", { status: 503, headers: { "Cache-Control": "no-store" } });
   }

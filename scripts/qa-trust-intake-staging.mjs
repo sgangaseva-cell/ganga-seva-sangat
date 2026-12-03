@@ -137,8 +137,29 @@ async function cleanupRecord(id) {
   console.log("PASS: deleted QA record " + id + " and verified zero linked enquiry/message/audit rows.");
 }
 
+async function cleanupSyntheticTrustee(id, fullNameHi, fullNameEn) {
+  await d1Query(
+    "DELETE FROM trust_trustees WHERE id = ? AND profile_type = 'SEVA_TEAM' AND full_name_hi = ? AND full_name_en = ? AND created_by = 'TRUST_ADMIN'",
+    [id, fullNameHi, fullNameEn]
+  );
+  await d1Query(
+    "DELETE FROM audit_logs WHERE entity_id = ? AND entity_type = 'trust_trustee' AND actor = 'TRUST_ADMIN'",
+    [id]
+  );
+  const verify = await d1Query(
+    "SELECT (SELECT COUNT(*) FROM trust_trustees WHERE id = ? AND profile_type = 'SEVA_TEAM' AND full_name_hi = ? AND full_name_en = ?) AS profile_rows, (SELECT COUNT(*) FROM audit_logs WHERE entity_id = ? AND entity_type = 'trust_trustee' AND actor = 'TRUST_ADMIN') AS audit_rows",
+    [id, fullNameHi, fullNameEn, id]
+  );
+  const remaining = rows(verify)[0];
+  if (!remaining || Number(remaining.profile_rows) !== 0 || Number(remaining.audit_rows) !== 0) {
+    throw new Error("Synthetic Seva Parivaar cleanup could not be verified: " + JSON.stringify(remaining));
+  }
+  console.log("PASS: synthetic Seva Parivaar profile and its audit rows fully removed: " + id);
+}
+
 let adminToken = "";
 let testId = "";
+let trusteeTestId = "";
 let operationError = null;
 
 try {
@@ -249,6 +270,111 @@ try {
     throw new Error("Admin Desk did not persist CLOSED status.");
   }
   console.log("PASS: IN_REVIEW -> CLOSED status update.");
+
+  // Full Admin Desk Seva Parivaar lifecycle using an isolated synthetic row.
+  const TEAM_FULL_NAME = "GSS STAGING QA - AUTO DELETE SEVA PARIVAR " + RUN_TAG.slice(0, 8);
+  const TEAM_FULL_NAME_HI = "GSS STAGING QA - AUTO DELETE सेवा परिवार " + RUN_TAG.slice(0, 8);
+  const TEAM_PROFILE = {
+    profile_type: "SEVA_TEAM",
+    full_name_hi: TEAM_FULL_NAME_HI,
+    full_name_en: TEAM_FULL_NAME,
+    role_hi: "सेवा परिवार QA परीक्षण",
+    role_en: "Seva Parivaar QA Test",
+    bio_hi: "केवल स्वचालित staging परीक्षण; परीक्षण के बाद हटाया जाएगा।",
+    bio_en: "Synthetic staging-only QA profile; deleted after the test.",
+    sort_order: 9999
+  };
+  const publicBefore = await workerRequest("/api/trust/seva-parivar");
+  if (publicBefore.status !== 200 || publicBefore.payload.success !== true ||
+      publicBefore.payload.items?.some(item => item.full_name_en === TEAM_FULL_NAME)) {
+    throw new Error("Public Seva Parivaar endpoint failed its pre-test isolation check.");
+  }
+  const createdTeam = await workerRequest("/api/trust/admin/trustees", {
+    method: "POST", body: TEAM_PROFILE
+  }, adminToken);
+  if (createdTeam.status !== 201 || createdTeam.payload.success !== true ||
+      createdTeam.payload.status !== "DRAFT" || !/^TRT-[A-F0-9]{16}$/.test(String(createdTeam.payload.id || ""))) {
+    throw new Error("Admin Desk could not create the synthetic Seva Parivaar draft: " + JSON.stringify(createdTeam));
+  }
+  trusteeTestId = createdTeam.payload.id;
+  console.log("CREATED_QA_SEVA_TEAM=" + trusteeTestId);
+
+  const listTeam = async () => {
+    const result = await workerRequest("/api/trust/admin/trustees?limit=300", {}, adminToken);
+    if (result.status !== 200 || result.payload.success !== true || !Array.isArray(result.payload.items)) {
+      throw new Error("Admin Trustee Directory read failed: " + JSON.stringify(result.payload));
+    }
+    return result.payload.items.find(item => item.id === trusteeTestId);
+  };
+  let teamEntry = await listTeam();
+  if (!teamEntry || teamEntry.status !== "DRAFT" || teamEntry.profile_type !== "SEVA_TEAM") {
+    throw new Error("New Seva Parivaar member was not stored as an unpublished DRAFT.");
+  }
+
+  const editedTeam = { ...TEAM_PROFILE, bio_en: "Updated synthetic QA profile; still requires approval." };
+  const edited = await workerRequest("/api/trust/admin/trustees/" + encodeURIComponent(trusteeTestId), {
+    method: "PUT", body: editedTeam
+  }, adminToken);
+  if (edited.status !== 200 || edited.payload.status !== "DRAFT" || edited.payload.reapproval_required !== true) {
+    throw new Error("Editing an entry must reset it to DRAFT and require approval: " + JSON.stringify(edited));
+  }
+  teamEntry = await listTeam();
+  if (!teamEntry || teamEntry.status !== "DRAFT" || teamEntry.bio_en !== editedTeam.bio_en) {
+    throw new Error("Seva Parivaar edit was not persisted as a DRAFT.");
+  }
+
+  const approved = await workerRequest("/api/trust/admin/trustees/" + encodeURIComponent(trusteeTestId) + "/approve", {
+    method: "POST", body: {}
+  }, adminToken);
+  if (approved.status !== 200 || approved.payload.status !== "APPROVED") {
+    throw new Error("Seva Parivaar approval transition failed: " + JSON.stringify(approved));
+  }
+  teamEntry = await listTeam();
+  if (!teamEntry || teamEntry.status !== "APPROVED") throw new Error("Approved state did not persist.");
+
+  const publicBeforePublish = await workerRequest("/api/trust/seva-parivar");
+  if (publicBeforePublish.status !== 200 ||
+      publicBeforePublish.payload.items?.some(item => item.id === trusteeTestId)) {
+    throw new Error("Draft/approved Seva Parivaar entry leaked into the public directory.");
+  }
+
+  const published = await workerRequest("/api/trust/admin/trustees/" + encodeURIComponent(trusteeTestId) + "/publish", {
+    method: "POST", body: {}
+  }, adminToken);
+  if (published.status !== 200 || published.payload.status !== "PUBLISHED") {
+    throw new Error("Seva Parivaar publish transition failed: " + JSON.stringify(published));
+  }
+  const publicAfterPublish = await workerRequest("/api/trust/seva-parivar");
+  if (publicAfterPublish.status !== 200 ||
+      !publicAfterPublish.payload.items?.some(item => item.id === trusteeTestId &&
+        item.full_name_en === TEAM_FULL_NAME && item.full_name_hi === TEAM_FULL_NAME_HI)) {
+    throw new Error("Published Seva Parivaar member did not appear in the public API.");
+  }
+  console.log("PASS: Create -> Edit -> Approve -> Publish; public visibility starts only after publish.");
+
+  const archived = await workerRequest("/api/trust/admin/trustees/" + encodeURIComponent(trusteeTestId) + "/archive", {
+    method: "POST", body: {}
+  }, adminToken);
+  if (archived.status !== 200 || archived.payload.status !== "ARCHIVED") {
+    throw new Error("Seva Parivaar archive transition failed: " + JSON.stringify(archived));
+  }
+  teamEntry = await listTeam();
+  if (!teamEntry || teamEntry.status !== "ARCHIVED") throw new Error("Archived state did not persist.");
+  const publicAfterArchive = await workerRequest("/api/trust/seva-parivar");
+  if (publicAfterArchive.status !== 200 ||
+      publicAfterArchive.payload.items?.some(item => item.id === trusteeTestId)) {
+    throw new Error("Archived Seva Parivaar entry remained publicly visible.");
+  }
+
+  const auditCheck = await d1Query(
+    "SELECT action FROM audit_logs WHERE entity_id = ? AND entity_type = 'trust_trustee' AND actor = 'TRUST_ADMIN' AND action IN ('CREATE','UPDATE','APPROVE','PUBLISH','ARCHIVE')",
+    [trusteeTestId]
+  );
+  const recordedActions = new Set(rows(auditCheck).map(item => item.action));
+  for (const action of ["CREATE","UPDATE","APPROVE","PUBLISH","ARCHIVE"]) {
+    if (!recordedActions.has(action)) throw new Error("Missing Seva Parivaar audit action: " + action);
+  }
+  console.log("PASS: Archive hides the public member; all five lifecycle actions exist in the audit trail.");
 } catch (error) {
   operationError = error;
 } finally {
@@ -263,9 +389,34 @@ try {
       operationError = cleanupError;
     }
   }
+  if (CF_TOKEN) {
+    try {
+      const matching = await d1Query(
+        "SELECT id FROM trust_trustees WHERE profile_type = 'SEVA_TEAM' AND full_name_hi = ? AND full_name_en = ? AND created_by = 'TRUST_ADMIN'",
+        ["GSS STAGING QA - AUTO DELETE सेवा परिवार " + RUN_TAG.slice(0, 8), "GSS STAGING QA - AUTO DELETE SEVA PARIVAR " + RUN_TAG.slice(0, 8)]
+      );
+      const idsToClean = new Set(trusteeTestId ? [trusteeTestId] : []);
+      for (const item of rows(matching)) if (item.id) idsToClean.add(item.id);
+      for (const id of idsToClean) {
+        try {
+          await cleanupSyntheticTrustee(id,
+            "GSS STAGING QA - AUTO DELETE सेवा परिवार " + RUN_TAG.slice(0, 8),
+            "GSS STAGING QA - AUTO DELETE SEVA PARIVAR " + RUN_TAG.slice(0, 8));
+        } catch (error) {
+          const cleanupError = new Error("CRITICAL: synthetic Seva Parivaar cleanup failed for " + id + ": " + error.message);
+          if (operationError) cleanupError.cause = operationError;
+          operationError = cleanupError;
+        }
+      }
+    } catch (error) {
+      const cleanupError = new Error("CRITICAL: could not search/clean synthetic Seva Parivaar rows: " + error.message);
+      if (operationError) cleanupError.cause = operationError;
+      operationError = cleanupError;
+    }
+  }
 }
 
 if (operationError) throw operationError;
 if (!testId) throw new Error("QA did not create a temporary enquiry record.");
-console.log("PASS: full enquiry lifecycle completed and all synthetic D1 rows were removed.");
+console.log("PASS: full enquiry and Seva Parivaar lifecycles completed; all synthetic D1 rows and test audit rows were removed.");
 console.log("QA_REFERENCE=" + testId);

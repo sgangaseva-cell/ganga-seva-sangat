@@ -349,7 +349,7 @@ jobs:
         run: |
           set -euo pipefail
           base="https://gss-website-staging.sgangaseva.workers.dev"
-          paths=(/pdf/registration.pdf /pdf/trust-deed.pdf / /index.html /1000220813.jpg /1000220844.jpg /1000220854.jpg /1000220880.jpg /1000220882.jpg /1000220922.jpg /1000220924.jpg /1000220926.jpg /1000220944.jpg /1000220946.jpg /1000220974.jpg /1000220980.jpg /1000220982.jpg /1000220986.jpg /1000221006.jpg /1000221010.jpg /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /trust-admin.html /trustees/gajanand-pandey-gaurav /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /assets/js/trust-forms.js /assets/js/trust-admin.js /assets/js/trust-admin-entry.js /sitemap.xml /robots.txt)
+          paths=(/pdf/registration.pdf /pdf/trust-deed.pdf / /index.html /1000220813.jpg /1000220844.jpg /1000220854.jpg /1000220880.jpg /1000220882.jpg /1000220922.jpg /1000220924.jpg /1000220926.jpg /1000220944.jpg /1000220946.jpg /1000220974.jpg /1000220980.jpg /1000220982.jpg /1000220986.jpg /1000221006.jpg /1000221010.jpg /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /trust-admin.html /trustees/gajanand-pandey-gaurav /trustees/aman-rai /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /assets/js/trust-forms.js /assets/js/trust-admin.js /assets/js/trust-admin-entry.js /sitemap.xml /robots.txt)
           for path in "${paths[@]}"; do
             code="000"
             for attempt in 1 2 3 4 5; do
@@ -379,7 +379,14 @@ jobs:
           ! printf '%s' "$sitemap" | grep -Fq 'https://gangasevasangat.com/trustees/babu-yadav'
           printf '%s' "$sitemap" | grep -Fq 'https://gangasevasangat.com/trustees/aman-rai-gaurav-keshri'
           ! printf '%s' "$sitemap" | grep -Fq 'trustee-profile.html?slug='
-          echo "PASS: clean Trustee profile URLs, legacy redirect and live D1 sitemap."
+          babu_status="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base/trustees/babu-yadav")"
+          babu_location="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{redirect_url}" "$base/trustees/babu-yadav")"
+          test "$babu_status" = "301" || { echo "Retired Babu profile path must return 301: $babu_status"; exit 1; }
+          case "$babu_location" in
+            "$base/trustees/aman-rai") ;;
+            *) echo "Retired Babu profile redirect target incorrect: $babu_location"; exit 1 ;;
+          esac
+          echo "PASS: Babu legacy URL redirects to Aman Rai; no legacy slug remains in live D1 sitemap."
           for pdf_path in /pdf/registration.pdf /pdf/trust-deed.pdf; do
             headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base$pdf_path")"
             printf '%s\\n' "$headers" | grep -Eiq '^content-type: application/pdf' || {
@@ -429,7 +436,7 @@ jobs:
           trustee_admin_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/trust/admin/trustees")"
           test "$trustee_admin_code" = "401" || { echo "Trustee Admin API must require auth: $trustee_admin_code"; exit 1; }
           trustees_public="$(curl --silent --show-error --fail "$base/api/trust/trustees")"
-          echo "$trustees_public" | python3 -c 'import json,sys; d=json.load(sys.stdin); items=d.get("items",[]); assert d.get("success") and len(items) == 3, "expected three currently published Trustee/Seva Team cards; archived records must remain excluded"; assert len({x.get("id") for x in items}) == 3; assert all(x.get("slug") and x.get("profile_type") for x in items); print("PASS: three currently published Trustee/Seva Team cards; archived records excluded")'
+          echo "$trustees_public" | python3 -c 'import json,sys; d=json.load(sys.stdin); items=d.get("items",[]); assert d.get("success") and len(items) == 3, "expected three currently published Trustee/Seva Team cards; archived records must remain excluded"; assert len({x.get("id") for x in items}) == 3; assert all(x.get("slug") and x.get("profile_type") for x in items); assert any(x.get("slug")=="aman-rai" and x.get("full_name_en")=="Aman Rai" for x in items), "Aman Rai must be published on the canonical slug"; assert all(x.get("slug")!="babu-yadav" and x.get("full_name_en")!="Babu Yadav" and x.get("full_name_hi")!="बाबू यादव" for x in items), "Babu legacy identity must be absent"; print("PASS: three published profiles, Aman canonical slug and no Babu legacy identity")'
           upload_anon_code="$(curl --silent --output /dev/null --write-out "%{http_code}" -X POST "$base/api/trust/admin/trustees/TRT-GAJANAND/photo")"
           test "$upload_anon_code" = "401" || { echo "Photo upload must require Trust Admin authentication: $upload_anon_code"; exit 1; }
           update_upload_anon_code="$(curl --silent --output /dev/null --write-out "%{http_code}" -X POST "$base/api/trust/admin/updates/TRU-QA-MISSING/media")"
