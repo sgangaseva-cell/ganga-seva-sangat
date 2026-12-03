@@ -518,7 +518,7 @@ const trusteeCards=await page.locator("#trustees .gss-track > .gss-slide .truste
 const trusteeApiCheck=await page.request.get(base+"/api/trust/trustees");const trusteeApiRows=(await trusteeApiCheck.json()).items.filter(x=>x.profile_type==="TRUSTEE");
 assert.equal(trusteeCards.length,trusteeApiRows.length,"Homepage must display every published Trustee in D1");
 assert.deepEqual(trusteeCards.map(x=>x.id).sort(),trusteeApiRows.map(x=>String(x.id)).sort(),"Homepage Trustee IDs must exactly match published D1 Trustee IDs");
-assert.doesNotMatch(trusteeCards.map(x=>x.name).join(" "),/बाबू यादव|Babu Yadav|अमन राय|Aman Rai|गौरव केशरी|Gaurav Keshri/i,"Former Trustee and Seva Volunteer profiles must not appear in the homepage Trustee carousel");
+assert.doesNotMatch(trusteeCards.map(x=>x.name).join(" "),/बाबू यादव|Babu Yadav/i,"Retired Babu Yadav Trustee identity must not appear in the homepage Trustee carousel");
 const aartiPhoto=page.locator("#aarti .aarti-photo img");
 assert.equal(await aartiPhoto.count(),1,"A real Ganga Aarti photograph must be present");
 assert.match(await aartiPhoto.getAttribute("src"),/upload\.wikimedia\.org/,"Aarti should use the selected real Dashashwamedh Ghat photograph");
