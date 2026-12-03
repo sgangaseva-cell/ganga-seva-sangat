@@ -485,3 +485,7 @@ button,a{touch-action:manipulation}
   .sg-steps{grid-template-columns:repeat(3,minmax(0,1fr))}
   .ar-card{grid-template-columns:minmax(170px,30%) minmax(0,1fr)}
 }
+
+
+/* GSS TRUSTEE CARD BACKGROUND — preserve existing card geometry and content. */
+#trustees .trustee{background:#fff!important;border:1px solid #F0E6C8!important;}
