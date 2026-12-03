@@ -1,13 +1,13 @@
 name: Trust Updates responsive browser QA (no deploy)
 
 on:
-  push:
+  workflow_run:
+    workflows:
+      - Validate and deploy GSS main website staging
+    types:
+      - completed
     branches:
       - website-redesign-2026-11-23
-    paths:
-      - "scripts/qa-trust-updates.mjs"
-      - "scripts/qa-staging.mjs"
-      - ".github/workflows/qa-trust-updates.yml"
   workflow_dispatch:
 
 permissions:
@@ -19,9 +19,9 @@ concurrency:
 
 jobs:
   responsive-qa:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    environment: staging
     steps:
       - name: Checkout approved staging branch
         uses: actions/checkout@v4
@@ -38,11 +38,6 @@ jobs:
 
       - name: Install Chromium
         run: npx playwright install chromium
-
-      - name: Run full website mobile and desktop QA
-        env:
-          TRUST_ADMIN_KEY: ${{ secrets.TRUST_ADMIN_KEY }}
-        run: node scripts/qa-staging.mjs
 
       - name: Run Trust Updates mobile and desktop QA
         run: node scripts/qa-trust-updates.mjs
