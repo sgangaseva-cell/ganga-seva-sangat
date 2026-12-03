@@ -224,6 +224,39 @@ function trusteeFields(data) {
   return { fullNameHi, fullNameEn, roleHi, roleEn, bioHi, bioEn, profileType, sortOrder };
 }
 
+const TRUSTEE_HISTORY_FIELDS = {
+  profile_type: { hi: "प्रोफ़ाइल श्रेणी", en: "Profile type" },
+  full_name_hi: { hi: "हिंदी नाम", en: "Hindi name" },
+  full_name_en: { hi: "अंग्रेज़ी नाम", en: "English name" },
+  role_hi: { hi: "हिंदी पद", en: "Hindi role" },
+  role_en: { hi: "अंग्रेज़ी पद", en: "English role" },
+  bio_hi: { hi: "हिंदी परिचय", en: "Hindi introduction" },
+  bio_en: { hi: "अंग्रेज़ी परिचय", en: "English introduction" }
+};
+
+function trusteeProfileSnapshot(fields) {
+  return {
+    profile_type: fields.profileType,
+    full_name_hi: fields.fullNameHi,
+    full_name_en: fields.fullNameEn,
+    role_hi: fields.roleHi,
+    role_en: fields.roleEn,
+    bio_hi: fields.bioHi,
+    bio_en: fields.bioEn
+  };
+}
+
+function trusteeProfileChanges(old, fields) {
+  const after = trusteeProfileSnapshot(fields);
+  const changes = {};
+  for (const key of Object.keys(TRUSTEE_HISTORY_FIELDS)) {
+    const beforeValue = clean(old?.[key], 800);
+    const afterValue = clean(after[key], 800);
+    if (beforeValue !== afterValue) changes[key] = { before: beforeValue, after: afterValue };
+  }
+  return changes;
+}
+
 function trusteeSlug(value, fallback) {
   const slug = clean(value, 120).normalize("NFKD").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 90);
   return slug || fallback.toLowerCase();
@@ -444,6 +477,50 @@ async function handleTrustApi(request, env, url) {
     return json({ success: true, token: await makeToken(secret), expires_in: TOKEN_TTL_SECONDS });
   }
 
+  const trusteeHistoryMatch = path.match(new RegExp("^/api/trust/trustees/([a-z0-9-]+)/history$", "i"));
+  if (trusteeHistoryMatch && method === "GET") {
+    const slug = decodeURIComponent(trusteeHistoryMatch[1]);
+    const profile = await env.DB.prepare(
+      "SELECT id FROM trust_trustees WHERE slug=? AND status='PUBLISHED' LIMIT 1"
+    ).bind(slug).first();
+    if (!profile) return json({ success: false, error: "NOT_FOUND" }, 404);
+    const result = await env.DB.prepare(
+      "SELECT action,details_json,created_at FROM audit_logs " +
+      "WHERE entity_type='trust_trustee' AND entity_id=? AND action IN ('CREATE','UPDATE','PHOTO_UPLOAD','PUBLISH') " +
+      "ORDER BY created_at DESC LIMIT 30"
+    ).bind(profile.id).all();
+    const items = (result.results || []).map(row => {
+      let details = {};
+      try { details = JSON.parse(row.details_json || "{}"); } catch {}
+      const changes = [];
+      if (row.action === "CREATE" && details.profile && typeof details.profile === "object") {
+        for (const [key, label] of Object.entries(TRUSTEE_HISTORY_FIELDS)) {
+          const value = clean(details.profile[key], 800);
+          if (value) changes.push({ field: key, label_hi: label.hi, label_en: label.en, before: "", after: value });
+        }
+      } else if (row.action === "UPDATE" && details.changes && typeof details.changes === "object") {
+        for (const [key, label] of Object.entries(TRUSTEE_HISTORY_FIELDS)) {
+          const change = details.changes[key];
+          if (!change || typeof change !== "object") continue;
+          changes.push({
+            field: key,
+            label_hi: label.hi,
+            label_en: label.en,
+            before: clean(change.before, 800),
+            after: clean(change.after, 800)
+          });
+        }
+      }
+      return {
+        action: row.action,
+        created_at: row.created_at || "",
+        changes,
+        legacy_details_unavailable: row.action === "UPDATE" && !details.changes
+      };
+    });
+    return json({ success: true, items });
+  }
+
   const trusteePhotoMatch = path.match(/^\/api\/trust\/trustees\/([^/]+)\/photo$/);
   if (trusteePhotoMatch && method === "GET") {
     const trusteeId = decodeURIComponent(trusteePhotoMatch[1]);
@@ -477,7 +554,7 @@ async function handleTrustApi(request, env, url) {
 
   if (path === "/api/trust/trustees" && method === "GET") {
     const result = await env.DB.prepare(
-      "SELECT id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en," + trusteePublicPhotoSql() + " AS photo_url,sort_order,published_at FROM trust_trustees WHERE status='PUBLISHED' ORDER BY sort_order ASC,full_name_en ASC LIMIT 100"
+      "SELECT id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en," + trusteePublicPhotoSql() + " AS photo_url,sort_order,created_at,updated_at,published_at FROM trust_trustees WHERE status='PUBLISHED' ORDER BY sort_order ASC,full_name_en ASC LIMIT 100"
     ).all();
     return json({ success: true, items: result.results || [] });
   }
@@ -585,7 +662,7 @@ async function handleTrustApi(request, env, url) {
       env.DB.prepare(
         "INSERT INTO trust_trustees (id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en,photo_url,photo_data,photo_content_type,photo_size,sort_order,status,approved_by,approved_at,published_at,created_by,updated_by,created_at,updated_at) VALUES (?,?,?,?,?,?,?,?,?,'',NULL,NULL,0,?,'DRAFT','',NULL,NULL,'TRUST_ADMIN','TRUST_ADMIN',?,?)"
       ).bind(trusteeId, slug, fields.profileType, fields.fullNameHi, fields.fullNameEn, fields.roleHi, fields.roleEn, fields.bioHi, fields.bioEn, fields.sortOrder, now, now),
-      auditStatement(env, "CREATE", "trust_trustee", trusteeId, "TRUST_ADMIN", { status: "DRAFT", sort_order: fields.sortOrder, profile_type: fields.profileType })
+      auditStatement(env, "CREATE", "trust_trustee", trusteeId, "TRUST_ADMIN", { status: "DRAFT", sort_order: fields.sortOrder, profile_type: fields.profileType, profile: trusteeProfileSnapshot(fields) })
     ]);
     return json({ success: true, id: trusteeId, slug, status: "DRAFT" }, 201);
   }
@@ -599,14 +676,17 @@ async function handleTrustApi(request, env, url) {
     if (parts.length === 5 && method === "PUT") {
       const data = await readBody(request, 12000);
       const fields = trusteeFields(data);
-      const old = await env.DB.prepare("SELECT id,status FROM trust_trustees WHERE id=?").bind(trusteeId).first();
+      const old = await env.DB.prepare(
+        "SELECT id,status,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en FROM trust_trustees WHERE id=?"
+      ).bind(trusteeId).first();
       if (!old) return json({ success: false, error: "NOT_FOUND" }, 404);
       const now = new Date().toISOString();
+      const changes = trusteeProfileChanges(old, fields);
       await env.DB.batch([
         env.DB.prepare(
           "UPDATE trust_trustees SET profile_type=?,full_name_hi=?,full_name_en=?,role_hi=?,role_en=?,bio_hi=?,bio_en=?,sort_order=?,status='DRAFT',approved_by='',approved_at=NULL,published_at=NULL,updated_by='TRUST_ADMIN',updated_at=? WHERE id=?"
         ).bind(fields.profileType, fields.fullNameHi, fields.fullNameEn, fields.roleHi, fields.roleEn, fields.bioHi, fields.bioEn, fields.sortOrder, now, trusteeId),
-        auditStatement(env, "UPDATE", "trust_trustee", trusteeId, "TRUST_ADMIN", { from: old.status, to: "DRAFT", reapproval_required: true })
+        auditStatement(env, "UPDATE", "trust_trustee", trusteeId, "TRUST_ADMIN", { from: old.status, to: "DRAFT", reapproval_required: true, changes })
       ]);
       return json({ success: true, id: trusteeId, status: "DRAFT", reapproval_required: true });
     }
@@ -625,7 +705,7 @@ async function handleTrustApi(request, env, url) {
     }
 
     if (parts.length === 6 && action === "photo" && method === "POST") {
-      const old = await env.DB.prepare("SELECT id,status FROM trust_trustees WHERE id=?").bind(trusteeId).first();
+      const old = await env.DB.prepare("SELECT id,status,photo_size,photo_content_type FROM trust_trustees WHERE id=?").bind(trusteeId).first();
       if (!old) return json({ success: false, error: "NOT_FOUND" }, 404);
       const form = await request.formData();
       const file = form.get("photo");
@@ -644,7 +724,7 @@ async function handleTrustApi(request, env, url) {
       await env.DB.batch([
         env.DB.prepare("UPDATE trust_trustees SET photo_url='',photo_data=?,photo_content_type=?,photo_size=?,status='DRAFT',approved_by='',approved_at=NULL,published_at=NULL,updated_by='TRUST_ADMIN',updated_at=? WHERE id=?")
           .bind(bytes, file.type, bytes.byteLength, now, trusteeId),
-        auditStatement(env, "PHOTO_UPLOAD", "trust_trustee", trusteeId, "TRUST_ADMIN", { from: old.status, to: "DRAFT", content_type: file.type, bytes: bytes.byteLength, reapproval_required: true })
+        auditStatement(env, "PHOTO_UPLOAD", "trust_trustee", trusteeId, "TRUST_ADMIN", { from: old.status, to: "DRAFT", previous_photo_size: Number(old.photo_size || 0), photo_size: bytes.byteLength, previous_content_type: old.photo_content_type || "", content_type: file.type, reapproval_required: true })
       ]);
       return json({ success: true, id: trusteeId, status: "DRAFT", photo_url: "/api/trust/trustees/" + trusteeId + "/photo", size: bytes.byteLength });
     }
