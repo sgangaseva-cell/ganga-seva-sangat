@@ -358,6 +358,12 @@ jobs:
           done
           echo "PASS: Trust API, Admin auth protection and governance PDF routes remain on the existing handlers."
 
+          live_html="$(curl --silent --show-error --fail --compressed --max-time 30 "https://gangasevasangat.com/")"
+          grep -Fq "Dashashwamedh Ghat" <<< "$live_html" || { echo "Live homepage does not show Dashashwamedh Ghat."; exit 1; }
+          grep -Fq "80G not obtained" <<< "$live_html" || { echo "Live homepage must say 80G not obtained."; exit 1; }
+          ! grep -Eiq "AAFTG3662H|Permanent Account Number" <<< "$live_html" || { echo "Live homepage contains a private PAN reference."; exit 1; }
+          echo "PASS: Production homepage shows current primary location and accurate tax status without PAN."
+
       - name: Validation-only result
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes != 'yes' && !(github.event_name == 'push' && contains(github.event.head_commit.message, '[APPROVED-PRODUCTION-DEPLOY]')) }}
         run: echo "Validation completed; no production Worker or route was changed."
