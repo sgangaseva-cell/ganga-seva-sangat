@@ -26,3 +26,7 @@ If any preflight fails, stop before deploying the static Worker or attaching any
 ## Post-deployment verification
 
 Verify the live homepage, all eight HTML pages, all 16 root Gallery photographs, four service-document PDFs, redirects, current Dashashwamedh Ghat and accurate 80G status. Recheck the unchanged Production Trust API, Admin authentication guard, governance PDF routes, and both separate app subdomains.
+
+## Workflow activation record
+
+The guarded Production workflow is now present on the protected default branch. This document-only update activates the one-time `push` trigger. The workflow will build the approved staging branch and must pass its live Production API/PDF preflight before any Worker deployment or route attachment.
