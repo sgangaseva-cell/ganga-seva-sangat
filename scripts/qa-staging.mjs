@@ -74,6 +74,7 @@ if(route.startsWith("/trustees/")){
  };
  const slug=new URL(page.url()).pathname.split("/").filter(Boolean).pop();
  await page.waitForSelector("#profile:not(.hide)",{timeout:10000});
+ await page.waitForFunction(()=>{const img=document.querySelector("#photo");return !img||!img.getAttribute("src")||img.classList.contains("hide")||(img.complete&&img.naturalWidth>0)},null,{timeout:10000});
  const expectedName=expectedProfiles[slug];
  assert.ok(expectedName,"QA must know the currently published profile slug: "+slug);
  assert.equal((await page.locator("#nameEn").innerText()).trim(),expectedName,"Profile name must match the published Trust API record");

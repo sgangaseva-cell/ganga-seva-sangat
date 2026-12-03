@@ -47,7 +47,7 @@ h1{font:700 clamp(30px,6vw,48px)/1.2 Georgia,"Noto Serif Devanagari",serif;color
 <div id="loading" class="status">प्रोफ़ाइल लोड हो रही है…</div>
 <div id="profile" class="hide">
 <div class="profile-grid">
-<div class="portrait-wrap"><img id="photo" class="portrait hide" alt=""><div id="placeholder" class="placeholder">👤</div></div>
+<div class="portrait-wrap"><img id="photo" class="portrait hide" alt="" onerror="this.classList.add('hide');document.getElementById('placeholder').classList.remove('hide')"><div id="placeholder" class="placeholder">👤</div></div>
 <div>
 <div id="profileType" class="eyebrow"></div>
 <span id="nameHi" class="name-hi"></span>
@@ -91,7 +91,7 @@ fetch("/api/trust/trustees",{headers:{Accept:"application/json"},cache:"no-store
  const bio=field(item,"bio_hi","bio_en");
  $("bio").textContent=bio||(lang==="en"?"A detailed introduction has not yet been provided by the Trust.":"ट्रस्ट की ओर से विस्तृत परिचय अभी उपलब्ध नहीं कराया गया है।");
  $("detailsTitle").textContent=lang==="en"?"Profile details":"परिचय • Profile details";
- if(item.photo_url){const photoUrl=new URL(item.photo_url,location.origin+"/").href;$("photo").src=photoUrl;$("photo").alt=en||hi;$("photo").classList.remove("hide");$("placeholder").classList.add("hide");$("photo").onerror=()=>{$("photo").classList.add("hide");$("placeholder").classList.remove("hide")}}
+ if(item.photo_url){const photoUrl=new URL(item.photo_url,location.origin+"/").href;$("photo").onerror=()=>{$("photo").classList.add("hide");$("placeholder").classList.remove("hide")};$("photo").src=photoUrl;$("photo").alt=en||hi;$("photo").classList.remove("hide");$("placeholder").classList.add("hide")}
  const roleHi=item.role_hi||"",roleEn=item.role_en||"";
  const roleText=field(item,"role_hi","role_en");
  const profileUrl=new URL("/trustees/"+encodeURIComponent(slug),"https://gangasevasangat.com");

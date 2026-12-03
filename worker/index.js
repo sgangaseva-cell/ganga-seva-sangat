@@ -91,7 +91,7 @@ function renderTrusteeProfile(template, row) {
     html = html.replace(/<img\b(?=[^>]*\bid="photo")[^>]*>/i, tag => {
       let next = tag.replace(/\s+src="[^"]*"/i, "").replace(/\s+alt="[^"]*"/i, "");
       next = next.replace(/\s+class="([^"]*)"/i, (_m, cls) => ' class="' + cls.split(/\s+/).filter(x => x && x !== "hide").join(" ") + '"');
-      return next.replace(/>$/, ' src="' + htmlEscape(image) + '" alt="' + htmlEscape(displayName) + '">');
+      return next.replace(/>$/, ' src="' + htmlEscape(image) + '" alt="' + htmlEscape(displayName) + '" onerror="this.classList.add(\'hide\');document.getElementById(\'placeholder\').classList.remove(\'hide\')">');
     });
     html = html.replace(/(<div id="placeholder"[^>]*\bclass=")([^"]*)(")/i,
       (_m, a, cls, z) => a + (cls.split(/\s+/).filter(Boolean).includes("hide") ? cls : cls + " hide") + z);
