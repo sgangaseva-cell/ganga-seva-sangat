@@ -81,7 +81,7 @@ if(route.startsWith("/trustees/")){
  const profileImages=await page.evaluate(()=>[...document.querySelectorAll("img")].map(img=>({src:img.getAttribute("src"),current:img.currentSrc,loaded:img.complete&&img.naturalWidth>0})));
  assert.ok(profileImages.length>=2,"Trustee profile must include the Trust logo and profile portrait");
  assert.ok(profileImages.every(image=>image.loaded),"All Trustee profile images must load: "+JSON.stringify(profileImages));
- assert.ok(profileImages.every(image=>!new URL(image.src,location.href).pathname.includes("/trustees/assets/")),"Relative Trustee profile assets must not resolve under /trustees/: "+JSON.stringify(profileImages));
+ assert.ok(profileImages.every(image=>!new URL(image.src,base+route).pathname.includes("/trustees/assets/")),"Relative Trustee profile assets must not resolve under /trustees/: "+JSON.stringify(profileImages));
  await page.evaluate(async()=>{
   await Promise.all([
    document.fonts.load('16px "Noto Sans Devanagari"',"गंगा सेवा संगत"),
