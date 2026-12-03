@@ -84,8 +84,15 @@ function renderTrusteeProfile(template, row) {
   html = html.replace(/(<span id="nameHi"[^>]*>)[\s\S]*?(<\/span>)/i, "$1" + htmlEscape(nameHi) + "$2");
   html = html.replace(/(<h1 id="nameEn"[^>]*>)[\s\S]*?(<\/h1>)/i, "$1" + htmlEscape(displayName) + "$2");
   html = html.replace(/(<div id="role"[^>]*>)[\s\S]*?(<\/div>)/i, "$1" + htmlEscape(roleHi || roleEn) + "$2");
-  html = html.replace(/(<p id="bio"[^>]*>)[\s\S]*?(<\/p>)/i,
-    "$1" + htmlEscape(bioHi || "ट्रस्ट की ओर से विस्तृत परिचय अभी उपलब्ध नहीं कराया गया है।") + "$2");
+  html = html.replace(/(<p id="bioHi"[^>]*>)[\s\S]*?(<\/p>)/i,
+    "$1" + htmlEscape(bioHi || "ट्रस्ट की ओर से विस्तृत परिचय अभी नहीं जोड़ा गया है।") + "$2");
+  html = html.replace(/(<p id="bioEn"[^>]*>)[\s\S]*?(<\/p>)/i,
+    "$1" + htmlEscape(clean(row.bio_en, 800) || "A detailed introduction has not yet been provided by the Trust.") + "$2");
+  const profileMeta = [
+    row.published_at ? "प्रकाशित: " + clean(row.published_at, 40) : "",
+    row.updated_at ? "अंतिम बदलाव: " + clean(row.updated_at, 40) : ""
+  ].filter(Boolean).join(" • ");
+  html = html.replace(/(<div id="profileMeta"[^>]*>)[\s\S]*?(<\/div>)/i, "$1" + htmlEscape(profileMeta) + "$2");
 
   if (photoPath) {
     html = html.replace(/<img\b(?=[^>]*\bid="photo")[^>]*>/i, tag => {
@@ -141,7 +148,7 @@ async function serveTrusteeProfile(request, env, url, slug) {
   }
   const row = await env.DB.prepare(
     "SELECT id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en," +
-    trusteePublicPhotoSql() + " AS photo_url,published_at FROM trust_trustees WHERE slug=? AND status='PUBLISHED' LIMIT 1"
+    trusteePublicPhotoSql() + " AS photo_url,created_at,updated_at,published_at FROM trust_trustees WHERE slug=? AND status='PUBLISHED' LIMIT 1"
   ).bind(slug).first();
   if (!row) {
     return new Response(request.method === "HEAD" ? null : "Trustee profile not found", {
