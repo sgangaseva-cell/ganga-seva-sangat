@@ -427,7 +427,7 @@ assert.equal(await page.locator(".hero-cta .btn").count(),2,"Both hero action bu
 assert.ok((await page.locator(".hero-cta .btn").first().evaluate(el=>getComputedStyle(el).animationName))==="heroWordRise","Hero CTA must use the word-entry animation");
 const beforeFlow=await page.evaluate(()=>{
  const rect=selector=>{const r=document.querySelector(selector).getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}};
- return {hero:rect(".hero"),heading:rect(".hero h1"),cta:rect(".hero-cta"),updates:rect("#trust-updates")};
+ return {hero:rect(".hero"),heading:rect(".hero h1"),cta:rect(".hero-cta"),updates:rect("#trust-updates"),scrollY:window.scrollY};
 });
 await trustSeal.click();
 assert.equal(await trustVerify.evaluate(el=>el.open),true,"Tapping the Trust logo beside the green-dot position in the hero badge must open registration details");
@@ -472,9 +472,9 @@ await page.waitForFunction(()=>{
  const s=getComputedStyle(panel),r=panel.getBoundingClientRect();
  return r.height<1&&parseFloat(s.marginTop)===0&&parseFloat(s.marginBottom)===0&&parseFloat(s.paddingTop)===0&&parseFloat(s.paddingBottom)===0;
 },null,{timeout:3000});
-const closedFlow=await page.evaluate(()=>({hero:document.querySelector(".hero").getBoundingClientRect().height,updates:document.querySelector("#trust-updates").getBoundingClientRect().top,panel:document.querySelector("#trust-verification .verify-paper").getBoundingClientRect().height}));
+const closedFlow=await page.evaluate(()=>({hero:document.querySelector(".hero").getBoundingClientRect().height,updates:document.querySelector("#trust-updates").getBoundingClientRect().top,scrollY:window.scrollY,panel:document.querySelector("#trust-verification .verify-paper").getBoundingClientRect().height}));
 // Permit up to 5 CSS px of browser layout rounding after the animated disclosure closes; the panel itself must still be fully collapsed at 0 px.\nassert.ok(Math.abs(closedFlow.hero-beforeFlow.hero.height)<=5,"Closing registration must restore compact hero height within 5 CSS px: "+JSON.stringify({before:beforeFlow.hero.height,after:closedFlow.hero,panel:closedFlow.panel}));
-assert.ok(Math.abs(closedFlow.updates-beforeFlow.updates.top)<=5,"Closing registration must restore following section position within 5 CSS px: "+JSON.stringify({before:beforeFlow.updates.top,after:closedFlow.updates}));
+assert.ok(Math.abs((closedFlow.updates+closedFlow.scrollY)-(beforeFlow.updates.top+beforeFlow.scrollY))<=5,"Closing registration must restore the following section's document position within 5 CSS px, independent of browser scroll anchoring: "+JSON.stringify({beforeDocumentTop:beforeFlow.updates.top+beforeFlow.scrollY,afterDocumentTop:closedFlow.updates+closedFlow.scrollY,scrollBefore:beforeFlow.scrollY,scrollAfter:closedFlow.scrollY}));
 
 assert.equal(await trustVerify.evaluate(el=>el.open),false,"Tapping the hero registration logo again must close registration details");await page.waitForFunction(()=>document.querySelectorAll('#trustees [data-gss-carousel="trustees"] .gss-track > .gss-slide').length===4,null,{timeout:10000});
 const carouselRoots=page.locator("[data-gss-carousel]");assert.equal(await carouselRoots.count(),4,"All four homepage carousels must initialize");
