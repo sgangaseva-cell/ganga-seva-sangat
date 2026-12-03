@@ -73,6 +73,7 @@ jobs:
           test -s dist/assets/img/hero-kashi.jpg
           test -s dist/assets/video/GSS_Hero_Web_1600x900.mp4
           test -s dist/assets/video/GSS_Hero_Web_1600x900.webm
+          grep -Eiq '<meta[^>]+name="robots"[^>]+content="noindex,nofollow"' dist/trust-admin.html || grep -Eiq '<meta[^>]+content="noindex,nofollow"[^>]+name="robots"' dist/trust-admin.html
           test -s dist/sitemap.xml
           test -s dist/robots.txt
           test -s dist/_redirects
@@ -177,10 +178,12 @@ jobs:
             code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base/api/trust/admin/$endpoint?limit=1")"
             test "$code" = "401" || { echo "Production Trust Admin $endpoint API must remain auth-protected; got HTTP $code."; exit 1; }
           done
+          auth_payload="$(curl --silent --show-error --max-time 30 -H 'Content-Type: application/json' -d '{"key":"GSS-PRODUCTION-DEPLOY-PREFLIGHT-INVALID"}' "$base/api/trust/auth")"
+          echo "$auth_payload" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("error") == "INVALID_CREDENTIALS", d; print("PASS: Production Trust Admin auth is configured and rejects an invalid key.")'
           echo "PASS: Production Trust Admin APIs remain protected without credentials."
           for path in /pdf/registration.pdf /pdf/trust-deed.pdf; do
             headers="$(curl --silent --show-error --max-time 30 --dump-header - --output /dev/null "$base$path")"
-            printf '%s\\n' "$headers" | grep -Eiq '^content-type: application/pdf' || {
+            printf '%s\n' "$headers" | grep -Eiq '^content-type: application/pdf' || {
               echo "Existing governance document unavailable or not a PDF: $path"
               exit 1
             }
