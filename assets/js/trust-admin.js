@@ -38,8 +38,10 @@ function renderTrustees(items){
   const cells=[node("td",[r.full_name_hi,r.full_name_en].filter(Boolean).join(" / ")||"—"),node("td",[r.role_hi,r.role_en].filter(Boolean).join(" / ")||"—"),node("td",r.profile_type==="SEVA_TEAM"?"Seva Team":"Trustee"),node("td",r.sort_order),node("td",r.status)];
   cells.forEach((cell,i)=>cell.dataset.label=labels[i+1]);tr.append(photo,...cells);
   const actions=document.createElement("td"),wrap=node("div","","trustee-actions");actions.dataset.label=labels[6];
-  const edit=node("button","Edit","btn mini");edit.type="button";edit.addEventListener("click",()=>{const form=$("trusteeForm");["id","full_name_hi","full_name_en","role_hi","role_en","bio_hi","bio_en","profile_type","sort_order"].forEach(k=>{if(form.elements[k])form.elements[k].value=r[k]??(k==="sort_order"?100:"")});form.elements.photo_file.value="";syncProfileCategory();$("saveTrusteeButton").textContent="प्रोफ़ाइल परिवर्तन Draft में सुरक्षित करें";$("trusteeStatus").textContent="Editing "+r.id+" · Save returns to Draft.";updateTrusteePreview(r.photo_url||"");form.scrollIntoView({behavior:"smooth",block:"center"})});wrap.append(edit);
+  const edit=node("button","Edit","btn mini");edit.type="button";edit.addEventListener("click",()=>{const form=$("trusteeForm");["id","full_name_hi","full_name_en","role_hi","role_en","bio_hi","bio_en","profile_type","sort_order"].forEach(k=>{if(form.elements[k])form.elements[k].value=r[k]??(k==="sort_order"?100:"")});form.elements.photo_file.value="";syncProfileCategory();$("saveTrusteeButton").textContent="प्रोफ़ाइल परिवर्तन Draft में सुरक्षित करें";$("trusteeStatus").textContent="Editing "+r.id+" · Save returns to Draft.";updateTrusteePreview(r.photo_url||"");updateTrusteeBackgroundPreview(r.background_url||"");form.scrollIntoView({behavior:"smooth",block:"center"})});wrap.append(edit);
   const upload=node("button","Upload photo","btn mini");upload.type="button";upload.addEventListener("click",()=>{const form=$("trusteeForm");form.elements.id.value=r.id;["full_name_hi","full_name_en","role_hi","role_en","bio_hi","bio_en","profile_type","sort_order"].forEach(k=>{if(form.elements[k])form.elements[k].value=r[k]??(k==="sort_order"?100:"")});syncProfileCategory();form.elements.photo_file.click();form.scrollIntoView({behavior:"smooth",block:"center"})});wrap.append(upload);
+  const uploadBackground=node(r.background_url?"Replace background":"Upload background","btn mini");uploadBackground.type="button";uploadBackground.addEventListener("click",()=>{const form=$("trusteeForm");form.elements.id.value=r.id;["full_name_hi","full_name_en","role_hi","role_en","bio_hi","bio_en","profile_type","sort_order"].forEach(k=>{if(form.elements[k])form.elements[k].value=r[k]??(k==="sort_order"?100:"")});syncProfileCategory();updateTrusteeBackgroundPreview(r.background_url||"");form.elements.background_file.click();form.scrollIntoView({behavior:"smooth",block:"center"})});wrap.append(uploadBackground);
+  if(r.background_url){const removeBackground=node("Remove background","btn mini warn-action");removeBackground.type="button";removeBackground.addEventListener("click",async()=>{if(!confirm("इस Trustee का card background हटाएँ? यह बदलाव Draft होगा और फिर Approve / Publish करना होगा।"))return;removeBackground.disabled=true;try{await api("/api/trust/admin/trustees/"+encodeURIComponent(r.id)+"/background","DELETE");await loadPage("trustees");await loadPage("audit")}catch(error){alert("Background हट नहीं पाया: "+error.message)}finally{removeBackground.disabled=false}});wrap.append(removeBackground);}
   const actionButton=(label,endpoint,cls)=>{const btn=node("button",label,"btn mini "+(cls||""));btn.type="button";btn.addEventListener("click",async()=>{btn.disabled=true;try{await api(endpoint,"POST",{});await loadPage("trustees");await loadPage("audit")}catch(e){alert("Trustee action failed: "+e.message)}finally{btn.disabled=false}});wrap.append(btn)};
   if(r.status==="DRAFT")actionButton("Approve","/api/trust/admin/trustees/"+encodeURIComponent(r.id)+"/approve","success-action");
   if(r.status==="APPROVED")actionButton("Publish","/api/trust/admin/trustees/"+encodeURIComponent(r.id)+"/publish","success-action");
@@ -48,6 +50,7 @@ function renderTrustees(items){
  });
 }
 let trusteePreviewObjectUrl="";
+let trusteeBackgroundPreviewObjectUrl="";
 function loadTrusteeAdminImage(img,url){
  const value=String(url||"");
  if(!value)return;
@@ -58,6 +61,7 @@ function loadTrusteeAdminImage(img,url){
   if(img.dataset.gssObjectUrl)URL.revokeObjectURL(img.dataset.gssObjectUrl);
   img.dataset.gssObjectUrl=objectUrl;img.src=objectUrl;img.classList.remove("hidden");
   if(img.id==="trusteePhotoPreview")trusteePreviewObjectUrl=objectUrl;
+  if(img.id==="trusteeBackgroundPreview"){if(trusteeBackgroundPreviewObjectUrl)URL.revokeObjectURL(trusteeBackgroundPreviewObjectUrl);trusteeBackgroundPreviewObjectUrl=objectUrl;}
  }).catch(()=>{img.removeAttribute("src");img.classList.add("hidden")});
 }
 
@@ -67,6 +71,12 @@ function updateTrusteePreview(value){
  const v=String(value||"").trim(),safe=(v.startsWith("/")&&!v.startsWith("//")&&!v.includes(".."))||(/^\.\/?assets\/[A-Za-z0-9._/-]+$/.test(v)&&!v.includes(".."));
  if(!safe){img.removeAttribute("src");img.classList.add("hidden");return}
  if(v.startsWith("/api/trust/admin/trustees/")){loadTrusteeAdminImage(img,v);return}img.src=v;img.classList.remove("hidden");img.onerror=()=>{img.removeAttribute("src");img.classList.add("hidden")};
+}
+function updateTrusteeBackgroundPreview(value){
+ const img=$("trusteeBackgroundPreview");if(!img)return;
+ if(trusteeBackgroundPreviewObjectUrl){URL.revokeObjectURL(trusteeBackgroundPreviewObjectUrl);trusteeBackgroundPreviewObjectUrl="";}
+ img.removeAttribute("src");img.classList.add("hidden");
+ const v=String(value||"").trim();if(v)loadTrusteeAdminImage(img,v);
 }
 async function compressTrusteePhoto(file){
  const MAX_INPUT=2*1024*1024,MAX_STORED=1850000;
@@ -87,6 +97,15 @@ async function uploadTrusteePhoto(trusteeId,file){
  let data={};try{data=await response.json()}catch{}
  if(response.status===401){token="";sessionStorage.removeItem(tokenKey);loginView("Session समाप्त हुई। फिर से प्रवेश करें।")}
  if(!response.ok||data.success===false)throw Error(data.error||("Upload "+response.status));
+ return data;
+}
+async function uploadTrusteeBackground(trusteeId,file){
+ const fd=new FormData();fd.append("background",file,file.name||"trustee-background.webp");
+ const headers={Accept:"application/json"};if(token)headers.Authorization="Bearer "+token;
+ const response=await fetch("/api/trust/admin/trustees/"+encodeURIComponent(trusteeId)+"/background",{method:"POST",headers,body:fd,cache:"no-store",credentials:"same-origin"});
+ let data={};try{data=await response.json()}catch{}
+ if(response.status===401){token="";sessionStorage.removeItem(tokenKey);loginView("Session समाप्त हुई। फिर से प्रवेश करें।")}
+ if(!response.ok||data.success===false)throw Error(data.error||("Background upload "+response.status));
  return data;
 }
 function dateField(key){return r=>date(r[key])}
@@ -227,7 +246,23 @@ $("updateForm").addEventListener("submit",async e=>{
  }finally{$("saveUpdateButton").disabled=false}
 });
 $("trusteeForm").elements.profile_type.addEventListener("change",syncProfileCategory);syncProfileCategory();
-$("resetTrusteeButton").addEventListener("click",()=>{const f=$("trusteeForm");f.reset();f.elements.id.value="";f.elements.sort_order.value="100";f.elements.profile_type.value="TRUSTEE";syncProfileCategory();$("saveTrusteeButton").textContent="प्रोफ़ाइल Draft में सुरक्षित करें • Save draft";$("trusteeStatus").textContent="";$("trusteeStatus").className="status";updateTrusteePreview("")});
+$("resetTrusteeButton").addEventListener("click",()=>{const f=$("trusteeForm");f.reset();f.elements.id.value="";f.elements.sort_order.value="100";f.elements.profile_type.value="TRUSTEE";syncProfileCategory();$("saveTrusteeButton").textContent="प्रोफ़ाइल Draft में सुरक्षित करें • Save draft";$("trusteeStatus").textContent="";$("trusteeStatus").className="status";updateTrusteePreview("");updateTrusteeBackgroundPreview("");f.elements.background_file.value=""});
+$("chooseTrusteeBackgroundButton").addEventListener("click",()=>{const form=$("trusteeForm");if(!form.elements.id.value){$("trusteeStatus").textContent="पहले Trustee profile को Save करें, फिर card background upload करें।";$("trusteeStatus").className="status error";return}form.elements.background_file.click()});
+$("trusteeBackgroundFile").addEventListener("change",async e=>{
+ const form=$("trusteeForm"),file=e.target.files?.[0],trusteeId=String(form.elements.id.value||"").trim();if(!file)return;
+ if(!trusteeId){e.target.value="";$("trusteeStatus").textContent="पहले Trustee profile को Save करें।";$("trusteeStatus").className="status error";return}
+ if(file.size>2*1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type)){e.target.value="";$("trusteeStatus").textContent=file.size>2*1024*1024?"Background image 2 MB से बड़ी है।":"केवल JPG, PNG या WebP चुनें।";$("trusteeStatus").className="status error";return}
+ if(trusteeBackgroundPreviewObjectUrl){URL.revokeObjectURL(trusteeBackgroundPreviewObjectUrl);trusteeBackgroundPreviewObjectUrl="";}
+ trusteeBackgroundPreviewObjectUrl=URL.createObjectURL(file);const preview=$("trusteeBackgroundPreview");preview.src=trusteeBackgroundPreviewObjectUrl;preview.classList.remove("hidden");
+ const button=$("chooseTrusteeBackgroundButton");button.disabled=true;$("trusteeStatus").textContent="Background image optimize और upload हो रही है…";$("trusteeStatus").className="status";
+ try{
+  const optimized=await compressTrusteePhoto(file);const result=await uploadTrusteeBackground(trusteeId,optimized);e.target.value="";
+  updateTrusteeBackgroundPreview(result.background_url+"?v="+Date.now());
+  $("trusteeStatus").textContent="Background सुरक्षित। Public card पर दिखाने के लिए Approve करके Publish करें।";$("trusteeStatus").className="status success";
+  await loadPage("trustees");await loadPage("audit");
+ }catch(error){$("trusteeStatus").textContent="Background सुरक्षित नहीं हुआ: "+error.message;$("trusteeStatus").className="status error"}
+ finally{button.disabled=false}
+});
 $("trusteePhotoFile").addEventListener("change",e=>{const file=e.target.files?.[0];if(!file){updateTrusteePreview("");return}if(file.size>2*1024*1024){e.target.value="";$("trusteeStatus").textContent="फोटो 2 MB से बड़ी है।";$("trusteeStatus").className="status error";return}if(!["image/jpeg","image/png","image/webp"].includes(file.type)){e.target.value="";$("trusteeStatus").textContent="केवल JPG, PNG या WebP चुनें।";$("trusteeStatus").className="status error";return}if(trusteePreviewObjectUrl)URL.revokeObjectURL(trusteePreviewObjectUrl);trusteePreviewObjectUrl=URL.createObjectURL(file);const img=$("trusteePhotoPreview");img.src=trusteePreviewObjectUrl;img.classList.remove("hidden")});
 $("trusteeForm").addEventListener("submit",async e=>{
  e.preventDefault();const f=e.currentTarget,fd=new FormData(f),id=fd.get("id"),photo=fd.get("photo_file"),data=Object.fromEntries(fd.entries());delete data.id;delete data.photo_file;data.sort_order=Number(data.sort_order||100);if(data.profile_type==="SEVA_TEAM"){data.role_hi=String(data.role_hi||"").trim()||"सेवा परिवार सदस्य";data.role_en=String(data.role_en||"").trim()||"Seva Parivar Member";}

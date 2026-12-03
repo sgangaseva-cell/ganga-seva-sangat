@@ -693,6 +693,15 @@ for(const destination of destinations){const response=await page.request.get(new
 const dynamicTrusteeButton=page.locator("#trustees .trustee-open").first();
 await dynamicTrusteeButton.click();assert.equal(await page.locator("#trusteeDialog").evaluate(dialog=>dialog.open),true,"Published D1 Trustee profile dialog must open");
 assert.ok((await page.locator("#trusteeDialogTitle").innerText()).trim(),"Dynamic Trustee name must render in its profile dialog");
+assert.equal(await page.locator("#trusteeDialogBio").count(),1,"Public Trustee profile must show the current-language introduction");
+assert.equal(await page.locator("#trusteeDialogHistory,.trustee-history-entry,#trusteeDialogMeta").count(),0,"Public Trustee profile must not render private history, audit changes or update timestamps");
+assert.doesNotMatch(await page.locator("#trusteeDialog").innerText(),/Edit history|Profile published|Before:|After:|अद्यतन इतिहास|पहले:|अब:/i,"Private Trustee audit information must never appear in the public profile");
+const profileSlug=await dynamicTrusteeButton.getAttribute("data-profile");
+const publicHistory=await page.request.get(base+"/api/trust/trustees/"+encodeURIComponent(profileSlug)+"/history");
+assert.equal(publicHistory.status(),404,"Trustee edit history API must be private to authenticated Admin");
+assert.equal(await page.locator("#trustees .trustee-dynamic").first().evaluate(el=>getComputedStyle(el,"::after").animationName),"gssTrusteeBackgroundZoom","Trustee work background must use the slow zoom animation");
+const backgroundAdminLock=await page.request.get(base+"/api/trust/admin/trustees/TRT-GAJANAND/background");
+assert.equal(backgroundAdminLock.status(),401,"Trustee background preview and upload endpoint must require Admin authentication");
 await page.locator("#trusteeDialog [data-dialog-close]").click();
 const festivalCarousel=page.locator("#festivals .gss-carousel");
 await festivalCarousel.scrollIntoViewIfNeeded();

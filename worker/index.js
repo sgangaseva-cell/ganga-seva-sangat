@@ -275,6 +275,33 @@ function trusteePublicPhotoSql() {
   return "CASE WHEN photo_data IS NOT NULL AND COALESCE(photo_size,0)>0 THEN '/api/trust/trustees/' || id || '/photo' WHEN photo_url LIKE '/api/trust/trustees/%/photo' THEN '' ELSE photo_url END";
 }
 
+function trusteeBackgroundFromAudit(trusteeId, action, detailsJson, createdAt = "") {
+  if (action !== "BACKGROUND_UPLOAD") return null;
+  let details = {};
+  try { details = JSON.parse(detailsJson || "{}"); } catch {}
+  const key = clean(details.object_key, 240);
+  const contentType = clean(details.content_type, 80).toLowerCase();
+  if (!key || !key.startsWith("trustee-backgrounds/" + trusteeId + "/")) return null;
+  if (!["image/jpeg", "image/png", "image/webp"].includes(contentType)) return null;
+  return { media_key: key, media_type: "IMAGE", media_content_type: contentType, media_size: Number(details.size || 0), version: clean(createdAt, 80) };
+}
+
+async function latestTrusteeBackground(env, trusteeId) {
+  const row = await env.DB.prepare(
+    "SELECT action,details_json,created_at FROM audit_logs WHERE entity_type='trust_trustee' AND entity_id=? AND action IN ('BACKGROUND_UPLOAD','BACKGROUND_REMOVE') ORDER BY created_at DESC,rowid DESC LIMIT 1"
+  ).bind(trusteeId).first();
+  return trusteeBackgroundFromAudit(trusteeId, row?.action, row?.details_json, row?.created_at);
+}
+
+async function serveTrusteeBackground(env, trusteeId, request, isAdmin = false) {
+  const profile = await env.DB.prepare("SELECT status FROM trust_trustees WHERE id=?").bind(trusteeId).first();
+  if (!profile || (!isAdmin && profile.status !== "PUBLISHED")) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  const asset = await latestTrusteeBackground(env, trusteeId);
+  if (!asset) return new Response("Not Found", { status: 404, headers: { "Cache-Control": "no-store" } });
+  if (!env.TRUST_MEDIA_BUCKET) return json({ success: false, error: "TRUST_MEDIA_BUCKET_NOT_CONFIGURED" }, 503);
+  return serveTrustUpdateMedia(env.TRUST_MEDIA_BUCKET, asset, request, isAdmin);
+}
+
 
 function hex(bytes) {
   return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, "0")).join("");
@@ -492,6 +519,7 @@ async function handleTrustApi(request, env, url) {
     const profile = await env.DB.prepare(
       "SELECT id FROM trust_trustees WHERE slug=? AND status='PUBLISHED' LIMIT 1"
     ).bind(slug).first();
+    if (!(await isAdmin(request, env))) return json({ success: false, error: "NOT_FOUND" }, 404);
     if (!profile) return json({ success: false, error: "NOT_FOUND" }, 404);
     const result = await env.DB.prepare(
       "SELECT action,details_json,created_at FROM audit_logs " +
@@ -551,6 +579,11 @@ async function handleTrustApi(request, env, url) {
     }});
   }
 
+  const trusteeBackgroundMatch = path.match(/^\/api\/trust\/trustees\/([^/]+)\/background$/);
+  if (trusteeBackgroundMatch && (method === "GET" || method === "HEAD")) {
+    return serveTrusteeBackground(env, decodeURIComponent(trusteeBackgroundMatch[1]), request, false);
+  }
+
   const publicUpdateMediaMatch = path.match(new RegExp("^/api/trust/updates/([^/]+)/media$"));
   if (publicUpdateMediaMatch && (method === "GET" || method === "HEAD")) {
     const updateId = decodeURIComponent(publicUpdateMediaMatch[1]);
@@ -568,15 +601,79 @@ async function handleTrustApi(request, env, url) {
   }
 
   if (path === "/api/trust/trustees" && method === "GET") {
+    const bgActionSql = "(SELECT action FROM audit_logs WHERE entity_type='trust_trustee' AND entity_id=trust_trustees.id AND action IN ('BACKGROUND_UPLOAD','BACKGROUND_REMOVE') ORDER BY created_at DESC,rowid DESC LIMIT 1)";
+    const bgDetailsSql = "(SELECT details_json FROM audit_logs WHERE entity_type='trust_trustee' AND entity_id=trust_trustees.id AND action IN ('BACKGROUND_UPLOAD','BACKGROUND_REMOVE') ORDER BY created_at DESC,rowid DESC LIMIT 1)";
+    const bgDateSql = "(SELECT created_at FROM audit_logs WHERE entity_type='trust_trustee' AND entity_id=trust_trustees.id AND action IN ('BACKGROUND_UPLOAD','BACKGROUND_REMOVE') ORDER BY created_at DESC,rowid DESC LIMIT 1)";
     const result = await env.DB.prepare(
-      "SELECT id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en," + trusteePublicPhotoSql() + " AS photo_url,sort_order,created_at,updated_at,published_at FROM trust_trustees WHERE status='PUBLISHED' ORDER BY sort_order ASC,full_name_en ASC LIMIT 100"
+      "SELECT id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en," + trusteePublicPhotoSql() +
+      " AS photo_url," + bgActionSql + " AS background_action," + bgDetailsSql + " AS background_details," +
+      bgDateSql + " AS background_updated_at,sort_order,created_at,updated_at,published_at FROM trust_trustees WHERE status='PUBLISHED' ORDER BY sort_order ASC,full_name_en ASC LIMIT 100"
     ).all();
-    return json({ success: true, items: result.results || [] });
+    const items = (result.results || []).map(row => {
+      const background = trusteeBackgroundFromAudit(row.id, row.background_action, row.background_details, row.background_updated_at);
+      const { background_action, background_details, ...profile } = row;
+      return { ...profile, background_url: background ? "/api/trust/trustees/" + encodeURIComponent(row.id) + "/background" : "", background_updated_at: background?.version || "" };
+    });
+    return json({ success: true, items });
   }
 
   const admin = path.startsWith("/api/trust/admin/");
   if (admin && !(await isAdmin(request, env))) {
     return json({ success: false, error: "UNAUTHORIZED" }, 401);
+  }
+
+  const trusteeBackgroundAdminMatch = path.match(/^\/api\/trust\/admin\/trustees\/([^/]+)\/background$/);
+  if (trusteeBackgroundAdminMatch) {
+    const trusteeId = decodeURIComponent(trusteeBackgroundAdminMatch[1]);
+    if (!/^[A-Z0-9-]{3,40}$/.test(trusteeId)) return json({ success: false, error: "INVALID_TRUSTEE_ID" }, 400);
+    if (!env.TRUST_MEDIA_BUCKET) return json({ success: false, error: "TRUST_MEDIA_BUCKET_NOT_CONFIGURED" }, 503);
+    const old = await env.DB.prepare("SELECT id,status FROM trust_trustees WHERE id=?").bind(trusteeId).first();
+    if (!old) return json({ success: false, error: "NOT_FOUND" }, 404);
+    if (method === "GET" || method === "HEAD") return serveTrusteeBackground(env, trusteeId, request, true);
+    if (method === "POST") {
+      const contentLength = Number(request.headers.get("Content-Length") || 0);
+      if (contentLength > 13 * 1024 * 1024) return json({ success: false, error: "BACKGROUND_REQUEST_TOO_LARGE" }, 413);
+      const form = await request.formData();
+      const file = form.get("background");
+      if (!file || typeof file.arrayBuffer !== "function" || !file.size) return json({ success: false, error: "BACKGROUND_FILE_REQUIRED" }, 400);
+      const media = await validateTrustUpdateMedia(file);
+      if (media.mediaType !== "IMAGE") return json({ success: false, error: "BACKGROUND_IMAGE_ONLY" }, 415);
+      const previous = await latestTrusteeBackground(env, trusteeId);
+      const objectKey = "trustee-backgrounds/" + trusteeId + "/" + crypto.randomUUID().replace(/-/g, "") + "." + media.extension;
+      const bytes = await file.arrayBuffer();
+      await env.TRUST_MEDIA_BUCKET.put(objectKey, bytes, {
+        httpMetadata: { contentType: media.contentType, cacheControl: "public, max-age=300, stale-while-revalidate=60" },
+        customMetadata: { trusteeId, uploadedBy: "TRUST_ADMIN", mediaPurpose: "trustee-card-background" }
+      });
+      const now = new Date().toISOString();
+      try {
+        await env.DB.batch([
+          env.DB.prepare("UPDATE trust_trustees SET status='DRAFT',approved_by='',approved_at=NULL,published_at=NULL,updated_by='TRUST_ADMIN',updated_at=? WHERE id=?").bind(now, trusteeId),
+          auditStatement(env, "BACKGROUND_UPLOAD", "trust_trustee", trusteeId, "TRUST_ADMIN", { from: old.status, to: "DRAFT", object_key: objectKey, content_type: media.contentType, size: media.size, reapproval_required: true })
+        ]);
+      } catch (error) {
+        await env.TRUST_MEDIA_BUCKET.delete(objectKey);
+        throw error;
+      }
+      if (previous?.media_key) {
+        try { await env.TRUST_MEDIA_BUCKET.delete(previous.media_key); }
+        catch (error) { console.error("Previous Trustee background cleanup failed", trusteeId, error); }
+      }
+      return json({ success: true, id: trusteeId, status: "DRAFT", reapproval_required: true, background_url: "/api/trust/admin/trustees/" + encodeURIComponent(trusteeId) + "/background" });
+    }
+    if (method === "DELETE") {
+      const previous = await latestTrusteeBackground(env, trusteeId);
+      if (!previous) return json({ success: true, background_removed: false });
+      const now = new Date().toISOString();
+      await env.DB.batch([
+        env.DB.prepare("UPDATE trust_trustees SET status='DRAFT',approved_by='',approved_at=NULL,published_at=NULL,updated_by='TRUST_ADMIN',updated_at=? WHERE id=?").bind(now, trusteeId),
+        auditStatement(env, "BACKGROUND_REMOVE", "trust_trustee", trusteeId, "TRUST_ADMIN", { from: old.status, to: "DRAFT", previous_object_key: previous.media_key, reapproval_required: true })
+      ]);
+      try { await env.TRUST_MEDIA_BUCKET.delete(previous.media_key); }
+      catch (error) { console.error("Trustee background cleanup failed", trusteeId, error); }
+      return json({ success: true, background_removed: true, status: "DRAFT", reapproval_required: true });
+    }
+    return json({ success: false, error: "METHOD_NOT_ALLOWED" }, 405);
   }
 
   const adminUpdateMediaMatch = path.match(new RegExp("^/api/trust/admin/updates/([^/]+)/media$"));
@@ -661,10 +758,19 @@ async function handleTrustApi(request, env, url) {
   }
 
   if (path === "/api/trust/admin/trustees" && method === "GET") {
+    const bgActionSql = "(SELECT action FROM audit_logs WHERE entity_type='trust_trustee' AND entity_id=trust_trustees.id AND action IN ('BACKGROUND_UPLOAD','BACKGROUND_REMOVE') ORDER BY created_at DESC,rowid DESC LIMIT 1)";
+    const bgDetailsSql = "(SELECT details_json FROM audit_logs WHERE entity_type='trust_trustee' AND entity_id=trust_trustees.id AND action IN ('BACKGROUND_UPLOAD','BACKGROUND_REMOVE') ORDER BY created_at DESC,rowid DESC LIMIT 1)";
+    const bgDateSql = "(SELECT created_at FROM audit_logs WHERE entity_type='trust_trustee' AND entity_id=trust_trustees.id AND action IN ('BACKGROUND_UPLOAD','BACKGROUND_REMOVE') ORDER BY created_at DESC,rowid DESC LIMIT 1)";
     const result = await env.DB.prepare(
-      "SELECT id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en,CASE WHEN photo_data IS NOT NULL THEN '/api/trust/admin/trustees/' || id || '/photo' ELSE photo_url END AS photo_url,photo_size,sort_order,status,approved_by,approved_at,published_at,created_by,updated_by,created_at,updated_at FROM trust_trustees ORDER BY sort_order ASC,updated_at DESC LIMIT 300"
+      "SELECT id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en,CASE WHEN photo_data IS NOT NULL THEN '/api/trust/admin/trustees/' || id || '/photo' ELSE photo_url END AS photo_url,photo_size," +
+      bgActionSql + " AS background_action," + bgDetailsSql + " AS background_details," + bgDateSql + " AS background_updated_at,sort_order,status,approved_by,approved_at,published_at,created_by,updated_by,created_at,updated_at FROM trust_trustees ORDER BY sort_order ASC,updated_at DESC LIMIT 300"
     ).all();
-    return json({ success: true, items: result.results || [] });
+    const items = (result.results || []).map(row => {
+      const background = trusteeBackgroundFromAudit(row.id, row.background_action, row.background_details, row.background_updated_at);
+      const { background_action, background_details, ...profile } = row;
+      return { ...profile, background_url: background ? "/api/trust/admin/trustees/" + encodeURIComponent(row.id) + "/background" : "" };
+    });
+    return json({ success: true, items });
   }
 
   if (path === "/api/trust/admin/trustees" && method === "POST") {

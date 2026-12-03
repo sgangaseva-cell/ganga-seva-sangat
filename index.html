@@ -899,6 +899,34 @@ html[lang="en"] #contact .contact form button[type="submit"]{font-family:Inter,"
 #trustees .gss-slide>.trustee.trustee-dynamic.trustee-work-jal{background:linear-gradient(145deg,rgba(243,250,246,.12),rgba(220,238,232,.22)),url("/assets/img/gallery/jal-01.jpg") center/cover!important}
 #trustees .gss-slide>.trustee.trustee-dynamic .trustee-card-meta{background:rgba(255,255,255,.82);color:#382d2d}
 </style>
+
+<style id="gss-trustee-background-motion-and-clean-profile">
+@keyframes gssTrusteeBackgroundZoom{0%{transform:scale(1.02)}100%{transform:scale(1.15)}}
+#trustees .gss-slide>.trustee.trustee-dynamic{isolation:isolate;overflow:hidden;background:#efe4d3!important}
+#trustees .gss-slide>.trustee.trustee-dynamic.trustee-president{--trustee-background-image:url("/assets/img/gallery/community-01.jpg")}
+#trustees .gss-slide>.trustee.trustee-dynamic.trustee-secretary{--trustee-background-image:url("/assets/img/gallery/ganga-ghat-01.jpg")}
+#trustees .gss-slide>.trustee.trustee-dynamic.trustee-treasurer{--trustee-background-image:url("/assets/img/gallery/annadan-02.jpg")}
+#trustees .gss-slide>.trustee.trustee-dynamic.trustee-media{--trustee-background-image:url("/assets/img/gallery/ganga-ghat-02.jpg")}
+#trustees .gss-slide>.trustee.trustee-dynamic.trustee-general{--trustee-background-image:url("/assets/img/gallery/community-01.jpg")}
+#trustees .gss-slide>.trustee.trustee-dynamic.trustee-work-annadan{--trustee-background-image:url("/assets/img/gallery/annadan-04.jpg")}
+#trustees .gss-slide>.trustee.trustee-dynamic.trustee-work-jal{--trustee-background-image:url("/assets/img/gallery/jal-01.jpg")}
+#trustees .gss-slide>.trustee.trustee-dynamic:after{content:"";position:absolute;inset:-3%;z-index:0;pointer-events:none;background-image:var(--trustee-background-image);background-size:cover;background-position:center;transform-origin:center;animation:gssTrusteeBackgroundZoom 22s ease-in-out infinite alternate}
+#trustees .gss-slide>.trustee.trustee-dynamic:before{z-index:1!important;background:linear-gradient(180deg,rgba(255,252,245,.04),rgba(255,250,240,.15) 58%,rgba(255,250,238,.24))!important}
+#trustees .gss-slide>.trustee.trustee-dynamic>*{position:relative;z-index:2!important}
+#trustees .gss-slide>.trustee.trustee-dynamic .trustee-card-meta{background:rgba(255,255,255,.88);color:#382d2d}
+#trusteeDialog{width:min(94vw,640px);max-height:min(88dvh,860px);padding:18px;border:1px solid rgba(185,151,63,.4);border-radius:26px;background:linear-gradient(145deg,#fffaf0,#f0e5d5);box-shadow:0 24px 70px rgba(28,17,19,.30)}
+#trusteeDialog .trustee-profile-top{grid-template-columns:112px minmax(0,1fr);gap:18px;padding:20px 48px 20px 18px;border:1px solid rgba(185,151,63,.22);border-radius:20px;background:rgba(255,255,255,.67)}
+#trusteeDialog .trustee-profile-portrait{width:112px;height:112px;border-width:3px}
+#trusteeDialog .trustee-profile-identity h3{margin:3px 0 6px;font-size:clamp(22px,5vw,30px);line-height:1.2;color:#46232f;overflow-wrap:anywhere}
+#trusteeDialog #trusteeDialogNameHi{margin:0 0 6px;color:#77665c;font-size:13px}
+#trusteeDialog #trusteeDialogRole{display:inline-block;margin:2px 0 0;padding:6px 12px;border:1px solid rgba(185,151,63,.28);border-radius:99px;background:rgba(244,226,179,.45);color:#765622;font-size:13px;font-weight:800}
+#trusteeDialog .trustee-profile-section{margin-top:14px;padding:18px;border:1px solid rgba(185,151,63,.24);border-radius:19px;background:rgba(255,255,255,.76)}
+#trusteeDialog .trustee-profile-section h4{margin:0 0 10px;color:#542633;font-size:17px}
+#trusteeDialog .trustee-profile-bio{margin:0;color:#4f4641;font-size:14px;line-height:1.85;white-space:pre-wrap;overflow-wrap:anywhere}
+#trusteeDialog .dialog-meta{margin:12px 2px 0;font-size:11px;color:#84766e}
+@media(max-width:520px){#trusteeDialog{padding:12px;border-radius:22px}#trusteeDialog .trustee-profile-top{grid-template-columns:82px minmax(0,1fr);gap:12px;padding:14px 36px 14px 12px}#trusteeDialog .trustee-profile-portrait{width:82px;height:82px}#trusteeDialog .trustee-profile-section{padding:14px}}
+@media(prefers-reduced-motion:reduce){#trustees .gss-slide>.trustee.trustee-dynamic:after{animation:none}}
+</style>
 </head>
 <body>
 <header><div class="hd"><div class="brand" id="gssAdminTrigger" role="button" tabindex="0" aria-label="Ganga Seva Sangat Trust"><img class="seal" src="./assets/img/logo.jpg" alt="Ganga Seva Sangat Trust logo" width="40" height="40"><div class="brand-txt"><b>Ganga Seva Sangat Trust</b><span class="hindi">गंगा सेवा संगत ट्रस्ट</span><span>KASHI • VARANASI • REG. NO. 44</span></div></div><nav><a href="#seva">Seva</a><a href="#gallery">Gallery</a><a href="#festivals">Festivals</a><a href="#trustees">Trustees</a><a href="#contact">Contact</a></nav><a class="btn btn-gold" href="#contact">Join Seva</a><button class="ham" onclick="document.getElementById('mnav').style.display=document.getElementById('mnav').style.display=='flex'?'none':'flex'" aria-label="Menu">☰</button></div><div id="mnav" style="display:none;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:6px"><a href="#seva" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Seva</a><a href="#gallery" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Gallery</a><a href="#festivals" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Festivals</a><a href="#contact" style="background:#FFF6D6;padding:8px 12px;border-radius:999px;font-size:13px;font-weight:600">Contact</a><div class="mnav-lang" aria-label="Language"><span>Language / भाषा</span><button type="button" data-gss-lang="hi" aria-pressed="true">हिन्दी</button><button type="button" data-gss-lang="en" aria-pressed="false">English</button></div></div></header>
@@ -1141,17 +1169,9 @@ html[lang="en"] #contact .contact form button[type="submit"]{font-family:Inter,"
    <p id="trusteeDialogRoleEn"></p>
   </div>
  </div>
- <div class="trustee-profile-meta" id="trusteeDialogMeta"></div>
- <section class="trustee-profile-section">
+ <section class="trustee-profile-section trustee-profile-introduction">
   <h4><span class="hindi">परिचय एवं सेवा कार्य</span> / Introduction &amp; Service Responsibilities</h4>
-  <p><span class="profile-language-label">हिन्दी</span></p>
-  <p id="trusteeDialogBioHi"></p>
-  <p><span class="profile-language-label">English</span></p>
-  <p id="trusteeDialogBioEn"></p>
- </section>
- <section class="trustee-profile-section">
-  <h4><span class="hindi">परिवर्तन इतिहास</span> / Edit history</h4>
-  <div class="trustee-history-list" id="trusteeDialogHistory"></div>
+  <p id="trusteeDialogBio" class="trustee-profile-bio"></p>
  </section>
  <p class="dialog-meta" id="trusteeDialogNote"></p>
 </dialog>
@@ -1445,133 +1465,56 @@ const profileDialog=document.getElementById("trusteeDialog");
 const profilePhoto=document.getElementById("trusteeDialogPhoto");
 const profilePlaceholder=document.getElementById("trusteeDialogPlaceholder");
 let activeTrusteeProfile=null;
-let activeTrusteeHistory=[];
 let activeTrusteeFallbackPhoto="";
-function trusteeDate(value){
- if(!value)return "";
- const d=new Date(value);
- if(Number.isNaN(d.getTime()))return "";
- return new Intl.DateTimeFormat(lang()==="en"?"en-IN":"hi-IN",{dateStyle:"medium",timeStyle:"short",timeZone:"Asia/Kolkata"}).format(d);
-}
-function trusteeProfileLabel(action){
- const labels={
-  CREATE:lang()==="en"?"Profile created":"प्रोफ़ाइल बनाई गई",
-  UPDATE:lang()==="en"?"Profile details updated":"प्रोफ़ाइल विवरण अपडेट किए गए",
-  PHOTO_UPLOAD:lang()==="en"?"Profile photograph updated":"प्रोफ़ाइल फ़ोटो बदली गई",
-  APPROVE:lang()==="en"?"Profile approved":"प्रोफ़ाइल स्वीकृत हुई",
-  PUBLISH:lang()==="en"?"Profile published":"प्रोफ़ाइल प्रकाशित हुई",
-  ARCHIVE:lang()==="en"?"Profile archived":"प्रोफ़ाइल संग्रहित हुई"
- };
- return labels[action]||(lang()==="en"?"Profile history":"प्रोफ़ाइल इतिहास");
-}
-function renderTrusteeHistory(){
- const host=document.getElementById("trusteeDialogHistory");
- host.replaceChildren();
- if(!activeTrusteeHistory.length){
-  const empty=document.createElement("p");
-  empty.className="trustee-history-note";
-  empty.textContent=lang()==="en"
-   ?"No field-level edit history is available for this older profile yet. New edits will appear here after approval and publication."
-   :"इस पुराने रिकॉर्ड के लिए field-wise edit history उपलब्ध नहीं है। अब किए गए edits approval और publication के बाद यहाँ दिखेंगे।";
-  host.append(empty);return;
- }
- activeTrusteeHistory.forEach(event=>{
-  const card=document.createElement("article");card.className="trustee-history-entry";
-  const head=document.createElement("div");head.className="trustee-history-head";
-  const title=document.createElement("strong");title.textContent=trusteeProfileLabel(event.action);
-  const stamp=document.createElement("time");stamp.className="trustee-history-date";stamp.dateTime=event.created_at||"";stamp.textContent=trusteeDate(event.created_at);
-  head.append(title,stamp);card.append(head);
-  if(Array.isArray(event.changes)&&event.changes.length){
-   const list=document.createElement("div");list.className="trustee-history-changes";
-   event.changes.forEach(change=>{
-    const row=document.createElement("div");row.className="trustee-history-change";
-    const label=document.createElement("b");label.textContent=lang()==="en"?change.label_en:change.label_hi;
-    const before=document.createElement("p");before.textContent=(lang()==="en"?"Before: ":"पहले: ")+(change.before||"—");
-    const after=document.createElement("p");after.textContent=(lang()==="en"?"After: ":"अब: ")+(change.after||"—");
-    row.append(label,before,after);list.append(row);
-   });
-   card.append(list);
-  }else if(event.legacy_details_unavailable){
-   const note=document.createElement("p");note.className="trustee-history-note";
-   note.textContent=lang()==="en"
-    ?"This older audit entry predates field-level snapshots; the exact previous and new values were not stored."
-    :"यह पुराना audit record field-level snapshot से पहले का है; पुराने और नए field values उस समय सुरक्षित नहीं हुए थे।";
-   card.append(note);
-  }
-  host.append(card);
- });
-}
 function renderTrusteeProfileDialog(){
  const p=activeTrusteeProfile;if(!p)return;
  const english=lang()==="en";
  document.getElementById("trusteeDialogTitle").textContent=english?(p.full_name_en||p.full_name_hi||""):(p.full_name_hi||p.full_name_en||"");
- document.getElementById("trusteeDialogNameHi").textContent=english?(p.full_name_hi||""):(p.full_name_en||"");
- document.getElementById("trusteeDialogType").textContent=p.profile_type==="SEVA_TEAM"?(english?"SEVA TEAM":"सेवा परिवार"):(english?"TRUSTEE / OFFICE BEARER":"न्यासी / पदाधिकारी");
- document.getElementById("trusteeDialogRole").textContent=p.role_hi||"";
- document.getElementById("trusteeDialogRoleEn").textContent=p.role_en||"";
- const emptyIntro=english?"Detailed introduction has not yet been added.":"विस्तृत परिचय अभी जोड़ा नहीं गया है।";
- document.getElementById("trusteeDialogBioHi").textContent=p.bio_hi||emptyIntro;
- document.getElementById("trusteeDialogBioEn").textContent=p.bio_en||(p.bio_hi?(english?"English introduction is not yet available.":"अंग्रेज़ी परिचय अभी उपलब्ध नहीं है।"):emptyIntro);
- const meta=[];
- if(p.published_at)meta.push((english?"Published: ":"प्रकाशित: ")+trusteeDate(p.published_at));
- if(p.updated_at)meta.push((english?"Last updated: ":"अंतिम बदलाव: ")+trusteeDate(p.updated_at));
- document.getElementById("trusteeDialogMeta").textContent=meta.join("  •  ");
- const photoUrl=String(p.photo_url||"").trim();
- const fallback=activeTrusteeFallbackPhoto;
- const useFallback=()=>{
-  if(fallback&&profilePhoto.dataset.fallbackTried!=="true"){
-   profilePhoto.dataset.fallbackTried="true";profilePhoto.hidden=false;profilePlaceholder.hidden=true;profilePhoto.src=fallback;return;
-  }
-  profilePhoto.hidden=true;profilePhoto.removeAttribute("src");profilePlaceholder.hidden=false;
- };
+ const alternateName=english?(p.full_name_hi||""):(p.full_name_en||"");
+ const alternateNameNode=document.getElementById("trusteeDialogNameHi");alternateNameNode.textContent=alternateName;alternateNameNode.hidden=!alternateName;
+ document.getElementById("trusteeDialogType").textContent=p.profile_type==="SEVA_TEAM"?(english?"SEVA PARIVAR":"सेवा परिवार"):(english?"TRUSTEE / OFFICE BEARER":"न्यासी / पदाधिकारी");
+ document.getElementById("trusteeDialogRole").textContent=english?(p.role_en||p.role_hi||""):(p.role_hi||p.role_en||"");
+ document.getElementById("trusteeDialogRoleEn").hidden=true;
+ const biography=english?(p.bio_en||p.bio_hi||""):(p.bio_hi||p.bio_en||"");
+ document.getElementById("trusteeDialogBio").textContent=biography||(english?"A detailed introduction will be added after Trust approval.":"ट्रस्ट की स्वीकृति के बाद विस्तृत परिचय जोड़ा जाएगा।");
+ const photoUrl=String(p.photo_url||"").trim(),fallback=activeTrusteeFallbackPhoto;
+ const useFallback=()=>{if(fallback&&profilePhoto.dataset.fallbackTried!=="true"){profilePhoto.dataset.fallbackTried="true";profilePhoto.hidden=false;profilePlaceholder.hidden=true;profilePhoto.src=fallback;return}profilePhoto.hidden=true;profilePhoto.removeAttribute("src");profilePlaceholder.hidden=false};
  profilePhoto.dataset.fallbackTried="false";
  profilePhoto.onerror=()=>{if(profilePhoto.dataset.fallbackTried==="false"){useFallback();return}profilePhoto.hidden=true;profilePhoto.removeAttribute("src");profilePlaceholder.hidden=false};
- if(photoUrl){
-  profilePhoto.hidden=false;profilePlaceholder.hidden=true;profilePhoto.alt=p.full_name_en||p.full_name_hi||"Trustee";
-  profilePhoto.src=new URL(photoUrl,location.origin+"/").href;
- }else if(fallback){useFallback();}
- else{profilePhoto.hidden=true;profilePhoto.removeAttribute("src");profilePlaceholder.hidden=false;}
- document.getElementById("trusteeDialogNote").textContent=english
-  ?"Only information approved and published by the Trust is displayed."
-  :"यहाँ ट्रस्ट द्वारा स्वीकृत और प्रकाशित जानकारी ही दिखाई जाती है।";
- renderTrusteeHistory();
+ if(photoUrl){profilePhoto.hidden=false;profilePlaceholder.hidden=true;profilePhoto.alt=p.full_name_en||p.full_name_hi||"Trustee";const imageUrl=new URL(photoUrl,location.origin+"/");if(p.updated_at)imageUrl.searchParams.set("v",p.updated_at);profilePhoto.src=imageUrl.href}
+ else if(fallback)useFallback();else{profilePhoto.hidden=true;profilePhoto.removeAttribute("src");profilePlaceholder.hidden=false}
+ document.getElementById("trusteeDialogNote").textContent=english?"Showing details approved and published by the Trust.":"ट्रस्ट द्वारा स्वीकृत और प्रकाशित विवरण।";
 }
 async function openProfile(slug,trigger){
  if(!slug||!profileDialog)return;
  activeTrusteeFallbackPhoto=trigger?.closest(".trustee")?.querySelector(".av img")?.currentSrc||trigger?.closest(".trustee")?.querySelector(".av img")?.src||"";
- profilePhoto.hidden=true;profilePhoto.removeAttribute("src");profilePlaceholder.hidden=true;
- activeTrusteeProfile=null;activeTrusteeHistory=[];
+ profilePhoto.hidden=true;profilePhoto.removeAttribute("src");profilePlaceholder.hidden=true;activeTrusteeProfile=null;
  document.getElementById("trusteeDialogTitle").textContent=lang()==="en"?"Loading profile…":"प्रोफ़ाइल लोड हो रही है…";
- document.getElementById("trusteeDialogNote").textContent="";
- document.getElementById("trusteeDialogHistory").replaceChildren();
- profileDialog.dataset.loaded="loading";
- if(typeof profileDialog.showModal==="function"){if(!profileDialog.open)profileDialog.showModal()}
- else profileDialog.setAttribute("open","");
+ document.getElementById("trusteeDialogNote").textContent="";profileDialog.dataset.loaded="loading";
+ if(typeof profileDialog.showModal==="function"){if(!profileDialog.open)profileDialog.showModal()}else profileDialog.setAttribute("open","");
  try{
-  const [profileResponse,historyResponse]=await Promise.all([
-   fetch("/api/trust/trustees",{headers:{Accept:"application/json"},cache:"no-store"}),
-   fetch("/api/trust/trustees/"+encodeURIComponent(slug)+"/history",{headers:{Accept:"application/json"},cache:"no-store"})
-  ]);
-  if(!profileResponse.ok)throw new Error("PROFILE_"+profileResponse.status);
-  const profileData=await profileResponse.json();
-  if(profileData.success!==true)throw new Error(profileData.error||"PROFILE_UNAVAILABLE");
-  const profile=(profileData.items||[]).find(item=>item.slug===slug);
-  if(!profile)throw new Error("PUBLISHED_PROFILE_NOT_FOUND");
-  activeTrusteeProfile=profile;
-  if(historyResponse.ok){
-   const historyData=await historyResponse.json();
-   activeTrusteeHistory=historyData.success&&Array.isArray(historyData.items)?historyData.items:[];
-  }
-  renderTrusteeProfileDialog();profileDialog.dataset.loaded="true";
+  const response=await fetch("/api/trust/trustees?_gss="+Date.now(),{headers:{Accept:"application/json","Cache-Control":"no-cache, no-store"},cache:"no-store"});
+  if(!response.ok)throw new Error("PROFILE_"+response.status);
+  const profileData=await response.json();if(profileData.success!==true)throw new Error(profileData.error||"PROFILE_UNAVAILABLE");
+  const profile=(profileData.items||[]).find(item=>item.slug===slug);if(!profile)throw new Error("PUBLISHED_PROFILE_NOT_FOUND");
+  activeTrusteeProfile=profile;renderTrusteeProfileDialog();profileDialog.dataset.loaded="true";
  }catch(error){
   activeTrusteeProfile=null;
   document.getElementById("trusteeDialogTitle").textContent=lang()==="en"?"Profile unavailable":"प्रोफ़ाइल उपलब्ध नहीं";
   document.getElementById("trusteeDialogNote").textContent=lang()==="en"?"The published Trustee details could not be loaded. Please try again.":"प्रकाशित Trustee विवरण लोड नहीं हो पाए। कृपया फिर प्रयास करें।";
-  document.getElementById("trusteeDialogHistory").replaceChildren();profileDialog.dataset.loaded="error";
+  profileDialog.dataset.loaded="error";
  }
 }
 document.addEventListener("click",event=>{const button=event.target.closest(".trustee-open");if(button)openProfile(button.dataset.profile,button);});
 
+function applyTrusteeCardBackground(card,row){
+ const value=String(row?.background_url||"").trim();if(!value)return;
+ try{
+  const url=new URL(value,location.origin+"/");if(!["http:","https:"].includes(url.protocol))return;
+  if(row.background_updated_at)url.searchParams.set("v",row.background_updated_at);
+  const image=new Image();image.onload=()=>card.style.setProperty("--trustee-background-image","url("+JSON.stringify(image.src)+")");image.src=url.href;
+ }catch{}
+}
 function syncPublishedTrusteeCardLanguage(){
  const english=lang()==="en";
  document.querySelectorAll("#trustees .trustee-dynamic").forEach(card=>{
@@ -1604,7 +1547,7 @@ async function refreshPublishedTrusteeCardFromD1(){
    else if(/सचिव|secretary|समन्वय|coordination/.test(roleText.toLowerCase()))theme="trustee-secretary";
    else if(/कोषाध्यक्ष|treasurer|finance|accounts|लेखा|वित्त/.test(roleText.toLowerCase()))theme="trustee-treasurer";
    else if(/मीडिया|media|communication|social|प्रचार|प्रसार/.test(roleText.toLowerCase()))theme="trustee-media";
-   card.classList.remove(...themes);card.classList.add(theme);
+   card.classList.remove(...themes);card.classList.add(theme);applyTrusteeCardBackground(card,row);
    const image=card.querySelector(".av img");
    if(image&&row.photo_url){const photo=new URL(row.photo_url,location.origin);photo.searchParams.set("v",row.updated_at||Date.now());if(image.src!==photo.href)image.src=photo.href;image.alt=row.full_name_en||row.full_name_hi||"Trustee";}
   }
@@ -1621,7 +1564,7 @@ async function loadPublishedTrusteeDirectory(){
  const setLanguageValue=(el,hi,en)=>{el.dataset.hi=hi||en||"";el.dataset.en=en||hi||"";el.textContent=lang()==="en"?el.dataset.en:el.dataset.hi;};
  const themeFor=row=>{const role=(row.role_hi||"")+" "+(row.role_en||""),work=(row.bio_hi||"")+" "+(row.bio_en||""),all=(role+" "+work).toLowerCase();if(/अन्न|भोजन|प्रसाद|भंडारा|रसोई|annadan|food|prasad|bhandara|kitchen/.test(all))return"trustee-work-annadan";if(/जल सेवा|जल|घाट|स्वच्छता|सफाई|तर्पण|यात्री|water|ghat|clean|tarpan|visitor/.test(all))return"trustee-work-jal";if(/अध्यक्ष|president|chairperson/.test(role.toLowerCase()))return"trustee-president";if(/सचिव|secretary|समन्वय|coordination/.test(role.toLowerCase()))return"trustee-secretary";if(/कोषाध्यक्ष|treasurer|finance|accounts|लेखा|वित्त/.test(role.toLowerCase()))return"trustee-treasurer";if(/मीडिया|media|communication|social|प्रचार|प्रसार/.test(role.toLowerCase()))return"trustee-media";return"trustee-general";};
  const safePhoto=value=>{if(!value)return"";try{const u=new URL(value,location.origin+"/");return["http:","https:"].includes(u.protocol)?u.href:"";}catch{return"";}};
- const makeCard=row=>{const slide=document.createElement("div");slide.className="gss-slide";const card=document.createElement("article");card.className="trustee trustee-dynamic "+themeFor(row);card.dataset.trusteeId=String(row.id||"");const portrait=document.createElement("div");portrait.className="av";const photoUrl=safePhoto(row.photo_url);if(photoUrl){const img=document.createElement("img");img.src=photoUrl;img.alt=row.full_name_en||row.full_name_hi||"Trustee";img.loading="lazy";img.decoding="async";img.onerror=()=>{img.remove();const ph=document.createElement("span");ph.className="trustee-photo-placeholder";ph.textContent="👤";portrait.append(ph);};portrait.append(img);}else{const ph=document.createElement("span");ph.className="trustee-photo-placeholder";ph.textContent="👤";portrait.append(ph);}const name=document.createElement("b");name.className="trustee-name";setLanguageValue(name,row.full_name_hi,row.full_name_en);const role=document.createElement("span");role.className="trustee-role";setLanguageValue(role,row.role_hi,row.role_en);const work=document.createElement("p");work.className="trustee-card-meta";setLanguageValue(work,row.bio_hi||emptyWorkHi,row.bio_en||emptyWorkEn);const button=document.createElement("button");button.type="button";button.className="trustee-open";button.dataset.profile=String(row.slug||"");button.dataset.labelHi="प्रोफ़ाइल देखें";button.dataset.labelEn="View profile";button.textContent=lang()==="en"?button.dataset.labelEn:button.dataset.labelHi;card.append(portrait,name,role,work,button);slide.append(card);return slide;};
+ const makeCard=row=>{const slide=document.createElement("div");slide.className="gss-slide";const card=document.createElement("article");card.className="trustee trustee-dynamic "+themeFor(row);card.dataset.trusteeId=String(row.id||"");applyTrusteeCardBackground(card,row);const portrait=document.createElement("div");portrait.className="av";const photoUrl=safePhoto(row.photo_url);if(photoUrl){const img=document.createElement("img");img.src=photoUrl;img.alt=row.full_name_en||row.full_name_hi||"Trustee";img.loading="lazy";img.decoding="async";img.onerror=()=>{img.remove();const ph=document.createElement("span");ph.className="trustee-photo-placeholder";ph.textContent="👤";portrait.append(ph);};portrait.append(img);}else{const ph=document.createElement("span");ph.className="trustee-photo-placeholder";ph.textContent="👤";portrait.append(ph);}const name=document.createElement("b");name.className="trustee-name";setLanguageValue(name,row.full_name_hi,row.full_name_en);const role=document.createElement("span");role.className="trustee-role";setLanguageValue(role,row.role_hi,row.role_en);const work=document.createElement("p");work.className="trustee-card-meta";setLanguageValue(work,row.bio_hi||emptyWorkHi,row.bio_en||emptyWorkEn);const button=document.createElement("button");button.type="button";button.className="trustee-open";button.dataset.profile=String(row.slug||"");button.dataset.labelHi="प्रोफ़ाइल देखें";button.dataset.labelEn="View profile";button.textContent=lang()==="en"?button.dataset.labelEn:button.dataset.labelHi;card.append(portrait,name,role,work,button);slide.append(card);return slide;};
  try{
   const response=await fetch("/api/trust/trustees?_gss="+Date.now(),{headers:{Accept:"application/json","Cache-Control":"no-cache, no-store","Pragma":"no-cache"},cache:"no-store"});
   if(!response.ok)throw new Error("TRUSTEE_DIRECTORY_"+response.status);
