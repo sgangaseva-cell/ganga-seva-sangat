@@ -62,6 +62,10 @@ if(route.startsWith("/trustees/")){
  assert.equal(await page.locator("#profileHistory,#historyTitle,.history-list,.history-entry").count(),0,"Standalone public Trustee profile must not render edit history.");
  const standaloneText=await page.locator("#profile").innerText();
  assert.doesNotMatch(standaloneText,/Edit history|Profile edit history|Profile published|Before:|After:|परिवर्तन इतिहास|पहले:|अब:|अंतिम बदलाव|Last updated:|प्रकाशित:/i,"Standalone public Trustee profile must not expose audit events or internal update dates.");
+ const profileRecord=await page.evaluate(async slug=>{const r=await fetch("/api/trust/trustees",{cache:"no-store"});const d=await r.json();return (d.items||[]).find(x=>x.slug===slug)},route.split("/").filter(Boolean).pop());
+ const publishedBio=pageRecordBio(profileRecord);
+ assert.equal(await page.locator("#bioPanel").isVisible(),!!publishedBio,"Standalone profile must show one intro card only when an approved bio exists.");
+ if(publishedBio)assert.equal(await page.locator("#bioText").innerText(),publishedBio,"Standalone profile must show the published intro in the selected language without duplicate filler.");
 }
 if(route==="/"){
  await page.evaluate(async()=>{
@@ -381,11 +385,14 @@ for(const [adminPage,tableId] of Object.entries(adminTables)){
   throw new Error("Admin navigation click failed for "+adminPage+": "+JSON.stringify(state)+"; "+error.message);
  });
  await page.locator("#page-"+adminPage).waitFor({state:"visible",timeout:5000});
- assert.ok(await page.locator("#trusteeRows .trustee-actions button").filter({hasText:"Upload background"}).count()>0,"Admin Trustee directory must render a working Upload background button.");
-await page.waitForFunction((id)=>{const table=document.getElementById(id);return !!table&&!!table.querySelector("tr")},tableId,{timeout:12000}).catch(async error=>{
+ await page.waitForFunction((id)=>{const table=document.getElementById(id);return !!table&&!!table.querySelector("tr")},tableId,{timeout:12000}).catch(async error=>{
  const state=await page.evaluate(id=>({table:id,rowCount:document.getElementById(id)?.querySelectorAll("tr").length||0,connection:document.querySelector("#connectionTag")?.textContent||"",trusteeForm:!!document.querySelector("#trusteeForm")}),tableId);
  throw new Error("Admin directory/table did not populate for "+adminPage+": "+JSON.stringify(state)+"; "+error.message);
 });
+ if(adminPage==="trustees"){
+  const trusteeButtons=await page.locator("#trusteeRows .trustee-actions button").allTextContents();
+  assert.ok(trusteeButtons.some(label=>/^(Upload|Replace) background$/i.test(label.trim())),"Trustee Directory must render an Upload or Replace background button: "+JSON.stringify(trusteeButtons));
+ }
  assert.equal(await page.locator("#connectionTag").innerText(),"D1 Connected","Admin read-only page failed: "+adminPage);
 }
 if(v.width<900) await page.locator("#sidebar").evaluate(el=>el.classList.add("open"));
