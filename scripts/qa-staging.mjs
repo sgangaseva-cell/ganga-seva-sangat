@@ -83,21 +83,29 @@ if(route==="/"){
  assert.match(brandFonts.footerFamily,/Noto Sans Devanagari/,"Hindi footer must have a Devanagari-capable font fallback");
  assert.equal(brandFonts.footerHindiFontLoaded,true,"Noto Sans Devanagari must load for the footer");
  const trusteePresentation=await page.evaluate(()=>({
-  cards:[...document.querySelectorAll("#trustees .gss-slide>.trustee")].map(card=>({
-   classes:[...card.classList],
-   background:getComputedStyle(card).backgroundImage,
-   layout:getComputedStyle(card).flexDirection,
-   portrait:!!card.querySelector(".av img"),
-   roleDisplay:getComputedStyle(card.querySelector(".trustee-role")).display,
-   buttonDisplay:getComputedStyle(card.querySelector(".trustee-open")).display
-  })),
+  cards:[...document.querySelectorAll("#trustees .gss-slide>.trustee")].map(card=>{
+   const rect=el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height,cx:r.x+r.width/2,cy:r.y+r.height/2,bottom:r.bottom}};
+   const portrait=card.querySelector(".av"),name=card.querySelector("b"),role=card.querySelector(".trustee-role"),button=card.querySelector(".trustee-open");
+   const positions=[portrait,name,role,button].map(rect);
+   return {
+    classes:[...card.classList],
+    background:getComputedStyle(card).backgroundImage,
+    display:getComputedStyle(card).display,
+    layout:getComputedStyle(card).flexDirection,
+    roleDisplay:getComputedStyle(role).display,
+    buttonDisplay:getComputedStyle(button).display,
+    alignmentDelta:Math.max(...positions.map(x=>x.cx))-Math.min(...positions.map(x=>x.cx)),
+    flowOrder:positions[0].cy<positions[1].cy&&positions[1].cy<positions[2].cy&&positions[2].cy<positions[3].cy,
+    visible:positions.every(x=>x.width>0&&x.height>0)
+   };
+  }),
   admin:[...document.querySelectorAll("#trustees .parivar-actions a.btn")].map(a=>a.textContent.trim()),
   docs:[...document.querySelectorAll("#trustees .trust-documents a.btn")].map(a=>({text:a.textContent.trim(),href:a.getAttribute("href")}))
  }));
  assert.equal(trusteePresentation.cards.length,4,"The board carousel must contain four Trustee cards.");
  assert.deepEqual(trusteePresentation.cards.map(x=>x.classes.find(c=>c.startsWith("trustee-"))),["trustee-president","trustee-secretary","trustee-treasurer","trustee-media"],"Each Trustee card must have its own profession/role theme.");
  assert.equal(new Set(trusteePresentation.cards.map(x=>x.background)).size,4,"Each Trustee role must have a distinct premium background.");
- assert.ok(trusteePresentation.cards.every(x=>x.layout==="column"&&x.portrait&&x.roleDisplay==="inline-flex"&&x.buttonDisplay==="inline-flex"),"Trustee portrait, name, role and profile button must use the same vertical alignment.");
+ assert.ok(trusteePresentation.cards.every(x=>x.display==="flex"&&x.layout==="column"&&x.roleDisplay!=="none"&&x.buttonDisplay!=="none"&&x.visible&&x.alignmentDelta<3&&x.flowOrder),"Trustee items must be centered and vertically stacked: "+JSON.stringify(trusteePresentation.cards));
  assert.deepEqual(trusteePresentation.admin,["नाम जोड़ें / अपडेट करें","नामों का ऑडिट देखें"],"Seva Parivaar Admin links must keep their own Hindi labels, not duplicate PDF labels.");
  assert.deepEqual(trusteePresentation.docs.map(x=>x.href),["/pdf/trust-deed.pdf","/pdf/registration.pdf"],"Only the two real Trust document links must remain in the document row.");
  await page.evaluate(()=>{
