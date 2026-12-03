@@ -26,20 +26,71 @@ async function scrollElementInstantly(page,selector,block){
   }
  },block);
 }
+async function testMockedTrustForm(page, type, fields, reference) {
+ const endpoint=base+"/api/trust/"+type;
+ let received=null;
+ await page.route(endpoint,async route=>{
+  if(route.request().method()!=="POST") return route.continue();
+  received=JSON.parse(route.request().postData()||"{}");
+  await route.fulfill({status:201,contentType:"application/json",body:JSON.stringify({success:true,id:reference,status:"NEW",message:"Staging UI test response"})});
+ });
+ const form=page.locator('form[data-trust-form="'+type+'"]');
+ assert.equal(await form.count(),1,type+" form must exist exactly once");
+ for(const [name,value] of Object.entries(fields)){
+  const field=form.locator('[name="'+name+'"]');
+  const tag=await field.evaluate(el=>el.tagName.toLowerCase());
+  if(tag==="select") await field.selectOption(value); else await field.fill(value);
+ }
+ await form.locator('[name="consent"]').check();
+ await form.locator('button[type="submit"]').click();
+ await page.waitForFunction(({selector,id})=>{
+  const status=document.querySelector(selector+" [data-trust-status]");
+  return status?.classList.contains("success")&&status.textContent.includes(id);
+ },{selector:'form[data-trust-form="'+type+'"]',id:reference},{timeout:10000});
+ assert.equal(received?.consent,true,type+" submission must carry explicit consent");
+ assert.equal(received?.full_name,fields.full_name,type+" submission must preserve the full name");
+ assert.equal(received?.mobile,fields.mobile,type+" submission must preserve the supplied mobile");
+ assert.equal(await form.locator('button[type="submit"]').isEnabled(),true,type+" submit button must re-enable after success");
+ assert.ok((await form.locator("[data-trust-status]").innerText()).includes(reference),type+" success status must show its reference");
+ await page.unroute(endpoint);
+}
 try{for(const v of viewports){const ctx=await browser.newContext({viewport:{width:v.width,height:v.height},deviceScaleFactor:v.deviceScaleFactor,reducedMotion:"no-preference"});await mkdir("qa-screenshots/"+v.name,{recursive:true});
 for(const route of routes){const page=await ctx.newPage();const errors=[];const bad=[];page.on("pageerror",e=>errors.push(e.message));page.on("response",r=>{if(new URL(r.url()).origin===new URL(base).origin&&r.status()>=400)bad.push(r.status()+" "+r.url())});
 try{const response=await page.goto(base+route,{waitUntil:"domcontentloaded",timeout:45000});assert.equal(response&&response.status(),200,"HTTP failure");await page.waitForTimeout(500);
 const s=await page.evaluate(()=>({title:document.title,h1:document.querySelectorAll("h1").length,w:document.documentElement.scrollWidth,v:document.documentElement.clientWidth,b:document.body.getBoundingClientRect().width}));assert.ok(s.title);assert.equal(s.h1,1);assert.ok(s.w<=s.v+2,"Horizontal overflow "+s.w+"/"+s.v);assert.ok(Math.abs(s.b-s.v)<=2,"Body width mismatch");
-if(route.startsWith("/trustee-profile.html")){await page.waitForSelector("#profile:not(.hide)",{timeout:10000});assert.match(await page.locator("#nameEn").innerText(),/Gajanand Pandey/)}if(route==="/sangat-seva.html"){assert.equal(await page.locator('form[data-trust-form="volunteers"]').count(),1,"Volunteer form missing")}if(route==="/seva-vistar.html"){assert.equal(await page.locator('form[data-trust-form="seva-requests"]').count(),1,"Seva request form missing")}if(route==="/trust-admin.html"){assert.equal(await page.locator("#loginForm").count(),1,"Trust Admin login missing");assert.equal(await page.locator("#loginView").isVisible(),true,"Trust Admin login should be visible before authentication");assert.equal(await page.locator("#appView").isVisible(),false,"Trust Admin data should remain hidden before authentication");assert.equal(await page.locator("#page-trustees").count(),1,"Trustee Directory admin page missing");assert.equal(await page.locator("#trusteeForm").count(),1,"Trustee edit form missing");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("type"),"file");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("accept"),"image/jpeg,image/png,image/webp");
+if(route.startsWith("/trustee-profile.html")){await page.waitForSelector("#profile:not(.hide)",{timeout:10000});assert.match(await page.locator("#nameEn").innerText(),/Gajanand Pandey/)}if(route==="/sangat-seva.html"){
+ assert.equal(await page.locator('form[data-trust-form="volunteers"]').count(),1,"Volunteer form missing");
+ await testMockedTrustForm(page,"volunteers",{
+  full_name:"GSS Staging QA Volunteer",mobile:"0000000000",email:"qa@example.invalid",
+  city:"Kashi (QA only)",seva_interest:"Automated staging UI check",availability:"Not a real application",
+  message:"Automated browser test only. No real volunteer request."
+ },"QA-VOL-UI");
+}if(route==="/seva-vistar.html"){
+ assert.equal(await page.locator('form[data-trust-form="seva-requests"]').count(),1,"Seva request form missing");
+ assert.equal(await page.locator('input[name="location"]').getAttribute("placeholder"),"दशाश्वमेध घाट, वाराणसी","Seva request form must use the current primary Trust location as its suggested location");
+ await testMockedTrustForm(page,"seva-requests",{
+  full_name:"GSS Staging QA Seva",mobile:"0000000000",email:"qa@example.invalid",
+  seva_type:"Automated staging UI check",event_date:"QA only",location:"Dashashwamedh Ghat (QA only)",
+  message:"Automated browser test only. No real booking or seva request."
+ },"QA-SEVA-UI");
+}if(route==="/trust-admin.html"){assert.equal(await page.locator("#loginForm").count(),1,"Trust Admin login missing");assert.equal(await page.locator("#loginView").isVisible(),true,"Trust Admin login should be visible before authentication");assert.equal(await page.locator("#appView").isVisible(),false,"Trust Admin data should remain hidden before authentication");assert.equal(await page.locator("#page-trustees").count(),1,"Trustee Directory admin page missing");assert.equal(await page.locator("#trusteeForm").count(),1,"Trustee edit form missing");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("type"),"file");assert.equal(await page.locator("#trusteePhotoFile").getAttribute("accept"),"image/jpeg,image/png,image/webp");
 assert.equal(await page.locator("#updateForm").count(),1,"Trust Updates form must be present in Admin Desk");
 const mediaInput=page.locator("#updateMediaFile");
 assert.equal(await mediaInput.getAttribute("type"),"file","Trust Updates must provide a native media file picker");
 assert.equal(await mediaInput.getAttribute("accept"),"image/jpeg,image/png,image/webp,video/mp4,video/webm","Trust Updates media picker must allow only supported photo/video formats");
 assert.equal(await page.locator("#updateMediaPreview").count(),1,"Trust Updates media preview host missing");
 assert.equal(await page.locator("#removeUpdateMediaButton").count(),1,"Existing media removal control missing");
-await page.locator("#loginView").evaluate(el=>el.classList.add("hidden"));
-await page.locator("#appView").evaluate(el=>el.classList.remove("hidden"));
-await page.locator("#page-updates").evaluate(el=>el.classList.remove("hidden"));
+const adminKey=process.env.TRUST_ADMIN_KEY;
+assert.ok(adminKey&&adminKey.length>=16,"Trust Admin secret must be injected securely from the staging GitHub Environment");
+await page.locator("#adminKey").fill(adminKey);
+await page.locator("#loginButton").click();
+await page.waitForFunction(()=>!document.querySelector("#appView")?.classList.contains("hidden"),null,{timeout:15000});
+assert.equal(await page.locator("#connectionTag").innerText(),"Trust D1 API","Trust Admin must authenticate against its own Trust API");
+for(const adminPage of ["enquiries","volunteers","seva","trustees","updates","messages","audit"]){
+ await page.locator('#nav [data-page="'+adminPage+'"]').click();
+ await page.locator("#page-"+adminPage).waitFor({state:"visible",timeout:5000});
+ assert.ok(!(await page.locator("#connectionTag").innerText()).includes("API issue"),"Admin read-only page failed: "+adminPage);
+}
 const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/Z5cAAAAASUVORK5CYII=","base64");
 await mediaInput.setInputFiles({name:"qa-preview.png",mimeType:"image/png",buffer:png});
 assert.equal(await page.locator("#updateMediaPreview img").count(),1,"Selecting a photo must show an image preview");
@@ -373,7 +424,12 @@ const fabBoxBefore=await page.locator(".fab").boundingBox();await page.waitForTi
 assert.ok(fabBoxBefore&&fabBoxAfter&&Math.abs(fabBoxAfter.x-fabBoxBefore.x)<0.5&&Math.abs(fabBoxAfter.y-fabBoxBefore.y)<0.5,"Assistant launcher must remain position-stable for touch/click");
 await page.locator(".fab button").click({timeout:5000});assert.equal(await card.isVisible(),true);
 await page.locator(".fab button").click({timeout:5000});assert.equal(await card.isVisible(),false);
-assert.ok(await page.locator("#contact form").count())}
+assert.equal(await page.locator("#contact form").count(),1);
+await page.locator("#contact form[data-trust-form='enquiries']").scrollIntoViewIfNeeded();
+await testMockedTrustForm(page,"enquiries",{
+ full_name:"GSS Staging QA Enquiry",mobile:"0000000000",email:"qa@example.invalid",
+ topic:"GENERAL",message:"Automated browser test only. No real customer enquiry."
+},"QA-ENQ-UI")}
 await page.evaluate(async()=>{const root=document.documentElement;root.style.scrollBehavior="auto";const step=Math.max(240,Math.floor(innerHeight*.7));for(let y=0;y<=root.scrollHeight;y+=step){scrollTo(0,y);await new Promise(r=>setTimeout(r,90))}scrollTo(0,0);await new Promise(r=>setTimeout(r,200))});
 const pending=await page.locator(".reveal:not(.visible)").evaluateAll(es=>es.filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!=="none"&&s.visibility!=="hidden"}).length);assert.equal(pending,0,"Reveal elements stayed hidden");
 const broken=await page.evaluate(()=>[...document.images].filter(i=>i.hasAttribute("src")&&i.complete&&i.naturalWidth===0).map(i=>i.currentSrc||i.src));assert.deepEqual(broken,[],"Broken images");assert.deepEqual(bad,[],"Failed same-origin assets");assert.deepEqual(errors,[],"Runtime JS errors");
