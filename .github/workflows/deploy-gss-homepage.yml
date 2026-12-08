@@ -207,6 +207,73 @@ jobs:
           echo "PASS: existing Registration Certificate and Public Redacted Trust Deed routes remain available."
           echo "No D1, API, governance PDF or subdomain route is changed by this static homepage deployment."
 
+      - name: Block production rollout unless Trust backend is production-isolated
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && steps.release_approval.outputs.approved == 'true') }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, re, urllib.request
+
+          token = os.environ["CLOUDFLARE_API_TOKEN"]
+          account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
+          zone = "b4914b66a3fa479a1d9dc4d888392f18"
+          staging_d1 = "d7703aea-4a65-418f-bb58-754235485ad3"
+          staging_r2 = "gss-trust-media-staging"
+          api = "https://api.cloudflare.com/client/v4"
+
+          def get(path):
+              request = urllib.request.Request(
+                  api + path,
+                  headers={"Authorization": "Bearer " + token, "Accept": "application/json"}
+              )
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  payload = json.loads(response.read().decode("utf-8"))
+              if payload.get("success") is not True:
+                  raise SystemExit("Cloudflare read failed for " + path + ": " + json.dumps(payload.get("errors", []))[:1000])
+              return payload.get("result")
+
+          domains_result = get("/accounts/" + account + "/workers/domains")
+          domains = domains_result if isinstance(domains_result, list) else (domains_result or {}).get("domains", [])
+          root_domains = [item for item in domains if item.get("hostname") == "gangasevasangat.com"]
+          if len(root_domains) != 1:
+              raise SystemExit("STOP: expected exactly one root Custom Domain for gangasevasangat.com; found " + str(len(root_domains)) + ". Verify the production API origin before deploying.")
+
+          service = root_domains[0].get("service") or ""
+          if not service or "staging" in service.lower() or "rc" in service.lower() or service == "ksa-staging-rc":
+              raise SystemExit("STOP: gangasevasangat.com still falls back to staging/release-candidate Worker '" + service + "'. Move Trust APIs and dynamic trustee profiles to a dedicated production backend before any further production release.")
+
+          settings = get("/accounts/" + account + "/workers/scripts/" + urllib.parse.quote(service, safe="") + "/settings")
+          bindings = (settings or {}).get("bindings") or ((settings or {}).get("settings") or {}).get("bindings") or []
+          d1 = [item for item in bindings if item.get("type") == "d1" and item.get("name") == "DB"]
+          if len(d1) != 1 or d1[0].get("database_id") == staging_d1:
+              raise SystemExit("STOP: root backend '" + service + "' does not have one dedicated non-staging Trust D1 binding.")
+          media = [item for item in bindings if item.get("type") == "r2_bucket" and item.get("name") in ("TRUST_MEDIA_BUCKET", "TRUST_MEDIA")]
+          if len(media) != 1 or media[0].get("bucket_name") == staging_r2 or "staging" in str(media[0].get("bucket_name", "")).lower():
+              raise SystemExit("STOP: root backend '" + service + "' does not have a dedicated non-staging Trust media bucket.")
+
+          route_result = get("/zones/" + zone + "/workers/routes")
+          routes = route_result if isinstance(route_result, list) else (route_result or {}).get("routes", [])
+          stage_routes = []
+          for route in routes:
+              pattern = route.get("pattern", "")
+              script = route.get("script", "") or ""
+              if pattern.startswith("gangasevasangat.com/") and (
+                  pattern.startswith("gangasevasangat.com/api/trust") or
+                  pattern.startswith("gangasevasangat.com/trustees")
+              ) and ("staging" in script.lower() or "rc" in script.lower()):
+                  stage_routes.append((pattern, script))
+          if stage_routes:
+              raise SystemExit("STOP: production Trust API/profile paths still route to staging Workers: " + json.dumps(stage_routes))
+
+          print("PASS: canonical root backend is not a staging/RC Worker.")
+          print("PASS: canonical root backend has a non-staging D1 and Trust media R2 binding.")
+          print("PASS: no Trust API or trustee-profile route points to a staging/RC Worker.")
+          PY
+
       - name: Deploy complete static Trust website Worker
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && steps.release_approval.outputs.approved == 'true') }}
         env:
