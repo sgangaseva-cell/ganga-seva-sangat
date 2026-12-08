@@ -285,10 +285,10 @@ jobs:
           base="https://gangasevasangat.com"
           for path in "/" "/seva-vistar.html" "/assets/css/style.css"; do
             headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base$path")"
-            printf '%s\\n' "$headers" | python3 -c 'import re,sys; h=sys.stdin.read().lower(); m=re.search(r"^cache-control:\\s*([^\\r\\n]+)",h,re.M); assert m, "Missing Cache-Control"; v=m.group(1); assert ("no-store" in v or "no-cache" in v or "max-age=0" in v), "Unexpected long-lived static cache policy: "+v; print("PASS: "+v)'
+            printf '%s\n' "$headers" | python3 -c 'import re,sys; h=sys.stdin.read().lower(); m=re.search(r"^cache-control:\s*([^\r\n]+)",h,re.M); assert m, "Missing Cache-Control"; v=m.group(1); assert ("no-store" in v or "no-cache" in v or "max-age=0" in v), "Unexpected long-lived static cache policy: "+v; print("PASS: "+v)'
           done
           api_headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base/api/trust/health")"
-          printf '%s\\n' "$api_headers" | python3 -c 'import re,sys; h=sys.stdin.read().lower(); m=re.search(r"^cache-control:\\s*([^\\r\\n]+)",h,re.M); assert m and ("no-store" in m.group(1) or "no-cache" in m.group(1) or "max-age=0" in m.group(1)), "Trust API must not be served with a long-lived cache"; print("PASS: Trust API cache policy: "+m.group(1))'
+          printf '%s\n' "$api_headers" | python3 -c 'import re,sys; h=sys.stdin.read().lower(); m=re.search(r"^cache-control:\s*([^\r\n]+)",h,re.M); assert m and ("no-store" in m.group(1) or "no-cache" in m.group(1) or "max-age=0" in m.group(1)), "Trust API must not be served with a long-lived cache"; print("PASS: Trust API cache policy: "+m.group(1))'
 
       - name: Deploy complete static Trust website Worker
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && steps.release_approval.outputs.approved == 'true') }}
