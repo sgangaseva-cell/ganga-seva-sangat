@@ -29,6 +29,20 @@ jobs:
           ref: website-redesign-2026-11-23
           path: source
 
+      - name: Inspect live Trust homepage, static asset and API cache headers
+        shell: bash
+        run: |
+          set -euo pipefail
+          for url in \
+            "https://gangasevasangat.com/" \
+            "https://gangasevasangat.com/seva-vistar.html" \
+            "https://gangasevasangat.com/assets/css/style.css" \
+            "https://gangasevasangat.com/api/trust/health"; do
+            echo "### $url"
+            curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$url" \
+              | grep -Ei '^(HTTP/|cache-control:|cdn-cache-control:|cloudflare-cdn-cache-control:|cf-cache-status:|age:|etag:|last-modified:)'
+          done
+
       - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
