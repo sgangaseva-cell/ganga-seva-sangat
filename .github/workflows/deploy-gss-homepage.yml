@@ -211,10 +211,13 @@ jobs:
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && steps.release_approval.outputs.approved == 'true') }}
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: ${{ env.CLOUDFLARE_ACCOUNT_ID }}
         shell: bash
         run: |
           set -euo pipefail
+          zone_json="$(curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones/b4914b66a3fa479a1d9dc4d888392f18")"
+          CLOUDFLARE_ACCOUNT_ID="$(ZONE_JSON="$zone_json" python3 -c 'import json,os; d=json.loads(os.environ["ZONE_JSON"]); assert d.get("success"),d; print(d["result"]["account"]["id"])')"
+          test -n "$CLOUDFLARE_ACCOUNT_ID"
+          export CLOUDFLARE_ACCOUNT_ID
           python3 - <<'PY'
           import json, os, urllib.parse, urllib.request
 
@@ -273,6 +276,19 @@ jobs:
           print("PASS: canonical root backend has a non-staging D1 and Trust media R2 binding.")
           print("PASS: no Trust API or trustee-profile route points to a staging/RC Worker.")
           PY
+
+      - name: Verify cache policy for live HTML, static assets and Trust API
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && steps.release_approval.outputs.approved == 'true') }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://gangasevasangat.com"
+          for path in "/" "/seva-vistar.html" "/assets/css/style.css"; do
+            headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base$path")"
+            printf '%s\\n' "$headers" | python3 -c 'import re,sys; h=sys.stdin.read().lower(); m=re.search(r"^cache-control:\\s*([^\\r\\n]+)",h,re.M); assert m, "Missing Cache-Control"; v=m.group(1); assert ("no-store" in v or "no-cache" in v or "max-age=0" in v), "Unexpected long-lived static cache policy: "+v; print("PASS: "+v)'
+          done
+          api_headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base/api/trust/health")"
+          printf '%s\\n' "$api_headers" | python3 -c 'import re,sys; h=sys.stdin.read().lower(); m=re.search(r"^cache-control:\\s*([^\\r\\n]+)",h,re.M); assert m and ("no-store" in m.group(1) or "no-cache" in m.group(1) or "max-age=0" in m.group(1)), "Trust API must not be served with a long-lived cache"; print("PASS: Trust API cache policy: "+m.group(1))'
 
       - name: Deploy complete static Trust website Worker
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && steps.release_approval.outputs.approved == 'true') }}
