@@ -84,3 +84,27 @@ Files prepared:
 This feature branch is not deployed or merged. No remote database, Worker, binding, route, R2 bucket/object, secret, custom domain or DNS record has been changed.
 
 The next safe action remains blocked on two verified facts: (1) a fresh read-only inventory must confirm the intended purpose and current emptiness/unbound state of `gss_live` before selecting it as the Trust D1 target; and (2) production and staging must not share one Worker when they use different Trust databases. Because the user previously prohibited creating another Worker, no new Worker has been created and no staging-named Worker has been rebound to production data.
+
+
+## No-new-Worker isolation route identified — 10 December 2026
+
+A host-specific binding strategy can preserve the existing Worker constraint; a second Worker is not necessarily required.
+
+A prototype on `feature/trust-d1-bootstrap-2026-12-10` adds `trustEnvForRequest()`:
+- The three public Trust aliases select `PRODUCTION_DB`, `PRODUCTION_TRUST_MEDIA_BUCKET`, and `PRODUCTION_TRUST_ADMIN_KEY`.
+- `staging.gangasevasangat.com`, workers.dev previews, and all non-allowlisted hosts select the existing staging bindings.
+- A missing production binding remains undefined; it never falls back to the staging resource.
+- The health endpoint returns the selected runtime role (`production` / `staging`).
+
+The helper selection tests passed locally. A stronger Node test has been committed to assert the entire Worker fetch handler uses the selected environment. Full Worker build/QA and live hostname health tests remain pending.
+
+This is still only a feature-branch prototype. Before any deployment:
+1. Confirm the approved production D1 target; `gss_live` remains only a candidate from the 9 December inventory.
+2. Create/verify the dedicated production Trust R2 bucket and configure the production Admin secret.
+3. Install production bindings on the existing Worker while leaving the staging bindings intact.
+4. Update the production release gate to require the exact host-to-binding split and verify the health role on both root and staging hosts.
+5. Verify the Trust-only data/media transfer and rollback before moving public traffic.
+
+The existing production gate currently rejects any root Worker whose script name contains `staging` or `rc`; it must be updated to allow this specific dual-host Worker only when all binding and host-selection checks pass. Do not weaken or remove the gate. Do not merge the feature branch or run the staging-only deployment workflow against this code until the dual-host config and matching gate are ready.
+
+No Cloudflare resource, binding, route, secret or data was changed by this prototype.
