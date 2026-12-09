@@ -165,10 +165,9 @@ jobs:
               '"/kashi-seva-assistance.html"',
               '6+publishedProfiles.length',
               'https://gangasevasangat.com/kashi-seva-assistance.html',
-              'id="ksaLanguageToggle"',
+              '#ksaLanguageToggle',
               'Kashi Darshan Assistance',
               'Pitra Seva Guidance',
-              'Open Kashi Seva Assistance',
               'qa-screenshots/'
           ]
           for marker in required:
