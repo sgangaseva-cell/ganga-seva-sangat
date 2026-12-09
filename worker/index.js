@@ -1241,6 +1241,7 @@ export default {
       if (request.method === "GET" && GSS_PUBLIC_HTML_PATHS.has(path) && assetResponse.ok) {
         // The public pages are static. Dynamic Trustee, updates and form data
         // continue to load from their existing private no-store APIs.
+        // Release QA verifies the short public HTML TTL and the separate Admin/API no-store boundary.
         responseHeaders.set("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
         responseHeaders.set("CDN-Cache-Control", "public, max-age=60");
         responseHeaders.set("Cloudflare-CDN-Cache-Control", "public, max-age=60");
