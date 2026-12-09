@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 const base="https://gss-website-staging.sgangaseva.workers.dev";
-const routes=["/","/seva-vistar.html","/sangat-seva.html","/sangat-seva.html?type=rojgar","/sangat-seva.html?type=rojgar-need","/sangat-seva.html?type=rojgar-offer","/sangat-seva.html?skill=share","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html","/trust-admin.html"];
+const routes=["/","/kashi-seva-assistance.html","/seva-vistar.html","/sangat-seva.html","/sangat-seva.html?type=rojgar","/sangat-seva.html?type=rojgar-need","/sangat-seva.html?type=rojgar-offer","/sangat-seva.html?skill=share","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html","/trust-admin.html"];
 
 const viewports=[{name:"mobile",width:390,height:844,deviceScaleFactor:2},{name:"desktop",width:1440,height:960,deviceScaleFactor:1}];
 const browser=await chromium.launch({headless:true});const failures=[];
@@ -57,7 +57,7 @@ async function testMockedTrustForm(page, type, fields, reference) {
 }
 try{for(const v of viewports){const ctx=await browser.newContext({viewport:{width:v.width,height:v.height},deviceScaleFactor:v.deviceScaleFactor,reducedMotion:"no-preference"});await mkdir("qa-screenshots/"+v.name,{recursive:true});
 for(const route of routes){const page=await ctx.newPage();const errors=[];const bad=[];page.on("pageerror",e=>errors.push(e.message));page.on("response",r=>{if(new URL(r.url()).origin===new URL(base).origin&&r.status()>=400)bad.push(r.status()+" "+r.url())});
-try{const response=await page.goto(base+route,{waitUntil:"domcontentloaded",timeout:45000});assert.equal(response&&response.status(),200,"HTTP failure");await page.waitForTimeout(500);
+try{if(route==="/kashi-seva-assistance.html")await page.addInitScript(()=>localStorage.setItem("gss-language","hi"));const response=await page.goto(base+route,{waitUntil:"domcontentloaded",timeout:45000});assert.equal(response&&response.status(),200,"HTTP failure");await page.waitForTimeout(500);
 if(route.startsWith("/trustees/")){
  await page.waitForFunction(()=>document.querySelector("#profile")&&!document.querySelector("#profile").classList.contains("hide"),null,{timeout:12000});
  assert.equal(await page.locator("#profileHistory,#historyTitle,.history-list,.history-entry").count(),0,"Standalone public Trustee profile must not render edit history.");
@@ -67,6 +67,46 @@ if(route.startsWith("/trustees/")){
  const publishedBio=await page.evaluate(item=>document.documentElement.lang==="en"?(item?.bio_en||item?.bio_hi||""):(item?.bio_hi||item?.bio_en||""),profileRecord);
  assert.equal(await page.locator("#bioPanel").isVisible(),!!publishedBio,"Standalone profile must show one intro card only when an approved bio exists.");
  if(publishedBio)assert.equal(await page.locator("#bioText").innerText(),publishedBio,"Standalone profile must show the published intro in the selected language without duplicate filler.");
+}
+if(route==="/kashi-seva-assistance.html"){
+ assert.equal(await page.locator('link[rel="canonical"]').getAttribute("href"),"https://gangasevasangat.com/kashi-seva-assistance.html","Kashi assistance canonical URL must be exact.");
+ assert.equal((await page.locator('meta[name="robots"]').getAttribute("content")||"").toLowerCase(),"index,follow","Kashi assistance page must remain indexable.");
+ assert.match(await page.title(),/Kashi Seva Assistance/,"SEO title must identify Kashi Seva Assistance.");
+ assert.equal(await page.locator("h1").count(),1,"Kashi assistance page must have exactly one H1.");
+ assert.equal(await page.locator("h1").innerText(),"Kashi Seva Assistance — काशी यात्रा एवं तीर्थयात्री सहायता","Initial Hindi H1 must render correctly.");
+ assert.equal(await page.locator(".ksa-card").count(),6,"All six Assistance request categories must be displayed.");
+ const hindiCategories=await page.locator(".ksa-card h3").allInnerTexts();
+ assert.deepEqual(hindiCategories,["काशी दर्शन सहायता","पूजा एवं आध्यात्मिक सेवा","पितृ सेवा संबंधी मार्गदर्शन","ठहरने की जानकारी","भोजन एवं प्रसाद","स्थानीय सहायता"],"All six request categories must render in Hindi.");
+ const appLink="https://assist.gangasevasangat.com/";
+ const primaryCta=page.locator(".ksa-hero .ksa-btn-primary");
+ assert.equal(await primaryCta.getAttribute("href"),appLink,"Primary CTA must open the official Assistance app.");
+ assert.equal(await primaryCta.getAttribute("target"),"_blank","Assistance app CTA must open in a new tab.");
+ assert.match(await primaryCta.getAttribute("rel")||"",/noopener/,"External CTA must use noopener.");
+ assert.ok(await page.locator('a[href="'+appLink+'"]').count()>=3,"The header, hero and contact/footer should expose app navigation.");
+ const hindiDisclaimer=await page.locator(".ksa-note").innerText();
+ assert.ok(hindiDisclaimer.includes("अपने-आप बुकिंग की पुष्टि नहीं"),"Hindi disclaimer must state a request is not a confirmed booking.");
+ assert.ok(hindiDisclaimer.includes("विशेष प्रवेश अथवा दर्शन की गारंटी नहीं"),"Hindi disclaimer must not promise special temple access or darshan.");
+ const contact=await page.locator(".ksa-contact").innerText();
+ assert.match(contact,/Dashashwamedh|दशाश्वमेध/i,"Current primary seva location must be shown in the contact section.");
+ assert.ok(contact.includes("+91 85287 22524"),"Official Trust contact number must be visible.");
+ const gridLayout=await page.locator(".ksa-grid").evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(" ").length);
+ assert.equal(gridLayout,v.width<=620?1:3,"Kashi category grid must use one mobile column and three desktop columns.");
+
+ const languageToggle=page.locator("#ksaLanguageToggle");
+ assert.equal(await languageToggle.innerText(),"English","Hindi mode must offer the English language toggle.");
+ await languageToggle.click();
+ await page.waitForFunction(()=>document.documentElement.lang==="en"&&document.querySelector("h1")?.textContent==="Kashi Seva Assistance for Pilgrims & Visitors",null,{timeout:5000});
+ assert.equal(await page.title(),"Kashi Seva Assistance | Varanasi Visitor Help","Document title must change with the language selection.");
+ assert.equal(await languageToggle.innerText(),"हिन्दी","English mode must offer the Hindi language toggle.");
+ assert.deepEqual(await page.locator(".ksa-card h3").allInnerTexts(),["Kashi Darshan Assistance","Puja and Spiritual Seva","Pitra Seva Guidance","Stay Information","Food and Prasad","Local Assistance"],"All six request categories must render in English.");
+ const englishDisclaimer=await page.locator(".ksa-note").innerText();
+ assert.ok(englishDisclaimer.includes("does not confirm a booking"),"English disclaimer must state that an app request is not a booking confirmation.");
+ assert.ok(englishDisclaimer.includes("No special access or darshan is guaranteed"),"English disclaimer must not promise special temple access or darshan.");
+ await languageToggle.click();
+ await page.waitForFunction(()=>document.documentElement.lang==="hi"&&document.querySelector("h1")?.textContent==="Kashi Seva Assistance — काशी यात्रा एवं तीर्थयात्री सहायता",null,{timeout:5000});
+ assert.equal(await languageToggle.innerText(),"English","Returning to Hindi must restore the English language control.");
+ assert.equal(await page.locator(".ksa-card h3").first().innerText(),"काशी दर्शन सहायता","Returning to Hindi must restore category copy.");
+ console.log("PASS "+v.name+" Kashi assistance SEO, six categories, language toggle, CTA, disclosure and responsive grid.");
 }
 if(route==="/"){
  await page.route("**/api/trust/assistant/chat",async route=>{
@@ -264,7 +304,7 @@ if(route==="/"){
 }
 
 const s=await page.evaluate(()=>({title:document.title,h1:document.querySelectorAll("h1").length,w:document.documentElement.scrollWidth,v:document.documentElement.clientWidth,b:document.body.getBoundingClientRect().width}));assert.ok(s.title);assert.equal(s.h1,1);assert.ok(s.w<=s.v+2,"Horizontal overflow "+s.w+"/"+s.v);assert.ok(Math.abs(s.b-s.v)<=2,"Body width mismatch");
-if(route!=="/"&&!route.startsWith("/trust-admin.html")&&!route.startsWith("/trustee-profile.html")&&!route.startsWith("/trustees/")){
+if(route!=="/"&&route!=="/kashi-seva-assistance.html"&&!route.startsWith("/trust-admin.html")&&!route.startsWith("/trustee-profile.html")&&!route.startsWith("/trustees/")){
  const footerText=await page.locator("footer").innerText();
  assert.match(footerText,/Dashashwamedh|दशाश्वमेध/i,"Current public footer must show Dashashwamedh Ghat");
  assert.doesNotMatch(footerText,/Meer Ghat|मीर घाट/i,"Old Meer Ghat must not remain as the current footer location");
@@ -508,7 +548,8 @@ await page.locator("#loginView").evaluate(el=>el.classList.remove("hidden"));
  const sitemapDirectoryResponse=await page.request.get(base+"/api/trust/trustees");assert.equal(sitemapDirectoryResponse.status(),200,"Published profile directory must be reachable for sitemap count");
  const sitemapDirectory=(await sitemapDirectoryResponse.json()).items||[];
  const publishedProfiles=sitemapDirectory.filter(row=>row.slug);
- assert.equal((sitemapText.match(/<loc>/g)||[]).length,5+publishedProfiles.length,"Dynamic sitemap must list five stable Trust pages plus every currently published profile.");
+ assert.equal((sitemapText.match(/<loc>/g)||[]).length,6+publishedProfiles.length,"Dynamic sitemap must list six stable Trust pages plus every currently published profile.");
+ assert.ok(sitemapText.includes("<loc>https://gangasevasangat.com/kashi-seva-assistance.html</loc>"),"Kashi assistance canonical URL must appear in the dynamic sitemap.");
  for(const row of publishedProfiles){
   const profileUrl="https://gangasevasangat.com/trustees/"+row.slug;
   assert.ok(sitemapText.includes("<loc>"+profileUrl+"</loc>"),"Every published profile must appear in the dynamic sitemap: "+row.slug);
@@ -918,4 +959,4 @@ const pending=await page.locator(".reveal:not(.visible)").evaluateAll(es=>es.fil
 const broken=await page.evaluate(()=>[...document.images].filter(i=>i.hasAttribute("src")&&i.complete&&i.naturalWidth===0).map(i=>i.currentSrc||i.src));assert.deepEqual(broken,[],"Broken images");assert.deepEqual(bad,[],"Failed same-origin assets");assert.deepEqual(errors,[],"Runtime JS errors");
 const routeUrl=new URL(base+route),slug=routeUrl.searchParams.get("slug");const name=routeUrl.pathname==="/"?"home":routeUrl.pathname.slice(1).replace(/\.html$/,"")+(slug?"-"+slug:"");const safeName=name.replace(/[^A-Za-z0-9._-]+/g,"-").replace(/-+/g,"-").replace(/^-|-$/g,"");await page.screenshot({path:"qa-screenshots/"+v.name+"/"+safeName+".png",fullPage:true,animations:"disabled"});console.log("PASS "+v.name+" "+route)
 }catch(e){failures.push(v.name+" "+route+": "+e.message);console.error("FAIL "+v.name+" "+route+": "+e.message)}finally{await page.close()}}await ctx.close()}}finally{await browser.close()}
-if(failures.length){console.error(failures.join("\n"));process.exitCode=1}else console.log("PASS: seven Trust pages, D1-backed form presence, public updates feed, unauthenticated Admin Desk lock, mobile/desktop layout, assets and JS.")
+if(failures.length){console.error(failures.join("\n"));process.exitCode=1}else console.log("PASS: Trust public pages including Kashi Seva Assistance, six-category content, Hindi/English toggle, app CTA, dynamic sitemap, D1-backed form presence, Admin Desk protection, mobile/desktop layout, assets and JS.")
