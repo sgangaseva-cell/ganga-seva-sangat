@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 const base="https://gss-website-staging.sgangaseva.workers.dev";
-const routes=["/","/seva-vistar.html","/sangat-seva.html","/sangat-seva.html?type=rojgar","/sangat-seva.html?type=rojgar-need","/sangat-seva.html?type=rojgar-offer","/sangat-seva.html?skill=share","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html","/trust-admin.html","/trustees/gajanand-pandey-gaurav","/trustees/abhishek-jaiswal","/trustees/shivam-chaurasia","/trustees/vishal-jaiswal"];
+const routes=["/","/seva-vistar.html","/sangat-seva.html","/sangat-seva.html?type=rojgar","/sangat-seva.html?type=rojgar-need","/sangat-seva.html?type=rojgar-offer","/sangat-seva.html?skill=share","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html","/trust-admin.html","/trustees/gajanand-pandey-gaurav","/trustees/abhishek-jaiswal","/trustees/shivam-chaurasia","/trustees/vishal-jaiswal","/trustees/babu-yadav-d49ed"];
 const viewports=[{name:"mobile",width:390,height:844,deviceScaleFactor:2},{name:"desktop",width:1440,height:960,deviceScaleFactor:1}];
 const browser=await chromium.launch({headless:true});const failures=[];
 
@@ -269,7 +269,8 @@ if(route.startsWith("/trustees/")){
   "gajanand-pandey-gaurav":"Gajanand Pandey (Gaurav)",
   "abhishek-jaiswal":"Abhishek Jaiswal",
   "shivam-chaurasia":"Shivam Chaurasia",
-  "vishal-jaiswal":"Vishal Jaiswal"
+  "vishal-jaiswal":"Vishal Jaiswal",
+  "babu-yadav-d49ed":"Babu yadav"
  };
  const slug=new URL(page.url()).pathname.split("/").filter(Boolean).pop();
  await page.waitForSelector("#profile:not(.hide)",{timeout:10000});
@@ -500,15 +501,33 @@ await page.locator("#loginView").evaluate(el=>el.classList.remove("hidden"));
  const sitemapText=await sitemapResponse.text();
  const sitemapDirectoryResponse=await page.request.get(base+"/api/trust/trustees");assert.equal(sitemapDirectoryResponse.status(),200,"Published profile directory must be reachable for sitemap count");
  const sitemapDirectory=(await sitemapDirectoryResponse.json()).items||[];
- for(const slug of ["gajanand-pandey-gaurav","aman-rai","aman-rai-gaurav-keshri"]){
-  assert.ok(sitemapText.includes("https://gangasevasangat.com/trustees/"+slug),"Published clean profile missing from dynamic sitemap: "+slug);
-  assert.ok(!sitemapText.includes("trustee-profile.html?slug="+slug),"Old query profile URL must not remain in sitemap: "+slug);
+ const canonicalProfileSlugs=["gajanand-pandey-gaurav","abhishek-jaiswal","shivam-chaurasia","vishal-jaiswal","babu-yadav-d49ed"];
+ for(const slug of canonicalProfileSlugs){
+  assert.ok(sitemapText.includes("https://gangasevasangat.com/trustees/"+slug),"Published canonical profile missing from dynamic sitemap: "+slug);
+  assert.ok(!sitemapText.includes("trustee-profile.html?slug="+slug),"Legacy query-form profile URL must not remain in sitemap: "+slug);
  }
- assert.ok(!sitemapText.includes("<loc>https://gangasevasangat.com/trustees/babu-yadav</loc>"),"The exact retired Babu Trustee slug must not remain in the sitemap; a distinct Seva Team slug may begin with the same text.");
+ for(const staleSlug of ["aman-rai","aman-rai-gaurav-keshri","babu-yadav"]){
+  assert.ok(!sitemapText.includes("<loc>https://gangasevasangat.com/trustees/"+staleSlug+"</loc>"),"Obsolete profile slug must not be indexed: "+staleSlug);
+ }
  assert.equal((sitemapText.match(/<loc>/g)||[]).length,5+sitemapDirectory.length,"Dynamic sitemap must list five stable Trust pages plus every currently published profile.");
- const retiredBabuProfile=await page.request.get(base+"/trustees/babu-yadav",{maxRedirects:0});
- assert.equal(retiredBabuProfile.status(),301,"Retired Babu profile path must redirect permanently");
- assert.equal(new URL(retiredBabuProfile.headers().location,base).pathname,"/trustees/aman-rai","Retired Babu path must point only to Aman Rai’s canonical profile");
+ const legacyRedirects=[
+  {path:"/trustees/babu-yadav",target:"/trustees/babu-yadav-d49ed"},
+  {path:"/trustees/aman-rai",target:"/#trustees"},
+  {path:"/trustees/aman-rai-gaurav-keshri",target:"/#trustees"}
+ ];
+ for(const item of legacyRedirects){
+  const response=await page.request.get(base+item.path,{maxRedirects:0});
+  assert.equal(response.status(),301,"Legacy Trustee path must redirect permanently: "+item.path);
+  const location=new URL(response.headers().location,base);
+  assert.equal(location.pathname+location.hash,item.target,"Legacy Trustee URL must reach the correct canonical destination: "+item.path);
+ }
+ for(const slug of ["babu-yadav","aman-rai","aman-rai-gaurav-keshri"]){
+  const response=await page.request.get(base+"/trustee-profile.html?slug="+slug,{maxRedirects:0});
+  assert.equal(response.status(),301,"Legacy query Trustee URL must redirect permanently: "+slug);
+  const location=new URL(response.headers().location,base);
+  const expected=slug==="babu-yadav"?"/trustees/babu-yadav-d49ed":"/#trustees";
+  assert.equal(location.pathname+location.hash,expected,"Legacy query Trustee URL must reach canonical destination: "+slug);
+ }
  const legacyProfile=await page.request.get(base+"/trustee-profile.html?slug=gajanand-pandey-gaurav",{maxRedirects:0});
  assert.equal(legacyProfile.status(),301,"Legacy profile URL must redirect permanently");
  assert.equal(new URL(legacyProfile.headers().location,base).pathname,"/trustees/gajanand-pandey-gaurav","Legacy redirect must preserve the published slug");
@@ -527,9 +546,17 @@ for(const item of updatePayload.items){
  }
 }
 const publicTrustees=await page.request.get(base+"/api/trust/trustees");assert.equal(publicTrustees.status(),200,"Public Trustee API must return 200");const publicTrusteeData=await publicTrustees.json();assert.equal(publicTrusteeData.success,true,"Public Trustee API response must be successful");assert.ok(Array.isArray(publicTrusteeData.items),"Public Trustee API must return an items array");assert.ok(publicTrusteeData.items.length>=1,"Public directory must contain published profiles");assert.ok(publicTrusteeData.items.every(item=>item.slug&&["TRUSTEE","SEVA_TEAM"].includes(item.profile_type)),"Every public profile must have a valid type and slug");
-assert.ok(publicTrusteeData.items.some(item=>item.slug==="aman-rai"&&item.full_name_en==="Aman Rai"),"Aman Rai must use his correct canonical profile slug");
-assert.ok(publicTrusteeData.items.filter(item=>item.profile_type==="TRUSTEE").every(item=>item.slug!=="babu-yadav"&&item.full_name_en!=="Babu Yadav"&&item.full_name_hi!=="बाबू यादव"),"No Trustee API entry may retain Babu Yadav’s retired Trustee identity; Seva Team category is evaluated separately");
-const publicSevaParivarResponse=await page.request.get(base+"/api/trust/seva-parivar");assert.equal(publicSevaParivarResponse.status(),200,"Public Seva Parivar API must return 200");const publicSevaParivarData=await publicSevaParivarResponse.json();assert.equal(publicSevaParivarData.success,true,"Seva Parivar API response must be successful");assert.ok(Array.isArray(publicSevaParivarData.items),"Seva Parivar API must return an items array");assert.ok(publicSevaParivarData.items.every(item=>item.id&&(item.full_name_hi||item.full_name_en)),"Seva Parivar API must return named published entries");const trustVerify=page.locator("#trust-verification"),trustSeal=trustVerify.locator(":scope > summary");
+const apiTrustees=publicTrusteeData.items.filter(item=>item.profile_type==="TRUSTEE");
+assert.deepEqual(apiTrustees.map(item=>({id:String(item.id),slug:item.slug,full_name_hi:item.full_name_hi,full_name_en:item.full_name_en,role_hi:item.role_hi,role_en:item.role_en,sort_order:Number(item.sort_order)})),[
+ {id:"TRT-GAJANAND",slug:"gajanand-pandey-gaurav",full_name_hi:"गजानंद पांडेय (गौरव)",full_name_en:"Gajanand Pandey (Gaurav)",role_hi:"अध्यक्ष",role_en:"President",sort_order:10},
+ {id:"TRT-ABHISHEK",slug:"abhishek-jaiswal",full_name_hi:"अभिषेक जायसवाल",full_name_en:"Abhishek Jaiswal",role_hi:"सचिव",role_en:"Secretary",sort_order:20},
+ {id:"TRT-SHIVAM",slug:"shivam-chaurasia",full_name_hi:"शिवम् चौरसिया",full_name_en:"Shivam Chaurasia",role_hi:"कोषाध्यक्ष",role_en:"Treasurer",sort_order:30},
+ {id:"TRT-VISHAL",slug:"vishal-jaiswal",full_name_hi:"विशाल जायसवाल",full_name_en:"Vishal Jaiswal",role_hi:"मीडिया प्रमुख",role_en:"Media Lead",sort_order:40}
+],"Public Trustee API must contain only the approved four-person board in canonical order.");
+assert.ok(!publicTrusteeData.items.some(item=>item.profile_type==="TRUSTEE"&&["Aman Rai","Gaurav Keshari","Babu Yadav"].includes(item.full_name_en)),"Superseded people must not reappear in the public Trustee carousel.");
+
+const publicSevaParivarResponse=await page.request.get(base+"/api/trust/seva-parivar");assert.equal(publicSevaParivarResponse.status(),200,"Public Seva Parivar API must return 200");const publicSevaParivarData=await publicSevaParivarResponse.json();assert.equal(publicSevaParivarData.success,true,"Seva Parivar API response must be successful");assert.ok(Array.isArray(publicSevaParivarData.items),"Seva Parivar API must return an items array");assert.ok(publicSevaParivarData.items.every(item=>item.id&&(item.full_name_hi||item.full_name_en)),"Seva Parivar API must return named published entries");
+assert.ok(publicSevaParivarData.items.some(item=>item.id==="TRT-CD33654E8CFD49ED"&&item.full_name_en==="Babu yadav"),"The separate Babu Yadav Seva Parivar entry must remain published and category-separated.");const trustVerify=page.locator("#trust-verification"),trustSeal=trustVerify.locator(":scope > summary");
 assert.equal(await page.locator(".marquee .ticker-verify, .marquee .ticker-trust-logo").count(),0,"The glass ticker must remain free of the registration dropdown and logo");
 assert.equal(await page.locator(".hero .hero-reg-pill .hero-pill-verify").count(),1,"Registration dropdown must replace the green dot inside the hero registration badge");
 assert.equal(await page.locator(".hero-in > .verify").count(),0,"The old separate lower registration card must stay removed");
