@@ -355,7 +355,7 @@ jobs:
         run: |
           set -euo pipefail
           base="https://gss-website-staging.sgangaseva.workers.dev"
-          paths=(/pdf/registration.pdf /pdf/trust-deed.pdf / /index.html /1000220813.jpg /1000220844.jpg /1000220854.jpg /1000220880.jpg /1000220882.jpg /1000220922.jpg /1000220924.jpg /1000220926.jpg /1000220944.jpg /1000220946.jpg /1000220974.jpg /1000220980.jpg /1000220982.jpg /1000220986.jpg /1000221006.jpg /1000221010.jpg /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /trust-admin.html /trustees/gajanand-pandey-gaurav /trustees/aman-rai /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /assets/js/trust-forms.js /assets/js/trust-admin.js /assets/js/trust-admin-entry.js /sitemap.xml /robots.txt)
+          paths=(/pdf/registration.pdf /pdf/trust-deed.pdf / /index.html /1000220813.jpg /1000220844.jpg /1000220854.jpg /1000220880.jpg /1000220882.jpg /1000220922.jpg /1000220924.jpg /1000220926.jpg /1000220944.jpg /1000220946.jpg /1000220974.jpg /1000220980.jpg /1000220982.jpg /1000220986.jpg /1000221006.jpg /1000221010.jpg /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /trust-admin.html /trustees/gajanand-pandey-gaurav /trustees/abhishek-jaiswal /trustees/shivam-chaurasia /trustees/vishal-jaiswal /trustees/babu-yadav-d49ed /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /assets/js/trust-forms.js /assets/js/trust-admin.js /assets/js/trust-admin-entry.js /sitemap.xml /robots.txt)
           for path in "${paths[@]}"; do
             code="000"
             for attempt in 1 2 3 4 5; do
@@ -380,19 +380,37 @@ jobs:
             *) echo "Legacy Trustee redirect target incorrect: $legacy_location"; exit 1 ;;
           esac
           sitemap="$(curl --silent --show-error --fail --max-time 30 "$base/sitemap.xml")"
-          printf '%s' "$sitemap" | grep -Fq 'https://gangasevasangat.com/trustees/gajanand-pandey-gaurav'
-          printf '%s' "$sitemap" | grep -Fq 'https://gangasevasangat.com/trustees/aman-rai'
-          ! printf '%s' "$sitemap" | grep -Fq '<loc>https://gangasevasangat.com/trustees/babu-yadav</loc>'
-          printf '%s' "$sitemap" | grep -Fq 'https://gangasevasangat.com/trustees/aman-rai-gaurav-keshri'
+          canonical_slugs=(gajanand-pandey-gaurav abhishek-jaiswal shivam-chaurasia vishal-jaiswal babu-yadav-d49ed)
+          for slug in "${canonical_slugs[@]}"; do
+            printf '%s' "$sitemap" | grep -Fq "https://gangasevasangat.com/trustees/$slug" || {
+              echo "Published Trustee/Seva Parivar profile missing from sitemap: $slug"
+              exit 1
+            }
+          done
+          for stale_slug in aman-rai aman-rai-gaurav-keshri babu-yadav; do
+            ! printf '%s' "$sitemap" | grep -Fq "<loc>https://gangasevasangat.com/trustees/$stale_slug</loc>" || {
+              echo "Obsolete Trustee slug must not remain indexed: $stale_slug"
+              exit 1
+            }
+          done
           ! printf '%s' "$sitemap" | grep -Fq 'trustee-profile.html?slug='
-          babu_status="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base/trustees/babu-yadav")"
-          babu_location="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{redirect_url}" "$base/trustees/babu-yadav")"
-          test "$babu_status" = "301" || { echo "Retired Babu profile path must return 301: $babu_status"; exit 1; }
-          case "$babu_location" in
-            "$base/trustees/aman-rai") ;;
-            *) echo "Retired Babu profile redirect target incorrect: $babu_location"; exit 1 ;;
-          esac
-          echo "PASS: Babu legacy URL redirects to Aman Rai; no legacy slug remains in live D1 sitemap."
+          assert_profile_redirect() {
+            local path="$1" expected="$2"
+            local status location
+            status="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base$path")"
+            location="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{redirect_url}" "$base$path")"
+            if [ "$status" != "301" ] || [[ "$location" != "$base$expected" ]]; then
+              echo "Legacy Trustee profile redirect failed: $path -> expected $base$expected, got HTTP $status Location: $location"
+              exit 1
+            fi
+          }
+          assert_profile_redirect "/trustees/babu-yadav" "/trustees/babu-yadav-d49ed"
+          assert_profile_redirect "/trustees/aman-rai" "/#trustees"
+          assert_profile_redirect "/trustees/aman-rai-gaurav-keshri" "/#trustees"
+          for slug in babu-yadav aman-rai aman-rai-gaurav-keshri; do
+            assert_profile_redirect "/trustee-profile.html?slug=$slug" "$([ "$slug" = "babu-yadav" ] && echo "/trustees/babu-yadav-d49ed" || echo "/#trustees")"
+          done
+          echo "PASS: obsolete Trustee URLs are retained as permanent redirects; current Trustee and Seva Parivar profile URLs remain indexed."
           for pdf_path in /pdf/registration.pdf /pdf/trust-deed.pdf; do
             headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base$pdf_path")"
             printf '%s\\n' "$headers" | grep -Eiq '^content-type: application/pdf' || {
@@ -442,7 +460,7 @@ jobs:
           trustee_admin_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/trust/admin/trustees")"
           test "$trustee_admin_code" = "401" || { echo "Trustee Admin API must require auth: $trustee_admin_code"; exit 1; }
           trustees_public="$(curl --silent --show-error --fail "$base/api/trust/trustees")"
-          echo "$trustees_public" | python3 -c 'import json,sys; d=json.load(sys.stdin); items=d.get("items",[]); assert d.get("success") and len(items) >= 1, "published Trustee directory must contain at least one profile"; ids=[x.get("id") for x in items]; assert len(set(ids)) == len(ids) and all(ids); assert all(x.get("slug") and x.get("profile_type") in ("TRUSTEE","SEVA_TEAM") for x in items); trustees=[x for x in items if x.get("profile_type")=="TRUSTEE"]; assert trustees, "at least one published Trustee record is required"; assert any(x.get("slug")=="aman-rai" and x.get("full_name_en")=="Aman Rai" for x in trustees), "Aman Rai must be published on the canonical slug"; assert all(x.get("slug")!="babu-yadav" and x.get("full_name_en")!="Babu Yadav" and x.get("full_name_hi")!="बाबू यादव" for x in trustees), "retired Babu identity must not appear as a Trustee"; print("PASS: all published profiles have unique IDs and valid types; all Trustee rows are clean and Aman canonical slug is present; Seva Team remains category-separated")'
+          echo "$trustees_public" | python3 -c 'import json,sys; d=json.load(sys.stdin); items=d.get("items",[]); assert d.get("success") and len(items) >= 1, "published Trust profile directory must not be empty"; ids=[x.get("id") for x in items]; assert len(set(ids)) == len(ids) and all(ids); assert all(x.get("slug") and x.get("profile_type") in ("TRUSTEE","SEVA_TEAM") for x in items); board=[x for x in items if x.get("profile_type")=="TRUSTEE"]; expected=[("TRT-GAJANAND","gajanand-pandey-gaurav","Gajanand Pandey (Gaurav)","President",10),("TRT-ABHISHEK","abhishek-jaiswal","Abhishek Jaiswal","Secretary",20),("TRT-SHIVAM","shivam-chaurasia","Shivam Chaurasia","Treasurer",30),("TRT-VISHAL","vishal-jaiswal","Vishal Jaiswal","Media Lead",40)]; actual=[(x.get("id"),x.get("slug"),x.get("full_name_en"),x.get("role_en"),int(x.get("sort_order",0))) for x in board]; assert actual==expected, "Public Trustee API must match the approved four-person board and order: "+repr(actual); assert not any(x.get("full_name_en") in ("Aman Rai","Gaurav Keshari","Babu Yadav") for x in board), "Superseded Trustee records must not remain publicly listed"; team=[x for x in items if x.get("profile_type")=="SEVA_TEAM"]; assert any(x.get("id")=="TRT-CD33654E8CFD49ED" and x.get("slug")=="babu-yadav-d49ed" for x in team), "Separate Babu Yadav Seva Parivar record must remain category-separated"; print("PASS: exactly four canonical Trustees; the separate Babu Yadav Seva Parivar entry remains published.")'
           upload_anon_code="$(curl --silent --output /dev/null --write-out "%{http_code}" -X POST "$base/api/trust/admin/trustees/TRT-GAJANAND/photo")"
           test "$upload_anon_code" = "401" || { echo "Photo upload must require Trust Admin authentication: $upload_anon_code"; exit 1; }
           update_upload_anon_code="$(curl --silent --output /dev/null --write-out "%{http_code}" -X POST "$base/api/trust/admin/updates/TRU-QA-MISSING/media")"
