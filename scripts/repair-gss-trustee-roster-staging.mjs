@@ -14,8 +14,7 @@ const expectedBoard = [
 
 const archiveTargets = [
   { id: "TRT-BABU", profile_type: "TRUSTEE", full_name_en: "Aman Rai", role_en: "Vise Treasurer" },
-  { id: "TRT-SEVA-TEAM", profile_type: "TRUSTEE", full_name_en: "Gaurav Keshri", role_en: "Vise president" },
-  { id: "TRT-CD33654E8CFD49ED", profile_type: "SEVA_TEAM", full_name_en: "Babu yadav", role_en: "Seva Parivar Member" }
+  { id: "TRT-SEVA-TEAM", profile_type: "TRUSTEE", full_name_en: "Gaurav Keshri", role_en: "Vise president" }
 ];
 
 async function request(path, { method = "GET", token, body } = {}) {
@@ -174,7 +173,7 @@ for (const item of expectedBoard) {
 
 const sevaParivar = await request("/api/trust/seva-parivar");
 assert.ok(Array.isArray(sevaParivar.items), "Seva Parivar API must remain healthy.");
-assert.ok(!sevaParivar.items.some(item => /babu yadav/i.test(item.full_name_en || "")), "Retired duplicate Babu Yadav profile must not remain in the public Seva Parivar feed.");
+assert.ok(sevaParivar.items.some(item => /babu yadav/i.test(item.full_name_en || "")), "The separate published Seva Parivar member must remain untouched and visible.");
 
 const after = finalAdmin.items
   .filter(row => [...expectedBoard, ...archiveTargets].some(item => item.id === row.id))
@@ -192,7 +191,7 @@ const report = {
   worker_base: base,
   generated_at: new Date().toISOString(),
   read_scope: "Only public Trustee identity fields, role/status and photo/background references were inspected.",
-  changed_scope: "Only the three canonical archived Trustee statuses and three superseded profile publication statuses were changed through the existing Trust Admin API. No D1 schema, enquiry, volunteer, seva-request, update, photo or R2 object was changed.",
+  changed_scope: "Only the three canonical archived Trustee rows were moved through the existing Trust Admin API approval/publish lifecycle, and the two superseded Trustee profile rows were archived. No SEVA_TEAM row, D1 schema, enquiry, volunteer, seva-request, update, photo or R2 object was changed.",
   before,
   actions,
   after,
