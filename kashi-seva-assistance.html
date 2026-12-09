@@ -117,9 +117,200 @@
 @media(max-width:850px){.ksa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ksa-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.ksa-wrap{width:calc(100% - 30px)}.ksa-top{align-items:flex-start}.ksa-nav{width:100%;gap:8px;justify-content:space-between}.ksa-nav a,.ksa-language{font-size:11px;padding:7px 8px}.ksa-grid,.ksa-faq{grid-template-columns:1fr}.ksa-hero h1{font-size:clamp(36px,11vw,50px)}.ksa-actions{display:grid}.ksa-btn{width:100%}.ksa-dark{padding:22px}}
 @media(prefers-reduced-motion:reduce){.ksa-btn{transition:none}}
+
+/* KSA premium heritage interface · page-scoped */
+.ksa-page{
+  --ksa-ink:#172334;--ksa-night:#101b2d;--ksa-maroon:#6d2928;--ksa-gold:#c59a55;
+  --ksa-cream:#faf5ec;--ksa-muted:#64707a;
+  background:
+    radial-gradient(ellipse at 8% 24%,rgba(214,185,132,.12),transparent 34rem),
+    radial-gradient(ellipse at 94% 58%,rgba(26,103,94,.07),transparent 38rem),
+    #faf6ef;
+  color:var(--ksa-ink);overflow-x:clip;
+}
+.ksa-scroll-progress{position:fixed;inset:0 0 auto;z-index:120;height:3px;background:transparent;pointer-events:none}
+.ksa-scroll-progress span{display:block;width:100%;height:100%;background:linear-gradient(90deg,#b47c35,#f0d49c,#17645e);transform:scaleX(0);transform-origin:left center}
+.ksa-top{
+  position:sticky;top:0;z-index:100;width:100%;max-width:none;margin:0;box-sizing:border-box;
+  padding:12px max(18px,calc((100vw - 1120px)/2));border-bottom:1px solid rgba(189,163,120,.24);
+  background:rgba(250,247,240,.84);backdrop-filter:blur(18px) saturate(145%);-webkit-backdrop-filter:blur(18px) saturate(145%);
+  box-shadow:0 8px 30px rgba(25,31,42,.045);transition:background .3s ease,box-shadow .3s ease;
+}
+.ksa-brand{gap:13px;color:var(--ksa-maroon);letter-spacing:.01em}
+.ksa-brand img{width:48px;height:48px;border:1px solid rgba(197,154,85,.55);box-shadow:0 4px 16px rgba(72,42,22,.12)}
+.ksa-brand small{color:#8b6c3e;font-size:10px;letter-spacing:.08em}
+.ksa-nav{gap:clamp(10px,1.6vw,22px)}
+.ksa-nav a{position:relative;color:#33424a;font-size:12px;letter-spacing:.015em;transition:color .25s ease}
+.ksa-nav a::after{content:"";position:absolute;left:0;right:100%;bottom:-7px;height:1px;background:var(--ksa-gold);transition:right .28s ease}
+.ksa-nav a:hover{color:var(--ksa-maroon)}
+.ksa-nav a:hover::after{right:0}
+.ksa-language{border-color:rgba(150,111,54,.45);background:rgba(255,252,245,.86);color:var(--ksa-maroon);padding:9px 14px;transition:background .25s ease,transform .25s ease}
+.ksa-language:hover{background:#f1e2c4;transform:translateY(-1px)}
+.ksa-hero{
+  isolation:isolate;position:relative;min-height:610px;display:flex;align-items:center;overflow:hidden;
+  padding:clamp(66px,8vw,112px) 0 102px;
+  background:
+    linear-gradient(90deg,rgba(9,17,31,.96) 0%,rgba(13,28,48,.88) 38%,rgba(13,28,48,.42) 68%,rgba(13,22,35,.19) 100%),
+    linear-gradient(0deg,rgba(8,17,29,.66),transparent 48%),
+    url('./assets/img/hero-kashi.jpg') center 48%/cover no-repeat;
+  color:#fff;
+}
+.ksa-hero::before{
+  content:"";position:absolute;z-index:-1;inset:-12%;
+  background:radial-gradient(ellipse at 72% 45%,rgba(226,178,97,.23),transparent 32%),radial-gradient(ellipse at 15% 80%,rgba(39,125,121,.22),transparent 35%);
+  animation:ksa-ambient-drift 18s ease-in-out infinite alternate;pointer-events:none;
+}
+.ksa-hero::after{content:"";position:absolute;inset:auto 0 0;height:1px;background:linear-gradient(90deg,transparent,rgba(240,210,157,.8),transparent)}
+.ksa-hero>.ksa-wrap{position:relative;z-index:2}
+.ksa-kicker{display:inline-flex;align-items:center;gap:12px;color:#e9ca8a;font-size:11px;letter-spacing:.22em}
+.ksa-kicker::before{content:"";width:34px;height:1px;background:linear-gradient(90deg,transparent,#e9ca8a)}
+.ksa-hero h1{max-width:790px;margin:20px 0 20px;font-size:clamp(45px,7.1vw,82px);line-height:1.08;letter-spacing:-.025em;text-wrap:balance;text-shadow:0 6px 34px rgba(0,0,0,.24)}
+.ksa-hero p{max-width:665px;color:rgba(250,247,240,.88);font-size:clamp(15px,1.55vw,18px);line-height:1.95;text-wrap:pretty}
+.ksa-actions{gap:13px;margin-top:29px}
+.ksa-btn{position:relative;isolation:isolate;overflow:hidden;min-height:52px;padding:13px 24px;gap:10px;letter-spacing:.01em;transition:transform .28s cubic-bezier(.2,.75,.25,1),box-shadow .28s ease,border-color .28s ease}
+.ksa-btn::after{content:"";position:absolute;z-index:-1;inset:-40% auto -40% -45%;width:34%;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transition:left .65s ease}
+.ksa-btn:hover{transform:translateY(-3px);box-shadow:0 15px 32px rgba(5,12,25,.22)}
+.ksa-btn:hover::after{left:125%}
+.ksa-btn-primary{background:linear-gradient(120deg,#f4dfb1,#d2aa69 56%,#bd8d49);box-shadow:0 12px 30px rgba(180,130,61,.22);color:#33252b}
+.ksa-btn-ghost{border-color:rgba(255,255,255,.48);background:rgba(255,255,255,.075);backdrop-filter:blur(12px)}
+.ksa-hero-aside{
+  position:absolute;right:0;bottom:-2px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:12px;
+  width:min(355px,34%);padding:16px 19px;border:1px solid rgba(239,216,175,.42);border-radius:18px 18px 0 0;
+  background:linear-gradient(135deg,rgba(16,29,43,.8),rgba(24,39,53,.46));backdrop-filter:blur(15px);box-shadow:0 18px 45px rgba(0,0,0,.18)
+}
+.ksa-aside-icon{grid-row:span 2;display:grid;place-items:center;width:42px;height:42px;border:1px solid rgba(233,202,138,.55);border-radius:50%;color:#e9ca8a;font-size:25px}
+.ksa-aside-copy span,.ksa-aside-time span{display:block;color:#e9ca8a;font:600 9px Cinzel,serif;letter-spacing:.17em}
+.ksa-aside-copy strong{display:block;margin:3px 0;color:#fff;font:23px 'Noto Sans Devanagari',sans-serif}
+.ksa-aside-copy small,.ksa-aside-time small{color:rgba(255,255,255,.7);font-size:10px}
+.ksa-aside-divider{grid-column:1/-1;height:1px;background:linear-gradient(90deg,rgba(233,202,138,.55),transparent);margin:1px 0}
+.ksa-aside-time{grid-column:1/-1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.ksa-aside-time strong{color:#fff;font:600 12px Inter,sans-serif;letter-spacing:.08em}
+.ksa-hero-bottomline{position:absolute;z-index:2;bottom:18px;left:50%;width:min(1120px,calc(100% - 36px));transform:translateX(-50%);display:flex;justify-content:space-between;color:rgba(255,255,255,.62);font:600 9px Cinzel,serif;letter-spacing:.2em}
+.ksa-proof{position:relative;z-index:3;margin-top:-1px;background:rgba(255,252,246,.88);border-bottom:1px solid rgba(201,174,130,.34);box-shadow:0 14px 36px rgba(30,38,47,.045)}
+.ksa-proof-grid{display:grid;grid-template-columns:repeat(3,1fr);padding:21px 0}
+.ksa-proof-item{display:flex;align-items:center;justify-content:center;gap:13px;padding:4px 20px}
+.ksa-proof-item+.ksa-proof-item{border-left:1px solid rgba(181,153,109,.34)}
+.ksa-proof-symbol{display:grid;place-items:center;width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(189,148,77,.42);border-radius:50%;color:#956d31;font-size:19px}
+.ksa-proof-item strong,.ksa-proof-item small{display:block}
+.ksa-proof-item strong{color:var(--ksa-maroon);font-size:13px;font-weight:800}
+.ksa-proof-item small{margin-top:3px;color:#7a7770;font-size:11px}
+.ksa-note{position:relative;margin:34px auto 0;padding:22px 25px;border:1px solid rgba(194,158,99,.28);border-left:3px solid var(--ksa-gold);border-radius:5px 18px 18px 5px;background:linear-gradient(105deg,rgba(245,234,213,.85),rgba(255,252,246,.92));box-shadow:0 12px 30px rgba(45,39,29,.045);line-height:1.9}
+.ksa-note strong{display:block;margin-bottom:4px;color:var(--ksa-maroon)}
+.ksa-section{padding:clamp(55px,7vw,90px) 0}
+.ksa-heading{max-width:760px;margin-bottom:36px}
+.ksa-heading .eyebrow{font:600 10px Cinzel,serif;letter-spacing:.22em}
+.ksa-heading h2{font-size:clamp(31px,4.3vw,48px);line-height:1.2;letter-spacing:-.01em}
+.ksa-heading p{max-width:640px;margin-inline:auto;color:#66717a;font-size:15px}
+.ksa-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;align-items:stretch}
+.ksa-card{
+  position:relative;display:flex;flex-direction:column;min-width:0;overflow:hidden;padding:0;border:1px solid rgba(177,145,91,.24);
+  border-radius:20px;background:rgba(255,253,248,.91);box-shadow:0 12px 38px rgba(23,35,52,.055);
+  transition:transform .4s cubic-bezier(.2,.75,.25,1),box-shadow .4s ease,border-color .35s ease
+}
+.ksa-card:hover{transform:translateY(-7px);border-color:rgba(177,134,66,.52);box-shadow:0 24px 55px rgba(23,35,52,.13)}
+.ksa-card-media{position:relative;height:176px;overflow:hidden;background:linear-gradient(135deg,#273d47,#9d7443)}
+.ksa-card-media::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(12,22,33,.36),transparent 58%)}
+.ksa-card-media img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.015);transition:transform .8s cubic-bezier(.2,.75,.25,1),filter .5s ease;filter:saturate(.86) contrast(1.02)}
+.ksa-card:hover .ksa-card-media img{transform:scale(1.075);filter:saturate(1.02) contrast(1.04)}
+.ksa-card .ksa-icon{position:absolute;z-index:2;top:151px;left:20px;margin:0;width:50px;height:50px;border:3px solid #fffaf2;border-radius:16px;background:linear-gradient(145deg,#f4e7cc,#fffaf1);color:#7b4e26;box-shadow:0 6px 18px rgba(32,30,24,.16);font-size:22px}
+.ksa-card h3{padding:28px 22px 0;margin:0 0 9px;color:var(--ksa-maroon);font-size:24px}
+.ksa-card p{padding:0 22px;margin:0;color:#59636b;font-size:13px;line-height:1.85}
+.ksa-card small{margin:13px 22px 21px;padding-top:11px;border-top:1px solid rgba(188,161,119,.22);color:#87652f;font-size:11px;letter-spacing:.015em}
+.ksa-card--darshan{grid-column:span 2;display:grid;grid-template-columns:1.06fr 1fr;grid-template-rows:auto 1fr auto;min-height:285px}
+.ksa-card--darshan .ksa-card-media{grid-column:1;grid-row:1/4;height:100%;min-height:285px}
+.ksa-card--darshan .ksa-icon{top:18px;left:auto;right:18px}
+.ksa-card--darshan h3,.ksa-card--darshan p,.ksa-card--darshan small{grid-column:2}
+.ksa-card--darshan h3{align-self:end;padding:25px 24px 0}
+.ksa-card--darshan p{padding:0 24px}
+.ksa-card--darshan small{margin:12px 24px 21px}
+.ksa-card-media--stay{display:grid;place-items:center;background:radial-gradient(ellipse at 50% 120%,rgba(214,176,111,.8),transparent 48%),linear-gradient(135deg,#172d3b,#53686b 56%,#a77d4b)}
+.ksa-card-media--stay::before,.ksa-card-media--stay::after{content:"";position:absolute;border:1px solid rgba(255,236,198,.48);border-bottom:0;border-radius:180px 180px 0 0;transform:translateY(28px)}
+.ksa-card-media--stay::before{width:178px;height:156px;box-shadow:0 0 0 12px rgba(255,255,255,.035),0 0 0 25px rgba(255,255,255,.025)}
+.ksa-card-media--stay::after{width:128px;height:116px}
+.ksa-stay-arch{position:relative;z-index:1;text-align:center;color:#fff4dc;text-shadow:0 3px 15px rgba(0,0,0,.3)}
+.ksa-stay-arch span,.ksa-stay-arch small{display:block;font-size:10px;letter-spacing:.15em}
+.ksa-stay-arch strong{display:block;margin:7px 0;font:34px 'Rozha One','Noto Sans Devanagari',serif}
+.ksa-card--stay .ksa-card-media+.ksa-icon{top:151px}
+.ksa-steps{gap:16px}
+.ksa-step{position:relative;overflow:hidden;min-height:184px;padding:23px;border:1px solid rgba(190,157,104,.26);border-radius:18px;background:linear-gradient(145deg,rgba(255,254,249,.98),rgba(246,239,226,.84));box-shadow:0 12px 28px rgba(25,35,44,.04);transition:transform .35s ease,box-shadow .35s ease}
+.ksa-step:hover{transform:translateY(-4px);box-shadow:0 18px 34px rgba(25,35,44,.09)}
+.ksa-step:before{font-size:12px;letter-spacing:.18em}
+.ksa-step h3{font-size:24px}
+.ksa-dark{position:relative;overflow:hidden;border:1px solid rgba(221,190,137,.23);border-radius:26px;background:radial-gradient(ellipse at 90% 5%,rgba(204,158,86,.22),transparent 32%),linear-gradient(125deg,#111b2d,#1d3940);box-shadow:0 24px 60px rgba(18,30,43,.14);padding:clamp(28px,4vw,48px)}
+.ksa-dark::after{content:"ॐ";position:absolute;right:4%;bottom:-25%;font:clamp(130px,22vw,260px) 'Rozha One',serif;color:rgba(240,218,174,.045);pointer-events:none}
+.ksa-dark h2{position:relative;z-index:1;font-size:clamp(29px,4vw,40px)}
+.ksa-dark ul{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 34px;padding-left:20px}
+.ksa-dark li{color:rgba(248,244,235,.86);font-size:14px}
+.ksa-faq{gap:16px}
+.ksa-faq article{border:1px solid rgba(190,157,104,.26);border-radius:17px;background:rgba(255,253,248,.78);box-shadow:0 10px 28px rgba(25,35,44,.035);transition:transform .3s ease,border-color .3s ease}
+.ksa-faq article:hover{transform:translateY(-3px);border-color:rgba(177,134,66,.48)}
+.ksa-faq h3{font-size:21px}
+.ksa-contact{position:relative;overflow:hidden;padding:clamp(30px,5vw,58px);border:1px solid rgba(190,157,104,.28);border-radius:28px;background:radial-gradient(ellipse at 5% 5%,rgba(255,255,255,.8),transparent 45%),linear-gradient(120deg,#f1e5d1,#fbf8f1 58%,#e8ddca);box-shadow:0 20px 52px rgba(35,34,29,.075)}
+.ksa-contact::after{content:"";position:absolute;right:-70px;bottom:-120px;width:300px;height:300px;border:1px solid rgba(173,133,70,.2);border-radius:50%;box-shadow:0 0 0 22px rgba(173,133,70,.035),0 0 0 46px rgba(173,133,70,.025);pointer-events:none}
+.ksa-contact>*{position:relative;z-index:1}
+.ksa-contact h2{font-size:clamp(29px,4vw,42px)}
+.ksa-foot{padding:28px 0 34px;border-top-color:rgba(189,163,120,.35)}
+.ksa-foot a{transition:color .2s ease}
+.ksa-foot a:hover{color:var(--ksa-maroon)}
+.ksa-motion-ready [data-ksa-reveal]{opacity:0;transform:translate3d(0,24px,0);transition:opacity .72s ease,transform .72s cubic-bezier(.2,.7,.25,1);transition-delay:var(--ksa-delay,0ms)}
+.ksa-motion-ready [data-ksa-reveal].is-visible{opacity:1;transform:translate3d(0,0,0)}
+@keyframes ksa-ambient-drift{0%{transform:translate3d(-1%,0,0) scale(1)}100%{transform:translate3d(2%,2%,0) scale(1.08)}}
+@media(max-width:900px){
+ .ksa-hero{min-height:590px;background-position:57% center}
+ .ksa-hero-aside{width:300px}
+ .ksa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .ksa-card--darshan{grid-column:span 2}
+}
+@media(max-width:680px){
+ .ksa-top{padding:10px 15px;gap:10px}
+ .ksa-brand{font-size:13px}
+ .ksa-brand img{width:42px;height:42px}
+ .ksa-brand small{font-size:8px;letter-spacing:.035em}
+ .ksa-nav{gap:7px}
+ .ksa-nav a{font-size:10px}
+ .ksa-language{font-size:10px;padding:7px 10px}
+ .ksa-hero{display:block;min-height:0;padding:66px 0 104px;background:
+   linear-gradient(90deg,rgba(9,17,31,.94),rgba(13,28,48,.75) 70%,rgba(13,22,35,.48)),
+   linear-gradient(0deg,rgba(8,17,29,.74),transparent 55%),
+   url('./assets/img/hero-kashi.jpg') 60% center/cover no-repeat}
+ .ksa-kicker{font-size:9px;letter-spacing:.14em}
+ .ksa-hero h1{max-width:560px;font-size:clamp(40px,11vw,58px);line-height:1.12;margin:18px 0}
+ .ksa-hero p{font-size:14px;line-height:1.85}
+ .ksa-actions{display:grid;grid-template-columns:1fr;margin-top:23px}
+ .ksa-btn{width:100%;min-height:50px}
+ .ksa-hero-aside{position:relative;right:auto;bottom:auto;width:auto;max-width:360px;margin-top:28px;border-radius:16px;padding:12px 15px}
+ .ksa-aside-copy strong{font-size:20px}
+ .ksa-hero-bottomline{bottom:13px;font-size:8px;letter-spacing:.12em}
+ .ksa-proof-grid{grid-template-columns:1fr;padding:8px 0}
+ .ksa-proof-item{justify-content:flex-start;padding:13px 8px}
+ .ksa-proof-item+.ksa-proof-item{border-left:0;border-top:1px solid rgba(181,153,109,.25)}
+ .ksa-proof-symbol{width:34px;height:34px;flex-basis:34px}
+ .ksa-note{margin-top:22px;padding:18px;font-size:13px}
+ .ksa-section{padding:48px 0}
+ .ksa-heading{margin-bottom:27px}
+ .ksa-heading p{font-size:14px}
+ .ksa-grid,.ksa-faq{grid-template-columns:1fr;gap:16px}
+ .ksa-card--darshan{grid-column:auto;display:flex;min-height:0}
+ .ksa-card--darshan .ksa-card-media{height:190px;min-height:190px}
+ .ksa-card--darshan .ksa-icon{top:165px;left:20px;right:auto}
+ .ksa-card--darshan h3{padding:28px 22px 0}
+ .ksa-card--darshan p{padding:0 22px}
+ .ksa-card--darshan small{margin:13px 22px 21px}
+ .ksa-card-media{height:185px}
+ .ksa-dark ul{grid-template-columns:1fr;gap:4px}
+ .ksa-dark{border-radius:20px}
+ .ksa-contact{border-radius:21px}
+ .ksa-contact .ksa-actions{display:grid}
+}
+@media(prefers-reduced-motion:reduce){
+ .ksa-page *, .ksa-page *::before,.ksa-page *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ .ksa-motion-ready [data-ksa-reveal]{opacity:1!important;transform:none!important}
+}
+
 </style>
 </head>
 <body class="sv-page ksa-page">
+<div class="ksa-scroll-progress" aria-hidden="true"><span id="ksaScrollProgress"></span></div>
 <a class="gss-skip-link" href="#main-content" data-hi="मुख्य सामग्री पर जाएँ" data-en="Skip to main content">मुख्य सामग्री पर जाएँ</a>
 <header class="ksa-wrap ksa-top">
 <a class="ksa-brand" href="./index.html" aria-label="गंगा सेवा संगत ट्रस्ट — मुख्य वेबसाइट">
@@ -144,6 +335,21 @@
 <a class="ksa-btn ksa-btn-primary" href="https://assist.gangasevasangat.com/" target="_blank" rel="noopener noreferrer" data-hi="Kashi Seva Assistance ऐप खोलें ↗" data-en="Open Kashi Seva Assistance ↗">Kashi Seva Assistance ऐप खोलें ↗</a>
 <a class="ksa-btn ksa-btn-ghost" href="tel:+918528722524" data-hi="ट्रस्ट से फोन पर संपर्क करें" data-en="Call the Trust">ट्रस्ट से फोन पर संपर्क करें</a>
 </div>
+<div class="ksa-hero-aside" aria-label="सेवा स्थान और समय">
+<div class="ksa-aside-icon" aria-hidden="true">⌖</div>
+<div class="ksa-aside-copy"><span>KASHI · VARANASI</span><strong data-hi="दशाश्वमेध घाट" data-en="Dashashwamedh Ghat">दशाश्वमेध घाट</strong><small data-hi="प्राथमिक सेवा स्थान" data-en="Primary seva location">प्राथमिक सेवा स्थान</small></div>
+<div class="ksa-aside-divider"></div>
+<div class="ksa-aside-time"><span data-hi="सेवा समय" data-en="SERVICE HOURS">सेवा समय</span><strong>06:00 — 20:00</strong><small>IST · EVERY DAY</small></div>
+</div>
+</div>
+<div class="ksa-hero-bottomline"><span>शुद्धि · सेवा · संगत</span><span>SCROLL TO EXPLORE ↓</span></div>
+</section>
+
+<section class="ksa-proof" aria-label="सेवा की मुख्य जानकारी">
+<div class="ksa-wrap ksa-proof-grid">
+<div class="ksa-proof-item"><span class="ksa-proof-symbol">✦</span><span><strong data-hi="ट्रस्ट से जुड़ा माध्यम" data-en="A Trust-led channel">ट्रस्ट से जुड़ा माध्यम</strong><small data-hi="गंगा सेवा संगत ट्रस्ट" data-en="Ganga Seva Sangat Trust">गंगा सेवा संगत ट्रस्ट</small></span></div>
+<div class="ksa-proof-item"><span class="ksa-proof-symbol">⌖</span><span><strong data-hi="काशी · दशाश्वमेध घाट" data-en="Kashi · Dashashwamedh Ghat">काशी · दशाश्वमेध घाट</strong><small data-hi="वाराणसी, उत्तर प्रदेश" data-en="Varanasi, Uttar Pradesh">वाराणसी, उत्तर प्रदेश</small></span></div>
+<div class="ksa-proof-item"><span class="ksa-proof-symbol">◷</span><span><strong data-hi="प्रतिदिन 6 AM – 8 PM" data-en="Daily · 6 AM – 8 PM">प्रतिदिन 6 AM – 8 PM</strong><small data-hi="भारतीय मानक समय" data-en="India Standard Time">भारतीय मानक समय</small></span></div>
 </div>
 </section>
 
@@ -162,12 +368,12 @@
 <p data-hi="नीचे दी गई श्रेणियाँ ऐप में उपलब्ध अनुरोध-विकल्पों का परिचय हैं। हर अनुरोध की उपयुक्तता और उपलब्धता अलग से जाँची जाती है।" data-en="The categories below describe request options shown in the app. Suitability and availability are checked separately for every request.">नीचे दी गई श्रेणियाँ ऐप में उपलब्ध अनुरोध-विकल्पों का परिचय हैं। हर अनुरोध की उपयुक्तता और उपलब्धता अलग से जाँची जाती है।</p>
 </div>
 <div class="ksa-grid">
-<article class="ksa-card"><div class="ksa-icon" aria-hidden="true">🪔</div><h3 data-hi="काशी दर्शन सहायता" data-en="Kashi Darshan Assistance">काशी दर्शन सहायता</h3><p data-hi="काशी के प्रमुख घाटों, मंदिरों और यात्रा-योजना के बारे में जानकारी या स्थानीय समन्वय का अनुरोध। दर्शन की व्यवस्था और स्थल-नियम संबंधित प्रबंधन के अधीन रहते हैं।" data-en="Request information or local coordination for Kashi’s ghats, temples and visit planning. Darshan arrangements and site rules remain subject to the relevant management.">काशी के प्रमुख घाटों, मंदिरों और यात्रा-योजना के बारे में जानकारी या स्थानीय समन्वय का अनुरोध। दर्शन की व्यवस्था और स्थल-नियम संबंधित प्रबंधन के अधीन रहते हैं।</p><small data-hi="जानकारी और समन्वय अनुरोध" data-en="Information and coordination request">जानकारी और समन्वय अनुरोध</small></article>
-<article class="ksa-card"><div class="ksa-icon" aria-hidden="true">🙏</div><h3 data-hi="पूजा एवं आध्यात्मिक सेवा" data-en="Puja and Spiritual Seva">पूजा एवं आध्यात्मिक सेवा</h3><p data-hi="पूजन, गंगा पूजा, रुद्राभिषेक, पाठ या अन्य धार्मिक सेवा के विषय में जानकारी और अनुरोध। विधि, तिथि, पुरोहित और व्यवस्था की पुष्टि पहले आवश्यक है।" data-en="Enquire about puja, Ganga worship, Rudrabhishek, recitation or other religious services. Ritual details, dates, purohit and arrangements require prior confirmation.">पूजन, गंगा पूजा, रुद्राभिषेक, पाठ या अन्य धार्मिक सेवा के विषय में जानकारी और अनुरोध। विधि, तिथि, पुरोहित और व्यवस्था की पुष्टि पहले आवश्यक है।</p><small data-hi="परंपरा और उपलब्धता के अनुसार" data-en="Subject to tradition and availability">परंपरा और उपलब्धता के अनुसार</small></article>
-<article class="ksa-card"><div class="ksa-icon" aria-hidden="true">🕉️</div><h3 data-hi="पितृ सेवा संबंधी मार्गदर्शन" data-en="Pitra Seva Guidance">पितृ सेवा संबंधी मार्गदर्शन</h3><p data-hi="तर्पण, श्राद्ध, पिंडदान और पारिवारिक परंपरा के अनुसार पितृ-कर्म के विषय में जानकारी तथा समन्वय अनुरोध। धार्मिक विधि परिवार की परंपरा और संबंधित पुरोहित से तय होती है।" data-en="Request information and coordination for tarpana, shraddha, pind daan and ancestral rites according to family tradition. Ritual details are settled with the family and the relevant purohit.">तर्पण, श्राद्ध, पिंडदान और पारिवारिक परंपरा के अनुसार पितृ-कर्म के विषय में जानकारी तथा समन्वय अनुरोध। धार्मिक विधि परिवार की परंपरा और संबंधित पुरोहित से तय होती है।</p><small data-hi="मार्गदर्शन; निश्चित धार्मिक परिणाम का दावा नहीं" data-en="Guidance; no guaranteed religious outcome">मार्गदर्शन; निश्चित धार्मिक परिणाम का दावा नहीं</small></article>
-<article class="ksa-card"><div class="ksa-icon" aria-hidden="true">🏡</div><h3 data-hi="ठहरने की जानकारी" data-en="Stay Information">ठहरने की जानकारी</h3><p data-hi="धर्मशाला, गेस्ट हाउस या होटल की आवश्यकता बताकर जानकारी/समन्वय का अनुरोध करें। स्थान, दर, पहचान, उपलब्धता और शर्तें सीधे जाँचने के बाद ही कोई विकल्प स्वीकार करें।" data-en="Describe your need for a dharamshala, guest house or hotel and request information or coordination. Check location, rates, identity, availability and terms directly before accepting any option.">धर्मशाला, गेस्ट हाउस या होटल की आवश्यकता बताकर जानकारी/समन्वय का अनुरोध करें। स्थान, दर, पहचान, उपलब्धता और शर्तें सीधे जाँचने के बाद ही कोई विकल्प स्वीकार करें।</p><small data-hi="दर और उपलब्धता की पूर्व पुष्टि जरूरी" data-en="Rates and availability require prior confirmation">दर और उपलब्धता की पूर्व पुष्टि जरूरी</small></article>
-<article class="ksa-card"><div class="ksa-icon" aria-hidden="true">🍚</div><h3 data-hi="भोजन एवं प्रसाद" data-en="Food and Prasad">भोजन एवं प्रसाद</h3><p data-hi="भोजन, सात्त्विक आहार, प्रसाद या समूह की आवश्यकता के बारे में पूछताछ और समन्वय अनुरोध। मात्रा, समय, स्थान और लागू शुल्क पहले स्पष्ट किए जाएँगे।" data-en="Enquire about food, satvik meals, prasad or group requirements. Quantity, timing, location and any applicable charges must be clarified beforehand.">भोजन, सात्त्विक आहार, प्रसाद या समूह की आवश्यकता के बारे में पूछताछ और समन्वय अनुरोध। मात्रा, समय, स्थान और लागू शुल्क पहले स्पष्ट किए जाएँगे।</p><small data-hi="कार्यक्रम और संसाधनों पर निर्भर" data-en="Depends on the event and available resources">कार्यक्रम और संसाधनों पर निर्भर</small></article>
-<article class="ksa-card"><div class="ksa-icon" aria-hidden="true">🤝</div><h3 data-hi="स्थानीय सहायता" data-en="Local Assistance">स्थानीय सहायता</h3><p data-hi="यात्रा से जुड़ी सामान्य स्थानीय जानकारी, भाषा-सहायता या अन्य आवश्यकताओं का अनुरोध। किसी चिकित्सा, आपातकालीन या सरकारी सेवा का विकल्प नहीं।" data-en="Request general local information, language assistance or other travel-related help. This is not a substitute for medical, emergency or government services.">यात्रा से जुड़ी सामान्य स्थानीय जानकारी, भाषा-सहायता या अन्य आवश्यकताओं का अनुरोध। किसी चिकित्सा, आपातकालीन या सरकारी सेवा का विकल्प नहीं।</p><small data-hi="आवश्यकता के अनुसार जाँच और उत्तर" data-en="Reviewed and answered according to the request">आवश्यकता के अनुसार जाँच और उत्तर</small></article>
+<article class="ksa-card ksa-card--darshan"><div class="ksa-card-media"><img src="./assets/img/hero-kashi.jpg" alt="काशी के गंगा घाट" width="900" height="560" loading="lazy" decoding="async"></div><div class="ksa-icon" aria-hidden="true">🪔</div><h3 data-hi="काशी दर्शन सहायता" data-en="Kashi Darshan Assistance">काशी दर्शन सहायता</h3><p data-hi="काशी के प्रमुख घाटों, मंदिरों और यात्रा-योजना के बारे में जानकारी या स्थानीय समन्वय का अनुरोध। दर्शन की व्यवस्था और स्थल-नियम संबंधित प्रबंधन के अधीन रहते हैं।" data-en="Request information or local coordination for Kashi’s ghats, temples and visit planning. Darshan arrangements and site rules remain subject to the relevant management.">काशी के प्रमुख घाटों, मंदिरों और यात्रा-योजना के बारे में जानकारी या स्थानीय समन्वय का अनुरोध। दर्शन की व्यवस्था और स्थल-नियम संबंधित प्रबंधन के अधीन रहते हैं।</p><small data-hi="जानकारी और समन्वय अनुरोध" data-en="Information and coordination request">जानकारी और समन्वय अनुरोध</small></article>
+<article class="ksa-card ksa-card--puja"><div class="ksa-card-media"><img src="./assets/img/services.jpg" alt="गंगा सेवा संगत की सेवा गतिविधियाँ" width="900" height="560" loading="lazy" decoding="async"></div><div class="ksa-icon" aria-hidden="true">🙏</div><h3 data-hi="पूजा एवं आध्यात्मिक सेवा" data-en="Puja and Spiritual Seva">पूजा एवं आध्यात्मिक सेवा</h3><p data-hi="पूजन, गंगा पूजा, रुद्राभिषेक, पाठ या अन्य धार्मिक सेवा के विषय में जानकारी और अनुरोध। विधि, तिथि, पुरोहित और व्यवस्था की पुष्टि पहले आवश्यक है।" data-en="Enquire about puja, Ganga worship, Rudrabhishek, recitation or other religious services. Ritual details, dates, purohit and arrangements require prior confirmation.">पूजन, गंगा पूजा, रुद्राभिषेक, पाठ या अन्य धार्मिक सेवा के विषय में जानकारी और अनुरोध। विधि, तिथि, पुरोहित और व्यवस्था की पुष्टि पहले आवश्यक है।</p><small data-hi="परंपरा और उपलब्धता के अनुसार" data-en="Subject to tradition and availability">परंपरा और उपलब्धता के अनुसार</small></article>
+<article class="ksa-card ksa-card--pitra"><div class="ksa-card-media"><img src="./assets/img/jal-tarpan.jpg" alt="जल तर्पण और पितृ सेवा" width="900" height="560" loading="lazy" decoding="async"></div><div class="ksa-icon" aria-hidden="true">🕉️</div><h3 data-hi="पितृ सेवा संबंधी मार्गदर्शन" data-en="Pitra Seva Guidance">पितृ सेवा संबंधी मार्गदर्शन</h3><p data-hi="तर्पण, श्राद्ध, पिंडदान और पारिवारिक परंपरा के अनुसार पितृ-कर्म के विषय में जानकारी तथा समन्वय अनुरोध। धार्मिक विधि परिवार की परंपरा और संबंधित पुरोहित से तय होती है।" data-en="Request information and coordination for tarpana, shraddha, pind daan and ancestral rites according to family tradition. Ritual details are settled with the family and the relevant purohit.">तर्पण, श्राद्ध, पिंडदान और पारिवारिक परंपरा के अनुसार पितृ-कर्म के विषय में जानकारी तथा समन्वय अनुरोध। धार्मिक विधि परिवार की परंपरा और संबंधित पुरोहित से तय होती है।</p><small data-hi="मार्गदर्शन; निश्चित धार्मिक परिणाम का दावा नहीं" data-en="Guidance; no guaranteed religious outcome">मार्गदर्शन; निश्चित धार्मिक परिणाम का दावा नहीं</small></article>
+<article class="ksa-card ksa-card--stay"><div class="ksa-card-media ksa-card-media--stay" aria-hidden="true"><div class="ksa-stay-arch"><span>काशी में आपका प्रवास</span><strong>आतिथ्य</strong><small>STAY · GUIDANCE</small></div></div><div class="ksa-icon" aria-hidden="true">🏡</div><h3 data-hi="ठहरने की जानकारी" data-en="Stay Information">ठहरने की जानकारी</h3><p data-hi="धर्मशाला, गेस्ट हाउस या होटल की आवश्यकता बताकर जानकारी/समन्वय का अनुरोध करें। स्थान, दर, पहचान, उपलब्धता और शर्तें सीधे जाँचने के बाद ही कोई विकल्प स्वीकार करें।" data-en="Describe your need for a dharamshala, guest house or hotel and request information or coordination. Check location, rates, identity, availability and terms directly before accepting any option.">धर्मशाला, गेस्ट हाउस या होटल की आवश्यकता बताकर जानकारी/समन्वय का अनुरोध करें। स्थान, दर, पहचान, उपलब्धता और शर्तें सीधे जाँचने के बाद ही कोई विकल्प स्वीकार करें।</p><small data-hi="दर और उपलब्धता की पूर्व पुष्टि जरूरी" data-en="Rates and availability require prior confirmation">दर और उपलब्धता की पूर्व पुष्टि जरूरी</small></article>
+<article class="ksa-card ksa-card--food"><div class="ksa-card-media"><img src="./assets/img/annadan.jpg" alt="गंगा सेवा संगत की अन्नदान सेवा" width="900" height="560" loading="lazy" decoding="async"></div><div class="ksa-icon" aria-hidden="true">🍚</div><h3 data-hi="भोजन एवं प्रसाद" data-en="Food and Prasad">भोजन एवं प्रसाद</h3><p data-hi="भोजन, सात्त्विक आहार, प्रसाद या समूह की आवश्यकता के बारे में पूछताछ और समन्वय अनुरोध। मात्रा, समय, स्थान और लागू शुल्क पहले स्पष्ट किए जाएँगे।" data-en="Enquire about food, satvik meals, prasad or group requirements. Quantity, timing, location and any applicable charges must be clarified beforehand.">भोजन, सात्त्विक आहार, प्रसाद या समूह की आवश्यकता के बारे में पूछताछ और समन्वय अनुरोध। मात्रा, समय, स्थान और लागू शुल्क पहले स्पष्ट किए जाएँगे।</p><small data-hi="कार्यक्रम और संसाधनों पर निर्भर" data-en="Depends on the event and available resources">कार्यक्रम और संसाधनों पर निर्भर</small></article>
+<article class="ksa-card ksa-card--local"><div class="ksa-card-media"><img src="./assets/img/gallery/ganga-ghat-01.jpg" alt="काशी के घाट पर स्थानीय सेवा का दृश्य" width="900" height="560" loading="lazy" decoding="async"></div><div class="ksa-icon" aria-hidden="true">🤝</div><h3 data-hi="स्थानीय सहायता" data-en="Local Assistance">स्थानीय सहायता</h3><p data-hi="यात्रा से जुड़ी सामान्य स्थानीय जानकारी, भाषा-सहायता या अन्य आवश्यकताओं का अनुरोध। किसी चिकित्सा, आपातकालीन या सरकारी सेवा का विकल्प नहीं।" data-en="Request general local information, language assistance or other travel-related help. This is not a substitute for medical, emergency or government services.">यात्रा से जुड़ी सामान्य स्थानीय जानकारी, भाषा-सहायता या अन्य आवश्यकताओं का अनुरोध। किसी चिकित्सा, आपातकालीन या सरकारी सेवा का विकल्प नहीं।</p><small data-hi="आवश्यकता के अनुसार जाँच और उत्तर" data-en="Reviewed and answered according to the request">आवश्यकता के अनुसार जाँच और उत्तर</small></article>
 </div>
 </div>
 </section>
@@ -243,5 +449,43 @@
 <script id="ksa-language-script">
 (()=>{const button=document.getElementById('ksaLanguageToggle');let lang='hi';try{lang=localStorage.getItem('gss-language')==='en'?'en':'hi'}catch(e){}const apply=next=>{lang=next;document.documentElement.lang=lang;document.querySelectorAll('[data-hi][data-en]').forEach(el=>{const value=el.dataset[lang];if(value!==undefined){if(el.tagName==='TITLE')document.title=value;else el.textContent=value;}});if(button)button.textContent=lang==='hi'?'English':'हिन्दी';try{localStorage.setItem('gss-language',lang)}catch(e){}};apply(lang);button?.addEventListener('click',()=>apply(lang==='hi'?'en':'hi'));})();
 </script>
+
+<script id="ksa-premium-motion">
+(()=>{
+  const body=document.body;
+  const reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const progress=document.getElementById('ksaScrollProgress');
+  if(progress&&!reduce){
+    let queued=false;
+    const paint=()=>{
+      const root=document.documentElement;
+      const max=root.scrollHeight-window.innerHeight;
+      progress.style.transform='scaleX('+(max>0?Math.min(1,Math.max(0,window.scrollY/max)):0)+')';
+      queued=false;
+    };
+    window.addEventListener('scroll',()=>{if(!queued){queued=true;window.requestAnimationFrame(paint)}},{passive:true});
+    paint();
+  }
+  if(reduce)return;
+  const targets=document.querySelectorAll('.ksa-hero .ksa-kicker,.ksa-hero h1,.ksa-hero p,.ksa-hero .ksa-actions,.ksa-hero-aside,.ksa-proof,.ksa-note,.ksa-heading,.ksa-card,.ksa-step,.ksa-dark,.ksa-faq article,.ksa-contact');
+  if(!targets.length)return;
+  if(!('IntersectionObserver' in window))return;
+  body.classList.add('ksa-motion-ready');
+  targets.forEach((el,index)=>{
+    el.setAttribute('data-ksa-reveal','');
+    if(el.matches('.ksa-card,.ksa-step,.ksa-faq article'))el.style.setProperty('--ksa-delay',((index%6)*65)+'ms');
+  });
+  const observer=new IntersectionObserver((entries)=>{
+    entries.forEach(entry=>{
+      if(entry.isIntersecting){
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  },{root:null,rootMargin:'0px 0px -8% 0px',threshold:0.08});
+  targets.forEach(el=>observer.observe(el));
+})();
+</script>
+
 </body>
 </html>
