@@ -31,6 +31,16 @@ function trusteeCanonicalUrl(slug) {
   return "https://gangasevasangat.com/trustees/" + encodeURIComponent(slug);
 }
 
+const LEGACY_TRUSTEE_REDIRECTS = Object.freeze({
+  "babu-yadav": "/trustees/babu-yadav-d49ed",
+  "aman-rai": "/#trustees",
+  "aman-rai-gaurav-keshri": "/#trustees"
+});
+
+function trusteeRedirectUrl(slug, origin) {
+  return new URL(LEGACY_TRUSTEE_REDIRECTS[slug] || ("/trustees/" + slug), origin);
+}
+
 function renderTrusteeProfile(template, row) {
   const nameHi = clean(row.full_name_hi, 120);
   const nameEn = clean(row.full_name_en, 120);
@@ -132,16 +142,11 @@ async function serveTrusteeProfile(request, env, url, slug) {
   if (!["GET", "HEAD"].includes(request.method)) {
     return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   }
-  const legacyTrusteeTargets = {
-    "babu-yadav": "/trustees/babu-yadav-d49ed",
-    "aman-rai": "/#trustees",
-    "aman-rai-gaurav-keshri": "/#trustees"
-  };
-  if (legacyTrusteeTargets[slug]) {
+  if (LEGACY_TRUSTEE_REDIRECTS[slug]) {
     return new Response(null, {
       status: 301,
       headers: {
-        Location: new URL(legacyTrusteeTargets[slug], url.origin).toString(),
+        Location: trusteeRedirectUrl(slug, url.origin).toString(),
         "Cache-Control": "no-store",
         "CDN-Cache-Control": "no-store",
         "X-Robots-Tag": "noindex, follow"
@@ -1137,12 +1142,7 @@ export default {
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
         return Response.redirect(new URL("/#trustees", url.origin), 301);
       }
-      const legacyTrusteeTargets = {
-        "babu-yadav": "/trustees/babu-yadav-d49ed",
-        "aman-rai": "/#trustees",
-        "aman-rai-gaurav-keshri": "/#trustees"
-      };
-      return Response.redirect(new URL(legacyTrusteeTargets[slug] || ("/trustees/" + slug), url.origin), 301);
+      return Response.redirect(trusteeRedirectUrl(slug, url.origin), 301);
     }
     const profileMatch = path.match(/^\/trustees\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/i);
     if (profileMatch) return serveTrusteeProfile(request, env, url, profileMatch[1].toLowerCase());
