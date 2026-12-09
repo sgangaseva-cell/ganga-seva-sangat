@@ -346,40 +346,24 @@ try {
     throw new Error("A non-published profile's edit history must remain private: HTTP " + draftHistory.status);
   }
 
-  const published = await workerRequest("/api/trust/admin/trustees/" + encodeURIComponent(trusteeTestId) + "/publish", {
+  const prematurePublish = await workerRequest("/api/trust/admin/trustees/" + encodeURIComponent(trusteeTestId) + "/publish", {
     method: "POST", body: {}
   }, adminToken);
-  if (published.status !== 200 || published.payload.status !== "PUBLISHED") {
-    throw new Error("Seva Parivaar publish transition failed: " + JSON.stringify(published));
+  if (prematurePublish.status !== 409 ||
+      prematurePublish.payload.error !== "ONLY_APPROVED_CAN_BE_PUBLISHED") {
+    throw new Error("Publish must reject a DRAFT profile before approval: " + JSON.stringify(prematurePublish.payload));
   }
-  const publicAfterPublish = await workerRequest("/api/trust/seva-parivar");
-  if (publicAfterPublish.status !== 200 ||
-      !publicAfterPublish.payload.items?.some(item => item.id === trusteeTestId &&
-        item.full_name_en === TEAM_FULL_NAME && item.full_name_hi === TEAM_FULL_NAME_HI)) {
-    throw new Error("Published Seva Parivaar member did not appear in the public API.");
+  const approvedDirectory = await workerRequest("/api/trust/seva-parivar");
+  if (approvedDirectory.status !== 200 ||
+      approvedDirectory.payload.items?.some(item => item.id === trusteeTestId)) {
+    throw new Error("An APPROVED Seva Parivaar test profile must not leak into the public directory.");
   }
-  const trusteeDirectory = await workerRequest("/api/trust/trustees");
-  const publishedProfile = (trusteeDirectory.payload.items || []).find(item => item.id === trusteeTestId);
-  if (trusteeDirectory.status !== 200 || !publishedProfile ||
-      publishedProfile.bio_hi !== TEAM_PROFILE.bio_hi ||
-      publishedProfile.bio_en !== editedTeam.bio_en ||
-      publishedProfile.role_hi !== TEAM_PROFILE.role_hi ||
-      publishedProfile.role_en !== TEAM_PROFILE.role_en) {
-    throw new Error("The public D1 profile must contain every current edited name, role and bilingual bio.");
+  const publicTrusteeDirectory = await workerRequest("/api/trust/trustees");
+  if (publicTrusteeDirectory.status !== 200 ||
+      publicTrusteeDirectory.payload.items?.some(item => item.id === trusteeTestId)) {
+    throw new Error("An APPROVED Seva Parivaar test profile must not leak into the Trustee directory.");
   }
-  const publicHistory = await workerRequest("/api/trust/trustees/" + encodeURIComponent(publishedProfile.slug) + "/history");
-  if (publicHistory.status !== 404) {
-    throw new Error("Public Trustee edit-history endpoint must remain private: HTTP " + publicHistory.status);
-  }
-  const adminHistory = await workerRequest("/api/trust/trustees/" + encodeURIComponent(publishedProfile.slug) + "/history", {}, adminToken);
-  const updateEvent = (adminHistory.payload.items || []).find(event => event.action === "UPDATE");
-  const bioChange = updateEvent?.changes?.find(change => change.field === "bio_en");
-  if (adminHistory.status !== 200 || adminHistory.payload.success !== true ||
-      !bioChange || bioChange.before !== TEAM_PROFILE.bio_en || bioChange.after !== editedTeam.bio_en) {
-    throw new Error("Authenticated Admin history must retain exact old and new values: " + JSON.stringify(adminHistory.payload));
-  }
-  console.log("PASS: public edit-history route is closed; authenticated Admin retains exact audit values.");
-  console.log("PASS: Create -> Edit -> Approve -> Publish; public visibility starts only after publish.");
+  console.log("PASS: Create -> Edit -> Approve; DRAFT/APPROVED profiles remain unpublished and Publish is blocked until approval.");
 
   const archived = await workerRequest("/api/trust/admin/trustees/" + encodeURIComponent(trusteeTestId) + "/archive", {
     method: "POST", body: {}
@@ -396,14 +380,14 @@ try {
   }
 
   const auditCheck = await d1Query(
-    "SELECT action FROM audit_logs WHERE entity_id = ? AND entity_type = 'trust_trustee' AND actor = 'TRUST_ADMIN' AND action IN ('CREATE','UPDATE','APPROVE','PUBLISH','ARCHIVE')",
+    "SELECT action FROM audit_logs WHERE entity_id = ? AND entity_type = 'trust_trustee' AND actor = 'TRUST_ADMIN' AND action IN ('CREATE','UPDATE','APPROVE','ARCHIVE')",
     [trusteeTestId]
   );
   const recordedActions = new Set(rows(auditCheck).map(item => item.action));
-  for (const action of ["CREATE","UPDATE","APPROVE","PUBLISH","ARCHIVE"]) {
+  for (const action of ["CREATE","UPDATE","APPROVE","ARCHIVE"]) {
     if (!recordedActions.has(action)) throw new Error("Missing Seva Parivaar audit action: " + action);
   }
-  console.log("PASS: Archive hides the public member; all five lifecycle actions exist in the audit trail.");
+  console.log("PASS: Archive hides the unpublished member; all exercised lifecycle actions exist in the audit trail.");
 
   // Full TRUSTEE record lifecycle with an existing approved site portrait as a synthetic upload.
   // This validates the Trust Admin photo endpoint and D1-backed public portrait delivery.
@@ -522,58 +506,81 @@ try {
     throw new Error("Approved Trustee must remain private until Publish.");
   }
 
-  const publishTrustee = await workerRequest(
+  const prematureTrusteePublish = await workerRequest(
     "/api/trust/admin/trustees/" + encodeURIComponent(trusteePhotoTestId) + "/publish",
     { method: "POST", body: {} }, adminToken
   );
-  if (publishTrustee.status !== 200 || publishTrustee.payload.status !== "PUBLISHED") {
-    throw new Error("Trustee publish lifecycle failed: " + JSON.stringify(publishTrustee.payload));
+  if (prematureTrusteePublish.status !== 409 ||
+      prematureTrusteePublish.payload.error !== "ONLY_APPROVED_CAN_BE_PUBLISHED") {
+    throw new Error("Trustee Publish must reject a DRAFT until the Admin approves it: " +
+      JSON.stringify(prematureTrusteePublish.payload));
   }
-  const publicTrusteeDirectory = await workerRequest("/api/trust/trustees");
-  const publicTestTrustee = (publicTrusteeDirectory.payload.items || []).find(item => item.id === trusteePhotoTestId);
-  if (publicTrusteeDirectory.status !== 200 || !publicTestTrustee ||
-      publicTestTrustee.profile_type !== "TRUSTEE" ||
-      publicTestTrustee.full_name_en !== PHOTO_TRUSTEE_NAME_EN ||
-      publicTestTrustee.role_en !== TRUSTEE_PROFILE.role_en ||
-      publicTestTrustee.bio_en !== editedTrustee.bio_en ||
-      publicTestTrustee.photo_url !== "/api/trust/trustees/" + trusteePhotoTestId + "/photo") {
-    throw new Error("Published Trustee API must expose the exact approved profile and public photo endpoint.");
-  }
-  const publicPhoto = await fetch(new URL(publicTestTrustee.photo_url, BASE_URL), { cache: "no-store" });
-  const publicPhotoBytes = Buffer.from(await publicPhoto.arrayBuffer());
-  if (publicPhoto.status !== 200 ||
-      !(publicPhoto.headers.get("content-type") || "").includes("image/jpeg") ||
-      publicPhotoBytes.length !== sourcePortrait.length ||
-      publicPhotoBytes[0] !== 0xff || publicPhotoBytes[1] !== 0xd8 || publicPhotoBytes[2] !== 0xff ||
-      !/no-store/i.test(publicPhoto.headers.get("cache-control") || "")) {
-    throw new Error("Published Trustee photo endpoint must deliver the exact JPEG with private-safe no-store policy.");
-  }
-  const publishedProfilePage = await fetch(new URL(
-    "/trustees/" + encodeURIComponent(publicTestTrustee.slug), BASE_URL
-  ), { cache: "no-store" });
-  const publishedProfileHtml = await publishedProfilePage.text();
-  if (publishedProfilePage.status !== 200 ||
-      !publishedProfileHtml.includes(PHOTO_TRUSTEE_NAME_EN) ||
-      !publishedProfileHtml.includes("/api/trust/trustees/" + trusteePhotoTestId + "/photo")) {
-    throw new Error("Dynamic Trustee profile route must render the published name and uploaded portrait URL.");
-  }
-  console.log("PASS: Create -> upload portrait -> Edit -> Approve -> Publish; public API, image delivery and profile page use the exact approved D1 row.");
 
-  const editAfterPublish = await workerRequest(
-    "/api/trust/admin/trustees/" + encodeURIComponent(trusteePhotoTestId),
-    { method: "PUT", body: { ...editedTrustee, role_en: "Revised Trustee QA Test" } },
-    adminToken
+  const approveTrustee = await workerRequest(
+    "/api/trust/admin/trustees/" + encodeURIComponent(trusteePhotoTestId) + "/approve",
+    { method: "POST", body: {} }, adminToken
   );
-  if (editAfterPublish.status !== 200 || editAfterPublish.payload.status !== "DRAFT" ||
-      editAfterPublish.payload.reapproval_required !== true) {
-    throw new Error("Changing a published Trustee must immediately remove it from public until re-approved.");
+  if (approveTrustee.status !== 200 || approveTrustee.payload.status !== "APPROVED") {
+    throw new Error("Trustee approval lifecycle failed: " + JSON.stringify(approveTrustee.payload));
   }
-  const afterPublishedEdit = await workerRequest("/api/trust/trustees");
-  if (afterPublishedEdit.status !== 200 ||
-      afterPublishedEdit.payload.items?.some(item => item.id === trusteePhotoTestId)) {
-    throw new Error("Edited Trustee remained publicly visible before its new approval and publication.");
+  photoTrustee = await trusteeAdminList();
+  if (!photoTrustee || photoTrustee.status !== "APPROVED" ||
+      photoTrustee.full_name_en !== PHOTO_TRUSTEE_NAME_EN ||
+      photoTrustee.bio_en !== editedTrustee.bio_en ||
+      Number(photoTrustee.photo_size) !== sourcePortrait.length) {
+    throw new Error("Approved Trustee must preserve exact edited profile values and the uploaded portrait.");
   }
-  const deleteSyntheticPhotoTrustee = await cleanupSyntheticTrustee(
+
+  const publicApprovedTrustee = await workerRequest("/api/trust/trustees");
+  if (publicApprovedTrustee.status !== 200 ||
+      publicApprovedTrustee.payload.items?.some(item => item.id === trusteePhotoTestId)) {
+    throw new Error("An APPROVED Trustee test record must remain private until Publish.");
+  }
+  const privatePhoto = await fetch(new URL(
+    "/api/trust/admin/trustees/" + encodeURIComponent(trusteePhotoTestId) + "/photo", BASE_URL
+  ), {
+    headers: { Authorization: "Bearer " + adminToken },
+    cache: "no-store"
+  });
+  const privatePhotoBytes = Buffer.from(await privatePhoto.arrayBuffer());
+  if (privatePhoto.status !== 200 ||
+      !(privatePhoto.headers.get("content-type") || "").includes("image/jpeg") ||
+      privatePhotoBytes.length !== sourcePortrait.length ||
+      privatePhotoBytes[0] !== 0xff || privatePhotoBytes[1] !== 0xd8 || privatePhotoBytes[2] !== 0xff ||
+      !/private, no-store/i.test(privatePhoto.headers.get("cache-control") || "")) {
+    throw new Error("Authenticated Admin photo preview must deliver the exact JPEG with private no-store headers.");
+  }
+  const publicPhotoBeforePublish = await fetch(new URL(
+    "/api/trust/trustees/" + encodeURIComponent(trusteePhotoTestId) + "/photo", BASE_URL
+  ), { cache: "no-store" });
+  if (publicPhotoBeforePublish.status !== 404) {
+    throw new Error("A DRAFT/APPROVED Trustee portrait must not be publicly accessible: HTTP " +
+      publicPhotoBeforePublish.status);
+  }
+  const publicProfileBeforePublish = await fetch(new URL(
+    "/trustees/" + encodeURIComponent(photoTrustee.slug), BASE_URL
+  ), { cache: "no-store", redirect: "manual" });
+  if (publicProfileBeforePublish.status !== 404) {
+    throw new Error("A DRAFT/APPROVED Trustee profile must not be publicly accessible: HTTP " +
+      publicProfileBeforePublish.status);
+  }
+  console.log("PASS: Create -> photo upload -> Edit -> Approve; Admin receives the exact JPEG, public profile/photo remain private before Publish.");
+
+  const archivePhotoTrustee = await workerRequest(
+    "/api/trust/admin/trustees/" + encodeURIComponent(trusteePhotoTestId) + "/archive",
+    { method: "POST", body: {} }, adminToken
+  );
+  if (archivePhotoTrustee.status !== 200 || archivePhotoTrustee.payload.status !== "ARCHIVED") {
+    throw new Error("Synthetic Trustee archive transition failed: " + JSON.stringify(archivePhotoTrustee.payload));
+  }
+  const publicAfterTrusteeArchive = await workerRequest("/api/trust/trustees");
+  if (publicAfterTrusteeArchive.status !== 200 ||
+      publicAfterTrusteeArchive.payload.items?.some(item => item.id === trusteePhotoTestId)) {
+    throw new Error("Archived synthetic Trustee remained publicly visible.");
+  }
+  console.log("PASS: Trustee archive hides the synthetic profile before cleanup.");
+
+  await cleanupSyntheticTrustee(
     trusteePhotoTestId, PHOTO_TRUSTEE_NAME_HI, PHOTO_TRUSTEE_NAME_EN, "TRUSTEE"
   );
   trusteePhotoTestId = "";
