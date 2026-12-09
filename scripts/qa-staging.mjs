@@ -557,6 +557,7 @@ await page.locator("#loginView").evaluate(el=>el.classList.remove("hidden"));
   const expectedTarget=isPublished?"/trustees/"+item.slug:item.target;
   assert.equal(queryLocation.pathname+queryLocation.hash,expectedTarget,"Legacy query URL must route to a currently published profile before applying a legacy alias: "+item.slug);
  }
+ const legacyProfile=await page.request.get(base+"/trustee-profile.html?slug=gajanand-pandey-gaurav",{maxRedirects:0});
  assert.equal(legacyProfile.status(),301,"Legacy profile URL must redirect permanently");
  assert.equal(new URL(legacyProfile.headers().location,base).pathname,"/trustees/gajanand-pandey-gaurav","Legacy redirect must preserve the published slug");
  const unpublishedProfile=await page.request.get(base+"/trustees/unpublished-qa-profile",{maxRedirects:0});
@@ -592,7 +593,8 @@ const apiTrustees=publicTrusteeData.items.filter(item=>item.profile_type==="TRUS
  const publicSevaParivarResponse=await page.request.get(base+"/api/trust/seva-parivar");assert.equal(publicSevaParivarResponse.status(),200,"Public Seva Parivar API must return 200");const publicSevaParivarData=await publicSevaParivarResponse.json();assert.equal(publicSevaParivarData.success,true,"Public Seva Parivar API response must be successful");assert.ok(Array.isArray(publicSevaParivarData.items),"Public Seva Parivar API must return an items array");assert.ok(publicSevaParivarData.items.every(item=>item.id&&(item.full_name_hi||item.full_name_en)),"Seva Parivar API must return named published entries");
  assert.ok(publicSevaParivarData.items.every(item=>!apiTrustees.some(trustee=>String(trustee.id)===String(item.id))),"Seva Parivar records must remain category-separated from the Trustee carousel.");
  
-assert.equal(await page.locator(".marquee .ticker-verify, .marquee .ticker-trust-logo").count(),0,"The glass ticker must remain free of the registration dropdown and logo");
+const trustVerify=page.locator("#trust-verification"),trustSeal=trustVerify.locator(":scope > summary");
+ assert.equal(await page.locator(".marquee .ticker-verify, .marquee .ticker-trust-logo").count(),0,"The glass ticker must remain free of the registration dropdown and logo");
 assert.equal(await page.locator(".hero .hero-reg-pill .hero-pill-verify").count(),1,"Registration dropdown must replace the green dot inside the hero registration badge");
 assert.equal(await page.locator(".hero-in > .verify").count(),0,"The old separate lower registration card must stay removed");
 assert.equal(await page.locator(".marquee .marquee-viewport").count(),1,"The scrolling ticker text must remain inside its clipped viewport");
