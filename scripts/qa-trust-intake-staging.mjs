@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFile } from "node:fs/promises";
 
 const BASE = process.env.TRUST_STAGING_BASE_URL || "https://gss-website-staging.sgangaseva.workers.dev";
 const ADMIN_KEY = process.env.TRUST_ADMIN_KEY || "";
@@ -137,29 +138,32 @@ async function cleanupRecord(id) {
   console.log("PASS: deleted QA record " + id + " and verified zero linked enquiry/message/audit rows.");
 }
 
-async function cleanupSyntheticTrustee(id, fullNameHi, fullNameEn) {
+async function cleanupSyntheticTrustee(id, fullNameHi, fullNameEn, profileType = "SEVA_TEAM") {
   await d1Query(
-    "DELETE FROM trust_trustees WHERE id = ? AND profile_type = 'SEVA_TEAM' AND full_name_hi = ? AND full_name_en = ? AND created_by = 'TRUST_ADMIN'",
-    [id, fullNameHi, fullNameEn]
+    "DELETE FROM trust_trustees WHERE id = ? AND profile_type = ? AND full_name_hi = ? AND full_name_en = ? AND created_by = 'TRUST_ADMIN'",
+    [id, profileType, fullNameHi, fullNameEn]
   );
   await d1Query(
     "DELETE FROM audit_logs WHERE entity_id = ? AND entity_type = 'trust_trustee' AND actor = 'TRUST_ADMIN'",
     [id]
   );
   const verify = await d1Query(
-    "SELECT (SELECT COUNT(*) FROM trust_trustees WHERE id = ? AND profile_type = 'SEVA_TEAM' AND full_name_hi = ? AND full_name_en = ?) AS profile_rows, (SELECT COUNT(*) FROM audit_logs WHERE entity_id = ? AND entity_type = 'trust_trustee' AND actor = 'TRUST_ADMIN') AS audit_rows",
-    [id, fullNameHi, fullNameEn, id]
+    "SELECT (SELECT COUNT(*) FROM trust_trustees WHERE id = ? AND profile_type = ? AND full_name_hi = ? AND full_name_en = ?) AS profile_rows, (SELECT COUNT(*) FROM audit_logs WHERE entity_id = ? AND entity_type = 'trust_trustee' AND actor = 'TRUST_ADMIN') AS audit_rows",
+    [id, profileType, fullNameHi, fullNameEn, id]
   );
   const remaining = rows(verify)[0];
   if (!remaining || Number(remaining.profile_rows) !== 0 || Number(remaining.audit_rows) !== 0) {
-    throw new Error("Synthetic Seva Parivaar cleanup could not be verified: " + JSON.stringify(remaining));
+    throw new Error("Synthetic " + profileType + " cleanup could not be verified: " + JSON.stringify(remaining));
   }
-  console.log("PASS: synthetic Seva Parivaar profile and its audit rows fully removed: " + id);
+  console.log("PASS: synthetic " + profileType + " profile and its audit rows fully removed: " + id);
 }
 
 let adminToken = "";
 let testId = "";
 let trusteeTestId = "";
+let trusteePhotoTestId = "";
+let trusteePhotoTestNameHi = "";
+let trusteePhotoTestNameEn = "";
 let operationError = null;
 
 try {
@@ -400,6 +404,181 @@ try {
     if (!recordedActions.has(action)) throw new Error("Missing Seva Parivaar audit action: " + action);
   }
   console.log("PASS: Archive hides the public member; all five lifecycle actions exist in the audit trail.");
+
+  // Full TRUSTEE record lifecycle with an existing approved site portrait as a synthetic upload.
+  // This validates the Trust Admin photo endpoint and D1-backed public portrait delivery.
+  const PHOTO_TRUSTEE_NAME_EN = "GSS STAGING QA - AUTO DELETE TRUSTEE " + RUN_TAG.slice(0, 8);
+  const PHOTO_TRUSTEE_NAME_HI = "GSS STAGING QA - AUTO DELETE न्यासी " + RUN_TAG.slice(0, 8);
+  trusteePhotoTestNameHi = PHOTO_TRUSTEE_NAME_HI;
+  trusteePhotoTestNameEn = PHOTO_TRUSTEE_NAME_EN;
+  const TRUSTEE_PROFILE = {
+    profile_type: "TRUSTEE",
+    full_name_hi: PHOTO_TRUSTEE_NAME_HI,
+    full_name_en: PHOTO_TRUSTEE_NAME_EN,
+    role_hi: "न्यासी QA परीक्षण",
+    role_en: "Trustee QA Test",
+    bio_hi: "केवल staging परीक्षण; परीक्षण के बाद हटाया जाएगा।",
+    bio_en: "Synthetic Trustee-only staging test; removed immediately after verification.",
+    sort_order: 9999
+  };
+  const existingTrusteeBoard = await workerRequest("/api/trust/trustees");
+  const currentBoard = (existingTrusteeBoard.payload.items || []).filter(item => item.profile_type === "TRUSTEE");
+  if (existingTrusteeBoard.status !== 200 || currentBoard.length !== 4) {
+    throw new Error("Trustee photo lifecycle test requires the exact approved four-person board before it runs.");
+  }
+  if (currentBoard.some(item => item.full_name_en === PHOTO_TRUSTEE_NAME_EN ||
+      item.full_name_hi === PHOTO_TRUSTEE_NAME_HI)) {
+    throw new Error("Synthetic Trustee test identity already exists; refusing to create a duplicate.");
+  }
+  const createdTrustee = await workerRequest("/api/trust/admin/trustees", {
+    method: "POST", body: TRUSTEE_PROFILE
+  }, adminToken);
+  if (createdTrustee.status !== 201 || createdTrustee.payload.success !== true ||
+      createdTrustee.payload.status !== "DRAFT" ||
+      !/^TRT-[A-F0-9]{16}$/.test(String(createdTrustee.payload.id || ""))) {
+    throw new Error("Trust Admin could not create a synthetic Trustee draft: " + JSON.stringify(createdTrustee));
+  }
+  trusteePhotoTestId = createdTrustee.payload.id;
+  console.log("CREATED_QA_TRUSTEE_PHOTO=" + trusteePhotoTestId);
+
+  const trusteeAdminList = async () => {
+    const result = await workerRequest("/api/trust/admin/trustees?limit=300", {}, adminToken);
+    if (result.status !== 200 || result.payload.success !== true || !Array.isArray(result.payload.items)) {
+      throw new Error("Trust Admin Trustee list could not be read: " + JSON.stringify(result.payload));
+    }
+    return result.payload.items.find(item => item.id === trusteePhotoTestId);
+  };
+
+  let photoTrustee = await trusteeAdminList();
+  if (!photoTrustee || photoTrustee.status !== "DRAFT" || photoTrustee.profile_type !== "TRUSTEE") {
+    throw new Error("A newly created Trustee must be saved as an unpublished DRAFT.");
+  }
+  const prePublishDirectory = await workerRequest("/api/trust/trustees");
+  if (prePublishDirectory.status !== 200 ||
+      prePublishDirectory.payload.items?.some(item => item.id === trusteePhotoTestId)) {
+    throw new Error("Unpublished Trustee draft leaked into the public Trustee API.");
+  }
+
+  const sourcePortrait = await readFile(new URL("../assets/img/gajanand.jpg", import.meta.url));
+  if (sourcePortrait.length < 1000 || sourcePortrait.length > 1_850_000 ||
+      sourcePortrait[0] !== 0xff || sourcePortrait[1] !== 0xd8 || sourcePortrait[2] !== 0xff) {
+    throw new Error("The existing approved GSS JPEG portrait is not a valid bounded staging test image.");
+  }
+  const photoForm = new FormData();
+  photoForm.append("photo", new Blob([sourcePortrait], { type: "image/jpeg" }), "gss-staging-qa-trustee.jpg");
+  const photoUploadResponse = await fetch(new URL(
+    "/api/trust/admin/trustees/" + encodeURIComponent(trusteePhotoTestId) + "/photo",
+    BASE_URL
+  ), {
+    method: "POST",
+    headers: { Accept: "application/json", Authorization: "Bearer " + adminToken },
+    body: photoForm,
+    cache: "no-store",
+    redirect: "error"
+  });
+  const photoUploadPayload = await readJson(photoUploadResponse);
+  if (photoUploadResponse.status !== 200 || photoUploadPayload.success !== true ||
+      photoUploadPayload.status !== "DRAFT" || Number(photoUploadPayload.size) !== sourcePortrait.length) {
+    throw new Error("Trustee Admin photo upload must persist the bounded JPEG and reset approval: " +
+      JSON.stringify(photoUploadPayload));
+  }
+  photoTrustee = await trusteeAdminList();
+  if (!photoTrustee || photoTrustee.status !== "DRAFT" ||
+      Number(photoTrustee.photo_size) !== sourcePortrait.length ||
+      !String(photoTrustee.photo_url || "").includes("/api/trust/admin/trustees/")) {
+    throw new Error("Uploaded Trustee portrait was not persisted as a private Admin-only draft asset.");
+  }
+  console.log("PASS: Trustee portrait upload stores validated JPEG bytes in D1 and keeps the profile unpublished.");
+
+  const editedTrustee = { ...TRUSTEE_PROFILE, bio_en: "Updated Trustee QA profile; approval is required again." };
+  const editedTrusteeResult = await workerRequest(
+    "/api/trust/admin/trustees/" + encodeURIComponent(trusteePhotoTestId),
+    { method: "PUT", body: editedTrustee },
+    adminToken
+  );
+  if (editedTrusteeResult.status !== 200 || editedTrusteeResult.payload.status !== "DRAFT" ||
+      editedTrusteeResult.payload.reapproval_required !== true) {
+    throw new Error("Editing Trustee fields must reset the profile to DRAFT: " +
+      JSON.stringify(editedTrusteeResult.payload));
+  }
+  photoTrustee = await trusteeAdminList();
+  if (!photoTrustee || photoTrustee.status !== "DRAFT" ||
+      photoTrustee.full_name_en !== PHOTO_TRUSTEE_NAME_EN ||
+      photoTrustee.bio_en !== editedTrustee.bio_en ||
+      Number(photoTrustee.photo_size) !== sourcePortrait.length) {
+    throw new Error("Trustee edit must preserve the uploaded portrait and exact updated profile fields.");
+  }
+
+  const approveTrustee = await workerRequest(
+    "/api/trust/admin/trustees/" + encodeURIComponent(trusteePhotoTestId) + "/approve",
+    { method: "POST", body: {} }, adminToken
+  );
+  if (approveTrustee.status !== 200 || approveTrustee.payload.status !== "APPROVED") {
+    throw new Error("Trustee approval lifecycle failed: " + JSON.stringify(approveTrustee.payload));
+  }
+  const beforeTrusteePublish = await workerRequest("/api/trust/trustees");
+  if (beforeTrusteePublish.status !== 200 ||
+      beforeTrusteePublish.payload.items?.some(item => item.id === trusteePhotoTestId)) {
+    throw new Error("Approved Trustee must remain private until Publish.");
+  }
+
+  const publishTrustee = await workerRequest(
+    "/api/trust/admin/trustees/" + encodeURIComponent(trusteePhotoTestId) + "/publish",
+    { method: "POST", body: {} }, adminToken
+  );
+  if (publishTrustee.status !== 200 || publishTrustee.payload.status !== "PUBLISHED") {
+    throw new Error("Trustee publish lifecycle failed: " + JSON.stringify(publishTrustee.payload));
+  }
+  const publicTrusteeDirectory = await workerRequest("/api/trust/trustees");
+  const publicTestTrustee = (publicTrusteeDirectory.payload.items || []).find(item => item.id === trusteePhotoTestId);
+  if (publicTrusteeDirectory.status !== 200 || !publicTestTrustee ||
+      publicTestTrustee.profile_type !== "TRUSTEE" ||
+      publicTestTrustee.full_name_en !== PHOTO_TRUSTEE_NAME_EN ||
+      publicTestTrustee.role_en !== TRUSTEE_PROFILE.role_en ||
+      publicTestTrustee.bio_en !== editedTrustee.bio_en ||
+      publicTestTrustee.photo_url !== "/api/trust/trustees/" + trusteePhotoTestId + "/photo") {
+    throw new Error("Published Trustee API must expose the exact approved profile and public photo endpoint.");
+  }
+  const publicPhoto = await fetch(new URL(publicTestTrustee.photo_url, BASE_URL), { cache: "no-store" });
+  const publicPhotoBytes = Buffer.from(await publicPhoto.arrayBuffer());
+  if (publicPhoto.status !== 200 ||
+      !(publicPhoto.headers.get("content-type") || "").includes("image/jpeg") ||
+      publicPhotoBytes.length !== sourcePortrait.length ||
+      publicPhotoBytes[0] !== 0xff || publicPhotoBytes[1] !== 0xd8 || publicPhotoBytes[2] !== 0xff ||
+      !/no-store/i.test(publicPhoto.headers.get("cache-control") || "")) {
+    throw new Error("Published Trustee photo endpoint must deliver the exact JPEG with private-safe no-store policy.");
+  }
+  const publishedProfilePage = await fetch(new URL(
+    "/trustees/" + encodeURIComponent(publicTestTrustee.slug), BASE_URL
+  ), { cache: "no-store" });
+  const publishedProfileHtml = await publishedProfilePage.text();
+  if (publishedProfilePage.status !== 200 ||
+      !publishedProfileHtml.includes(PHOTO_TRUSTEE_NAME_EN) ||
+      !publishedProfileHtml.includes("/api/trust/trustees/" + trusteePhotoTestId + "/photo")) {
+    throw new Error("Dynamic Trustee profile route must render the published name and uploaded portrait URL.");
+  }
+  console.log("PASS: Create -> upload portrait -> Edit -> Approve -> Publish; public API, image delivery and profile page use the exact approved D1 row.");
+
+  const editAfterPublish = await workerRequest(
+    "/api/trust/admin/trustees/" + encodeURIComponent(trusteePhotoTestId),
+    { method: "PUT", body: { ...editedTrustee, role_en: "Revised Trustee QA Test" } },
+    adminToken
+  );
+  if (editAfterPublish.status !== 200 || editAfterPublish.payload.status !== "DRAFT" ||
+      editAfterPublish.payload.reapproval_required !== true) {
+    throw new Error("Changing a published Trustee must immediately remove it from public until re-approved.");
+  }
+  const afterPublishedEdit = await workerRequest("/api/trust/trustees");
+  if (afterPublishedEdit.status !== 200 ||
+      afterPublishedEdit.payload.items?.some(item => item.id === trusteePhotoTestId)) {
+    throw new Error("Edited Trustee remained publicly visible before its new approval and publication.");
+  }
+  const deleteSyntheticPhotoTrustee = await cleanupSyntheticTrustee(
+    trusteePhotoTestId, PHOTO_TRUSTEE_NAME_HI, PHOTO_TRUSTEE_NAME_EN, "TRUSTEE"
+  );
+  trusteePhotoTestId = "";
+  console.log("PASS: published Trustee edit requires re-approval; synthetic Trustee row, JPEG and test audit entries are deleted.");
+
 } catch (error) {
   operationError = error;
 } finally {
@@ -416,25 +595,42 @@ try {
   }
   if (CF_TOKEN) {
     try {
-      const matching = await d1Query(
+      const matchingTeam = await d1Query(
         "SELECT id FROM trust_trustees WHERE profile_type = 'SEVA_TEAM' AND full_name_hi = ? AND full_name_en = ? AND created_by = 'TRUST_ADMIN'",
         ["GSS STAGING QA - AUTO DELETE सेवा परिवार " + RUN_TAG.slice(0, 8), "GSS STAGING QA - AUTO DELETE SEVA PARIVAR " + RUN_TAG.slice(0, 8)]
       );
-      const idsToClean = new Set(trusteeTestId ? [trusteeTestId] : []);
-      for (const item of rows(matching)) if (item.id) idsToClean.add(item.id);
-      for (const id of idsToClean) {
+      const teamIdsToClean = new Set(trusteeTestId ? [trusteeTestId] : []);
+      for (const item of rows(matchingTeam)) if (item.id) teamIdsToClean.add(item.id);
+      for (const id of teamIdsToClean) {
         try {
           await cleanupSyntheticTrustee(id,
             "GSS STAGING QA - AUTO DELETE सेवा परिवार " + RUN_TAG.slice(0, 8),
-            "GSS STAGING QA - AUTO DELETE SEVA PARIVAR " + RUN_TAG.slice(0, 8));
+            "GSS STAGING QA - AUTO DELETE SEVA PARIVAR " + RUN_TAG.slice(0, 8),
+            "SEVA_TEAM");
         } catch (error) {
           const cleanupError = new Error("CRITICAL: synthetic Seva Parivaar cleanup failed for " + id + ": " + error.message);
           if (operationError) cleanupError.cause = operationError;
           operationError = cleanupError;
         }
       }
+
+      const matchingTrustees = await d1Query(
+        "SELECT id FROM trust_trustees WHERE profile_type = 'TRUSTEE' AND full_name_hi = ? AND full_name_en = ? AND created_by = 'TRUST_ADMIN'",
+        [trusteePhotoTestNameHi, trusteePhotoTestNameEn]
+      );
+      const photoTrusteeIdsToClean = new Set(trusteePhotoTestId ? [trusteePhotoTestId] : []);
+      for (const item of rows(matchingTrustees)) if (item.id) photoTrusteeIdsToClean.add(item.id);
+      for (const id of photoTrusteeIdsToClean) {
+        try {
+          await cleanupSyntheticTrustee(id, trusteePhotoTestNameHi, trusteePhotoTestNameEn, "TRUSTEE");
+        } catch (error) {
+          const cleanupError = new Error("CRITICAL: synthetic Trustee photo cleanup failed for " + id + ": " + error.message);
+          if (operationError) cleanupError.cause = operationError;
+          operationError = cleanupError;
+        }
+      }
     } catch (error) {
-      const cleanupError = new Error("CRITICAL: could not search/clean synthetic Seva Parivaar rows: " + error.message);
+      const cleanupError = new Error("CRITICAL: could not search/clean synthetic Trust profile rows: " + error.message);
       if (operationError) cleanupError.cause = operationError;
       operationError = cleanupError;
     }
