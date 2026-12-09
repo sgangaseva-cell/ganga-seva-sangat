@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 const base="https://gss-website-staging.sgangaseva.workers.dev";
+const routes=["/","/seva-vistar.html","/sangat-seva.html","/sangat-seva.html?type=rojgar","/sangat-seva.html?type=rojgar-need","/sangat-seva.html?type=rojgar-offer","/sangat-seva.html?skill=share","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html","/trust-admin.html"];
 
 const viewports=[{name:"mobile",width:390,height:844,deviceScaleFactor:2},{name:"desktop",width:1440,height:960,deviceScaleFactor:1}];
 const browser=await chromium.launch({headless:true});const failures=[];
@@ -581,7 +582,7 @@ const apiTrustees=publicTrusteeData.items.filter(item=>item.profile_type==="TRUS
   {id:"TRT-GAJANAND",slug:"gajanand-pandey-gaurav",full_name_hi:"गजानंद पांडेय (गौरव)",full_name_en:"Gajanand Pandey (Gaurav)",role_hi:"अध्यक्ष",role_en:"President"},
   {id:"TRT-ABHISHEK",slug:"abhishek-jaiswal",full_name_hi:"अभिषेक जायसवाल",full_name_en:"Abhishek Jaiswal",role_hi:"सचिव",role_en:"Secretary"},
   {id:"TRT-SHIVAM",slug:"shivam-chaurasia",full_name_hi:"शिवम् चौरसिया",full_name_en:"Shivam Chaurasia",role_hi:"कोषाध्यक्ष",role_en:"Treasurer"},
-  {id:"TRT-VISHAL",slug:"vishal-chaurasia",full_name_hi:"विशाल जायसवाल",full_name_en:"Vishal Jaiswal",role_hi:"मीडिया प्रमुख",role_en:"Media Lead"}
+  {id:"TRT-VISHAL",slug:"vishal-jaiswal",full_name_hi:"विशाल जायसवाल",full_name_en:"Vishal Jaiswal",role_hi:"मीडिया प्रमुख",role_en:"Media Lead"}
  ];
  for(const expected of coreBoard){
   const actual=apiTrustees.find(item=>String(item.id)===expected.id);
