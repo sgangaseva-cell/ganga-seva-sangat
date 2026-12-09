@@ -190,6 +190,11 @@ if(route==="/"){
  assert.ok(trusteePresentation.cards.every(card=>card.veil.includes("0.04")&&card.veil.includes("0.15")&&card.veil.includes("0.24")),"Trustee work photos must remain visible through translucent overlays.");
  assert.ok(trusteePresentation.cards.every(card=>card.identityWraps&&card.identityGlass.includes("0, 0, 0, 0")&&card.identityBlur==="none"&&card.nameGlass.includes("0.28")&&card.roleGlass.includes("0.34")&&card.workGlass.includes("0.22")&&card.workBlur.includes("blur(5px)")&&(card.workHidden||(card.workWidth>0&&card.workWidth<=card.cardWidth*.90))),"Glass must hug only Trustee name, role and bio words; hidden empty bios are allowed. Measurements: "+JSON.stringify(trusteePresentation.cards));
  assert.ok(trusteePresentation.cards.every(card=>card.backgroundPosition.startsWith("0%")),"Trustee background crop must keep the unwanted right-edge poster outside the visible crop.");
+ assert.equal(await page.locator("#trustees .gss-count").innerText(),"01 / 04","Trustee carousel must start at 01 / 04 and exclude Seva Parivar entries.");
+ await page.locator("#trustees .gss-arrow.next").click();
+ await page.waitForFunction(()=>document.querySelector("#trustees .gss-count")?.textContent.trim()==="02 / 04",null,{timeout:5000});
+ await page.locator("#trustees .gss-arrow.prev").click();
+ await page.waitForFunction(()=>document.querySelector("#trustees .gss-count")?.textContent.trim()==="01 / 04",null,{timeout:5000});
  assert.ok(trusteePresentation.cards.every(card=>card.cardHeight>=230&&card.cardHeight<=320),"Trustee cards must preserve the screenshot's tall mobile/desktop composition: "+JSON.stringify(trusteePresentation.cards.map(card=>({id:card.id,height:card.cardHeight}))));
  for(const trustee of expectedTrustees){
   assert.ok(trustee.photo_url,"Every published Trustee must have a portrait URL: "+trustee.id);
