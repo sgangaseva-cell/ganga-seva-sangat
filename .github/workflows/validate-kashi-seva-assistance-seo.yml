@@ -12,6 +12,7 @@ on:
       - "scripts/build-staging.mjs"
       - "scripts/build-homepage-production.mjs"
       - "scripts/seo-audit-staging.mjs"
+      - "scripts/qa-staging.mjs"
       - ".github/workflows/validate-kashi-seva-assistance-seo.yml"
       - ".github/workflows/deploy-gss-website-staging.yml"
   pull_request:
@@ -25,6 +26,7 @@ on:
       - "scripts/build-staging.mjs"
       - "scripts/build-homepage-production.mjs"
       - "scripts/seo-audit-staging.mjs"
+      - "scripts/qa-staging.mjs"
       - ".github/workflows/validate-kashi-seva-assistance-seo.yml"
       - ".github/workflows/deploy-gss-website-staging.yml"
 
@@ -149,6 +151,34 @@ jobs:
               assert marker in workflow, "Missing staging release guard: " + marker
           assert 'test "$(find dist -maxdepth 1 -type f -name \'*.html\' | wc -l | tr -d \' \')" = "8"' not in workflow
           print("PASS: staging workflow validates the ninth Kashi assistance page and no stale eight-page assertion remains.")
+          PY
+
+      - name: Validate Kashi assistance mobile and desktop browser QA contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check scripts/qa-staging.mjs
+          python3 - <<'PY'
+          from pathlib import Path
+          qa = Path("scripts/qa-staging.mjs").read_text(encoding="utf-8")
+          required = [
+              '"/kashi-seva-assistance.html"',
+              '6+publishedProfiles.length',
+              'https://gangasevasangat.com/kashi-seva-assistance.html',
+              'id="ksaLanguageToggle"',
+              'Kashi Darshan Assistance',
+              'Pitra Seva Guidance',
+              'Open Kashi Seva Assistance',
+              'qa-screenshots/'
+          ]
+          for marker in required:
+              if marker not in qa:
+                  raise SystemExit("Missing Kashi visual QA contract: " + marker)
+          if '5+publishedProfiles.length' in qa:
+              raise SystemExit("Stale five-page sitemap assertion remains in browser QA.")
+          if 'const viewports=[{name:"mobile",width:390,height:844' not in qa or 'name:"desktop",width:1440,height:960' not in qa:
+              raise SystemExit("Mobile and desktop viewport coverage must both remain enabled.")
+          print("PASS: browser QA includes the Kashi page, mobile/desktop screenshots, language toggle, app CTA and six stable sitemap URLs.")
           PY
 
       - name: Check patch whitespace
