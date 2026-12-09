@@ -24,7 +24,8 @@ async function sql(db,query){
  if(!first||first.success===false)throw new Error("D1 SELECT failed for "+db.name+": "+JSON.stringify(payload.errors||first?.error||{}));
  return Array.isArray(first.results)?first.results:[];
 }
-const relevant=["trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates","trust_trustees","d1_migrations"];
+const relevant=["audit_logs","trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates","trust_trustees","trust_ai_daily_usage","d1_migrations"];
+const runtimeRequired=["audit_logs","trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates","trust_trustees","trust_ai_daily_usage"];
 const reports=[];
 for(const db of databases){
  const tables=await sql(db,"SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name");
@@ -40,11 +41,14 @@ for(const db of databases){
   }
  }
  const schema= tables.filter(t=>relevant.includes(t.name)).map(t=>({name:t.name,definition:t.sql}));
+ const runtimeTablesPresent=runtimeRequired.filter(name=>names.has(name));
  reports.push({
   database_name:db.name,
   database_id:db.uuid,
   trust_tables_present:present,
   trust_schema_complete:["trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates","trust_trustees"].every(x=>names.has(x)),
+  trust_runtime_tables_present:runtimeTablesPresent,
+  trust_runtime_schema_complete:runtimeRequired.every(name=>names.has(name)),
   trust_schema: schema,
   trust_migrations: migrationRows.map(row=>row.name),
   aggregate_counts:trustCounts
@@ -62,8 +66,8 @@ const report={
  r2_buckets:buckets,
  production_trust_db_candidates:reports.filter(x=>{
   const name=String(x.database_name||"").toLowerCase();
-  return x.trust_schema_complete&&!["staging","stage","rc","release-candidate","dev","test"].some(tag=>name.includes(tag));
- }).map(x=>({name:x.database_name,id:x.database_id,aggregate_counts:x.aggregate_counts,trust_migrations:x.trust_migrations}))
+  return x.trust_runtime_schema_complete&&!["staging","stage","rc","release-candidate","dev","test"].some(tag=>name.includes(tag));
+ }).map(x=>({name:x.database_name,id:x.database_id,aggregate_counts:x.aggregate_counts,trust_migrations:x.trust_migrations,trust_runtime_tables_present:x.trust_runtime_tables_present}))
 };
 const fs=await import("node:fs/promises");
 await fs.writeFile("production-trust-d1-audit.json",JSON.stringify(report,null,2)+"\n","utf8");
@@ -71,11 +75,11 @@ await fs.writeFile(process.env.GITHUB_STEP_SUMMARY,[
 "## Production Trust D1 candidate audit (read-only)",
 "",
 "Databases checked: **"+reports.length+"**",
-"Production Trust schema candidates (not yet authorized): **"+report.production_trust_db_candidates.length+"**",
+"Production Trust runtime schema candidates (not yet authorized): **"+report.production_trust_db_candidates.length+"**",
 "Candidate status requires separate data-ownership, media and rollback review.",
 "R2 buckets: **"+buckets.length+"**",
 "",
-...reports.map(x=>"- **"+x.database_name+"** · "+x.database_id+" · Trust tables "+x.trust_tables_present.length+"/6 · "+(x.trust_schema_complete?"complete Trust schema":"not complete")),
+...reports.map(x=>"- **"+x.database_name+"** · "+x.database_id+" · Trust runtime tables "+x.trust_runtime_tables_present.length+"/8 · "+(x.trust_runtime_schema_complete?"complete runtime schema":"incomplete runtime schema")),
 "",
 "R2: "+buckets.map(x=>x.name).join(", "),
 "",
