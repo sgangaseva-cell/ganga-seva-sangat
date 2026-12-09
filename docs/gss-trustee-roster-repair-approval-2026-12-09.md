@@ -27,6 +27,12 @@ The Vice President post remains vacant and must not be represented by a person c
 
 No D1 schema migration, record deletion, enquiry/volunteer/seva-request/update change, photo upload, R2 object change, Cloudflare route/custom-domain change, production Worker deployment, or homepage HTML/CSS redesign is authorized by this repair. The current staging Worker is also the live root hostname's Trust API origin; therefore the Trust Admin API data changes will be visible on the canonical hostname. The workflow verifies both the root hostname and staging Worker return identical approved records.
 
+## Final staging verification cycle — 9 December 2026
+
+The isolated GSS Trust staging deployment completed successfully in workflow run `48214297830` on the approved source branch, commit `87e2ef0101f7cc4f82980833bfa2f5d38e6123db`. Its mobile and desktop Chromium QA passed, including the Trustee card glass overlays, service background crop, portrait loading, bio slot visibility, exact four-card carousel count, responsive pagination dots and all canonical Trustee/Seva Parivar profile routes.
+
+The final repair workflow is triggered once more to perform an idempotent Admin API status check and compare the public Trustee and Seva Parivar APIs on both `gangasevasangat.com` and `gss-website-staging.sgangaseva.workers.dev`. Already-correct records are left unchanged. This run is verification only when the canonical roster is already present.
+
 ## Required validation
 
 - Exactly four published records of profile_type TRUSTEE, in the canonical order and with exact English and Hindi names/roles.
