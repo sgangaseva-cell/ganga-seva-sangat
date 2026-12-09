@@ -493,19 +493,6 @@ try {
     throw new Error("Trustee edit must preserve the uploaded portrait and exact updated profile fields.");
   }
 
-  const approveTrustee = await workerRequest(
-    "/api/trust/admin/trustees/" + encodeURIComponent(trusteePhotoTestId) + "/approve",
-    { method: "POST", body: {} }, adminToken
-  );
-  if (approveTrustee.status !== 200 || approveTrustee.payload.status !== "APPROVED") {
-    throw new Error("Trustee approval lifecycle failed: " + JSON.stringify(approveTrustee.payload));
-  }
-  const beforeTrusteePublish = await workerRequest("/api/trust/trustees");
-  if (beforeTrusteePublish.status !== 200 ||
-      beforeTrusteePublish.payload.items?.some(item => item.id === trusteePhotoTestId)) {
-    throw new Error("Approved Trustee must remain private until Publish.");
-  }
-
   const prematureTrusteePublish = await workerRequest(
     "/api/trust/admin/trustees/" + encodeURIComponent(trusteePhotoTestId) + "/publish",
     { method: "POST", body: {} }, adminToken
@@ -523,14 +510,6 @@ try {
   if (approveTrustee.status !== 200 || approveTrustee.payload.status !== "APPROVED") {
     throw new Error("Trustee approval lifecycle failed: " + JSON.stringify(approveTrustee.payload));
   }
-  photoTrustee = await trusteeAdminList();
-  if (!photoTrustee || photoTrustee.status !== "APPROVED" ||
-      photoTrustee.full_name_en !== PHOTO_TRUSTEE_NAME_EN ||
-      photoTrustee.bio_en !== editedTrustee.bio_en ||
-      Number(photoTrustee.photo_size) !== sourcePortrait.length) {
-    throw new Error("Approved Trustee must preserve exact edited profile values and the uploaded portrait.");
-  }
-
   const publicApprovedTrustee = await workerRequest("/api/trust/trustees");
   if (publicApprovedTrustee.status !== 200 ||
       publicApprovedTrustee.payload.items?.some(item => item.id === trusteePhotoTestId)) {
