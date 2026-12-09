@@ -640,5 +640,33 @@ try {
 
 if (operationError) throw operationError;
 if (!testId) throw new Error("QA did not create a temporary enquiry record.");
+
+// Read-only D1/API parity check after all synthetic test rows have been cleaned.
+// Compare only opaque ID, canonical slug and category; never read names, bios or photo data here.
+const publishedD1 = rows(await d1Query(
+  "SELECT id,slug,profile_type FROM trust_trustees WHERE status='PUBLISHED'",
+  []
+));
+const publicDirectory = await workerRequest("/api/trust/trustees");
+if (publicDirectory.status !== 200 || publicDirectory.payload.success !== true ||
+    !Array.isArray(publicDirectory.payload.items)) {
+  throw new Error("Public Trustee API could not be verified after synthetic cleanup.");
+}
+const identityKey = item => [
+  String(item.id || ""),
+  String(item.slug || ""),
+  String(item.profile_type || "")
+].join("\\u001f");
+const d1IdentityKeys = publishedD1.map(identityKey).sort();
+const apiIdentityKeys = publicDirectory.payload.items.map(identityKey).sort();
+if (JSON.stringify(d1IdentityKeys) !== JSON.stringify(apiIdentityKeys)) {
+  throw new Error(
+    "Read-only published D1/API parity mismatch after cleanup: D1 published identities=" +
+    d1IdentityKeys.length + ", public API identities=" + apiIdentityKeys.length +
+    ". No profile data was changed by this check."
+  );
+}
+console.log("PASS: read-only D1/API published identity parity confirmed for " +
+  d1IdentityKeys.length + " records using IDs, slugs and category only.");
 console.log("PASS: full enquiry and Seva Parivaar lifecycles completed; all synthetic D1 rows and test audit rows were removed.");
 console.log("QA_REFERENCE=" + testId);
