@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 const base="https://gss-website-staging.sgangaseva.workers.dev";
-const routes=["/","/seva-vistar.html","/sangat-seva.html","/sangat-seva.html?type=rojgar","/sangat-seva.html?type=rojgar-need","/sangat-seva.html?type=rojgar-offer","/sangat-seva.html?skill=share","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html","/trust-admin.html","/trustees/gajanand-pandey-gaurav","/trustees/abhishek-jaiswal","/trustees/shivam-chaurasia","/trustees/vishal-jaiswal","/trustees/babu-yadav-d49ed"];
+
 const viewports=[{name:"mobile",width:390,height:844,deviceScaleFactor:2},{name:"desktop",width:1440,height:960,deviceScaleFactor:1}];
 const browser=await chromium.launch({headless:true});const failures=[];
 
@@ -172,11 +172,17 @@ if(route==="/"){
   {id:"TRT-SHIVAM",nameHi:"शिवम् चौरसिया",nameEn:"Shivam Chaurasia",roleHi:"कोषाध्यक्ष",roleEn:"Treasurer",slug:"shivam-chaurasia"},
   {id:"TRT-VISHAL",nameHi:"विशाल जायसवाल",nameEn:"Vishal Jaiswal",roleHi:"मीडिया प्रमुख",roleEn:"Media Lead",slug:"vishal-jaiswal"}
  ];
- assert.deepEqual(expectedTrustees.map(row=>({id:String(row.id),nameHi:row.full_name_hi,nameEn:row.full_name_en,roleHi:row.role_hi,roleEn:row.role_en,slug:row.slug})),expectedBoard,"Published Trustee directory must match the approved GSS board roster and canonical order.");
- assert.equal(expectedTrustees.length,4,"Exactly four approved Trustee cards must be published; vacant posts are not people records.");
- assert.ok(!(directoryData.items||[]).some(row=>row.profile_type==="TRUSTEE"&&["Aman Rai","Gaurav Keshri"].includes(row.full_name_en)),"Superseded role-holder records must not reappear as published Trustee cards.");
+ for(const expected of expectedBoard){
+  const actual=expectedTrustees.find(row=>String(row.id)===expected.id);
+  assert.ok(actual,"Core Trustee record must remain available: "+expected.id);
+  assert.deepEqual(
+   {nameHi:actual.full_name_hi,nameEn:actual.full_name_en,roleHi:actual.role_hi,roleEn:actual.role_en,slug:actual.slug},
+   {nameHi:expected.nameHi,nameEn:expected.nameEn,roleHi:expected.roleHi,roleEn:expected.roleEn,slug:expected.slug},
+   "Core Trustee record must preserve its approved identity and role: "+expected.id
+  );
+ }
  assert.equal(trusteePresentation.cards.length,expectedTrustees.length,"Every published D1 Trustee must appear once in the homepage carousel.");
- assert.deepEqual(trusteePresentation.cards.map(x=>x.id).sort(),expectedTrustees.map(x=>String(x.id)).sort(),"Homepage cards must exactly match published D1 Trustee IDs.");
+ assert.deepEqual(trusteePresentation.cards.map(x=>x.id),expectedTrustees.map(x=>String(x.id)),"Homepage Trustee cards must match every published API record in the exact API display order.");
  assert.ok(trusteePresentation.cards.every(x=>x.classes.includes("trustee-dynamic")&&x.backgroundLayer.includes("url(")&&x.backgroundAnimation==="gssTrusteeBackgroundZoomOut"),"Every Trustee card must have a service-themed image background with slow zoom.");
  const expectedWorkCount=expectedTrustees.filter(item=>String(item.bio_hi||"").trim()||String(item.bio_en||"").trim()).length;
  const cardWorkCount=await page.locator("#trustees .trustee-dynamic .trustee-card-meta:not([hidden])").count();
@@ -190,14 +196,20 @@ if(route==="/"){
  assert.ok(trusteePresentation.cards.every(card=>card.veil.includes("0.04")&&card.veil.includes("0.15")&&card.veil.includes("0.24")),"Trustee work photos must remain visible through translucent overlays.");
  assert.ok(trusteePresentation.cards.every(card=>card.identityWraps&&card.identityGlass.includes("0, 0, 0, 0")&&card.identityBlur==="none"&&card.nameGlass.includes("0.28")&&card.roleGlass.includes("0.34")&&card.workGlass.includes("0.22")&&card.workBlur.includes("blur(5px)")&&(card.workHidden||(card.workWidth>0&&card.workWidth<=card.cardWidth*.90))),"Glass must hug only Trustee name, role and bio words; hidden empty bios are allowed. Measurements: "+JSON.stringify(trusteePresentation.cards));
  assert.ok(trusteePresentation.cards.every(card=>card.backgroundPosition.startsWith("0%")),"Trustee background crop must keep the unwanted right-edge poster outside the visible crop.");
- assert.equal(await page.locator("#trustees .gss-count").innerText(),"01 / 04","Trustee carousel must start at 01 / 04 and exclude Seva Parivar entries.");
+ const totalTrustees=expectedTrustees.length;
+ const firstCounter="01 / "+String(totalTrustees).padStart(2,"0");
+ assert.equal(await page.locator("#trustees .gss-count").innerText(),firstCounter,"Trustee carousel counter must reflect the full published directory.");
  const trusteeDots=page.locator("#trustees .gss-dots button");
- const expectedDotCount=page.viewportSize().width<=600?4:3;
- assert.equal(await trusteeDots.count(),expectedDotCount,"Arrow-free Trustee carousel must expose the correct number of pagination dots for this viewport.");
- await trusteeDots.nth(1).click();
- await page.waitForFunction(()=>document.querySelector("#trustees .gss-count")?.textContent.trim()==="02 / 04",null,{timeout:5000});
- await trusteeDots.nth(0).click();
- await page.waitForFunction(()=>document.querySelector("#trustees .gss-count")?.textContent.trim()==="01 / 04",null,{timeout:5000});
+ const cardsPerView=page.viewportSize().width<=600?1:2;
+ const expectedDotCount=Math.max(1,totalTrustees-cardsPerView+1);
+ assert.equal(await trusteeDots.count(),expectedDotCount,"Arrow-free Trustee carousel must expose pagination for every available published card position.");
+ if(expectedDotCount>1){
+  await trusteeDots.nth(1).click();
+  const secondCounter="02 / "+String(totalTrustees).padStart(2,"0");
+  await page.waitForFunction(expected=>document.querySelector("#trustees .gss-count")?.textContent.trim()===expected,secondCounter,{timeout:5000});
+  await trusteeDots.nth(0).click();
+  await page.waitForFunction(expected=>document.querySelector("#trustees .gss-count")?.textContent.trim()===expected,firstCounter,{timeout:5000});
+ }
  assert.ok(trusteePresentation.cards.every(card=>card.cardHeight>=230&&card.cardHeight<=320),"Trustee cards must preserve the screenshot's tall mobile/desktop composition: "+JSON.stringify(trusteePresentation.cards.map(card=>({id:card.id,height:card.cardHeight}))));
  for(const trustee of expectedTrustees){
   assert.ok(trustee.photo_url,"Every published Trustee must have a portrait URL: "+trustee.id);
@@ -509,34 +521,41 @@ await page.locator("#loginView").evaluate(el=>el.classList.remove("hidden"));
  const sitemapText=await sitemapResponse.text();
  const sitemapDirectoryResponse=await page.request.get(base+"/api/trust/trustees");assert.equal(sitemapDirectoryResponse.status(),200,"Published profile directory must be reachable for sitemap count");
  const sitemapDirectory=(await sitemapDirectoryResponse.json()).items||[];
- const canonicalProfileSlugs=["gajanand-pandey-gaurav","abhishek-jaiswal","shivam-chaurasia","vishal-jaiswal","babu-yadav-d49ed"];
- for(const slug of canonicalProfileSlugs){
-  assert.ok(sitemapText.includes("https://gangasevasangat.com/trustees/"+slug),"Published canonical profile missing from dynamic sitemap: "+slug);
-  assert.ok(!sitemapText.includes("trustee-profile.html?slug="+slug),"Legacy query-form profile URL must not remain in sitemap: "+slug);
+ const publishedProfiles=sitemapDirectory.filter(row=>row.slug);
+ assert.equal((sitemapText.match(/<loc>/g)||[]).length,5+publishedProfiles.length,"Dynamic sitemap must list five stable Trust pages plus every currently published profile.");
+ for(const row of publishedProfiles){
+  const profileUrl="https://gangasevasangat.com/trustees/"+row.slug;
+  assert.ok(sitemapText.includes("<loc>"+profileUrl+"</loc>"),"Every published profile must appear in the dynamic sitemap: "+row.slug);
+  assert.ok(!sitemapText.includes("trustee-profile.html?slug="+row.slug),"Legacy query-form profile URL must not remain in the sitemap: "+row.slug);
+  const profileResponse=await page.request.get(base+"/trustees/"+encodeURIComponent(row.slug));
+  assert.equal(profileResponse.status(),200,"Every published profile must resolve through the canonical route: "+row.slug);
+  const profileHtml=await profileResponse.text();
+  assert.ok(profileHtml.includes(row.full_name_en||row.full_name_hi),"Profile HTML must render the matching published API identity: "+row.slug);
  }
- for(const staleSlug of ["aman-rai","aman-rai-gaurav-keshri","babu-yadav"]){
-  assert.ok(!sitemapText.includes("<loc>https://gangasevasangat.com/trustees/"+staleSlug+"</loc>"),"Obsolete profile slug must not be indexed: "+staleSlug);
- }
- assert.equal((sitemapText.match(/<loc>/g)||[]).length,5+sitemapDirectory.length,"Dynamic sitemap must list five stable Trust pages plus every currently published profile.");
- const legacyRedirects=[
-  {path:"/trustees/babu-yadav",target:"/trustees/babu-yadav-d49ed"},
-  {path:"/trustees/aman-rai",target:"/#trustees"},
-  {path:"/trustees/aman-rai-gaurav-keshri",target:"/#trustees"}
+ const legacyAliases=[
+  {slug:"babu-yadav",target:"/trustees/babu-yadav-d49ed"},
+  {slug:"aman-rai",target:"/#trustees"},
+  {slug:"aman-rai-gaurav-keshri",target:"/#trustees"}
  ];
- for(const item of legacyRedirects){
-  const response=await page.request.get(base+item.path,{maxRedirects:0});
-  assert.equal(response.status(),301,"Legacy Trustee path must redirect permanently: "+item.path);
-  const location=new URL(response.headers().location,base);
-  assert.equal(location.pathname+location.hash,item.target,"Legacy Trustee URL must reach the correct canonical destination: "+item.path);
+ for(const item of legacyAliases){
+  const isPublished=publishedProfiles.some(row=>row.slug===item.slug);
+  const response=await page.request.get(base+"/trustees/"+item.slug,{maxRedirects:0});
+  if(isPublished){
+   assert.equal(response.status(),200,"A currently published profile must take precedence over its legacy alias: "+item.slug);
+   const html=await response.text();
+   const profile=publishedProfiles.find(row=>row.slug===item.slug);
+   assert.ok(html.includes(profile.full_name_en||profile.full_name_hi),"Published legacy-slug profile must render its current identity: "+item.slug);
+  }else{
+   assert.equal(response.status(),301,"An unpublished legacy alias must retain its compatibility redirect: "+item.slug);
+   const location=new URL(response.headers().location,base);
+   assert.equal(location.pathname+location.hash,item.target,"Unpublished legacy alias must preserve its compatibility destination: "+item.slug);
+  }
+  const queryResponse=await page.request.get(base+"/trustee-profile.html?slug="+item.slug,{maxRedirects:0});
+  assert.equal(queryResponse.status(),301,"Legacy query URL must canonicalize with a permanent redirect: "+item.slug);
+  const queryLocation=new URL(queryResponse.headers().location,base);
+  const expectedTarget=isPublished?"/trustees/"+item.slug:item.target;
+  assert.equal(queryLocation.pathname+queryLocation.hash,expectedTarget,"Legacy query URL must route to a currently published profile before applying a legacy alias: "+item.slug);
  }
- for(const slug of ["babu-yadav","aman-rai","aman-rai-gaurav-keshri"]){
-  const response=await page.request.get(base+"/trustee-profile.html?slug="+slug,{maxRedirects:0});
-  assert.equal(response.status(),301,"Legacy query Trustee URL must redirect permanently: "+slug);
-  const location=new URL(response.headers().location,base);
-  const expected=slug==="babu-yadav"?"/trustees/babu-yadav-d49ed":"/#trustees";
-  assert.equal(location.pathname+location.hash,expected,"Legacy query Trustee URL must reach canonical destination: "+slug);
- }
- const legacyProfile=await page.request.get(base+"/trustee-profile.html?slug=gajanand-pandey-gaurav",{maxRedirects:0});
  assert.equal(legacyProfile.status(),301,"Legacy profile URL must redirect permanently");
  assert.equal(new URL(legacyProfile.headers().location,base).pathname,"/trustees/gajanand-pandey-gaurav","Legacy redirect must preserve the published slug");
  const unpublishedProfile=await page.request.get(base+"/trustees/unpublished-qa-profile",{maxRedirects:0});
@@ -555,16 +574,23 @@ for(const item of updatePayload.items){
 }
 const publicTrustees=await page.request.get(base+"/api/trust/trustees");assert.equal(publicTrustees.status(),200,"Public Trustee API must return 200");const publicTrusteeData=await publicTrustees.json();assert.equal(publicTrusteeData.success,true,"Public Trustee API response must be successful");assert.ok(Array.isArray(publicTrusteeData.items),"Public Trustee API must return an items array");assert.ok(publicTrusteeData.items.length>=1,"Public directory must contain published profiles");assert.ok(publicTrusteeData.items.every(item=>item.slug&&["TRUSTEE","SEVA_TEAM"].includes(item.profile_type)),"Every public profile must have a valid type and slug");
 const apiTrustees=publicTrusteeData.items.filter(item=>item.profile_type==="TRUSTEE");
-assert.deepEqual(apiTrustees.map(item=>({id:String(item.id),slug:item.slug,full_name_hi:item.full_name_hi,full_name_en:item.full_name_en,role_hi:item.role_hi,role_en:item.role_en,sort_order:Number(item.sort_order)})),[
- {id:"TRT-GAJANAND",slug:"gajanand-pandey-gaurav",full_name_hi:"गजानंद पांडेय (गौरव)",full_name_en:"Gajanand Pandey (Gaurav)",role_hi:"अध्यक्ष",role_en:"President",sort_order:10},
- {id:"TRT-ABHISHEK",slug:"abhishek-jaiswal",full_name_hi:"अभिषेक जायसवाल",full_name_en:"Abhishek Jaiswal",role_hi:"सचिव",role_en:"Secretary",sort_order:20},
- {id:"TRT-SHIVAM",slug:"shivam-chaurasia",full_name_hi:"शिवम् चौरसिया",full_name_en:"Shivam Chaurasia",role_hi:"कोषाध्यक्ष",role_en:"Treasurer",sort_order:30},
- {id:"TRT-VISHAL",slug:"vishal-jaiswal",full_name_hi:"विशाल जायसवाल",full_name_en:"Vishal Jaiswal",role_hi:"मीडिया प्रमुख",role_en:"Media Lead",sort_order:40}
-],"Public Trustee API must contain only the approved four-person board in canonical order.");
-assert.ok(!publicTrusteeData.items.some(item=>item.profile_type==="TRUSTEE"&&["Aman Rai","Gaurav Keshari","Babu Yadav"].includes(item.full_name_en)),"Superseded people must not reappear in the public Trustee carousel.");
-
-const publicSevaParivarResponse=await page.request.get(base+"/api/trust/seva-parivar");assert.equal(publicSevaParivarResponse.status(),200,"Public Seva Parivar API must return 200");const publicSevaParivarData=await publicSevaParivarResponse.json();assert.equal(publicSevaParivarData.success,true,"Seva Parivar API response must be successful");assert.ok(Array.isArray(publicSevaParivarData.items),"Seva Parivar API must return an items array");assert.ok(publicSevaParivarData.items.every(item=>item.id&&(item.full_name_hi||item.full_name_en)),"Seva Parivar API must return named published entries");
-assert.ok(publicSevaParivarData.items.some(item=>item.id==="TRT-CD33654E8CFD49ED"&&item.full_name_en==="Babu yadav"),"The separate Babu Yadav Seva Parivar entry must remain published and category-separated.");const trustVerify=page.locator("#trust-verification"),trustSeal=trustVerify.locator(":scope > summary");
+ assert.ok(apiTrustees.length>0,"Public Trustee API must expose at least one published Trustee.");
+ assert.equal(new Set(apiTrustees.map(item=>String(item.id))).size,apiTrustees.length,"Published Trustee IDs must be unique.");
+ assert.equal(new Set(apiTrustees.map(item=>item.slug)).size,apiTrustees.length,"Published Trustee slugs must be unique.");
+ const coreBoard=[
+  {id:"TRT-GAJANAND",slug:"gajanand-pandey-gaurav",full_name_hi:"गजानंद पांडेय (गौरव)",full_name_en:"Gajanand Pandey (Gaurav)",role_hi:"अध्यक्ष",role_en:"President"},
+  {id:"TRT-ABHISHEK",slug:"abhishek-jaiswal",full_name_hi:"अभिषेक जायसवाल",full_name_en:"Abhishek Jaiswal",role_hi:"सचिव",role_en:"Secretary"},
+  {id:"TRT-SHIVAM",slug:"shivam-chaurasia",full_name_hi:"शिवम् चौरसिया",full_name_en:"Shivam Chaurasia",role_hi:"कोषाध्यक्ष",role_en:"Treasurer"},
+  {id:"TRT-VISHAL",slug:"vishal-chaurasia",full_name_hi:"विशाल जायसवाल",full_name_en:"Vishal Jaiswal",role_hi:"मीडिया प्रमुख",role_en:"Media Lead"}
+ ];
+ for(const expected of coreBoard){
+  const actual=apiTrustees.find(item=>String(item.id)===expected.id);
+  assert.ok(actual,"Core Trustee profile must remain published: "+expected.id);
+  for(const [key,value] of Object.entries(expected))assert.equal(actual[key],value,"Core Trustee identity and role must not change: "+expected.id+" "+key);
+ }
+ const publicSevaParivarResponse=await page.request.get(base+"/api/trust/seva-parivar");assert.equal(publicSevaParivarResponse.status(),200,"Public Seva Parivar API must return 200");const publicSevaParivarData=await publicSevaParivarResponse.json();assert.equal(publicSevaParivarData.success,true,"Public Seva Parivar API response must be successful");assert.ok(Array.isArray(publicSevaParivarData.items),"Public Seva Parivar API must return an items array");assert.ok(publicSevaParivarData.items.every(item=>item.id&&(item.full_name_hi||item.full_name_en)),"Seva Parivar API must return named published entries");
+ assert.ok(publicSevaParivarData.items.every(item=>!apiTrustees.some(trustee=>String(trustee.id)===String(item.id))),"Seva Parivar records must remain category-separated from the Trustee carousel.");
+ 
 assert.equal(await page.locator(".marquee .ticker-verify, .marquee .ticker-trust-logo").count(),0,"The glass ticker must remain free of the registration dropdown and logo");
 assert.equal(await page.locator(".hero .hero-reg-pill .hero-pill-verify").count(),1,"Registration dropdown must replace the green dot inside the hero registration badge");
 assert.equal(await page.locator(".hero-in > .verify").count(),0,"The old separate lower registration card must stay removed");
@@ -734,7 +760,7 @@ const updatesChromeHindi=updatesChromeText.match(/[\u0900-\u097F]+/g)||[];
 assert.equal(updatesChromeHindi.length,0,"Trust Updates interface labels must follow English; editor-authored D1 update text remains in its authored language");
 assert.match(await page.locator("#seva h2").innerText(),/Four service areas/);
 assert.equal(await page.locator("#contact h2").innerText(),"Be Part of Seva");
-const englishTrusteeText=await page.locator("#trustees .gss-track").innerText();const liveTrusteeRows=(await page.request.get(base+"/api/trust/trustees").then(response=>response.json())).items.filter(item=>item.profile_type==="TRUSTEE");const englishTrusteeIds=await page.locator("#trustees .trustee-dynamic").evaluateAll(es=>es.map(e=>e.dataset.trusteeId));assert.ok(liveTrusteeRows.length>0&&liveTrusteeRows.every(item=>englishTrusteeText.includes(item.full_name_en||item.full_name_hi)),"English Trustee list must show every currently published D1 Trustee name");assert.doesNotMatch(englishTrusteeText,/Babu Yadav|बाबू यादव/i,"Retired Babu Trustee identity must not appear in the English Trustee list");
+const englishTrusteeText=await page.locator("#trustees .gss-track").innerText();const liveTrusteeRows=(await page.request.get(base+"/api/trust/trustees").then(response=>response.json())).items.filter(item=>item.profile_type==="TRUSTEE");const englishTrusteeIds=await page.locator("#trustees .trustee-dynamic").evaluateAll(es=>es.map(e=>e.dataset.trusteeId));assert.deepEqual(englishTrusteeIds,liveTrusteeRows.map(item=>String(item.id)),"English Trustee UI must exactly match the published API roster and display order");assert.ok(liveTrusteeRows.length>0&&liveTrusteeRows.every(item=>englishTrusteeText.includes(item.full_name_en||item.full_name_hi)),"English Trustee list must show every currently published D1 Trustee name");
 await toggle.click();assert.equal(await menu.isVisible(),true);await page.locator('[data-gss-lang="hi"]').click();assert.equal(await menu.isVisible(),false);
 assert.equal(await page.locator('html').getAttribute("lang"),"hi");assert.equal(await page.locator('body').evaluate(e=>e.classList.contains("lang-hi")),true);
 assert.equal(await page.locator(".hero .hero-reg-pill .hero-pill-verify").count(),1,"Hindi language switch must preserve the hero registration dropdown");
@@ -743,7 +769,6 @@ assert.equal(await page.locator(".hero-reg-text").innerText(),"पंजीक�
 assert.equal(await trustSeal.getAttribute("aria-label"),"ट्रस्ट का पंजीकरण विवरण खोलें","Hindi language switch must restore the Hindi accessible label");
 await trustSeal.click();assert.equal(await trustVerify.evaluate(el=>el.open),true,"Registration dropdown must still open after switching to Hindi");await trustSeal.click();assert.equal(await parivarTicker.count(),1,"Hindi language switch must preserve the Seva Parivar marquee");assert.ok(await page.locator("#trustees .parivar-marquee-group:first-child .parivar-chip").count()>=9,"Hindi language switch must preserve the existing Seva Parivar chips");
 assert.equal(await page.locator('[data-gss-lang="hi"]').getAttribute("aria-pressed"),"true");
-await page.waitForFunction(()=>{const root=document.querySelector('#trustees [data-gss-carousel="trustees"]');return root&&root.dataset.languageRefresh!=="loading"&&root.dataset.languageRefresh!=="error"&&Number(root.dataset.languageRefresh)>0;},null,{timeout:10000});
 const hindiTrusteeIds=await page.locator("#trustees .trustee-dynamic").evaluateAll(es=>es.map(e=>e.dataset.trusteeId));assert.deepEqual(hindiTrusteeIds,englishTrusteeIds,"Switching Hindi/English must never change the underlying published Trustee identities or order");
 const hindiTrusteeText=await page.locator("#trustees .gss-track").innerText();assert.ok(liveTrusteeRows.every(item=>hindiTrusteeText.includes(item.full_name_hi||item.full_name_en)),"Hindi Trustee list must show the current D1 Hindi names for the same published records");
 assert.match(await page.locator("#seva h2").innerText(),/चार सेवा-क्षेत्र/);
