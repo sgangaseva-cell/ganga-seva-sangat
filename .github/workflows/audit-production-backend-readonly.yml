@@ -8,6 +8,9 @@ on:
       - ".github/workflows/audit-production-backend-readonly.yml"
       - "scripts/audit-production-bindings-readonly.mjs"
       - "scripts/audit-production-trust-d1-readonly.mjs"
+      - "scripts/test-production-trust-migration-safety.py"
+      - "db/production-trust-migrations/0001_gss_trust_runtime_schema.sql"
+      - "docs/PRODUCTION-MIGRATION-SAFETY-REVIEW.md"
   workflow_dispatch:
 
 permissions:
@@ -32,6 +35,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+
+      - name: Validate schema-only Production migration in SQLite memory
+        run: python3 scripts/test-production-trust-migration-safety.py
 
       - name: Read-only Worker, route, D1 and R2 inventory
         env:
