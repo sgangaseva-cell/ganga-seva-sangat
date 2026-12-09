@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 const base="https://gss-website-staging.sgangaseva.workers.dev";
-const routes=["/","/seva-vistar.html","/sangat-seva.html","/sangat-seva.html?type=rojgar","/sangat-seva.html?type=rojgar-need","/sangat-seva.html?type=rojgar-offer","/sangat-seva.html?skill=share","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html","/trust-admin.html","/trustees/gajanand-pandey-gaurav","/trustees/aman-rai","/trustees/aman-rai-gaurav-keshri"];
+const routes=["/","/seva-vistar.html","/sangat-seva.html","/sangat-seva.html?type=rojgar","/sangat-seva.html?type=rojgar-need","/sangat-seva.html?type=rojgar-offer","/sangat-seva.html?skill=share","/sahyog-kendra.html","/seva-abhilekh.html","/sahyog.html","/trust-admin.html","/trustees/gajanand-pandey-gaurav","/trustees/abhishek-jaiswal","/trustees/shivam-chaurasia","/trustees/vishal-jaiswal"];
 const viewports=[{name:"mobile",width:390,height:844,deviceScaleFactor:2},{name:"desktop",width:1440,height:960,deviceScaleFactor:1}];
 const browser=await chromium.launch({headless:true});const failures=[];
 
@@ -147,6 +147,8 @@ if(route==="/"){
     workHidden:!card.querySelector(".trustee-card-meta")||card.querySelector(".trustee-card-meta").hidden,
     workWidth:card.querySelector(".trustee-card-meta")?card.querySelector(".trustee-card-meta").getBoundingClientRect().width:0,
     cardWidth:card.getBoundingClientRect().width,
+    cardHeight:card.getBoundingClientRect().height,
+    portraitSrc:portrait?.querySelector("img")?.getAttribute("src")||"",
     identityWraps:!!identity&&identity.contains(name)&&identity.contains(role),
     veil:getComputedStyle(card,"::before").backgroundImage,
     display:getComputedStyle(card).display,
@@ -164,6 +166,15 @@ if(route==="/"){
  const directoryResponse=await page.request.get(base+"/api/trust/trustees");assert.equal(directoryResponse.status(),200);
  const directoryData=await directoryResponse.json();const expectedTrustees=(directoryData.items||[]).filter(x=>x.profile_type==="TRUSTEE");
  assert.ok(expectedTrustees.length>0,"At least one published Trustee profile must be available.");
+ const expectedBoard=[
+  {id:"TRT-GAJANAND",nameHi:"गजानंद पांडेय (गौरव)",nameEn:"Gajanand Pandey (Gaurav)",roleHi:"अध्यक्ष",roleEn:"President",slug:"gajanand-pandey-gaurav"},
+  {id:"TRT-ABHISHEK",nameHi:"अभिषेक जायसवाल",nameEn:"Abhishek Jaiswal",roleHi:"सचिव",roleEn:"Secretary",slug:"abhishek-jaiswal"},
+  {id:"TRT-SHIVAM",nameHi:"शिवम् चौरसिया",nameEn:"Shivam Chaurasia",roleHi:"कोषाध्यक्ष",roleEn:"Treasurer",slug:"shivam-chaurasia"},
+  {id:"TRT-VISHAL",nameHi:"विशाल जायसवाल",nameEn:"Vishal Jaiswal",roleHi:"मीडिया प्रमुख",roleEn:"Media Lead",slug:"vishal-jaiswal"}
+ ];
+ assert.deepEqual(expectedTrustees.map(row=>({id:String(row.id),nameHi:row.full_name_hi,nameEn:row.full_name_en,roleHi:row.role_hi,roleEn:row.role_en,slug:row.slug})),expectedBoard,"Published Trustee directory must match the approved GSS board roster and canonical order.");
+ assert.equal(expectedTrustees.length,4,"Exactly four approved Trustee cards must be published; vacant posts are not people records.");
+ assert.ok(!(directoryData.items||[]).some(row=>row.profile_type==="TRUSTEE"&&["Aman Rai","Gaurav Keshri"].includes(row.full_name_en)),"Superseded role-holder records must not reappear as published Trustee cards.");
  assert.equal(trusteePresentation.cards.length,expectedTrustees.length,"Every published D1 Trustee must appear once in the homepage carousel.");
  assert.deepEqual(trusteePresentation.cards.map(x=>x.id).sort(),expectedTrustees.map(x=>String(x.id)).sort(),"Homepage cards must exactly match published D1 Trustee IDs.");
  assert.ok(trusteePresentation.cards.every(x=>x.classes.includes("trustee-dynamic")&&x.backgroundLayer.includes("url(")&&x.backgroundAnimation==="gssTrusteeBackgroundZoomOut"),"Every Trustee card must have a service-themed image background with slow zoom.");
@@ -179,6 +190,19 @@ if(route==="/"){
  assert.ok(trusteePresentation.cards.every(card=>card.veil.includes("0.04")&&card.veil.includes("0.15")&&card.veil.includes("0.24")),"Trustee work photos must remain visible through translucent overlays.");
  assert.ok(trusteePresentation.cards.every(card=>card.identityWraps&&card.identityGlass.includes("0, 0, 0, 0")&&card.identityBlur==="none"&&card.nameGlass.includes("0.28")&&card.roleGlass.includes("0.34")&&card.workGlass.includes("0.22")&&card.workBlur.includes("blur(5px)")&&(card.workHidden||(card.workWidth>0&&card.workWidth<=card.cardWidth*.90))),"Glass must hug only Trustee name, role and bio words; hidden empty bios are allowed. Measurements: "+JSON.stringify(trusteePresentation.cards));
  assert.ok(trusteePresentation.cards.every(card=>card.backgroundPosition.startsWith("0%")),"Trustee background crop must keep the unwanted right-edge poster outside the visible crop.");
+ assert.ok(trusteePresentation.cards.every(card=>card.cardHeight>=230&&card.cardHeight<=320),"Trustee cards must preserve the screenshot's tall mobile/desktop composition: "+JSON.stringify(trusteePresentation.cards.map(card=>({id:card.id,height:card.cardHeight}))));
+ for(const trustee of expectedTrustees){
+  assert.ok(trustee.photo_url,"Every published Trustee must have a portrait URL: "+trustee.id);
+  const portraitUrl=new URL(trustee.photo_url,base+"/").href;
+  const portraitResponse=await page.request.get(portraitUrl);
+  assert.equal(portraitResponse.status(),200,"Published Trustee portrait must load for "+trustee.id+": "+portraitUrl);
+  assert.match(portraitResponse.headers()["content-type"]||"",/^image\//i,"Published Trustee portrait must return an image MIME type: "+trustee.id);
+  if(trustee.background_url){
+   const backgroundResponse=await page.request.get(new URL(trustee.background_url,base+"/").href);
+   assert.equal(backgroundResponse.status(),200,"Custom Trustee background must load for "+trustee.id);
+   assert.match(backgroundResponse.headers()["content-type"]||"",/^image\//i,"Custom Trustee background must return an image MIME type: "+trustee.id);
+  }
+ }
  for(const imagePath of ["/assets/img/gallery/community-01.jpg","/assets/img/gallery/annadan-04.jpg","/assets/img/gallery/annadan-02.jpg","/assets/img/gallery/jal-01.jpg"]){const photoResponse=await page.request.get(base+imagePath);assert.equal(photoResponse.status(),200,"Trustee service photo must load: "+imagePath);}
  const presidentButton=page.locator("#trustees .trustee-open[data-profile='gajanand-pandey-gaurav']");
  await presidentButton.click();
@@ -243,8 +267,9 @@ if(route==="/sahyog.html"){
 if(route.startsWith("/trustees/")){
  const expectedProfiles={
   "gajanand-pandey-gaurav":"Gajanand Pandey (Gaurav)",
-  "aman-rai":"Aman Rai",
-  "aman-rai-gaurav-keshri":"Gaurav Keshri"
+  "abhishek-jaiswal":"Abhishek Jaiswal",
+  "shivam-chaurasia":"Shivam Chaurasia",
+  "vishal-jaiswal":"Vishal Jaiswal"
  };
  const slug=new URL(page.url()).pathname.split("/").filter(Boolean).pop();
  await page.waitForSelector("#profile:not(.hide)",{timeout:10000});
