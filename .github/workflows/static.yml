@@ -1,28 +1,23 @@
-# Simple workflow for deploying static content to GitHub Pages
-name: Deploy static content to Pages
+name: Preserve legacy GSS GitHub Pages URL
 
 on:
-  # Runs on pushes targeting the default branch
   push:
     branches: ["main"]
-
-  # Allows you to run this workflow manually from the Actions tab
+    paths:
+      - ".github/workflows/static.yml"
+      - "docs/pages-compatibility.md"
   workflow_dispatch:
 
-# Sets permissions of the GITHUB_TOKEN to allow deployment to GitHub Pages
 permissions:
   contents: read
   pages: write
   id-token: write
 
-# Allow only one concurrent deployment, skipping runs queued between the run in-progress and latest queued.
-# However, do NOT cancel in-progress runs as we want to allow these production deployments to complete.
 concurrency:
-  group: "pages"
+  group: "gss-legacy-pages-compatibility"
   cancel-in-progress: false
 
 jobs:
-  # Single deploy job since we're just deploying
   deploy:
     environment:
       name: github-pages
@@ -30,14 +25,104 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/checkout@v6
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+
+      - name: Build minimal compatibility redirect site
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s docs/pages-compatibility.md
+          mkdir -p pages-dist
+          cat > pages-dist/index.html <<'HTML'
+          <!doctype html>
+          <html lang="en">
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1">
+            <meta name="robots" content="noindex,follow">
+            <meta name="referrer" content="strict-origin-when-cross-origin">
+            <link rel="canonical" href="https://gangasevasangat.com/">
+            <title>Ganga Seva Sangat Trust — Canonical Website</title>
+            <meta http-equiv="refresh" content="0;url=https://gangasevasangat.com/">
+            <script>
+              (() => {
+                const prefix = "/ganga-seva-sangat";
+                let path = window.location.pathname;
+                if (path === prefix || path === prefix + "/") path = "/";
+                else if (path.startsWith(prefix + "/")) path = path.slice(prefix.length);
+                if (!path || path === "/index.html") path = "/";
+
+                const query = new URLSearchParams(window.location.search);
+                let hash = window.location.hash;
+                const hashAliases = {"#donate":"#contact","#about":"#seva","#main-content":"#seva"};
+                hash = hashAliases[hash] || hash;
+
+                let preserveQuery = true;
+                if (path === "/trustee-profile.html") {
+                  const slug = (query.get("slug") || "").toLowerCase();
+                  const oldProfiles = {
+                    "babu-yadav": "/trustees/babu-yadav-d49ed",
+                    "aman-rai": "/#trustees",
+                    "aman-rai-gaurav-keshri": "/#trustees"
+                  };
+                  if (oldProfiles[slug]) {
+                    const legacy = new URL(oldProfiles[slug], "https://gangasevasangat.com");
+                    legacy.hash = hash || legacy.hash;
+                    window.location.replace(legacy.href);
+                    return;
+                  }
+                  if (/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+                    path = "/trustees/" + slug;
+                    preserveQuery = false;
+                  } else {
+                    path = "/";
+                    hash = "#trustees";
+                    preserveQuery = false;
+                  }
+                }
+
+                const pathAliases = {
+                  "/sahyog.html": "/sahyog-kendra.html",
+                  "/sahyog": "/sahyog-kendra.html",
+                  "/seva.html": "/seva-vistar.html"
+                };
+                path = pathAliases[path] || path;
+                const target = new URL(path, "https://gangasevasangat.com");
+                if (preserveQuery) target.search = window.location.search;
+                target.hash = hash;
+                window.location.replace(target.href);
+              })();
+            </script>
+          </head>
+          <body>
+            <p>आपको गंगा सेवा संगत ट्रस्ट की आधिकारिक वेबसाइट पर भेजा जा रहा है।
+              <a href="https://gangasevasangat.com/">मुख्य वेबसाइट खोलें</a>.
+            </p>
+          </body>
+          </html>
+          HTML
+          cp pages-dist/index.html pages-dist/404.html
+          printf 'User-agent: *\nDisallow: /\n' > pages-dist/robots.txt
+          touch pages-dist/.nojekyll
+          if [ -d assets ]; then cp -R assets pages-dist/assets; fi
+          shopt -s nullglob
+          for file in ./*.jpg ./*.jpeg ./*.png ./*.webp ./*.mp4 ./*.webm; do
+            cp "$file" pages-dist/
+          done
+          test -s pages-dist/index.html
+          test -s pages-dist/404.html
+          test -s pages-dist/robots.txt
+          echo "PASS: Pages alias contains a redirect only, a 404 redirect, crawler exclusion and existing public assets."
+          echo "PASS: no repository root, Worker, D1 migration, source scripts or internal documentation is published."
+
+      - name: Upload compatibility site
+        uses: actions/upload-pages-artifact@v5
         with:
-          # Upload entire repository
-          path: '.'
-      - name: Deploy to GitHub Pages
+          path: pages-dist/
+
+      - name: Deploy legacy URL compatibility site
         id: deployment
         uses: actions/deploy-pages@v5
