@@ -16,7 +16,7 @@ const dbPayload=await request("/accounts/"+accountId+"/d1/database?per_page=100"
 const databases=Array.isArray(dbPayload.result)?dbPayload.result:[];
 async function sql(db,query){
  const statement=String(query||"").trim();
- if(!/^SELECT\\b/i.test(statement)||statement.includes(";")){
+ if(!/^SELECT\b/i.test(statement)||statement.includes(";")){
   throw new Error("Read-only Production D1 audit permits exactly one SELECT statement; rejected query for "+db.name+".");
  }
  const payload=await request("/accounts/"+accountId+"/d1/database/"+db.uuid+"/query","POST",{sql:statement,params:[]});
