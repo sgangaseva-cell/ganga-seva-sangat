@@ -13,6 +13,7 @@ const htmlFiles = [
   "sahyog.html", // legacy support route retained until redirects are verified
   "trust-admin.html", // separate Trust-only Admin Desk
   "trustee-profile.html", // public, slug-based Trustee profile page
+  "kashi-seva-assistance.html", // public Trust-owned Kashi visitor assistance landing page
 ];
 const pdfFiles = [
   "assets/docs/SKILL-DEVELOPMENT-EMPLOYMENT-COLLABORATION-PROGRAM.pdf",
