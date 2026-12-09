@@ -307,6 +307,23 @@
  .ksa-motion-ready [data-ksa-reveal]{opacity:1!important;transform:none!important}
 }
 
+
+/* Visual QA refinement: balanced six-card editorial composition */
+.ksa-card--darshan{grid-column:auto;display:flex;grid-template-columns:none;grid-template-rows:none;min-height:0}
+.ksa-card--darshan .ksa-card-media{grid-column:auto;grid-row:auto;height:176px;min-height:0}
+.ksa-card--darshan .ksa-icon{top:151px;left:20px;right:auto}
+.ksa-card--darshan h3,.ksa-card--darshan p,.ksa-card--darshan small{grid-column:auto}
+.ksa-card--darshan h3{align-self:auto;padding:28px 22px 0}
+.ksa-card--darshan p{padding:0 22px}
+.ksa-card--darshan small{margin:13px 22px 21px}
+@media(max-width:900px){.ksa-card--darshan{grid-column:auto}}
+@media(max-width:680px){
+  .ksa-card--darshan{grid-column:auto;display:flex;min-height:0}
+  .ksa-card--darshan .ksa-card-media{height:185px;min-height:185px}
+  .ksa-card--darshan .ksa-icon{top:165px;left:20px;right:auto}
+  .ksa-nav a{font-size:11px}
+}
+
 </style>
 </head>
 <body class="sv-page ksa-page">
