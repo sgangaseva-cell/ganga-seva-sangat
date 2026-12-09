@@ -407,9 +407,19 @@ try {
     sort_order: 9999
   };
   const existingTrusteeBoard = await workerRequest("/api/trust/trustees");
-  const currentBoard = (existingTrusteeBoard.payload.items || []).filter(item => item.profile_type === "TRUSTEE");
-  if (existingTrusteeBoard.status !== 200 || currentBoard.length !== 4) {
-    throw new Error("Trustee photo lifecycle test requires the exact approved four-person board before it runs.");
+  const publishedRows = existingTrusteeBoard.payload.items;
+  const currentBoard = (Array.isArray(publishedRows) ? publishedRows : [])
+    .filter(item => item.profile_type === "TRUSTEE");
+  const requiredCoreTrusteeIds = [
+    "TRT-GAJANAND", "TRT-ABHISHEK", "TRT-SHIVAM", "TRT-VISHAL"
+  ];
+  const currentBoardIds = currentBoard.map(item => String(item.id || ""));
+  if (existingTrusteeBoard.status !== 200 || !Array.isArray(publishedRows) ||
+      !requiredCoreTrusteeIds.every(id => currentBoardIds.includes(id))) {
+    throw new Error("Trustee photo lifecycle test requires the four approved core identities; additional manually published Trustees are supported.");
+  }
+  if (new Set(currentBoardIds).size !== currentBoardIds.length) {
+    throw new Error("Published Trustee IDs must be unique before the photo lifecycle test runs.");
   }
   if (currentBoard.some(item => item.full_name_en === PHOTO_TRUSTEE_NAME_EN ||
       item.full_name_hi === PHOTO_TRUSTEE_NAME_HI)) {
