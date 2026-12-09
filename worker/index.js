@@ -146,7 +146,7 @@ async function serveTrusteeProfile(request, env, url, slug) {
     return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   }
   if (!env.DB || !env.ASSETS) {
-    return new Response("Trust profile service unavailable", { status: 503, headers: { "Cache-Control": "no-store" } });
+    return new Response("Trust profile service unavailable", { status: 503, headers: { "Cache-Control": "no-store", "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store" } });
   }
   const row = await env.DB.prepare(
     "SELECT id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en," +
@@ -169,13 +169,13 @@ async function serveTrusteeProfile(request, env, url, slug) {
   if (!row) {
     return new Response(request.method === "HEAD" ? null : "Trustee profile not found", {
       status: 404,
-      headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex, follow", "Cache-Control": "no-store" }
+      headers: { "Content-Type": "text/plain; charset=utf-8", "X-Robots-Tag": "noindex, follow", "Cache-Control": "no-store", "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store" }
     });
   }
   const templateUrl = new URL("/trustee-profile.html?slug=" + encodeURIComponent(slug), url.origin);
   const templateResponse = await env.ASSETS.fetch(new Request(templateUrl, { method: "GET" }));
   if (!templateResponse.ok) {
-    return new Response("Trustee profile template unavailable", { status: 502, headers: { "Cache-Control": "no-store" } });
+    return new Response("Trustee profile template unavailable", { status: 502, headers: { "Cache-Control": "no-store", "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store" } });
   }
   const html = renderTrusteeProfile(await templateResponse.text(), row);
   const headers = new Headers(templateResponse.headers);
@@ -1146,7 +1146,7 @@ export default {
     if (path === "/trustee-profile.html") {
       const slug = clean(url.searchParams.get("slug"), 120).toLowerCase();
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-        return new Response(null, { status: 301, headers: { Location: new URL("/#trustees", url.origin).toString(), "Cache-Control": "no-store" } });
+        return new Response(null, { status: 301, headers: { Location: new URL("/#trustees", url.origin).toString(), "Cache-Control": "no-store", "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store", "X-Robots-Tag": "noindex, follow" } });
       }
       // Preserve old query URLs, but first honour a matching published profile.
       const published = env.DB
