@@ -15,7 +15,11 @@ if(accountId!=="bbc6849ddd983e1ba61747f0a5984b02")throw new Error("GSS Cloudflar
 const dbPayload=await request("/accounts/"+accountId+"/d1/database?per_page=100");
 const databases=Array.isArray(dbPayload.result)?dbPayload.result:[];
 async function sql(db,query){
- const payload=await request("/accounts/"+accountId+"/d1/database/"+db.uuid+"/query","POST",{sql:query,params:[]});
+ const statement=String(query||"").trim();
+ if(!/^SELECT\\b/i.test(statement)||statement.includes(";")){
+  throw new Error("Read-only Production D1 audit permits exactly one SELECT statement; rejected query for "+db.name+".");
+ }
+ const payload=await request("/accounts/"+accountId+"/d1/database/"+db.uuid+"/query","POST",{sql:statement,params:[]});
  const first=Array.isArray(payload.result)?payload.result[0]:payload.result;
  if(!first||first.success===false)throw new Error("D1 SELECT failed for "+db.name+": "+JSON.stringify(payload.errors||first?.error||{}));
  return Array.isArray(first.results)?first.results:[];
@@ -56,7 +60,10 @@ const report={
  account_id:accountId,
  databases:reports,
  r2_buckets:buckets,
- production_trust_db_candidates:reports.filter(x=>x.trust_schema_complete&&x.database_name!=="gss_ksa_phase2_staging").map(x=>({name:x.database_name,id:x.database_id}))
+ production_trust_db_candidates:reports.filter(x=>{
+  const name=String(x.database_name||"").toLowerCase();
+  return x.trust_schema_complete&&!["staging","stage","rc","release-candidate","dev","test"].some(tag=>name.includes(tag));
+ }).map(x=>({name:x.database_name,id:x.database_id,aggregate_counts:x.aggregate_counts,trust_migrations:x.trust_migrations}))
 };
 const fs=await import("node:fs/promises");
 await fs.writeFile("production-trust-d1-audit.json",JSON.stringify(report,null,2)+"\n","utf8");
@@ -64,7 +71,8 @@ await fs.writeFile(process.env.GITHUB_STEP_SUMMARY,[
 "## Production Trust D1 candidate audit (read-only)",
 "",
 "Databases checked: **"+reports.length+"**",
-"Production Trust schema candidates: **"+report.production_trust_db_candidates.length+"**",
+"Production Trust schema candidates (not yet authorized): **"+report.production_trust_db_candidates.length+"**",
+"Candidate status requires separate data-ownership, media and rollback review.",
 "R2 buckets: **"+buckets.length+"**",
 "",
 ...reports.map(x=>"- **"+x.database_name+"** · "+x.database_id+" · Trust tables "+x.trust_tables_present.length+"/6 · "+(x.trust_schema_complete?"complete Trust schema":"not complete")),
