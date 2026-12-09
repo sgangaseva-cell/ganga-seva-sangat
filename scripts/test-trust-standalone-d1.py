@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""SQLite-only preflight for a fresh, standalone GSS Trust D1.
+"""SQLite-only preflight for a fresh or shared GSS Trust D1.
 
-This test never connects to Cloudflare. It validates migration ordering and the
-Trust-only schema contract before any remote D1 is selected or modified.
+This test never connects to Cloudflare. It validates migration ordering and
+proves Trust migrations do not modify KSA-owned tables or audit rows.
 """
 from pathlib import Path
 import sqlite3
@@ -51,12 +51,15 @@ def table_names(db: sqlite3.Connection) -> set[str]:
 def columns(db: sqlite3.Connection, table: str) -> set[str]:
     return {row[1] for row in db.execute(f'PRAGMA table_info("{table}")')}
 
-def apply_all(db: sqlite3.Connection) -> None:
+def migration_paths() -> list[Path]:
     paths = sorted(MIGRATIONS.glob("*.sql"))
     names = [path.name for path in paths]
     if names != EXPECTED:
         raise AssertionError(f"Unexpected migration set/order: {names!r}")
-    for path in paths:
+    return paths
+
+def apply_trust_migrations(db: sqlite3.Connection) -> None:
+    for path in migration_paths():
         sql = path.read_text(encoding="utf-8")
         if not sql.strip():
             raise AssertionError(f"Empty migration: {path.name}")
@@ -64,28 +67,20 @@ def apply_all(db: sqlite3.Connection) -> None:
 
 def test_fresh_standalone_database() -> None:
     db = sqlite3.connect(":memory:")
-    apply_all(db)
+    apply_trust_migrations(db)
     tables = table_names(db)
     assert REQUIRED_TABLES <= tables, f"Missing Trust tables: {REQUIRED_TABLES - tables}"
     assert not (KSA_ONLY_TABLES & tables), (
         f"KSA-specific tables leaked into Trust database: {KSA_ONLY_TABLES & tables}"
     )
 
-    audit_columns = columns(db, "audit_logs")
-    assert audit_columns == {
+    assert columns(db, "audit_logs") == {
         "id", "actor", "action", "entity_type", "entity_id", "details_json", "created_at"
-    }, f"Unexpected audit_logs contract: {audit_columns!r}"
+    }, "Unexpected audit_logs contract"
+    assert {"media_key", "media_type", "media_content_type", "media_size"} <= columns(db, "trust_updates")
+    assert {"slug", "profile_type", "photo_data", "photo_content_type", "photo_size"} <= columns(db, "trust_trustees")
+    assert {"utc_day", "requests", "reserved_neurons", "updated_at"} <= columns(db, "trust_ai_daily_usage")
 
-    update_columns = columns(db, "trust_updates")
-    assert {"media_key", "media_type", "media_content_type", "media_size"} <= update_columns
-
-    trustee_columns = columns(db, "trust_trustees")
-    assert {"slug", "profile_type", "photo_data", "photo_content_type", "photo_size"} <= trustee_columns
-
-    usage_columns = columns(db, "trust_ai_daily_usage")
-    assert {"utc_day", "requests", "reserved_neurons", "updated_at"} <= usage_columns
-
-    # This is the exact table-count contract used by /api/trust/health.
     health_count = db.execute(
         "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN "
         "('trust_enquiries','trust_volunteer_applications','trust_seva_requests',"
@@ -93,7 +88,6 @@ def test_fresh_standalone_database() -> None:
     ).fetchone()[0]
     assert health_count == 8, f"Trust health schema count mismatch: {health_count}"
 
-    # Fresh installation should record only the deliberately retired legacy seed.
     retired = db.execute(
         "SELECT COUNT(*) FROM trust_trustees WHERE id='TRT-BABU' "
         "AND slug='babu-yadav' AND full_name_en='Babu Yadav'"
@@ -104,43 +98,71 @@ def test_fresh_standalone_database() -> None:
         "AND action='DELETE' AND entity_type='trust_trustee'"
     ).fetchone()[0]
     assert delete_audit == 1, "Expected targeted legacy-retirement audit entry is missing"
-    print("PASS: fresh standalone Trust D1 has all eight runtime tables and no KSA tables.")
-    print("PASS: Trust media, Trustee photo and AI quota schema contracts are present.")
-    print("PASS: legacy Trustee retirement migration has its required Trust audit trail.")
+    print("PASS: fresh standalone Trust D1 has all eight runtime tables and no KSA-only tables.")
+    print("PASS: Trust Update media, Trustee photo and AI quota schema contracts are present.")
+    print("PASS: legacy Trustee retirement migration has its expected Trust audit trail.")
     db.close()
 
-def test_existing_shared_audit_table_is_preserved() -> None:
+def test_all_trust_migrations_preserve_shared_ksa_tables_and_rows() -> None:
     db = sqlite3.connect(":memory:")
     db.executescript(
         "CREATE TABLE audit_logs ("
         "id TEXT PRIMARY KEY, actor TEXT DEFAULT 'ADMIN', action TEXT NOT NULL, "
         "entity_type TEXT NOT NULL, entity_id TEXT DEFAULT '', "
         "details_json TEXT DEFAULT '', created_at TEXT NOT NULL);"
-        "INSERT INTO audit_logs(id,actor,action,entity_type,entity_id,details_json,created_at) "
-        "VALUES('KSA-KEEP-001','ADMIN','CREATE','booking','B-1','{}','2026-12-10T00:00:00Z');"
+        "CREATE TABLE messages (id TEXT PRIMARY KEY, body TEXT NOT NULL);"
+        "CREATE TABLE booking_requests (id TEXT PRIMARY KEY, status TEXT NOT NULL);"
+        "INSERT INTO audit_logs VALUES('KSA-KEEP-001','ADMIN','CREATE','booking','B-1','{}','2026-12-10T00:00:00Z');"
+        "INSERT INTO messages VALUES('KSA-MSG-001','keep this message');"
+        "INSERT INTO booking_requests VALUES('KSA-BOOK-001','NEW_REQUEST');"
     )
-    before_schema = db.execute(
-        "SELECT sql FROM sqlite_master WHERE type='table' AND name='audit_logs'"
-    ).fetchone()[0]
-    bootstrap = (MIGRATIONS / EXPECTED[0]).read_text(encoding="utf-8")
-    db.executescript(bootstrap)
-    after_schema = db.execute(
-        "SELECT sql FROM sqlite_master WHERE type='table' AND name='audit_logs'"
-    ).fetchone()[0]
-    record = db.execute(
-        "SELECT id,actor,action,entity_type,entity_id FROM audit_logs WHERE id='KSA-KEEP-001'"
-    ).fetchone()
-    assert before_schema == after_schema, "Existing audit_logs table definition changed"
-    assert record == ("KSA-KEEP-001", "ADMIN", "CREATE", "booking", "B-1"), (
-        "Existing KSA audit record was changed or removed"
-    )
-    print("PASS: bootstrap is a no-op on an existing shared audit_logs table and preserves KSA rows.")
+    protected_tables = {"audit_logs", "messages", "booking_requests"}
+    before_schema = {
+        name: db.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (name,)
+        ).fetchone()[0]
+        for name in protected_tables
+    }
+    before_rows = {
+        "audit_logs": db.execute(
+            "SELECT id,actor,action,entity_type,entity_id,details_json,created_at "
+            "FROM audit_logs WHERE id='KSA-KEEP-001'"
+        ).fetchone(),
+        "messages": db.execute("SELECT id,body FROM messages WHERE id='KSA-MSG-001'").fetchone(),
+        "booking_requests": db.execute(
+            "SELECT id,status FROM booking_requests WHERE id='KSA-BOOK-001'"
+        ).fetchone(),
+    }
+
+    apply_trust_migrations(db)
+
+    after_schema = {
+        name: db.execute(
+            "SELECT sql FROM sqlite_master WHERE type='table' AND name=?", (name,)
+        ).fetchone()[0]
+        for name in protected_tables
+    }
+    after_rows = {
+        "audit_logs": db.execute(
+            "SELECT id,actor,action,entity_type,entity_id,details_json,created_at "
+            "FROM audit_logs WHERE id='KSA-KEEP-001'"
+        ).fetchone(),
+        "messages": db.execute("SELECT id,body FROM messages WHERE id='KSA-MSG-001'").fetchone(),
+        "booking_requests": db.execute(
+            "SELECT id,status FROM booking_requests WHERE id='KSA-BOOK-001'"
+        ).fetchone(),
+    }
+    assert before_schema == after_schema, "A KSA-owned table definition changed"
+    assert before_rows == after_rows, "A KSA-owned row changed or disappeared"
+    assert REQUIRED_TABLES <= table_names(db), "Trust runtime tables were not added"
+    print("PASS: all seven Trust migrations preserve KSA audit, message and booking schemas.")
+    print("PASS: all KSA sample rows remain byte-for-byte identical after Trust migrations.")
     db.close()
 
 if __name__ == "__main__":
     try:
         test_fresh_standalone_database()
-        test_existing_shared_audit_table_is_preserved()
+        test_all_trust_migrations_preserve_shared_ksa_tables_and_rows()
     except Exception as exc:
         print(f"FAIL: {exc}", file=sys.stderr)
         raise
