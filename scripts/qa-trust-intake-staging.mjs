@@ -420,6 +420,11 @@ try {
   if (new Set(currentBoardIds).size !== currentBoardIds.length) {
     throw new Error("Published Trustee IDs must be unique before the photo lifecycle test runs.");
   }
+  const currentBoardSlugs = currentBoard.map(item => String(item.slug || ""));
+  if (currentBoardSlugs.some(slug => !slug) ||
+      new Set(currentBoardSlugs).size !== currentBoardSlugs.length) {
+    throw new Error("Published Trustee slugs must be present and unique before the photo lifecycle test runs.");
+  }
   if (currentBoard.some(item => item.full_name_en === PHOTO_TRUSTEE_NAME_EN ||
       item.full_name_hi === PHOTO_TRUSTEE_NAME_HI)) {
     throw new Error("Synthetic Trustee test identity already exists; refusing to create a duplicate.");
