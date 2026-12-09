@@ -792,6 +792,14 @@ const updatesChromeText=await page.locator("#trust-updates > .wrap").evaluate(el
 const updatesChromeHindi=updatesChromeText.match(/[\u0900-\u097F]+/g)||[];
 assert.equal(updatesChromeHindi.length,0,"Trust Updates interface labels must follow English; editor-authored D1 update text remains in its authored language");
 assert.match(await page.locator("#seva h2").innerText(),/Four service areas/);
+const assistancePromo=page.locator("#kashi-assistance-promo");
+assert.equal(await assistancePromo.count(),1,"Homepage Kashi Assistance promo must appear exactly once.");
+assert.equal(await assistancePromo.locator(".assist-cta").getAttribute("href"),"./kashi-seva-assistance.html","Kashi Assistance promo CTA must retain its canonical internal page destination.");
+assert.match(await assistancePromo.locator("h3").innerText(),/Need local assistance during your visit to Kashi\?/,"English promo heading must be correct.");
+assert.match(await assistancePromo.locator("p").innerText(),/does not confirm a booking/i,"English promo must preserve the no-booking-confirmation disclosure.");
+assert.equal(await assistancePromo.locator(".assist-proof-item").count(),3,"Promo must show all three trust indicators.");
+const assistanceGridColumns=await assistancePromo.evaluate(el=>getComputedStyle(el).gridTemplateColumns.trim().split(" ").length);
+assert.equal(assistanceGridColumns,v.width<=760?1:3,"Assistance promo must stack on mobile and use the three-part desktop layout.");
 assert.equal(await page.locator("#contact h2").innerText(),"Be Part of Seva");
 const englishTrusteeText=await page.locator("#trustees .gss-track").innerText();const liveTrusteeRows=(await page.request.get(base+"/api/trust/trustees").then(response=>response.json())).items.filter(item=>item.profile_type==="TRUSTEE");const englishTrusteeIds=await page.locator("#trustees .trustee-dynamic").evaluateAll(es=>es.map(e=>e.dataset.trusteeId));assert.deepEqual(englishTrusteeIds,liveTrusteeRows.map(item=>String(item.id)),"English Trustee UI must exactly match the published API roster and display order");assert.ok(liveTrusteeRows.length>0&&liveTrusteeRows.every(item=>englishTrusteeText.includes(item.full_name_en||item.full_name_hi)),"English Trustee list must show every currently published D1 Trustee name");
 await toggle.click();assert.equal(await menu.isVisible(),true);await page.locator('[data-gss-lang="hi"]').click();assert.equal(await menu.isVisible(),false);
