@@ -1,6 +1,6 @@
 # Standalone Trust D1 and dual-host isolation preparation — 10 December 2026
 
-Status: IMPLEMENTED ON AN ISOLATED FEATURE BRANCH · SQLITE AND HOST-SELECTOR SIMULATIONS PASSED · NO LIVE RESOURCES CHANGED
+Status: IMPLEMENTED ON AN ISOLATED FEATURE BRANCH · TESTS WRITTEN BUT NOT YET EXECUTED IN CI · NO LIVE RESOURCES CHANGED
 
 ## What changed
 
@@ -40,7 +40,7 @@ python3 scripts/test-trust-standalone-d1.py
 node scripts/test-trust-host-env.mjs
 ```
 
-The SQLite preflight passed on 10 December 2026 against in-memory fresh and shared-database simulations. It applies the full seven-file Trust migration sequence and verifies:
+The SQLite test script is committed but has not yet been executed by a runner in this session. It is designed to apply the full seven-file Trust migration sequence against in-memory fresh and shared-database simulations and verify:
 
 - All eight Trust runtime tables exist.
 - KSA-only tables are absent.
@@ -49,7 +49,7 @@ The SQLite preflight passed on 10 December 2026 against in-memory fresh and shar
 - The exact legacy Trustee retirement audit entry is created.
 - All seven Trust migrations leave simulated KSA audit, messages and booking table definitions and sample rows unchanged.
 
-The host-selector helper simulation passed locally:
+The host-selector Node test script is committed but has not yet been executed by a runner. It is designed to verify:
 
 - All three public Trust aliases select the production D1/R2/Admin-secret binding names.
 - The staging hostname, workers.dev preview, and non-allowlisted hosts remain on staging bindings.
