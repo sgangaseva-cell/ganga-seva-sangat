@@ -26,7 +26,7 @@ Run locally or in CI:
 python3 scripts/test-trust-standalone-d1.py
 ```
 
-The SQLite preflight was executed successfully against an in-memory database on 10 December 2026. It applies the full seven-file Trust migration sequence and verifies:
+The SQLite preflight was executed successfully against in-memory fresh and shared-database simulations on 10 December 2026. It applies the full seven-file Trust migration sequence and verifies:
 
 - All eight Trust runtime tables exist.
 - KSA-only tables are absent.
@@ -58,4 +58,5 @@ No Cloudflare Worker, route, custom domain, D1 binding, database, D1 row, R2 buc
 - PASS: fresh standalone Trust D1 has all eight runtime tables and no KSA-only tables.
 - PASS: Trust Update media, Trustee photo and AI quota schema contracts are present.
 - PASS: the legacy Trustee retirement migration writes its expected Trust audit trail.
-- PASS: bootstrap on a simulated shared D1 leaves the existing audit table schema and KSA audit row unchanged.
+- PASS: all seven Trust migrations on a simulated shared D1 leave the KSA audit, messages and booking table definitions unchanged.
+- PASS: all KSA sample rows remain byte-for-byte identical after the Trust migrations.
