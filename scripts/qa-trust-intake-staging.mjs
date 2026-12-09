@@ -410,13 +410,12 @@ try {
   const publishedRows = existingTrusteeBoard.payload.items;
   const currentBoard = (Array.isArray(publishedRows) ? publishedRows : [])
     .filter(item => item.profile_type === "TRUSTEE");
-  const requiredCoreTrusteeIds = [
-    "TRT-GAJANAND", "TRT-ABHISHEK", "TRT-SHIVAM", "TRT-VISHAL"
-  ];
   const currentBoardIds = currentBoard.map(item => String(item.id || ""));
-  if (existingTrusteeBoard.status !== 200 || !Array.isArray(publishedRows) ||
-      !requiredCoreTrusteeIds.every(id => currentBoardIds.includes(id))) {
-    throw new Error("Trustee photo lifecycle test requires the four approved core identities; additional manually published Trustees are supported.");
+  if (existingTrusteeBoard.status !== 200 || !Array.isArray(publishedRows)) {
+    throw new Error("Published Trustee API must return a valid directory before the photo lifecycle test runs.");
+  }
+  if (currentBoard.some(item => !item.id || !item.slug || !(item.full_name_hi || item.full_name_en) || !(item.role_hi || item.role_en))) {
+    throw new Error("Every currently published Trustee must have an ID, slug, name and role.");
   }
   if (new Set(currentBoardIds).size !== currentBoardIds.length) {
     throw new Error("Published Trustee IDs must be unique before the photo lifecycle test runs.");
