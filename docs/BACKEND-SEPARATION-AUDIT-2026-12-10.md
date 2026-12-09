@@ -1,0 +1,61 @@
+# Backend separation audit — 10 December 2026
+
+Status: READ-ONLY AUDIT COMPLETE · NO LIVE CHANGES
+
+## Purpose
+
+Separate the Ganga Seva Sangat Trust backend from Kashi Seva Assistance without redesigning either interface, changing public routes prematurely, or risking existing records and notifications.
+
+## Verified deployment facts
+
+- The GSS Trust Worker configuration in `wrangler.staging.toml` names `gss-website-staging` and binds D1 `gss_ksa_phase2_staging` (`d7703aea-4a65-418f-bb58-754235485ad3`) plus R2 `gss-trust-media-staging`.
+- The KSA release-candidate configuration `wrangler.rc.toml` names `ksa-staging-rc` and binds the same D1 ID `d7703aea-4a65-418f-bb58-754235485ad3`, plus its separate R2 bucket `ksa-trust-media-staging`.
+- The 9 December 2026 read-only Cloudflare inventory showed the root GSS host and aliases attached to `gss-website-staging`; `staging.gangasevasangat.com` is also attached to that same Worker. `assist.gangasevasangat.com` is attached to `ksa-staging-rc`.
+- The same inventory listed existing Workers `ganga-seva-rasoi`, `gss-main-joining-api`, `gss-member-api`, `gss-website-staging`, and `ksa-staging-rc`. It did not list `gss-homepage`.
+- The repository's `wrangler.gss-homepage.toml` is static-only: it has an assets binding, but no Worker entry point, D1, R2, Trust API code, or Trust Admin secret. It is not a replacement for the Trust API backend.
+- The 9 December inventory listed only the two stage-named R2 buckets above. No dedicated non-staging Trust media bucket was verified.
+- A prior read-only D1 audit reported no non-staging D1 database with the complete Trust schema. `gss_live` was reported empty at that audit; its intended ownership/purpose has not been established. Do not assume it is safe to repurpose.
+
+## Code-level dependency findings
+
+- GSS Worker SQL uses Trust-specific tables: `trust_enquiries`, `trust_volunteer_applications`, `trust_seva_requests`, `trust_messages`, `trust_updates`, `trust_trustees`, and `trust_ai_daily_usage`.
+- GSS Worker also reads/writes the generic `audit_logs` table for Trust audit history. The current Trust migrations assume that generic table already exists; it is not created by the Trust core migration.
+- KSA Worker uses its own KSA tables (including `messages`, `updates`, and booking/partner tables) and also reads/writes generic `audit_logs`. It does not directly query the GSS `trust_*` tables in the reviewed Worker source.
+- Therefore, changing only the GSS D1 binding would leave a schema dependency: the Trust Worker must first move its audit activity to a Trust-owned audit table (for example, `trust_audit_logs`) and the Trust audit history must be copied with a deterministic filter. KSA's generic `audit_logs` must remain untouched.
+- Previous Trust D1 audit counts (from the earlier read-only audit) included 5 Trust updates, 3 published and 3 archived Trustee rows, and 162 audit-log rows. Enquiry, volunteer, seva-request, and Trust message counts were zero at that audit. Recheck counts and data before any cutover; they may have changed since.
+
+## Safe cutover sequence
+
+1. Select and verify a dedicated production Trust D1. Do not repurpose `gss_live` until its purpose, ownership, and complete inventory are confirmed.
+2. Add a Trust-owned audit table and change only GSS Worker audit queries/writes to use it. Preserve KSA's `audit_logs` contract.
+3. Apply Trust-only schema to the target database and verify every column, index, constraint, and required runtime table before copying records.
+4. Copy Trust-owned rows from the current shared database with stable primary keys and row-count/hash checks. Include Trustee photo BLOBs, Trust update media metadata, Trust audit history, and the Trust AI quota ledger. Keep source records unchanged.
+5. Create/verify a dedicated production Trust R2 bucket and copy only GSS Trust objects from `gss-trust-media-staging`; compare object keys, byte sizes, and content types. Keep the source bucket intact for rollback.
+6. Deploy the Trust API only to a verified production-capable Worker with the dedicated D1, Trust R2, Trust Admin secret, AI binding, and assets binding. Preserve KSA and staging bindings/routes.
+7. Run read-only health, Trustee list/profile, updates/media, Admin authentication, enquiries, audit, and route tests. Then perform a controlled cutover with a tested rollback path.
+
+## Hard blockers before production cutover
+
+- No dedicated non-staging Trust D1 with the complete Trust schema has been verified.
+- No dedicated non-staging Trust media R2 bucket has been verified.
+- The current Trust API Worker is named `gss-website-staging` and is also used by the staging hostname. The current inventory did not show an already-existing production Trust API Worker that can safely replace it.
+- The known `gss-homepage` config is static-only and cannot serve the Trust API or media/admin functions.
+- The explicit project constraint to avoid creating a new Worker conflicts with the current production release gate, which requires a non-staging Trust backend Worker. Do not bypass that gate or redirect an unrelated existing Worker to Trust APIs.
+
+## Stop conditions
+
+- Do not change Cloudflare Worker bindings, custom domains, routes, D1 data, D1 schema, R2 objects, secrets, or DNS until the target backend and rollback plan are verified.
+- Do not run staging Trust migrations against a production database without an explicit target/database-ID guard and a reviewed data transfer plan.
+- Do not alter the KSA repository or KSA database as part of the Trust split.
+- Do not start paid promotion at scale while public Trust APIs still depend on the shared staging D1.
+
+## Audit evidence
+
+- GSS Trust worker: `worker/index.js` on `website-redesign-2026-11-23`.
+- GSS staging config: `wrangler.staging.toml`.
+- GSS static homepage config and release guard: `wrangler.gss-homepage.toml`, `.github/workflows/deploy-gss-homepage.yml`.
+- KSA Worker and RC config: `worker/index.js`, `wrangler.rc.toml` on `staging/premium-glass-stability-2026-11-16`.
+- Cloudflare inventory artifact: GSS workflow run 707, artifact `gss-production-readiness-inventory`, audited 9 December 2026.
+- Both UI/release baselines remain preserved in their `backup/public-launch-baseline-2026-12-10` branches.
+
+This report records findings and a guarded sequence only. It does not authorize or perform a deployment or data migration.
