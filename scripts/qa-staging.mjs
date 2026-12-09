@@ -575,7 +575,11 @@ assert.equal(await page.locator(".hero .hero-reg-pill .hero-pill-verify").count(
 assert.equal(await page.locator(".hero-in > .verify").count(),0,"The old separate lower registration card must stay removed");
 assert.equal(await page.locator(".marquee .marquee-viewport").count(),1,"The scrolling ticker text must remain inside its clipped viewport");
 assert.equal(await page.locator(".hero .hero-pill-logo").count(),1,"Exactly one Trust logo must sit inside the hero registration badge");
-assert.equal(await page.locator(".hero img.bg").evaluate(el=>Number(getComputedStyle(el).opacity))>=0.55,true,"Hero background photo must use the clearer opacity setting");
+await page.waitForFunction(() => {
+ const image=document.querySelector(".hero img.bg");
+ return !!image&&image.complete&&image.naturalWidth>0&&!image.classList.contains("is-photo-fading")&&Number(getComputedStyle(image).opacity)>=0.55;
+ }, null, {timeout:7000,polling:100});
+assert.equal(await page.locator(".hero img.bg").evaluate(el=>Number(getComputedStyle(el).opacity))>=0.55,true,"Hero background photo must use the clearer opacity setting after its slideshow fade completes");
 assert.equal(await page.locator(".hero img.bg").evaluate(el=>el.complete&&el.naturalWidth>0),true,"Hero background photo must load behind the translucent registration glass");
 assert.equal(await trustSeal.count(),1,"The logo beside the green-dot position must be the single registration dropdown trigger");
 assert.equal(await trustSeal.getAttribute("aria-label"),"ट्रस्ट का पंजीकरण विवरण खोलें","Trust seal must expose an accessible Hindi label in Hindi mode");
