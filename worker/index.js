@@ -2,6 +2,9 @@ const TOKEN_TTL_SECONDS = 15 * 60;
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
+  "CDN-Cache-Control": "no-store",
+  "Cloudflare-CDN-Cache-Control": "no-store",
+  "Pragma": "no-cache",
   "X-Content-Type-Options": "nosniff"
 };
 
