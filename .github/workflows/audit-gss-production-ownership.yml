@@ -48,6 +48,59 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Inspect staged Trust Trustee records and their publication states (read-only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, urllib.request
+
+          account = "bbc6849ddd983e1ba61747f0a5984b02"
+          database = "d7703aea-4a65-418f-bb58-754235485ad3"
+          token = os.environ["CLOUDFLARE_API_TOKEN"]
+          sql = """SELECT t.id,t.slug,t.profile_type,t.full_name_hi,t.full_name_en,
+            t.role_hi,t.role_en,t.sort_order,t.status,t.photo_url,t.photo_size,
+            length(t.bio_hi) AS bio_hi_length,length(t.bio_en) AS bio_en_length,
+            t.approved_by,t.approved_at,t.published_at,
+            (SELECT action FROM audit_logs a WHERE a.entity_type='trust_trustee' AND a.entity_id=t.id
+              AND a.action IN ('BACKGROUND_UPLOAD','BACKGROUND_REMOVE')
+              ORDER BY a.created_at DESC,a.rowid DESC LIMIT 1) AS background_action,
+            (SELECT details_json FROM audit_logs a WHERE a.entity_type='trust_trustee' AND a.entity_id=t.id
+              AND a.action IN ('BACKGROUND_UPLOAD','BACKGROUND_REMOVE')
+              ORDER BY a.created_at DESC,a.rowid DESC LIMIT 1) AS background_details
+            FROM trust_trustees t ORDER BY t.sort_order,t.id;"""
+          req = urllib.request.Request(
+            "https://api.cloudflare.com/client/v4/accounts/" + account + "/d1/database/" + database + "/query",
+            data=json.dumps({"sql": sql, "params": []}).encode(),
+            method="POST",
+            headers={"Authorization": "Bearer " + token, "Content-Type": "application/json", "Accept": "application/json"}
+          )
+          with urllib.request.urlopen(req, timeout=30) as response:
+            payload = json.loads(response.read().decode())
+          if payload.get("success") is not True:
+            raise SystemExit("Read-only Trustee query failed: " + json.dumps(payload.get("errors", []))[:1000])
+          result = payload.get("result") or []
+          block = result[0] if isinstance(result, list) else result
+          rows = block.get("results") or []
+          print(json.dumps(rows, ensure_ascii=False, indent=2))
+          lines = ["## Staging Trust Trustee inventory (read-only)", "",
+                   "| ID | Name | Role | Type | Sort | Status | Photo bytes | Bio (HI/EN) | Background action |",
+                   "|---|---|---|---|---:|---|---:|---:|---|"]
+          for row in rows:
+            name = (row.get("full_name_en") or row.get("full_name_hi") or "").replace("|","/")
+            role = (row.get("role_en") or row.get("role_hi") or "").replace("|","/")
+            lines.append("| `" + str(row.get("id","")) + "` | " + name + " | " + role + " | " +
+              str(row.get("profile_type","")) + " | " + str(row.get("sort_order","")) + " | " +
+              str(row.get("status","")) + " | " + str(row.get("photo_size",0)) + " | " +
+              str(row.get("bio_hi_length",0)) + "/" + str(row.get("bio_en_length",0)) + " | " +
+              str(row.get("background_action") or "none") + " |")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as handle:
+            handle.write("\\n".join(lines) + "\\n")
+          PY
+
       - name: Read-only Cloudflare routing, domain, Worker binding and resource inventory
         working-directory: source
         env:
