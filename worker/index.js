@@ -145,17 +145,6 @@ async function serveTrusteeProfile(request, env, url, slug) {
   if (!["GET", "HEAD"].includes(request.method)) {
     return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   }
-  if (LEGACY_TRUSTEE_REDIRECTS[slug]) {
-    return new Response(null, {
-      status: 301,
-      headers: {
-        Location: trusteeRedirectUrl(slug, url.origin).toString(),
-        "Cache-Control": "no-store",
-        "CDN-Cache-Control": "no-store",
-        "X-Robots-Tag": "noindex, follow"
-      }
-    });
-  }
   if (!env.DB || !env.ASSETS) {
     return new Response("Trust profile service unavailable", { status: 503, headers: { "Cache-Control": "no-store" } });
   }
@@ -163,6 +152,20 @@ async function serveTrusteeProfile(request, env, url, slug) {
     "SELECT id,slug,profile_type,full_name_hi,full_name_en,role_hi,role_en,bio_hi,bio_en," +
     trusteePublicPhotoSql() + " AS photo_url,created_at,updated_at,published_at FROM trust_trustees WHERE slug=? AND status='PUBLISHED' LIMIT 1"
   ).bind(slug).first();
+  // A currently published profile always wins over a retired-URL compatibility
+  // alias. This lets Admin-published people keep their public profile URL.
+  if (!row && LEGACY_TRUSTEE_REDIRECTS[slug]) {
+    return new Response(null, {
+      status: 301,
+      headers: {
+        Location: trusteeRedirectUrl(slug, url.origin).toString(),
+        "Cache-Control": "no-store",
+        "CDN-Cache-Control": "no-store",
+        "Cloudflare-CDN-Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, follow"
+      }
+    });
+  }
   if (!row) {
     return new Response(request.method === "HEAD" ? null : "Trustee profile not found", {
       status: 404,
@@ -1143,9 +1146,21 @@ export default {
     if (path === "/trustee-profile.html") {
       const slug = clean(url.searchParams.get("slug"), 120).toLowerCase();
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-        return Response.redirect(new URL("/#trustees", url.origin), 301);
+        return new Response(null, { status: 301, headers: { Location: new URL("/#trustees", url.origin).toString(), "Cache-Control": "no-store" } });
       }
-      return Response.redirect(trusteeRedirectUrl(slug, url.origin), 301);
+      // Preserve old query URLs, but first honour a matching published profile.
+      const published = env.DB
+        ? await env.DB.prepare("SELECT slug FROM trust_trustees WHERE slug=? AND status='PUBLISHED' LIMIT 1").bind(slug).first()
+        : null;
+      const destination = published
+        ? new URL("/trustees/" + encodeURIComponent(slug), url.origin)
+        : trusteeRedirectUrl(slug, url.origin);
+      return new Response(null, { status: 301, headers: {
+        Location: destination.toString(),
+        "Cache-Control": "no-store",
+        "CDN-Cache-Control": "no-store",
+        "Cloudflare-CDN-Cache-Control": "no-store"
+      }});
     }
     const profileMatch = path.match(/^\/trustees\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/i);
     if (profileMatch) return serveTrusteeProfile(request, env, url, profileMatch[1].toLowerCase());
