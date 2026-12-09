@@ -1,0 +1,134 @@
+name: Validate Kashi Seva Assistance SEO landing page (no deploy)
+
+on:
+  push:
+    branches:
+      - feature/kashi-seva-assistance-seo-landing-2026-12-10
+    paths:
+      - "kashi-seva-assistance.html"
+      - "index.html"
+      - "seva-vistar.html"
+      - "sitemap.xml"
+      - "scripts/build-staging.mjs"
+      - "scripts/build-homepage-production.mjs"
+      - "scripts/seo-audit-staging.mjs"
+      - ".github/workflows/validate-kashi-seva-assistance-seo.yml"
+  pull_request:
+    branches:
+      - website-redesign-2026-11-23
+    paths:
+      - "kashi-seva-assistance.html"
+      - "index.html"
+      - "seva-vistar.html"
+      - "sitemap.xml"
+      - "scripts/build-staging.mjs"
+      - "scripts/build-homepage-production.mjs"
+      - "scripts/seo-audit-staging.mjs"
+      - ".github/workflows/validate-kashi-seva-assistance-seo.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kashi-assistance-seo-validation
+  cancel-in-progress: true
+
+jobs:
+  validate-only:
+    name: Build and validate Trust SEO package (no Cloudflare access)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout proposed website changes
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Build Trust staging package (static files only)
+        run: npm run build:staging
+
+      - name: Run technical SEO, metadata, structured-data, sitemap and internal-link audit
+        run: node scripts/seo-audit-staging.mjs
+
+      - name: Validate inline JavaScript syntax in all built HTML pages
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          import subprocess, tempfile
+
+          pages = sorted(Path("dist").glob("*.html"))
+          assert len(pages) == 9, f"Expected 9 HTML pages, found {len(pages)}"
+
+          class Scripts(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.active = False
+                  self.external = False
+                  self.kind = ""
+                  self.parts = []
+                  self.items = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() == "script":
+                      attrs = dict(attrs)
+                      self.active = True
+                      self.external = bool(attrs.get("src"))
+                      self.kind = attrs.get("type", "")
+                      self.parts = []
+              def handle_data(self, data):
+                  if self.active and not self.external and self.kind != "application/ld+json":
+                      self.parts.append(data)
+              def handle_endtag(self, tag):
+                  if tag.lower() == "script" and self.active:
+                      code = "".join(self.parts).strip()
+                      if code:
+                          self.items.append(code)
+                      self.active = False
+                      self.external = False
+                      self.kind = ""
+                      self.parts = []
+
+          for page in pages:
+              parser = Scripts()
+              parser.feed(page.read_text(encoding="utf-8"))
+              for number, code in enumerate(parser.items, 1):
+                  with tempfile.NamedTemporaryFile("w", suffix=".js", encoding="utf-8", delete=False) as handle:
+                      handle.write(code)
+                      path = Path(handle.name)
+                  result = subprocess.run(["node", "--check", str(path)], capture_output=True, text=True)
+                  path.unlink(missing_ok=True)
+                  if result.returncode:
+                      raise SystemExit(f"{page.name} inline script {number}: {result.stderr}")
+          print(f"PASS: {len(pages)} built pages; inline JavaScript syntax is valid.")
+          PY
+
+      - name: Build the complete static production homepage package
+        run: npm run build:homepage
+
+      - name: Re-run SEO audit against production package output
+        run: node scripts/seo-audit-staging.mjs
+
+      - name: Confirm expected page, canonical, sitemap and no-deploy contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s dist/kashi-seva-assistance.html
+          grep -Fq 'https://gangasevasangat.com/kashi-seva-assistance.html' dist/kashi-seva-assistance.html
+          grep -Fq 'https://assist.gangasevasangat.com/' dist/kashi-seva-assistance.html
+          grep -Fq 'https://gangasevasangat.com/kashi-seva-assistance.html' dist/sitemap.xml
+          grep -Fq 'href="./kashi-seva-assistance.html"' dist/index.html
+          grep -Fq 'href="./kashi-seva-assistance.html"' dist/seva-vistar.html
+          test "$(find dist -maxdepth 1 -type f -name '*.html' | wc -l | tr -d ' ')" = "9"
+          ! grep -Eq 'database_id|\[\[d1_databases\]\]|^main\s*=' wrangler.gss-homepage.toml
+          echo "PASS: Trust static-only package contains the indexable Kashi assistance landing page and internal links."
+          echo "PASS: no Worker, D1, R2, secret, DNS or production deploy action is part of this workflow."
+
+      - name: Check patch whitespace
+        run: git diff --check
