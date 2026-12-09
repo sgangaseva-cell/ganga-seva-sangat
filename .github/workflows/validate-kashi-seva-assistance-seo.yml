@@ -13,6 +13,7 @@ on:
       - "scripts/build-homepage-production.mjs"
       - "scripts/seo-audit-staging.mjs"
       - ".github/workflows/validate-kashi-seva-assistance-seo.yml"
+      - ".github/workflows/deploy-gss-website-staging.yml"
   pull_request:
     branches:
       - website-redesign-2026-11-23
@@ -25,6 +26,7 @@ on:
       - "scripts/build-homepage-production.mjs"
       - "scripts/seo-audit-staging.mjs"
       - ".github/workflows/validate-kashi-seva-assistance-seo.yml"
+      - ".github/workflows/deploy-gss-website-staging.yml"
 
 permissions:
   contents: read
@@ -129,6 +131,25 @@ jobs:
           ! grep -Eq 'database_id|\[\[d1_databases\]\]|^main\s*=' wrangler.gss-homepage.toml
           echo "PASS: Trust static-only package contains the indexable Kashi assistance landing page and internal links."
           echo "PASS: no Worker, D1, R2, secret, DNS or production deploy action is part of this workflow."
+
+      - name: Verify staging deployment workflow page-count contract
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby -e 'require "yaml"; YAML.load_file(".github/workflows/deploy-gss-website-staging.yml"); puts "PASS: staging deployment workflow YAML parses."'
+          python3 - <<'PY'
+          from pathlib import Path
+          workflow = Path(".github/workflows/deploy-gss-website-staging.yml").read_text(encoding="utf-8")
+          required = [
+              "dist/kashi-seva-assistance.html",
+              "https://gangasevasangat.com/kashi-seva-assistance.html",
+              'test "$(find dist -maxdepth 1 -type f -name \'*.html\' | wc -l | tr -d \' \')" = "9"',
+          ]
+          for marker in required:
+              assert marker in workflow, "Missing staging release guard: " + marker
+          assert 'test "$(find dist -maxdepth 1 -type f -name \'*.html\' | wc -l | tr -d \' \')" = "8"' not in workflow
+          print("PASS: staging workflow validates the ninth Kashi assistance page and no stale eight-page assertion remains.")
+          PY
 
       - name: Check patch whitespace
         run: git diff --check
