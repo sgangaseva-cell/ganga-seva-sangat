@@ -2160,7 +2160,7 @@ async function loadPublishedTrusteeDirectory(){
   }
   if(status){status.hidden=trustees.length>0;status.textContent=trustees.length?"":(lang()==="en"?"No published Trustees are available yet.":"अभी कोई प्रकाशित न्यासी उपलब्ध नहीं है।");}
   syncPublishedTrusteeCardLanguage();labelButtons();root.dataset.directoryLoaded="true";root.dataset.trusteeCount=String(trustees.length);trusteeDirectoryLastLoadedAt=Date.now();
- }catch(error){if(root.dataset.directoryLoaded!=="true"){if(status){status.hidden=false;status.textContent=lang()==="en"?"Trustee directory could not be loaded. Please refresh.":"न्यासी सूची लोड नहीं हो सकी। कृपया पृष्ठ refresh करें।";}root.dataset.directoryLoaded="error";}
+ }catch(error){if(root.dataset.directoryLoaded!=="true"){if(status){status.hidden=false;status.textContent=lang()==="en"?"Trustee directory could not be loaded. Please refresh.":"न्यासी सूची लोड नहीं हो सकी। कृपया पृष्ठ refresh करें।";}root.dataset.directoryLoaded="error";}}
  finally{trusteeDirectoryLoading=false;}
 }
 loadPublishedTrusteeDirectory();
