@@ -583,6 +583,12 @@ jobs:
           TRUST_ADMIN_KEY: ${{ secrets.TRUST_ADMIN_KEY }}
         run: node scripts/qa-staging.mjs
 
+      - name: Verify public performance cache boundaries on the live Trust hostname
+        if: ${{ inputs.confirm_staging_deploy == 'yes' || github.event_name == 'push' }}
+        env:
+          TRUST_STAGING_BASE_URL: https://gangasevasangat.com
+        run: node scripts/test-performance-cache-policy.mjs
+
       - name: Upload visual QA screenshots
         if: ${{ always() && (inputs.confirm_staging_deploy == 'yes' || github.event_name == 'push') }}
         uses: actions/upload-artifact@v4

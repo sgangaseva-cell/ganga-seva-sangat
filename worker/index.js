@@ -1,4 +1,26 @@
 const TOKEN_TTL_SECONDS = 15 * 60;
+const GSS_PUBLIC_CACHE_VERSION = "2026-12-10-01";
+const GSS_PUBLIC_HTML_PATHS = new Set([
+  "/", "/index.html", "/seva-vistar.html", "/sangat-seva.html",
+  "/sahyog-kendra.html", "/seva-abhilekh.html", "/sahyog.html"
+]);
+
+function gssPublicCacheKey(request) {
+  const url = new URL(request.url);
+  // Bump this release key whenever public static files change.
+  url.searchParams.set("__gss_public_cache", GSS_PUBLIC_CACHE_VERSION);
+  return new Request(url.toString(), request);
+}
+
+function gssCacheStatus(response, status) {
+  const headers = new Headers(response.headers);
+  headers.set("X-GSS-Edge-Cache", status);
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers
+  });
+}
 const JSON_HEADERS = {
   "Content-Type": "application/json; charset=utf-8",
   "Cache-Control": "no-store",
@@ -1139,7 +1161,7 @@ async function handleTrustApi(request, env, url) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
 
@@ -1199,27 +1221,95 @@ export default {
     if (!path.startsWith("/api/")) {
       if (!env.ASSETS) return new Response("Not Found", { status: 404 });
       const isHtmlDocument = path === "/" || path.endsWith("/") || path.endsWith(".html");
-      if (!isHtmlDocument) return env.ASSETS.fetch(request);
+      const edgeCache = caches.default;
 
-      // Serve HTML through this Worker version and prevent old conditional/cache entries
-      // from reusing a previous homepage representation.
+      if (!isHtmlDocument) {
+        const isCacheableAsset = request.method === "GET" && (
+          path.startsWith("/assets/") ||
+          /^\/\d{10}\.jpg$/i.test(path) ||
+          path === "/robots.txt" ||
+          path === "/manifest.webmanifest"
+        );
+        if (!isCacheableAsset) return env.ASSETS.fetch(request);
+
+        const cacheKey = gssPublicCacheKey(request);
+        if (edgeCache) {
+          try {
+            const cached = await edgeCache.match(cacheKey);
+            if (cached) return gssCacheStatus(cached, "HIT");
+          } catch {
+            // Edge cache is an optimization only; static asset delivery must continue.
+          }
+        }
+
+        const assetResponse = await env.ASSETS.fetch(request);
+        if (!assetResponse.ok) return assetResponse;
+
+        const isLongLivedAsset = /\.(?:avif|webp|jpe?g|png|gif|svg|ico|woff2?|mp4|webm|pdf)$/i.test(path);
+        const browserTtl = isLongLivedAsset ? 86400 : 300;
+        const edgeTtl = isLongLivedAsset ? 86400 : 1800;
+        const responseHeaders = new Headers(assetResponse.headers);
+        responseHeaders.set("Cache-Control", `public, max-age=${browserTtl}, stale-while-revalidate=${edgeTtl}`);
+        responseHeaders.set("CDN-Cache-Control", `public, max-age=${edgeTtl}`);
+        responseHeaders.set("Cloudflare-CDN-Cache-Control", `public, max-age=${edgeTtl}`);
+        const response = gssCacheStatus(new Response(assetResponse.body, {
+          status: assetResponse.status,
+          statusText: assetResponse.statusText,
+          headers: responseHeaders
+        }), "MISS");
+        if (edgeCache) {
+          ctx.waitUntil(edgeCache.put(cacheKey, response.clone()).catch(() => {}));
+        }
+        return response;
+      }
+
+      const isPublicHtml = request.method === "GET" && GSS_PUBLIC_HTML_PATHS.has(path);
+      const cacheKey = isPublicHtml ? gssPublicCacheKey(request) : null;
+      if (isPublicHtml && edgeCache) {
+        try {
+          const cached = await edgeCache.match(cacheKey);
+          if (cached) return gssCacheStatus(cached, "HIT");
+        } catch {
+          // A cache read failure falls through to the normal asset response.
+        }
+      }
+
+      // Strip conditional validators before reading the asset so a stale browser
+      // validator cannot turn a complete homepage response into an empty 304.
       const assetHeaders = new Headers(request.headers);
       assetHeaders.delete("If-None-Match");
       assetHeaders.delete("If-Modified-Since");
       const assetRequest = new Request(request, { headers: assetHeaders });
       const assetResponse = await env.ASSETS.fetch(assetRequest);
       const responseHeaders = new Headers(assetResponse.headers);
-      responseHeaders.set("Cache-Control", "no-store");
-      responseHeaders.set("CDN-Cache-Control", "no-store");
-      responseHeaders.set("Cloudflare-CDN-Cache-Control", "no-store");
       responseHeaders.set("X-GSS-HTML-Source", "gss-website-staging");
+
+      if (isPublicHtml && assetResponse.ok) {
+        // Public pages are static HTML. Dynamic Trustee, updates and form data
+        // continue to load from their existing no-store APIs.
+        responseHeaders.set("Cache-Control", "public, max-age=60, stale-while-revalidate=120");
+        responseHeaders.set("CDN-Cache-Control", "public, max-age=60");
+        responseHeaders.set("Cloudflare-CDN-Cache-Control", "public, max-age=60");
+      } else {
+        // Keep Admin, templates and any non-public HTML out of shared/browser caches.
+        responseHeaders.set("Cache-Control", "no-store");
+        responseHeaders.set("CDN-Cache-Control", "no-store");
+        responseHeaders.set("Cloudflare-CDN-Cache-Control", "no-store");
+      }
+
       responseHeaders.delete("ETag");
       responseHeaders.delete("Last-Modified");
-      return new Response(assetResponse.body, {
+      const response = new Response(assetResponse.body, {
         status: assetResponse.status,
         statusText: assetResponse.statusText,
         headers: responseHeaders
       });
+      if (isPublicHtml && assetResponse.ok && edgeCache) {
+        const cacheResponse = gssCacheStatus(response.clone(), "MISS");
+        ctx.waitUntil(edgeCache.put(cacheKey, cacheResponse).catch(() => {}));
+        return cacheResponse;
+      }
+      return response;
     }
 
     if (path !== "/api/trust/health" && !path.startsWith("/api/trust/")) {
