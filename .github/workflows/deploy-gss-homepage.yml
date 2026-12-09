@@ -57,6 +57,37 @@ jobs:
       - name: Build complete static Trust website
         run: npm run build:homepage
 
+      - name: Lock Production Trustee UI to approved dynamic glass-card baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          page = Path("dist/index.html").read_text(encoding="utf-8")
+          required = {
+              'the Trustee carousel root': 'data-gss-carousel="trustees"',
+              'the D1-backed public Trustee loader': 'loadPublishedTrusteeDirectory',
+              'the dynamic Trustee card class': 'trustee-dynamic',
+              'the identity glass overlay': 'trustee-identity-glass',
+              'the portrait/background profile CTA': 'trustee-open',
+              'the approved slow background motion': 'gssTrusteeBackgroundZoomOut',
+              'the independent Seva Parivar ticker': 'parivar-marquee'
+          }
+          for label, marker in required.items():
+              if marker not in page:
+                  raise SystemExit("BLOCKED: Production Trustee baseline is missing " + label + " (" + marker + ").")
+          forbidden = {
+              'legacy static Trustee card markup': 'class="trustee trustee-card-link"',
+              'superseded public Aman Rai Trustee card': 'Aman Rai',
+              'superseded public Gaurav Keshari Trustee card': 'Gaurav Keshari'
+          }
+          for label, marker in forbidden.items():
+              if marker in page:
+                  raise SystemExit("BLOCKED: Production build contains " + label + " (" + marker + ").")
+          print("PASS: Production build contains the approved dynamic glass Trustee carousel and separate Seva Parivar ticker.")
+          print("PASS: legacy static Trustee markup and superseded Trustee identities are absent.")
+          PY
+
       - name: Validate complete production package and static-only Worker config
         shell: bash
         run: |
