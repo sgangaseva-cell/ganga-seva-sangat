@@ -460,6 +460,19 @@ jobs:
           trustee_admin_code="$(curl --silent --output /dev/null --write-out "%{http_code}" "$base/api/trust/admin/trustees")"
           test "$trustee_admin_code" = "401" || { echo "Trustee Admin API must require auth: $trustee_admin_code"; exit 1; }
           trustees_public="$(curl --silent --show-error --fail "$base/api/trust/trustees")"
+          trustee_api_headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base/api/trust/trustees")"
+          printf '%s\\n' "$trustee_api_headers" | grep -Eiq '^cache-control:.*no-store' || {
+            echo "Dynamic Trustee API must be browser no-store."
+            exit 1
+          }
+          printf '%s\\n' "$trustee_api_headers" | grep -Eiq '^cdn-cache-control:.*no-store' || {
+            echo "Dynamic Trustee API must be Cloudflare CDN no-store."
+            exit 1
+          }
+          printf '%s\\n' "$trustee_api_headers" | grep -Eiq '^cloudflare-cdn-cache-control:.*no-store' || {
+            echo "Dynamic Trustee API must use Cloudflare-CDN no-store."
+            exit 1
+          }
           echo "$trustees_public" | python3 -c 'import json,sys; d=json.load(sys.stdin); items=d.get("items",[]); assert d.get("success") and len(items) >= 1, "published Trust profile directory must not be empty"; ids=[x.get("id") for x in items]; assert len(set(ids)) == len(ids) and all(ids); assert all(x.get("slug") and x.get("profile_type") in ("TRUSTEE","SEVA_TEAM") for x in items); board=[x for x in items if x.get("profile_type")=="TRUSTEE"]; expected=[("TRT-GAJANAND","gajanand-pandey-gaurav","Gajanand Pandey (Gaurav)","President",10),("TRT-ABHISHEK","abhishek-jaiswal","Abhishek Jaiswal","Secretary",20),("TRT-SHIVAM","shivam-chaurasia","Shivam Chaurasia","Treasurer",30),("TRT-VISHAL","vishal-jaiswal","Vishal Jaiswal","Media Lead",40)]; actual=[(x.get("id"),x.get("slug"),x.get("full_name_en"),x.get("role_en"),int(x.get("sort_order",0))) for x in board]; assert actual==expected, "Public Trustee API must match the approved four-person board and order: "+repr(actual); assert not any(x.get("full_name_en") in ("Aman Rai","Gaurav Keshari","Babu Yadav") for x in board), "Superseded Trustee records must not remain publicly listed"; team=[x for x in items if x.get("profile_type")=="SEVA_TEAM"]; assert any(x.get("id")=="TRT-CD33654E8CFD49ED" and x.get("slug")=="babu-yadav-d49ed" for x in team), "Separate Babu Yadav Seva Parivar record must remain category-separated"; print("PASS: exactly four canonical Trustees; the separate Babu Yadav Seva Parivar entry remains published.")'
           upload_anon_code="$(curl --silent --output /dev/null --write-out "%{http_code}" -X POST "$base/api/trust/admin/trustees/TRT-GAJANAND/photo")"
           test "$upload_anon_code" = "401" || { echo "Photo upload must require Trust Admin authentication: $upload_anon_code"; exit 1; }
