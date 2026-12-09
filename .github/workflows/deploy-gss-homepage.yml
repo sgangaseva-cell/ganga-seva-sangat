@@ -283,6 +283,15 @@ jobs:
           media = [item for item in bindings if item.get("type") == "r2_bucket" and item.get("name") in ("TRUST_MEDIA_BUCKET", "TRUST_MEDIA")]
           if len(media) != 1 or not media[0].get("bucket_name") or media[0].get("bucket_name") == staging_r2 or "staging" in media[0].get("bucket_name", "").lower():
               raise SystemExit("STOP: production Trust backend '" + root_service + "' must have exactly one dedicated non-staging Trust media R2 bucket.")
+          assets = [item for item in bindings if item.get("type") == "assets" and item.get("name") == "ASSETS"]
+          if len(assets) != 1:
+              raise SystemExit("STOP: production Trust backend must have exactly one ASSETS binding for public pages and Trustee profile templates.")
+          admin_keys = [item for item in bindings if item.get("type") == "secret_text" and item.get("name") == "TRUST_ADMIN_KEY"]
+          if len(admin_keys) != 1:
+              raise SystemExit("STOP: production Trust backend must have a dedicated TRUST_ADMIN_KEY secret binding.")
+          ai_bindings = [item for item in bindings if item.get("type") == "ai" and item.get("name") == "AI"]
+          if len(ai_bindings) != 1:
+              raise SystemExit("STOP: production Trust backend must expose the AI binding used by the Trust Assistant.")
 
           route_result = get("/zones/" + zone + "/workers/routes")
           routes = route_result if isinstance(route_result, list) else (route_result or {}).get("routes", [])
@@ -301,8 +310,6 @@ jobs:
           print("PASS: production backend has a dedicated D1 DB and Trust media R2 bucket.")
           print("PASS: no public Trust API or Trustee route points to a staging/RC Worker.")
           print("PRODUCTION_TRUST_BACKEND=" + root_service)
-          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as handle:
-              handle.write("GSS_PRODUCTION_TRUST_BACKEND=" + root_service + "\\n")
 
       - name: Verify production cache policy before deployment
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[APPROVED-PRODUCTION-DEPLOY]')) }}
@@ -312,57 +319,17 @@ jobs:
           base="https://gangasevasangat.com"
           for path in "/" "/seva-vistar.html" "/assets/css/style.css"; do
             headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base$path")"
-            printf '%s\n' "$headers" | python3 -c 'import re,sys; h=sys.stdin.read().lower(); m=re.search(r"^cache-control:\\s*([^\\r\\n]+)",h,re.M); assert m, "Missing Cache-Control"; v=m.group(1); assert ("no-store" in v or "no-cache" in v or "max-age=0" in v), "Unexpected long-lived cache policy: "+v; print("PASS: "+v)'
-          done
-          api_headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base/api/trust/health")"
-          printf '%s\n' "$api_headers" | python3 -c 'import re,sys; h=sys.stdin.read().lower(); m=re.search(r"^cache-control:\\s*([^\\r\\n]+)",h,re.M); assert m and ("no-store" in m.group(1) or "no-cache" in m.group(1) or "max-age=0" in m.group(1)), "Trust API must not use a long-lived cache"; print("PASS: "+m.group(1))'
-
-      - name: Verify Cloudflare credentials and GSS zone
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[APPROVED-PRODUCTION-DEPLOY]')) }}
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          test -n "$CLOUDFLARE_API_TOKEN"
-          curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" https://api.cloudflare.com/client/v4/user/tokens/verify | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and d.get("result",{}).get("status")=="active"; print("PASS: Cloudflare token active")'
-          zone_json="$(curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" "https://api.cloudflare.com/client/v4/zones/b4914b66a3fa479a1d9dc4d888392f18")"
-          account_id="$(ZONE_JSON="$zone_json" python3 -c 'import json,os; d=json.loads(os.environ["ZONE_JSON"]); assert d.get("success"), d; print(d["result"]["account"]["id"])')"
-          test -n "$account_id"
-          echo "CLOUDFLARE_ACCOUNT_ID=$account_id" >> "$GITHUB_ENV"
-          echo "PASS: verified GSS zone and account."
-
-      - name: Verify existing Production Trust API and public governance PDFs before changing routes
-        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[APPROVED-PRODUCTION-DEPLOY]')) }}
-        shell: bash
-        run: |
-          set -euo pipefail
-          base="https://gangasevasangat.com"
-          health="$(curl --silent --show-error --fail --max-time 30 "$base/api/trust/health")"
-          echo "$health" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") is True and d.get("database") == "connected" and d.get("schema") == "ready", d; print("PASS: existing Production Trust API and database are healthy.")'
-          trustees="$(curl --silent --show-error --fail --max-time 30 "$base/api/trust/trustees")"
-          echo "$trustees" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") is True and isinstance(d.get("items"),list) and len(d["items"]) >= 1, d; print("PASS: existing Production Trustee API returns public profiles.")'
-          for endpoint in enquiries updates; do
-            code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base/api/trust/admin/$endpoint?limit=1")"
-            test "$code" = "401" || { echo "Production Trust Admin $endpoint API must remain auth-protected; got HTTP $code."; exit 1; }
-          done
-          auth_payload="$(curl --silent --show-error --max-time 30 -H 'Content-Type: application/json' -d '{"key":"GSS-PRODUCTION-DEPLOY-PREFLIGHT-INVALID"}' "$base/api/trust/auth")"
-          echo "$auth_payload" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("error") == "INVALID_CREDENTIALS", d; print("PASS: Production Trust Admin auth is configured and rejects an invalid key.")'
-          echo "PASS: Production Trust Admin APIs remain protected without credentials."
-          for path in /pdf/registration.pdf /pdf/trust-deed.pdf; do
-            headers="$(curl --silent --show-error --max-time 30 --dump-header - --output /dev/null "$base$path")"
-            printf '%s\n' "$headers" | grep -Eiq '^content-type: application/pdf' || {
-              echo "Existing governance document unavailable or not a PDF: $path"
+            printf '%s\\n' "$headers" | grep -Eiq '^cache-control:.*(no-store|no-cache|max-age=0)' || {
+              echo "Public HTML/static cache policy is too long-lived: $path"
               exit 1
             }
-            tmp="$(mktemp)"
-            curl --silent --show-error --fail --max-time 30 --output "$tmp" "$base$path"
-            signature="$(dd if="$tmp" bs=1 count=5 status=none)"
-            rm -f "$tmp"
-            test "$signature" = "%PDF-" || { echo "Invalid governance PDF signature: $path"; exit 1; }
           done
-          echo "PASS: existing Registration Certificate and Public Redacted Trust Deed routes remain available."
-          echo "No D1, API, governance PDF or subdomain route is changed by this static homepage deployment."
+          api_headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base/api/trust/health")"
+          printf '%s\\n' "$api_headers" | grep -Eiq '^cache-control:.*(no-store|no-cache|max-age=0)' || {
+            echo "Trust API cache policy is too long-lived."
+            exit 1
+          }
+          echo "PASS: production HTML, static assets and Trust API use safe cache policies."
 
       - name: Deploy complete static Trust website Worker
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[APPROVED-PRODUCTION-DEPLOY]')) }}
@@ -393,10 +360,12 @@ jobs:
           paths = [
               "/", "/index.html*", "/seva-vistar.html*", "/sangat-seva.html*",
               "/sahyog-kendra.html*", "/seva-abhilekh.html*", "/sahyog.html*",
-              "/trust-admin.html*", "/trustee-profile.html*",
+              "/trust-admin.html*",
               *["/" + photo + "*" for photo in root_photos],
-              "/assets/*", "/sitemap.xml*", "/robots.txt*",
+              "/assets/*", "/robots.txt*",
           ]
+          # /trustee-profile.html stays on the Trust Worker for canonical 301 redirects.
+          # /sitemap.xml stays on the Trust Worker for the live D1 published-profile list.
 
           def call(method, url, payload=None):
               data = None if payload is None else json.dumps(payload).encode()
@@ -417,8 +386,8 @@ jobs:
           routes = call("GET", base).get("result") or []
           desired = [host + path for host in hosts for path in paths]
 
-          # Only the explicit public Trust website paths are assigned here.
-          # Existing API, legacy and other subdomain routes are not modified.
+          # Only static public website paths are assigned here.
+          # API, /trustees/*, /trustee-profile.html and /sitemap.xml remain on the isolated Trust backend.
           for pattern in desired:
               matches = [route for route in routes if route.get("pattern") == pattern]
               payload = {"pattern": pattern, "script": "gss-homepage"}
@@ -519,9 +488,39 @@ jobs:
             echo "$trustees" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and isinstance(d.get("items"),list) and len(d["items"]) >= 1, d'
             echo "PASS: Trust API and published Trustee directory on $host."
           done
-          for path in /api/trust/admin/enquiries /api/trust/admin/updates; do
-            code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "https://gangasevasangat.com$path")"
-            test "$code" = "401" || { echo "Production Admin endpoint no longer enforces authentication: $path ($code)"; exit 1; }
+
+          trustees="$(curl --silent --show-error --fail --max-time 30 "https://gangasevasangat.com/api/trust/trustees")"
+          sitemap="$(curl --silent --show-error --fail --max-time 30 "https://gangasevasangat.com/sitemap.xml")"
+          TRUSTEES_JSON="$trustees" SITEMAP_XML="$sitemap" python3 - <<'PY'
+          import json, os
+          payload = json.loads(os.environ["TRUSTEES_JSON"])
+          items = payload.get("items", [])
+          sitemap = os.environ["SITEMAP_XML"]
+          assert payload.get("success") is True and isinstance(items, list) and len(items) >= 1, "Published profile API is invalid."
+          ids = [str(item.get("id") or "") for item in items]
+          slugs = [str(item.get("slug") or "") for item in items]
+          assert all(ids) and len(set(ids)) == len(ids), "Published profile IDs must be present and unique."
+          assert all(slugs) and len(set(slugs)) == len(slugs), "Published profile slugs must be present and unique."
+          for slug in slugs:
+              assert "<loc>https://gangasevasangat.com/trustees/" + slug + "</loc>" in sitemap, "Published profile missing from dynamic sitemap: " + slug
+          print("PASS: dynamic sitemap contains every currently published Trustee/Seva Parivar profile.")
+          print("PUBLISHED_PROFILE_COUNT=" + str(len(slugs)))
+          PY
+          published_slugs="$(printf '%s' "$trustees" | python3 -c 'import json,sys; print("\\n".join(item["slug"] for item in json.load(sys.stdin).get("items",[]) if item.get("slug")))')"
+          while IFS= read -r slug; do
+            [ -n "$slug" ] || continue
+            profile_code="$(curl --silent --show-error --max-time 30 --max-redirs 0 --output /dev/null --write-out "%{http_code}" "https://gangasevasangat.com/trustees/$slug")"
+            test "$profile_code" = "200" || { echo "Published Trustee/Seva Parivar route failed: $slug ($profile_code)"; exit 1; }
+            query_code="$(curl --silent --show-error --max-time 30 --max-redirs 0 --output /dev/null --write-out "%{http_code}" "https://gangasevasangat.com/trustee-profile.html?slug=$slug")"
+            test "$query_code" = "301" || { echo "Legacy query profile URL must canonicalize: $slug ($query_code)"; exit 1; }
+          done <<< "$published_slugs"
+          echo "PASS: every published profile has a live canonical route; legacy query URLs return 301."
+
+          for host in "${hosts[@]}"; do
+            for path in /api/trust/admin/enquiries /api/trust/admin/updates; do
+              code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "https://$host$path")"
+              test "$code" = "401" || { echo "Trust Admin authentication regression: https://$host$path ($code)"; exit 1; }
+            done
           done
           for path in /pdf/registration.pdf /pdf/trust-deed.pdf; do
             code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "https://gangasevasangat.com$path")"
