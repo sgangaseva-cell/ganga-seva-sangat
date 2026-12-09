@@ -60,7 +60,9 @@ for (const [label, marker] of [
 ]) {
   if (!assistancePage.includes(marker)) fail("Kashi assistance landing page is missing " + label + ".");
 }
-if (/noindex/i.test(attr((assistancePage.match(/<meta\\b[^>]*name=["']robots["'][^>]*>/i) || [""])[0], "content"))) fail("Kashi assistance landing page must remain indexable.");
+const assistanceRobotsTag = assistancePage.match(/<meta\b[^>]*name=["']robots["'][^>]*>/i)?.[0] ?? "";
+const assistanceRobots = attr(assistanceRobotsTag, "content").toLowerCase();
+if (!assistanceRobots || /noindex/.test(assistanceRobots)) fail("Kashi assistance landing page must remain indexable.");
 pass("Kashi assistance landing page includes its canonical URL, app CTA, service categories and transparent request/availability terms.");
 
 const canonicalOwners = new Map();
