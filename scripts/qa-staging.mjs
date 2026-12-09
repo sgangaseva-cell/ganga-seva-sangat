@@ -167,21 +167,8 @@ if(route==="/"){
  const directoryResponse=await page.request.get(base+"/api/trust/trustees");assert.equal(directoryResponse.status(),200);
  const directoryData=await directoryResponse.json();const expectedTrustees=(directoryData.items||[]).filter(x=>x.profile_type==="TRUSTEE");
  assert.ok(expectedTrustees.length>0,"At least one published Trustee profile must be available.");
- const expectedBoard=[
-  {id:"TRT-GAJANAND",nameHi:"गजानंद पांडेय (गौरव)",nameEn:"Gajanand Pandey (Gaurav)",roleHi:"अध्यक्ष",roleEn:"President",slug:"gajanand-pandey-gaurav"},
-  {id:"TRT-ABHISHEK",nameHi:"अभिषेक जायसवाल",nameEn:"Abhishek Jaiswal",roleHi:"सचिव",roleEn:"Secretary",slug:"abhishek-jaiswal"},
-  {id:"TRT-SHIVAM",nameHi:"शिवम् चौरसिया",nameEn:"Shivam Chaurasia",roleHi:"कोषाध्यक्ष",roleEn:"Treasurer",slug:"shivam-chaurasia"},
-  {id:"TRT-VISHAL",nameHi:"विशाल जायसवाल",nameEn:"Vishal Jaiswal",roleHi:"मीडिया प्रमुख",roleEn:"Media Lead",slug:"vishal-jaiswal"}
- ];
- for(const expected of expectedBoard){
-  const actual=expectedTrustees.find(row=>String(row.id)===expected.id);
-  assert.ok(actual,"Core Trustee record must remain available: "+expected.id);
-  assert.deepEqual(
-   {nameHi:actual.full_name_hi,nameEn:actual.full_name_en,roleHi:actual.role_hi,roleEn:actual.role_en,slug:actual.slug},
-   {nameHi:expected.nameHi,nameEn:expected.nameEn,roleHi:expected.roleHi,roleEn:expected.roleEn,slug:expected.slug},
-   "Core Trustee record must preserve its approved identity and role: "+expected.id
-  );
- }
+ assert.ok(expectedTrustees.every(row=>row.id&&row.slug&&(row.full_name_hi||row.full_name_en)&&(row.role_hi||row.role_en)),
+  "Each published Trustee API row must contain an ID, canonical slug, name and role.");
  assert.equal(trusteePresentation.cards.length,expectedTrustees.length,"Every published D1 Trustee must appear once in the homepage carousel.");
  assert.deepEqual(trusteePresentation.cards.map(x=>x.id),expectedTrustees.map(x=>String(x.id)),"Homepage Trustee cards must match every published API record in the exact API display order.");
  assert.ok(trusteePresentation.cards.every(x=>x.classes.includes("trustee-dynamic")&&x.backgroundLayer.includes("url(")&&x.backgroundAnimation==="gssTrusteeBackgroundZoomOut"),"Every Trustee card must have a service-themed image background with slow zoom.");
@@ -577,17 +564,8 @@ const apiTrustees=publicTrusteeData.items.filter(item=>item.profile_type==="TRUS
  assert.ok(apiTrustees.length>0,"Public Trustee API must expose at least one published Trustee.");
  assert.equal(new Set(apiTrustees.map(item=>String(item.id))).size,apiTrustees.length,"Published Trustee IDs must be unique.");
  assert.equal(new Set(apiTrustees.map(item=>item.slug)).size,apiTrustees.length,"Published Trustee slugs must be unique.");
- const coreBoard=[
-  {id:"TRT-GAJANAND",slug:"gajanand-pandey-gaurav",full_name_hi:"गजानंद पांडेय (गौरव)",full_name_en:"Gajanand Pandey (Gaurav)",role_hi:"अध्यक्ष",role_en:"President"},
-  {id:"TRT-ABHISHEK",slug:"abhishek-jaiswal",full_name_hi:"अभिषेक जायसवाल",full_name_en:"Abhishek Jaiswal",role_hi:"सचिव",role_en:"Secretary"},
-  {id:"TRT-SHIVAM",slug:"shivam-chaurasia",full_name_hi:"शिवम् चौरसिया",full_name_en:"Shivam Chaurasia",role_hi:"कोषाध्यक्ष",role_en:"Treasurer"},
-  {id:"TRT-VISHAL",slug:"vishal-jaiswal",full_name_hi:"विशाल जायसवाल",full_name_en:"Vishal Jaiswal",role_hi:"मीडिया प्रमुख",role_en:"Media Lead"}
- ];
- for(const expected of coreBoard){
-  const actual=apiTrustees.find(item=>String(item.id)===expected.id);
-  assert.ok(actual,"Core Trustee profile must remain published: "+expected.id);
-  for(const [key,value] of Object.entries(expected))assert.equal(actual[key],value,"Core Trustee identity and role must not change: "+expected.id+" "+key);
- }
+ assert.ok(apiTrustees.every(item=>(item.full_name_hi||item.full_name_en)&&(item.role_hi||item.role_en)),
+  "Every currently published Trustee must have a display name and role; the directory is managed dynamically through Admin.");
  const publicSevaParivarResponse=await page.request.get(base+"/api/trust/seva-parivar");assert.equal(publicSevaParivarResponse.status(),200,"Public Seva Parivar API must return 200");const publicSevaParivarData=await publicSevaParivarResponse.json();assert.equal(publicSevaParivarData.success,true,"Public Seva Parivar API response must be successful");assert.ok(Array.isArray(publicSevaParivarData.items),"Public Seva Parivar API must return an items array");assert.ok(publicSevaParivarData.items.every(item=>item.id&&(item.full_name_hi||item.full_name_en)),"Seva Parivar API must return named published entries");
  assert.ok(publicSevaParivarData.items.every(item=>!apiTrustees.some(trustee=>String(trustee.id)===String(item.id))),"Seva Parivar records must remain category-separated from the Trustee carousel.");
  
@@ -662,11 +640,19 @@ assert.equal(await trustVerify.evaluate(el=>el.open),false,"Tapping the hero reg
 const carouselRoots=page.locator("[data-gss-carousel]");assert.equal(await carouselRoots.count(),4,"All four homepage carousels must initialize");
 assert.equal(await page.locator(".gss-arrow:visible, .carousel-btn:visible").count(),0,"Carousel arrows must be hidden everywhere");
 for(const carouselName of ["seva","stories","festivals","trustees"]){
- const root=page.locator('[data-gss-carousel="'+carouselName+'"]'),track=root.locator(".gss-track"),dots=root.locator(".gss-dots button");
- const before=await track.evaluate(e=>e.style.transform);
- assert.ok(await dots.count()>1,"Manual dot navigation missing: "+carouselName);
- await dots.nth(1).click();
- assert.notEqual(await track.evaluate(e=>e.style.transform),before,"Manual dot navigation failed: "+carouselName);
+ const selector='[data-gss-carousel="'+carouselName+'"]';
+ const root=page.locator(selector),dots=root.locator(".gss-dots button");
+ const dotCount=await dots.count();
+ assert.ok(dotCount>1,"Manual dot navigation missing: "+carouselName);
+ const activeIndex=await dots.evaluateAll(es=>es.findIndex(dot=>dot.classList.contains("active")));
+ const targetIndex=activeIndex===0?1:0;
+ await dots.nth(targetIndex).click();
+ await page.waitForFunction(({selector,index})=>{
+  const buttons=[...(document.querySelector(selector)?.querySelectorAll(".gss-dots button")||[])];
+  return buttons[index]?.classList.contains("active")===true;
+ },{selector,index:targetIndex},{timeout:5000});
+ assert.equal(await dots.nth(targetIndex).evaluate(dot=>dot.classList.contains("active")),true,
+  "Manual dot navigation must activate the selected page even while autoplay is running: "+carouselName);
 }
 const trusteeCards=await page.locator("#trustees .gss-track > .gss-slide .trustee").evaluateAll(es=>es.map(e=>({id:e.dataset.trusteeId,name:e.querySelector("b")?.textContent||"",portrait:!!e.querySelector(".av img")})));
 const trusteeApiCheck=await page.request.get(base+"/api/trust/trustees");const trusteeApiRows=(await trusteeApiCheck.json()).items.filter(x=>x.profile_type==="TRUSTEE");
