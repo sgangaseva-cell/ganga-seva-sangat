@@ -1,3 +1,4 @@
+// Read-only production Trust D1 inventory refresh checkpoint — 2026-12-10. SELECT-only; no schema, row, Worker, route, secret, or R2 writes.
 const token=process.env.CLOUDFLARE_API_TOKEN;
 const zoneId="b4914b66a3fa479a1d9dc4d888392f18";
 const api="https://api.cloudflare.com/client/v4";
