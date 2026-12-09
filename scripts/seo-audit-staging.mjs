@@ -17,6 +17,7 @@ const pages = [
   "sahyog.html",
   "trust-admin.html",
   "trustee-profile.html",
+  "kashi-seva-assistance.html",
 ];
 const read = (path) => readFile(resolve(dist, path), "utf8");
 const attr = (tag, name) => {
@@ -40,7 +41,27 @@ if (failures.length) {
   for (const item of failures) console.error("FAIL " + item);
   process.exit(1);
 }
-pass("All 8 expected HTML pages exist in dist/.");
+pass("All 9 expected HTML pages exist in dist/.");
+
+const assistancePage = await read("kashi-seva-assistance.html");
+for (const [label, marker] of [
+  ["canonical URL", 'href="https://gangasevasangat.com/kashi-seva-assistance.html"'],
+  ["Assistance app CTA", 'https://assist.gangasevasangat.com/'],
+  ["booking-not-confirmed disclosure", "अनुरोध अपने-आप बुकिंग की पुष्टि नहीं"],
+  ["availability confirmation disclosure", "उपलब्धता"],
+  ["Trust contact", "sgangaseva@gmail.com"],
+  ["local operating hours", "6:00 बजे"],
+  ["Kashi darshan category", "काशी दर्शन सहायता"],
+  ["Puja category", "पूजा एवं आध्यात्मिक सेवा"],
+  ["Pitra guidance category", "पितृ सेवा संबंधी मार्गदर्शन"],
+  ["Stay category", "ठहरने की जानकारी"],
+  ["Food and prasad category", "भोजन एवं प्रसाद"],
+  ["Local assistance category", "स्थानीय सहायता"],
+]) {
+  if (!assistancePage.includes(marker)) fail("Kashi assistance landing page is missing " + label + ".");
+}
+if (/noindex/i.test(attr((assistancePage.match(/<meta\\b[^>]*name=["']robots["'][^>]*>/i) || [""])[0], "content"))) fail("Kashi assistance landing page must remain indexable.");
+pass("Kashi assistance landing page includes its canonical URL, app CTA, service categories and transparent request/availability terms.");
 
 const canonicalOwners = new Map();
 const localLinks = [];
@@ -163,7 +184,7 @@ if (sitemap) {
     const info = await stat(target).catch(() => null);
     if (!info?.isFile()) fail("Sitemap URL has no matching built page: " + loc);
   }
-  if (locs.length !== 5) fail("Static sitemap must contain exactly five stable Trust pages; current published Trustee profiles are appended dynamically from D1.");
+  if (locs.length !== 6) fail("Static sitemap must contain exactly six stable Trust pages; current published Trustee profiles are appended dynamically from D1.");
   if (/trustee-profile\.html|\/trustees\//i.test(sitemap)) fail("Static sitemap must not contain old profile template URLs; published profile URLs are generated dynamically from D1.");
   if (locs.length) pass("Static sitemap has " + locs.length + " stable HTTPS canonical URLs matching built pages; published Trustee profiles are added at request time.");
 }
@@ -173,7 +194,7 @@ if (robots && !/Disallow:\s*\//i.test(robots)) pass("robots.txt does not block t
 
 const summary = [
   "## GSS staging SEO and internal-link audit",
-  "- Public HTML pages checked: 7",
+  "- HTML documents checked: " + pages.length,
   "- Admin page: confirmed noindex",
   "- Internal references checked: " + localLinks.length,
   "- Sitemap: " + (sitemap ? "present" : "missing"),
