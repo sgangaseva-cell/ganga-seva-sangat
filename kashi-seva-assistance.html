@@ -74,7 +74,7 @@
 .ksa-brand img{width:44px;height:44px;object-fit:contain;border-radius:50%;background:#fff;border:1px solid #d9c49a;padding:2px}
 .ksa-brand small{display:block;color:#94743e;font:600 10px Cinzel,serif;letter-spacing:.1em}
 .ksa-nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
-.ksa-nav a{color:#17645e;font-weight:750;text-decoration:none;font-size:13px}
+.ksa-nav a,.ksa-language{color:#17645e;font-weight:750;text-decoration:none;font-size:13px}.ksa-language{border:1px solid #c9b77f;border-radius:999px;background:#fffaf0;padding:8px 11px;cursor:pointer}
 .ksa-hero{position:relative;overflow:hidden;padding:clamp(48px,8vw,90px) 0 62px;background:linear-gradient(125deg,rgba(10,13,26,.97),rgba(14,30,61,.9) 57%,rgba(23,107,104,.78)),url('./assets/img/hero-kashi.jpg') center/cover;color:#fff}
 .ksa-kicker{color:#e3c77f;font:700 12px Cinzel,serif;letter-spacing:.16em}
 .ksa-hero h1{max-width:900px;margin:15px 0 16px;color:#fff;font:clamp(38px,7vw,68px)/1.16 'Rozha One','Noto Sans Devanagari',serif}
@@ -115,7 +115,7 @@
 .ksa-foot nav{display:flex;justify-content:center;gap:16px;flex-wrap:wrap;margin:13px 0}
 .ksa-foot a{color:#17645e;font-weight:700;text-decoration:none}
 @media(max-width:850px){.ksa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ksa-steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:620px){.ksa-wrap{width:calc(100% - 30px)}.ksa-top{align-items:flex-start}.ksa-nav{width:100%;justify-content:space-between}.ksa-grid,.ksa-faq{grid-template-columns:1fr}.ksa-hero h1{font-size:clamp(36px,11vw,50px)}.ksa-actions{display:grid}.ksa-btn{width:100%}.ksa-dark{padding:22px}}
+@media(max-width:620px){.ksa-wrap{width:calc(100% - 30px)}.ksa-top{align-items:flex-start}.ksa-nav{width:100%;gap:8px;justify-content:space-between}.ksa-nav a,.ksa-language{font-size:11px;padding:7px 8px}.ksa-grid,.ksa-faq{grid-template-columns:1fr}.ksa-hero h1{font-size:clamp(36px,11vw,50px)}.ksa-actions{display:grid}.ksa-btn{width:100%}.ksa-dark{padding:22px}}
 @media(prefers-reduced-motion:reduce){.ksa-btn{transition:none}}
 </style>
 </head>
@@ -130,7 +130,8 @@
 <a href="./index.html" data-hi="मुख्य वेबसाइट" data-en="Main website">मुख्य वेबसाइट</a>
 <a href="./seva-vistar.html" data-hi="सेवा के आयाम" data-en="Seva initiatives">सेवा के आयाम</a>
 <a href="./sahyog-kendra.html" data-hi="सहयोग केंद्र" data-en="Support centre">सहयोग केंद्र</a>
-<a href="https://assist.gangasevasangat.com/" target="_blank" rel="noopener noreferrer" data-hi="सहायता ऐप खोलें ↗" data-en="Open assistance app ↗">सहायता ऐप खोलें ↗</a>
+<a href="https://assist.gangasevasangat.com/" target="_blank" rel="noopener noreferrer" data-hi="सहायता ऐप ↗" data-en="Assistance app ↗">सहायता ऐप ↗</a>
+<button id="ksaLanguageToggle" class="ksa-language" type="button" aria-label="Switch language">English</button>
 </nav>
 </header>
 <main id="main-content" tabindex="-1">
@@ -240,7 +241,7 @@
 </footer>
 <script src="./assets/js/main.js" defer></script>
 <script id="ksa-language-script">
-(()=>{const apply=lang=>{document.documentElement.lang=lang;document.querySelectorAll('[data-hi][data-en]').forEach(el=>{const value=el.dataset[lang];if(value!==undefined){if(el.tagName==='TITLE')document.title=value;else el.textContent=value;}});try{localStorage.setItem('gss-language',lang)}catch(e){}};let lang='hi';try{lang=localStorage.getItem('gss-language')==='en'?'en':'hi'}catch(e){}apply(lang);})();
+(()=>{const button=document.getElementById('ksaLanguageToggle');let lang='hi';try{lang=localStorage.getItem('gss-language')==='en'?'en':'hi'}catch(e){}const apply=next=>{lang=next;document.documentElement.lang=lang;document.querySelectorAll('[data-hi][data-en]').forEach(el=>{const value=el.dataset[lang];if(value!==undefined){if(el.tagName==='TITLE')document.title=value;else el.textContent=value;}});if(button)button.textContent=lang==='hi'?'English':'हिन्दी';try{localStorage.setItem('gss-language',lang)}catch(e){}};apply(lang);button?.addEventListener('click',()=>apply(lang==='hi'?'en':'hi'));})();
 </script>
 </body>
 </html>
