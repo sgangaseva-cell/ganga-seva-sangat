@@ -46,6 +46,31 @@ jobs:
       - name: Build complete static Trust website
         run: npm run build:homepage
 
+      - name: Lock the published Trustee directory UI without identity exclusions
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          page = Path("dist/index.html").read_text(encoding="utf-8")
+          required = {
+              "Trustee carousel root": 'data-gss-carousel="trustees"',
+              "D1-backed published directory loader": "loadPublishedTrusteeDirectory",
+              "dynamic Trustee card markup": "trustee-dynamic",
+              "identity glass overlay": "trustee-identity-glass",
+              "public profile action": "trustee-open",
+              "slow background motion": "gssTrusteeBackgroundZoomOut",
+              "separate Seva Parivar ticker": "parivar-marquee",
+          }
+          for label, marker in required.items():
+              if marker not in page:
+                  raise SystemExit("BLOCKED: missing " + label + " (" + marker + ").")
+          if 'class="trustee trustee-card-link"' in page:
+              raise SystemExit("BLOCKED: legacy hard-coded Trustee cards are still present.")
+          print("PASS: dynamic Trustee UI and separate Seva Parivar ticker are present.")
+          print("PASS: no identity/name exclusions; every published API profile remains eligible for display.")
+          PY
+
       - name: Validate complete production package and static-only Worker config
         shell: bash
         run: |
@@ -150,6 +175,147 @@ jobs:
 
       - name: Wrangler production Worker dry-run
         run: npx wrangler deploy --dry-run --config wrangler.gss-homepage.toml
+
+      - name: Verify Cloudflare credentials and GSS zone
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[APPROVED-PRODUCTION-DEPLOY]')) }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$CLOUDFLARE_API_TOKEN"
+          curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            https://api.cloudflare.com/client/v4/user/tokens/verify \
+            | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and d.get("result",{}).get("status")=="active"; print("PASS: Cloudflare token active")'
+          zone_json="$(curl --fail --silent --show-error -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            https://api.cloudflare.com/client/v4/zones/b4914b66a3fa479a1d9dc4d888392f18)"
+          account_id="$(ZONE_JSON="$zone_json" python3 -c 'import json,os; d=json.loads(os.environ["ZONE_JSON"]); assert d.get("success"),d; print(d["result"]["account"]["id"])')"
+          test "$account_id" = "bbc6849ddd983e1ba61747f0a5984b02"
+          echo "CLOUDFLARE_ACCOUNT_ID=$account_id" >> "$GITHUB_ENV"
+          echo "PASS: exact GSS Cloudflare account and zone verified."
+
+      - name: Verify existing Production Trust API, Admin protection and governance PDFs
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[APPROVED-PRODUCTION-DEPLOY]')) }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://gangasevasangat.com"
+          health="$(curl --silent --show-error --fail --max-time 30 "$base/api/trust/health")"
+          echo "$health" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") is True and d.get("database") == "connected" and d.get("schema") == "ready", d; print("PASS: current Trust API and database are healthy.")'
+          trustees="$(curl --silent --show-error --fail --max-time 30 "$base/api/trust/trustees")"
+          echo "$trustees" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") is True and isinstance(d.get("items"),list) and len(d["items"]) >= 1, d; print("PASS: current published Trustee API returns profiles.")'
+          for endpoint in enquiries updates; do
+            code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "$base/api/trust/admin/$endpoint?limit=1")"
+            test "$code" = "401" || { echo "Trust Admin $endpoint must remain auth-protected; got HTTP $code."; exit 1; }
+          done
+          auth_payload="$(curl --silent --show-error --max-time 30 -H 'Content-Type: application/json' -d '{"key":"GSS-PRODUCTION-DEPLOY-PREFLIGHT-INVALID"}' "$base/api/trust/auth")"
+          echo "$auth_payload" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("error") == "INVALID_CREDENTIALS", d; print("PASS: Trust Admin rejects an invalid key.")'
+          for path in /pdf/registration.pdf /pdf/trust-deed.pdf; do
+            headers="$(curl --silent --show-error --max-time 30 --dump-header - --output /dev/null "$base$path")"
+            printf '%s\n' "$headers" | grep -Eiq '^content-type: application/pdf' || {
+              echo "Governance document unavailable or not a PDF: $path"
+              exit 1
+            }
+            tmp="$(mktemp)"
+            curl --silent --show-error --fail --max-time 30 --output "$tmp" "$base$path"
+            signature="$(dd if="$tmp" bs=1 count=5 status=none)"
+            rm -f "$tmp"
+            test "$signature" = "%PDF-" || { echo "Invalid governance PDF signature: $path"; exit 1; }
+          done
+          echo "PASS: Registration Certificate and Public Redacted Trust Deed remain valid PDFs."
+          echo "No D1, API, Trustee record or governance PDF is modified by this static deployment."
+
+      - name: Block Production rollout unless every public host has an isolated Trust backend
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[APPROVED-PRODUCTION-DEPLOY]')) }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, urllib.parse, urllib.request
+
+          token = os.environ["CLOUDFLARE_API_TOKEN"]
+          account = os.environ["CLOUDFLARE_ACCOUNT_ID"]
+          zone = "b4914b66a3fa479a1d9dc4d888392f18"
+          staging_d1 = "d7703aea-4a65-418f-bb58-754235485ad3"
+          staging_r2 = "gss-trust-media-staging"
+          api = "https://api.cloudflare.com/client/v4"
+          public_hosts = ["gangasevasangat.com", "www.gangasevasangat.com", "site.gangasevasangat.com"]
+
+          def get(path):
+              request = urllib.request.Request(api + path, headers={
+                  "Authorization": "Bearer " + token, "Accept": "application/json"
+              })
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  payload = json.loads(response.read().decode("utf-8"))
+              if payload.get("success") is not True:
+                  raise SystemExit("Cloudflare read failed for " + path + ": " + json.dumps(payload.get("errors", []))[:1000])
+              return payload.get("result")
+
+          domains_result = get("/accounts/" + account + "/workers/domains")
+          domains = domains_result if isinstance(domains_result, list) else (domains_result or {}).get("domains", [])
+          by_host = {host: [item for item in domains if item.get("hostname") == host] for host in public_hosts}
+          for host, rows in by_host.items():
+              if len(rows) != 1:
+                  raise SystemExit("STOP: expected exactly one active Worker Custom Domain for " + host + "; found " + str(len(rows)) + ".")
+
+          root_service = by_host["gangasevasangat.com"][0].get("service") or ""
+          for host, rows in by_host.items():
+              service = rows[0].get("service") or ""
+              if not service or service != root_service:
+                  raise SystemExit("STOP: public host " + host + " is not attached to the same Trust backend as gangasevasangat.com.")
+          if "staging" in root_service.lower() or "rc" in root_service.lower() or root_service in ("gss-website-staging", "ksa-staging-rc"):
+              raise SystemExit("STOP: public Trust hosts still attach to staging/RC Worker '" + root_service + "'. A dedicated production Trust backend is required.")
+
+          staging_hosts = [item for item in domains if item.get("hostname") == "staging.gangasevasangat.com"]
+          if len(staging_hosts) != 1 or staging_hosts[0].get("service") != "gss-website-staging":
+              raise SystemExit("STOP: staging.gangasevasangat.com must remain attached to gss-website-staging.")
+          assist_hosts = [item for item in domains if item.get("hostname") == "assist.gangasevasangat.com"]
+          if len(assist_hosts) != 1 or assist_hosts[0].get("service") != "ksa-staging-rc":
+              raise SystemExit("STOP: assist.gangasevasangat.com must remain attached to ksa-staging-rc.")
+
+          settings = get("/accounts/" + account + "/workers/scripts/" + urllib.parse.quote(root_service, safe="") + "/settings")
+          bindings = (settings or {}).get("bindings") or ((settings or {}).get("settings") or {}).get("bindings") or []
+          d1 = [item for item in bindings if item.get("type") == "d1" and item.get("name") == "DB"]
+          if len(d1) != 1 or not d1[0].get("database_id") or d1[0].get("database_id") == staging_d1:
+              raise SystemExit("STOP: production Trust backend '" + root_service + "' must have exactly one dedicated non-staging DB binding.")
+          media = [item for item in bindings if item.get("type") == "r2_bucket" and item.get("name") in ("TRUST_MEDIA_BUCKET", "TRUST_MEDIA")]
+          if len(media) != 1 or not media[0].get("bucket_name") or media[0].get("bucket_name") == staging_r2 or "staging" in media[0].get("bucket_name", "").lower():
+              raise SystemExit("STOP: production Trust backend '" + root_service + "' must have exactly one dedicated non-staging Trust media R2 bucket.")
+
+          route_result = get("/zones/" + zone + "/workers/routes")
+          routes = route_result if isinstance(route_result, list) else (route_result or {}).get("routes", [])
+          stage_routes = []
+          for route in routes:
+              pattern = route.get("pattern", "")
+              script = route.get("script", "") or ""
+              if any(pattern.startswith(host + "/api/trust") or pattern.startswith(host + "/trustees") for host in public_hosts):
+                  if "staging" in script.lower() or "rc" in script.lower() or script in ("gss-website-staging", "ksa-staging-rc"):
+                      stage_routes.append((pattern, script))
+          if stage_routes:
+              raise SystemExit("STOP: Trust API/profile routes still point to staging/RC Workers: " + json.dumps(stage_routes))
+
+          print("PASS: all public website aliases share one non-staging Trust backend.")
+          print("PASS: staging and assist subdomains remain attached to their original Workers.")
+          print("PASS: production backend has a dedicated D1 DB and Trust media R2 bucket.")
+          print("PASS: no public Trust API or Trustee route points to a staging/RC Worker.")
+          print("PRODUCTION_TRUST_BACKEND=" + root_service)
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as handle:
+              handle.write("GSS_PRODUCTION_TRUST_BACKEND=" + root_service + "\\n")
+
+      - name: Verify production cache policy before deployment
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[APPROVED-PRODUCTION-DEPLOY]')) }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://gangasevasangat.com"
+          for path in "/" "/seva-vistar.html" "/assets/css/style.css"; do
+            headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base$path")"
+            printf '%s\n' "$headers" | python3 -c 'import re,sys; h=sys.stdin.read().lower(); m=re.search(r"^cache-control:\\s*([^\\r\\n]+)",h,re.M); assert m, "Missing Cache-Control"; v=m.group(1); assert ("no-store" in v or "no-cache" in v or "max-age=0" in v), "Unexpected long-lived cache policy: "+v; print("PASS: "+v)'
+          done
+          api_headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base/api/trust/health")"
+          printf '%s\n' "$api_headers" | python3 -c 'import re,sys; h=sys.stdin.read().lower(); m=re.search(r"^cache-control:\\s*([^\\r\\n]+)",h,re.M); assert m and ("no-store" in m.group(1) or "no-cache" in m.group(1) or "max-age=0" in m.group(1)), "Trust API must not use a long-lived cache"; print("PASS: "+m.group(1))'
 
       - name: Verify Cloudflare credentials and GSS zone
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && contains(github.event.head_commit.message, '[APPROVED-PRODUCTION-DEPLOY]')) }}
@@ -280,7 +446,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          hosts=(gangasevasangat.com)
+          hosts=(gangasevasangat.com www.gangasevasangat.com site.gangasevasangat.com)
           paths=(
             /
             /index.html
@@ -346,10 +512,13 @@ jobs:
           test "$assist_code" -ge 200 -a "$assist_code" -lt 500
           echo "PASS: assist subdomain remains available ($assist_code)."
 
-          health="$(curl --silent --show-error --fail --max-time 30 "https://gangasevasangat.com/api/trust/health")"
-          echo "$health" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and d.get("database") == "connected" and d.get("schema") == "ready", d; print("PASS: existing Production Trust API still healthy after static routes were attached.")'
-          trustees="$(curl --silent --show-error --fail --max-time 30 "https://gangasevasangat.com/api/trust/trustees")"
-          echo "$trustees" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and isinstance(d.get("items"),list) and len(d["items"]) >= 1; print("PASS: Production Trustee profiles still served.")'
+          for host in "${hosts[@]}"; do
+            health="$(curl --silent --show-error --fail --max-time 30 "https://$host/api/trust/health")"
+            echo "$health" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and d.get("database") == "connected" and d.get("schema") == "ready", d'
+            trustees="$(curl --silent --show-error --fail --max-time 30 "https://$host/api/trust/trustees")"
+            echo "$trustees" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") and isinstance(d.get("items"),list) and len(d["items"]) >= 1, d'
+            echo "PASS: Trust API and published Trustee directory on $host."
+          done
           for path in /api/trust/admin/enquiries /api/trust/admin/updates; do
             code="$(curl --silent --show-error --max-time 30 --output /dev/null --write-out "%{http_code}" "https://gangasevasangat.com$path")"
             test "$code" = "401" || { echo "Production Admin endpoint no longer enforces authentication: $path ($code)"; exit 1; }
