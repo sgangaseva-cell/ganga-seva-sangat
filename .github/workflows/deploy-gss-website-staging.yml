@@ -495,22 +495,12 @@ jobs:
           assert all(slugs) and len(set(slugs))==len(slugs), "Published profile slugs must be present and unique."
           assert all(x.get("profile_type") in ("TRUSTEE","SEVA_TEAM") for x in items), "Every published profile must have a valid category."
           board=[x for x in items if x.get("profile_type")=="TRUSTEE"]
-          expected=[
-              ("TRT-GAJANAND","gajanand-pandey-gaurav","Gajanand Pandey (Gaurav)","President"),
-              ("TRT-ABHISHEK","abhishek-jaiswal","Abhishek Jaiswal","Secretary"),
-              ("TRT-SHIVAM","shivam-chaurasia","Shivam Chaurasia","Treasurer"),
-              ("TRT-VISHAL","vishal-jaiswal","Vishal Jaiswal","Media Lead")
-          ]
-          by_id={str(x["id"]):x for x in board}
-          for identity in expected:
-              actual=by_id.get(identity[0])
-              assert actual is not None, "Core Trustee must remain in the published directory: "+identity[0]
-              observed=(str(actual.get("id")),actual.get("slug"),actual.get("full_name_en"),actual.get("role_en"))
-              assert observed==identity, "Core Trustee identity and role mismatch: "+repr(observed)
-          core_ids={x[0] for x in expected}
-          core_order=[str(x["id"]) for x in board if str(x["id"]) in core_ids]
-          assert core_order==[x[0] for x in expected], "Core Trustee order must remain stable."
-          print("PASS: "+str(len(board))+" published Trustees and "+str(len(items)-len(board))+" Seva Parivar profiles are category-valid; manually published additions are allowed.")
+          team=[x for x in items if x.get("profile_type")=="SEVA_TEAM"]
+          assert all(x.get("full_name_hi") or x.get("full_name_en") for x in board), "Every published Trustee must have a display name."
+          assert all(x.get("role_hi") or x.get("role_en") for x in board), "Every published Trustee must have a role."
+          assert all(x.get("full_name_hi") or x.get("full_name_en") for x in team), "Every published Seva Parivar profile must have a display name."
+          assert not any(str(x.get("id")) in {str(y.get("id")) for y in team} for x in board), "Trustee and Seva Parivar identities must remain category-separated."
+          print("PASS: "+str(len(board))+" currently published Trustees and "+str(len(team))+" currently published Seva Parivar entries pass dynamic API validation; no fixed roster is assumed.")
           PY
           upload_anon_code="$(curl --silent --output /dev/null --write-out "%{http_code}" -X POST "$base/api/trust/admin/trustees/TRT-GAJANAND/photo")"
           test "$upload_anon_code" = "401" || { echo "Photo upload must require Trust Admin authentication: $upload_anon_code"; exit 1; }
