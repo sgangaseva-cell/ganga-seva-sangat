@@ -1,0 +1,55 @@
+name: Read-only Production Backend Separation Audit
+
+on:
+  push:
+    branches:
+      - production-backend-separation-2026-12-09
+    paths:
+      - ".github/workflows/audit-production-backend-readonly.yml"
+      - "scripts/audit-production-bindings-readonly.mjs"
+      - "scripts/audit-production-trust-d1-readonly.mjs"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gss-production-backend-readonly-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    steps:
+      - name: Checkout the isolated backend-separation branch
+        uses: actions/checkout@v4
+        with:
+          ref: production-backend-separation-2026-12-09
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Read-only Worker, route, D1 and R2 inventory
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GSS_ZONE_ID: b4914b66a3fa479a1d9dc4d888392f18
+        run: node scripts/audit-production-bindings-readonly.mjs
+
+      - name: Read-only Trust D1 schema and aggregate audit
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: node scripts/audit-production-trust-d1-readonly.mjs
+
+      - name: Upload read-only evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: gss-production-backend-readonly-audit
+          path: |
+            production-readiness-inventory.json
+            production-trust-d1-audit.json
+          if-no-files-found: error
+          retention-days: 7
