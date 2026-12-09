@@ -286,18 +286,16 @@ if(route==="/sahyog.html"){
  assert.equal(new URL(page.url()).pathname,"/sahyog-kendra.html","The legacy Sahyog URL must redirect to the current Sahyog Kendra page");
 }
 if(route.startsWith("/trustees/")){
- const expectedProfiles={
-  "gajanand-pandey-gaurav":"Gajanand Pandey (Gaurav)",
-  "abhishek-jaiswal":"Abhishek Jaiswal",
-  "shivam-chaurasia":"Shivam Chaurasia",
-  "vishal-jaiswal":"Vishal Jaiswal",
-  "babu-yadav-d49ed":"Babu yadav"
- };
  const slug=new URL(page.url()).pathname.split("/").filter(Boolean).pop();
  await page.waitForSelector("#profile:not(.hide)",{timeout:10000});
  await page.waitForFunction(()=>{const img=document.querySelector("#photo");return !img||!img.getAttribute("src")||img.classList.contains("hide")||(img.complete&&img.naturalWidth>0)},null,{timeout:10000});
- const expectedName=expectedProfiles[slug];
- assert.ok(expectedName,"QA must know the currently published profile slug: "+slug);
+ const profileDirectoryResponse=await page.request.get(base+"/api/trust/trustees");
+ assert.equal(profileDirectoryResponse.status(),200,"Published profile directory must be available on standalone profile pages.");
+ const profileDirectory=(await profileDirectoryResponse.json()).items||[];
+ const profileRecord=profileDirectory.find(item=>item.slug===slug);
+ assert.ok(profileRecord&&["TRUSTEE","SEVA_TEAM"].includes(profileRecord.profile_type),"Standalone profile route must resolve to a currently published API record: "+slug);
+ const expectedName=profileRecord.full_name_en||profileRecord.full_name_hi||"";
+ assert.ok(expectedName,"Published profile must have a display name: "+slug);
  assert.equal((await page.locator("#nameEn").innerText()).trim(),expectedName,"Profile name must match the published Trust API record");
  assert.ok((await page.locator("#role").innerText()).trim(),"Published profile role must be visible");
  const profileImages=await page.evaluate(()=>[...document.querySelectorAll("img")].map(img=>({src:img.getAttribute("src"),current:img.currentSrc,loaded:img.complete&&img.naturalWidth>0})));
@@ -682,7 +680,6 @@ for(const row of trusteeApiRows){
 }
 assert.equal(trusteeCards.length,trusteeApiRows.length,"Homepage must display every published Trustee in D1");
 assert.deepEqual(trusteeCards.map(x=>x.id).sort(),trusteeApiRows.map(x=>String(x.id)).sort(),"Homepage Trustee IDs must exactly match published D1 Trustee IDs");
-assert.doesNotMatch(trusteeCards.map(x=>x.name).join(" "),/बाबू यादव|Babu Yadav/i,"Retired Babu Yadav Trustee identity must not appear in the homepage Trustee carousel");
 const aartiPhoto=page.locator("#aarti .aarti-photo img");
 assert.equal(await aartiPhoto.count(),1,"A real Ganga Aarti photograph must be present");
 assert.match(await aartiPhoto.getAttribute("src"),/upload\.wikimedia\.org/,"Aarti should use the selected real Dashashwamedh Ghat photograph");
@@ -693,10 +690,12 @@ const parivarTicker=page.locator("#trustees .parivar-marquee-track");
 assert.equal(await parivarTicker.count(),1,"Premium Seva Parivar marquee missing");
 await page.waitForFunction(()=>document.querySelector("#trustees .parivar-marquee-track")?.dataset.sevaParivarLoaded==="true",null,{timeout:10000});
 const renderedParivarIds=await page.locator("#trustees .parivar-marquee-group:first-child .parivar-chip[data-member-id]").evaluateAll(es=>es.map(e=>e.dataset.memberId));
-assert.ok(renderedParivarIds.every(id=>publicSevaParivarData.items.some(item=>String(item.id)===id)),"Only published Seva Parivar records may be added to the ticker");
+const expectedParivarIds=(publicSevaParivarData.items||[]).map(item=>String(item.id));
+assert.ok(expectedParivarIds.every(Boolean),"Every published Seva Parivar API record must have an ID.");
+assert.equal(new Set(expectedParivarIds).size,expectedParivarIds.length,"Published Seva Parivar API IDs must be unique.");
+assert.equal(new Set(renderedParivarIds).size,renderedParivarIds.length,"Seva Parivar ticker must not duplicate profile records in its source group.");
+assert.deepEqual([...renderedParivarIds].sort(),[...expectedParivarIds].sort(),"Seva Parivar ticker must render every published API profile, without requiring a fixed roster or person name.");
 assert.equal(await parivarTicker.evaluate(e=>getComputedStyle(e).animationName),"parivarContinuous","Seva family names must continuously scroll");
-assert.ok(await page.locator("#trustees .parivar-marquee-group:first-child .parivar-chip").count()>=9,"All nine existing Seva Parivar names must remain as separate chips");
-assert.match(await page.locator("#trustees .parivar").innerText(),/रवि यादव|Ravi Yadav/,"Seva family names missing");
  assert.equal(await page.locator('.parivar-actions a[href="/trust-admin.html?page=trustees"]').count(),1,"Seva Parivar add/update shortcut missing");
  assert.equal(await page.locator('.parivar-actions a[href="/trust-admin.html?page=audit&filter=names"]').count(),1,"Seva Parivar names audit shortcut missing");
 const festivalHeading=page.locator("#festivals .fest-row h3").first();
