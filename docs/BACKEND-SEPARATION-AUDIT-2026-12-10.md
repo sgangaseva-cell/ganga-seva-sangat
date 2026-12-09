@@ -65,7 +65,7 @@ This report records findings and a guarded sequence only. It does not authorize 
 
 A separate feature branch, `feature/trust-d1-bootstrap-2026-12-10`, now contains a standalone Trust D1 bootstrap migration. It creates the existing seven-column `audit_logs` contract only when absent. Trust Worker SQL/API names remain unchanged; in an isolated Trust database, the table will contain only Trust events. KSA continues to use its own `audit_logs` table in its own database after cutover.
 
-The SQLite preflight passed on 10 December 2026 against fresh and shared-database simulations. It verified that all seven Trust migrations preserve KSA `audit_logs`, `messages`, and `booking_requests` table definitions and sample rows. It also verified all eight Trust runtime tables and absence of KSA-only tables in a fresh Trust database.
+The SQLite preflight script and host-selector Node test have been committed, but no CI/local runner execution result has yet been captured for this feature branch. Schema creation, KSA data-preservation and host-selection checks remain pending actual execution; do not treat them as passed.
 
 Feature branch head: `26561f98e38c36eab25c50c1b2ffefdc219600ac`.
 
