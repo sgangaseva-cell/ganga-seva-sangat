@@ -1,5 +1,8 @@
 #!/usr/bin/env node
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
 import { trustEnvForRequest, isProductionTrustHost } from "../worker/trust-host-env.mjs";
 
 const stageDb = { name: "gss_ksa_phase2_staging" };
@@ -58,6 +61,18 @@ const noProductionBinding = trustEnvForRequest(
 assert.equal(noProductionBinding.DB, undefined);
 assert.equal(noProductionBinding.TRUST_MEDIA_BUCKET, undefined);
 assert.equal(noProductionBinding.TRUST_ADMIN_KEY, undefined);
+
+// Static integration checks make sure the Worker actually uses the selector
+// for every current binding access inside fetch(), rather than only testing
+// the helper in isolation.
+const here = dirname(fileURLToPath(import.meta.url));
+const workerSource = await readFile(resolve(here, "../worker/index.js"), "utf8");
+assert.ok(workerSource.includes('import { trustEnvForRequest } from "./trust-host-env.mjs";'));
+const fetchBody = workerSource.slice(workerSource.indexOf("export default {"));
+assert.ok(fetchBody.includes("const runtimeEnv = trustEnvForRequest(request, env);"));
+assert.doesNotMatch(fetchBody, /\\benv\\.(?:DB|ASSETS|TRUST_ADMIN_KEY|TRUST_MEDIA_BUCKET)\\b/);
+assert.doesNotMatch(fetchBody, /handleTrustApi\\(request, env,/);
+assert.ok(workerSource.includes('environment: env.GSS_TRUST_ENVIRONMENT || "staging"'));
 
 console.log("PASS: all three public production aliases select the dedicated production D1, R2 and Admin secret.");
 console.log("PASS: staging, workers.dev and unknown hosts remain on the existing staging bindings.");
