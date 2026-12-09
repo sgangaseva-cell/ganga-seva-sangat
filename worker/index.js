@@ -132,11 +132,16 @@ async function serveTrusteeProfile(request, env, url, slug) {
   if (!["GET", "HEAD"].includes(request.method)) {
     return new Response("Method Not Allowed", { status: 405, headers: { Allow: "GET, HEAD" } });
   }
-  if (slug === "babu-yadav") {
+  const legacyTrusteeTargets = {
+    "babu-yadav": "/trustees/babu-yadav-d49ed",
+    "aman-rai": "/#trustees",
+    "aman-rai-gaurav-keshri": "/#trustees"
+  };
+  if (legacyTrusteeTargets[slug]) {
     return new Response(null, {
       status: 301,
       headers: {
-        Location: new URL("/trustees/aman-rai", url.origin).toString(),
+        Location: new URL(legacyTrusteeTargets[slug], url.origin).toString(),
         "Cache-Control": "no-store",
         "CDN-Cache-Control": "no-store",
         "X-Robots-Tag": "noindex, follow"
@@ -1132,7 +1137,12 @@ export default {
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
         return Response.redirect(new URL("/#trustees", url.origin), 301);
       }
-      return Response.redirect(new URL("/trustees/" + slug, url.origin), 301);
+      const legacyTrusteeTargets = {
+        "babu-yadav": "/trustees/babu-yadav-d49ed",
+        "aman-rai": "/#trustees",
+        "aman-rai-gaurav-keshri": "/#trustees"
+      };
+      return Response.redirect(new URL(legacyTrusteeTargets[slug] || ("/trustees/" + slug), url.origin), 301);
     }
     const profileMatch = path.match(/^\/trustees\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/i);
     if (profileMatch) return serveTrusteeProfile(request, env, url, profileMatch[1].toLowerCase());
