@@ -28,7 +28,9 @@ const relevant=["audit_logs","trust_enquiries","trust_volunteer_applications","t
 const runtimeRequired=["audit_logs","trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates","trust_trustees","trust_ai_daily_usage"];
 const reports=[];
 for(const db of databases){
- const tables=await sql(db,"SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name");
+ const allProviderTables=await sql(db,"SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name");
+ const providerInternalTables=allProviderTables.filter(t=>t.name==="_cf_KV").map(t=>t.name);
+ const tables=allProviderTables.filter(t=>t.name!=="_cf_KV");
  const names=new Set(tables.map(t=>t.name));
  const present=relevant.filter(name=>names.has(name));
  const migrationRows=names.has("d1_migrations")?await sql(db,"SELECT name FROM d1_migrations ORDER BY name"):[];
@@ -59,7 +61,7 @@ for(const db of databases){
    foreign_keys_error:foreignKeysError
   });
  }
- const schemaObjects=await sql(db,"SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' AND type IN ('index','view','trigger') ORDER BY type,name");
+ const schemaObjects=await sql(db,"SELECT type,name,tbl_name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' AND name <> '_cf_KV' AND type IN ('index','view','trigger') ORDER BY type,name");
  const trustCounts={};
  for(const table of present.filter(name=>name!=="d1_migrations")){
   if(table==="trust_trustees"){
@@ -77,6 +79,7 @@ for(const db of databases){
   database_version:db.version||null,
   provider_reported_table_count:db.num_tables??null,
   actual_table_count:tableDetails.length,
+  provider_internal_tables_excluded:providerInternalTables,
   trust_tables_present:present,
   trust_schema_complete:["trust_enquiries","trust_volunteer_applications","trust_seva_requests","trust_messages","trust_updates","trust_trustees"].every(x=>names.has(x)),
   trust_runtime_tables_present:runtimeTablesPresent,
@@ -89,11 +92,12 @@ for(const db of databases){
  });
 }
 const bucketPayload=await request("/accounts/"+accountId+"/r2/buckets?per_page=100");
-const buckets=(Array.isArray(bucketPayload.result)?bucketPayload.result:[]).map(b=>({name:b.name,created_on:b.creation_date||null}));
+const bucketRows=Array.isArray(bucketPayload.result)?bucketPayload.result:(Array.isArray(bucketPayload.result?.buckets)?bucketPayload.result.buckets:[]);
+const buckets=bucketRows.map(b=>({name:b.name,created_on:b.creation_date||null}));
 const report={
  audit_time_utc:new Date().toISOString(),
  read_only:true,
- statement_scope:"Cloudflare GET requests, sqlite_master metadata and SELECT-only row counts/table-valued schema metadata. No record values, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, migration, D1 writes, R2 reads, or secret values were accessed.",
+ statement_scope:"Cloudflare GET requests, sqlite_master metadata and SELECT-only row counts/table-valued schema metadata. No record values, INSERT, UPDATE, DELETE, CREATE, ALTER, DROP, migration, D1 writes, R2 objects or secret values were accessed. Provider-managed _cf_KV tables are identified and excluded from user-table SQL.",
  zone:zone.result?.name||"gangasevasangat.com",
  account_id:accountId,
  databases:reports,
@@ -104,26 +108,26 @@ const report={
  }).map(x=>({name:x.database_name,id:x.database_id,aggregate_counts:x.aggregate_counts,trust_migrations:x.trust_migrations,trust_runtime_tables_present:x.trust_runtime_tables_present}))
 };
 const fs=await import("node:fs/promises");
-await fs.writeFile("production-trust-d1-audit.json",JSON.stringify(report,null,2)+"\\n","utf8");
+await fs.writeFile("production-trust-d1-audit.json",JSON.stringify(report,null,2)+"\n","utf8");
 const totalTables=reports.reduce((sum,item)=>sum+item.actual_table_count,0);
 const totalCountErrors=reports.reduce((sum,item)=>sum+item.all_table_details.filter(t=>t.row_count_error).length,0);
 const totalColumnErrors=reports.reduce((sum,item)=>sum+item.all_table_details.filter(t=>t.columns_error).length,0);
 await fs.writeFile(process.env.GITHUB_STEP_SUMMARY,[
 "## Full read-only D1 inventory",
 "",
-"Databases checked: **"+reports.length+"** · Tables enumerated: **"+totalTables+"**",
+"Databases checked: **"+reports.length+"** · User tables enumerated: **"+totalTables+"** · Provider internal tables excluded: **"+reports.reduce((sum,item)=>sum+item.provider_internal_tables_excluded.length,0)+"**",
 "Row-count query errors: **"+totalCountErrors+"** · Column metadata errors: **"+totalColumnErrors+"**",
 "Production Trust runtime schema candidates (not yet authorized): **"+report.production_trust_db_candidates.length+"**",
 "Candidate status requires separate ownership, media, backup and rollback review.",
 "R2 buckets: **"+buckets.length+"**",
 "",
-...reports.map(x=>"- **"+x.database_name+"** · "+x.database_id+" · "+x.actual_table_count+" tables · Trust runtime "+x.trust_runtime_tables_present.length+"/8"),
+...reports.map(x=>"- **"+x.database_name+"** · "+x.database_id+" · "+x.actual_table_count+" user tables · Trust runtime "+x.trust_runtime_tables_present.length+"/8"),
 "",
 "R2: "+buckets.map(x=>x.name).join(", "),
 "",
 "Only schema metadata, aggregate row counts and migration names were collected. No table row values or personal data were read. No writes were performed."
 ].join("\\n")+"\\n",{flag:"a"});
-console.log("PASS: full read-only D1 audit completed for "+reports.length+" databases and "+totalTables+" tables.");
+console.log("PASS: full read-only D1 audit completed for "+reports.length+" databases and "+totalTables+" user tables.");
 for(const x of reports)console.log(x.database_name+": "+x.actual_table_count+" tables; Trust runtime "+x.trust_runtime_tables_present.length+"/8");
 console.log("Row-count errors: "+totalCountErrors+"; column metadata errors: "+totalColumnErrors);
 console.log("Production Trust runtime schema candidates: "+report.production_trust_db_candidates.length);
