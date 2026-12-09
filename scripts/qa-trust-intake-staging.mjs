@@ -327,6 +327,14 @@ try {
     throw new Error("Seva Parivaar edit was not persisted as a DRAFT.");
   }
 
+  const prematurePublish = await workerRequest("/api/trust/admin/trustees/" + encodeURIComponent(trusteeTestId) + "/publish", {
+    method: "POST", body: {}
+  }, adminToken);
+  if (prematurePublish.status !== 409 ||
+      prematurePublish.payload.error !== "ONLY_APPROVED_CAN_BE_PUBLISHED") {
+    throw new Error("Publish must reject a DRAFT profile before approval: " + JSON.stringify(prematurePublish.payload));
+  }
+
   const approved = await workerRequest("/api/trust/admin/trustees/" + encodeURIComponent(trusteeTestId) + "/approve", {
     method: "POST", body: {}
   }, adminToken);
@@ -346,13 +354,6 @@ try {
     throw new Error("A non-published profile's edit history must remain private: HTTP " + draftHistory.status);
   }
 
-  const prematurePublish = await workerRequest("/api/trust/admin/trustees/" + encodeURIComponent(trusteeTestId) + "/publish", {
-    method: "POST", body: {}
-  }, adminToken);
-  if (prematurePublish.status !== 409 ||
-      prematurePublish.payload.error !== "ONLY_APPROVED_CAN_BE_PUBLISHED") {
-    throw new Error("Publish must reject a DRAFT profile before approval: " + JSON.stringify(prematurePublish.payload));
-  }
   const approvedDirectory = await workerRequest("/api/trust/seva-parivar");
   if (approvedDirectory.status !== 200 ||
       approvedDirectory.payload.items?.some(item => item.id === trusteeTestId)) {
