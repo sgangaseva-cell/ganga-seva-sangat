@@ -1,6 +1,6 @@
 # Standalone Trust D1 bootstrap — 10 December 2026
 
-Status: IMPLEMENTED ON AN ISOLATED FEATURE BRANCH · LOCAL SQLITE TEST REQUIRED · NO REMOTE D1 OR WORKER CHANGES
+Status: IMPLEMENTED ON AN ISOLATED FEATURE BRANCH · SQLITE PREFLIGHT PASSED 10 DECEMBER 2026 · NO REMOTE D1 OR WORKER CHANGES
 
 ## What changed
 
@@ -26,7 +26,7 @@ Run locally or in CI:
 python3 scripts/test-trust-standalone-d1.py
 ```
 
-The test applies the full seven-file Trust migration sequence to an in-memory SQLite database and verifies:
+The SQLite preflight was executed successfully against an in-memory database on 10 December 2026. It applies the full seven-file Trust migration sequence and verifies:
 
 - All eight Trust runtime tables exist.
 - KSA-only tables are absent.
@@ -52,3 +52,10 @@ The 9 December Cloudflare inventory listed `gss_live` (`b9953dfc-436b-41fb-a2c9-
 The current public Trust hostname and `staging.gangasevasangat.com` share `gss-website-staging`. Its current custom-domain inventory marks both hostnames on the same Worker environment. Moving that Worker to a production Trust D1 would also expose the staging hostname to production data. A separate non-staging Trust Worker or a separately verified routing architecture is therefore required to complete production isolation. The repository's static-only `gss-homepage` config does not provide the Trust APIs, database, R2 media binding, Admin secret or AI binding.
 
 No Cloudflare Worker, route, custom domain, D1 binding, database, D1 row, R2 bucket/object, secret or DNS record was changed by this feature-branch change.
+
+## Test result
+
+- PASS: fresh standalone Trust D1 has all eight runtime tables and no KSA-only tables.
+- PASS: Trust Update media, Trustee photo and AI quota schema contracts are present.
+- PASS: the legacy Trustee retirement migration writes its expected Trust audit trail.
+- PASS: bootstrap on a simulated shared D1 leaves the existing audit table schema and KSA audit row unchanged.
