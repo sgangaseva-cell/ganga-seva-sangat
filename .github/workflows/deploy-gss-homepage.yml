@@ -319,13 +319,13 @@ jobs:
           base="https://gangasevasangat.com"
           for path in "/" "/seva-vistar.html" "/assets/css/style.css"; do
             headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base$path")"
-            printf '%s\\n' "$headers" | grep -Eiq '^cache-control:.*(no-store|no-cache|max-age=0)' || {
+            printf '%s\n' "$headers" | grep -Eiq '^cache-control:.*(no-store|no-cache|max-age=0)' || {
               echo "Public HTML/static cache policy is too long-lived: $path"
               exit 1
             }
           done
           api_headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base/api/trust/health")"
-          printf '%s\\n' "$api_headers" | grep -Eiq '^cache-control:.*(no-store|no-cache|max-age=0)' || {
+          printf '%s\n' "$api_headers" | grep -Eiq '^cache-control:.*(no-store|no-cache|max-age=0)' || {
             echo "Trust API cache policy is too long-lived."
             exit 1
           }
@@ -424,7 +424,6 @@ jobs:
             /sahyog-kendra.html
             /seva-abhilekh.html
             /trust-admin.html
-            /trustee-profile.html
             /assets/css/style.css
             /assets/css/redesign-2026.css
             /assets/css/gss-glass-alignment.css
@@ -506,7 +505,7 @@ jobs:
           print("PASS: dynamic sitemap contains every currently published Trustee/Seva Parivar profile.")
           print("PUBLISHED_PROFILE_COUNT=" + str(len(slugs)))
           PY
-          published_slugs="$(printf '%s' "$trustees" | python3 -c 'import json,sys; print("\\n".join(item["slug"] for item in json.load(sys.stdin).get("items",[]) if item.get("slug")))')"
+          published_slugs="$(printf '%s' "$trustees" | python3 -c 'import json,sys; print("\n".join(item["slug"] for item in json.load(sys.stdin).get("items",[]) if item.get("slug")))')"
           while IFS= read -r slug; do
             [ -n "$slug" ] || continue
             profile_code="$(curl --silent --show-error --max-time 30 --max-redirs 0 --output /dev/null --write-out "%{http_code}" "https://gangasevasangat.com/trustees/$slug")"
