@@ -1,0 +1,118 @@
+name: Repair and verify GSS Trustee roster
+
+on:
+  push:
+    branches:
+      - website-redesign-2026-11-23
+    paths:
+      - "docs/gss-trustee-roster-repair-approval-2026-12-09.md"
+  workflow_dispatch:
+    inputs:
+      confirm_repair:
+        description: "Apply the approved four-person Trustee roster repair to GSS Trust staging backend"
+        required: true
+        type: choice
+        options:
+          - "no"
+          - "yes"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gss-trustee-roster-repair
+  cancel-in-progress: false
+
+jobs:
+  repair-and-verify:
+    if: ${{ github.event_name == 'push' || inputs.confirm_repair == 'yes' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: staging
+    steps:
+      - name: Guard approved GSS website branch
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$GITHUB_REF" = "refs/heads/website-redesign-2026-11-23" || {
+            echo "Blocked: Trustee repair is allowed only on website-redesign-2026-11-23."
+            exit 1
+          }
+
+      - name: Checkout approved Trust source
+        uses: actions/checkout@v4
+        with:
+          ref: website-redesign-2026-11-23
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install pinned Playwright without changing lockfiles
+        run: npm install --no-save --no-package-lock --legacy-peer-deps playwright
+
+      - name: Validate Trustee repair and browser QA syntax
+        run: |
+          set -euo pipefail
+          node --check scripts/repair-gss-trustee-roster-staging.mjs
+          node --check scripts/qa-staging.mjs
+          echo "PASS: Trustee repair and browser QA JavaScript syntax."
+
+      - name: Repair only the approved Trustee roster through Trust Admin API
+        env:
+          TRUST_ADMIN_KEY: ${{ secrets.TRUST_ADMIN_KEY }}
+        run: node scripts/repair-gss-trustee-roster-staging.mjs
+
+      - name: Install Chromium for mobile and desktop QA
+        run: npx playwright install chromium
+
+      - name: Run full mobile and desktop GSS website QA
+        env:
+          TRUST_ADMIN_KEY: ${{ secrets.TRUST_ADMIN_KEY }}
+        run: node scripts/qa-staging.mjs
+
+      - name: Verify production hostname and staging Worker expose the same approved Trustee board
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+
+          const expected = [
+            { id:"TRT-GAJANAND", slug:"gajanand-pandey-gaurav", full_name_en:"Gajanand Pandey (Gaurav)", role_en:"President" },
+            { id:"TRT-ABHISHEK", slug:"abhishek-jaiswal", full_name_en:"Abhishek Jaiswal", role_en:"Secretary" },
+            { id:"TRT-SHIVAM", slug:"shivam-chaurasia", full_name_en:"Shivam Chaurasia", role_en:"Treasurer" },
+            { id:"TRT-VISHAL", slug:"vishal-jaiswal", full_name_en:"Vishal Jaiswal", role_en:"Media Lead" }
+          ];
+          for (const base of ["https://gangasevasangat.com","https://gss-website-staging.sgangaseva.workers.dev"]) {
+            const response = await fetch(base + "/api/trust/trustees", { headers:{Accept:"application/json", "Cache-Control":"no-store"}, cache:"no-store" });
+            assert.equal(response.status, 200, base + " Trustee API must return HTTP 200");
+            const payload = await response.json();
+            assert.equal(payload.success, true, base + " Trustee API success flag");
+            const trustees = (payload.items || []).filter(row => row.profile_type === "TRUSTEE");
+            assert.deepEqual(trustees.map(row => ({id:String(row.id),slug:row.slug,full_name_en:row.full_name_en,role_en:row.role_en})), expected, base + " must expose only the approved four-person board in canonical order");
+            for (const row of expected) {
+              const profile = await fetch(base + "/trustees/" + row.slug, { cache:"no-store" });
+              assert.equal(profile.status, 200, base + " published Trustee profile must resolve: " + row.slug);
+              const html = await profile.text();
+              assert.ok(html.includes(row.full_name_en), base + " SSR profile must render the exact Trustee name: " + row.slug);
+            }
+            const seva = await fetch(base + "/api/trust/seva-parivar", { headers:{Accept:"application/json"}, cache:"no-store" });
+            assert.equal(seva.status, 200, base + " Seva Parivar API must remain healthy");
+            const sevaData = await seva.json();
+            assert.ok((sevaData.items || []).some(row => /babu yadav/i.test(row.full_name_en || "")), base + " separate published SEVA_TEAM entry must remain untouched");
+            console.log("PASS: " + base + " exposes the same four published Trustees and preserves the separate Seva Parivar feed.");
+          }
+          JS
+
+      - name: Upload Trustee repair report and visual QA screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gss-trustee-card-repair-qa
+          path: |
+            trustee-roster-migration-report.json
+            qa-screenshots/
+          if-no-files-found: warn
+          retention-days: 7
