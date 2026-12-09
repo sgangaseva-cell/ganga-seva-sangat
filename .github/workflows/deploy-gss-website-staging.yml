@@ -14,6 +14,7 @@ on:
       - "scripts/qa-staging.mjs"
       - "scripts/repair-gss-trustee-roster-staging.mjs"
       - ".github/workflows/repair-gss-trustee-roster-staging.yml"
+      - "docs/gss-trustee-roster-repair-approval-2026-12-09.md"
   workflow_dispatch:
     inputs:
       confirm_staging_deploy:
