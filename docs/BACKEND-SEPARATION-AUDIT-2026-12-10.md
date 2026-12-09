@@ -59,3 +59,24 @@ Separate the Ganga Seva Sangat Trust backend from Kashi Seva Assistance without 
 - Both UI/release baselines remain preserved in their `backup/public-launch-baseline-2026-12-10` branches.
 
 This report records findings and a guarded sequence only. It does not authorize or perform a deployment or data migration.
+
+
+## Follow-up implementation preparation — 10 December 2026
+
+A separate feature branch, `feature/trust-d1-bootstrap-2026-12-10`, now contains a standalone Trust D1 bootstrap migration. It creates the existing seven-column `audit_logs` contract only when absent. Trust Worker SQL/API names remain unchanged; in an isolated Trust database, the table will contain only Trust events. KSA continues to use its own `audit_logs` table in its own database after cutover.
+
+The SQLite preflight passed on 10 December 2026:
+- Fresh standalone schema: all eight Trust runtime tables present.
+- KSA-only tables: absent.
+- Trust Update media, Trustee photo and AI quota columns: present.
+- Legacy Trustee retirement: expected Trust audit row present.
+- Existing shared database simulation: the bootstrap leaves the current audit_logs schema and a KSA audit row unchanged.
+
+Files prepared:
+- `db/trust-migrations/trust_20261129_audit_logs_bootstrap.sql`
+- `scripts/test-trust-standalone-d1.py`
+- `docs/TRUST-D1-STANDALONE-BOOTSTRAP-2026-12-10.md`
+
+This feature branch is not deployed or merged. No remote database, Worker, binding, route, R2 bucket/object, secret, custom domain or DNS record has been changed.
+
+The next safe action remains blocked on two verified facts: (1) a fresh read-only inventory must confirm the intended purpose and current emptiness/unbound state of `gss_live` before selecting it as the Trust D1 target; and (2) production and staging must not share one Worker when they use different Trust databases. Because the user previously prohibited creating another Worker, no new Worker has been created and no staging-named Worker has been rebound to production data.
