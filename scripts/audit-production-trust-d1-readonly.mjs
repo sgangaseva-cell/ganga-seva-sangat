@@ -86,5 +86,5 @@ await fs.writeFile(process.env.GITHUB_STEP_SUMMARY,[
 "Only schema metadata, migration names and aggregate row counts were queried. No row contents or personal data were read. No writes were performed."
 ].join("\n")+"\n",{flag:"a"});
 console.log("PASS: read-only D1 audit completed for "+reports.length+" databases.");
-for(const x of reports)console.log(x.database_name+": "+x.trust_tables_present.length+"/6 Trust tables; complete="+x.trust_schema_complete);
-console.log("Production Trust schema candidates: "+report.production_trust_db_candidates.length);
+for(const x of reports)console.log(x.database_name+": "+x.trust_runtime_tables_present.length+"/8 Trust runtime tables; complete="+x.trust_runtime_schema_complete);
+console.log("Production Trust runtime schema candidates: "+report.production_trust_db_candidates.length);
