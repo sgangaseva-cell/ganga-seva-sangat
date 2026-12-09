@@ -156,10 +156,17 @@ if (missingAlt.length) {
   for (const item of missingAlt) fail("Image without alt text: " + item);
 } else pass("All image elements have an alt attribute.");
 
+const workerRoutedGovernancePdfs = new Set(["pdf/registration.pdf", "pdf/trust-deed.pdf"]);
 for (const link of localLinks) {
   const target = resolve(dist, link.path);
   const info = await stat(target).catch(() => null);
-  if (!info?.isFile()) fail(link.page + ": broken local link/asset -> " + link.path);
+  if (!info?.isFile()) {
+    if (workerRoutedGovernancePdfs.has(link.path)) {
+      pass(link.path + " is intentionally served by the existing Trust Worker route, not the static package.");
+    } else {
+      fail(link.page + ": broken local link/asset -> " + link.path);
+    }
+  }
 }
 pass("Checked " + localLinks.length + " internal page, script, image and stylesheet references.");
 
