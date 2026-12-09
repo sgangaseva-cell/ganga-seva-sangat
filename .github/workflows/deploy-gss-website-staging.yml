@@ -11,6 +11,9 @@ on:
       - "db/trust-migrations/trust_20261204_assistant_usage_limit.sql"
       - ".github/workflows/audit-production-trust-d1-readonly.yml"
       - "scripts/audit-production-trust-d1-readonly.mjs"
+      - "scripts/qa-staging.mjs"
+      - "scripts/repair-gss-trustee-roster-staging.mjs"
+      - ".github/workflows/repair-gss-trustee-roster-staging.yml"
   workflow_dispatch:
     inputs:
       confirm_staging_deploy:
