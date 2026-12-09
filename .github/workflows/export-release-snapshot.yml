@@ -1,0 +1,54 @@
+name: Export verified GSS release snapshot
+
+on:
+  push:
+    branches:
+      - release-snapshot-2026-12-09
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: gss-release-snapshot-export
+  cancel-in-progress: false
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout packaging branch and full source history
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+
+      - name: Create exact source archive and separate workspace archive
+        shell: bash
+        env:
+          VERIFIED_SOURCE_SHA: 3aaf5286d971533f91577f520a75554f0899962b
+        run: |
+          set -euo pipefail
+          mkdir -p package
+          git cat-file -e "${VERIFIED_SOURCE_SHA}^{commit}"
+          git archive --format=zip --output="package/Ganga-Seva-Sangat_Source_3aaf5286d971.zip" "${VERIFIED_SOURCE_SHA}"
+          zip -qr package/GSS_Project_Workspace.zip project-workspace
+          cp project-workspace/projects/gss-trust-website/RELEASE-MANIFEST.md package/RELEASE-MANIFEST.md
+          {
+            echo "Repository: sgangaseva-cell/ganga-seva-sangat"
+            echo "Verified source commit: ${VERIFIED_SOURCE_SHA}"
+            echo "Packaging branch: ${GITHUB_REF_NAME}"
+            echo "Packaging commit: ${GITHUB_SHA}"
+            echo "Staging QA run: 48279042640"
+            echo "Production status: NOT cleared for full dynamic cutover; dedicated production Trust backend isolation remains required."
+          } > package/SNAPSHOT-INFO.txt
+          sha256sum package/*.zip > package/SHA256SUMS.txt
+
+      - name: Upload release snapshot bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: gss-release-snapshot-2026-12-09
+          path: package/*
+          if-no-files-found: error
+          retention-days: 30
