@@ -1,3 +1,5 @@
+import { trustEnvForRequest } from "./trust-host-env.mjs";
+
 const TOKEN_TTL_SECONDS = 15 * 60;
 const GSS_PUBLIC_HTML_PATHS = new Set([
   "/", "/index.html", "/seva-vistar.html", "/sangat-seva.html",
@@ -652,7 +654,7 @@ async function handleTrustApi(request, env, url) {
       "SELECT COUNT(*) AS count FROM sqlite_master WHERE type='table' AND name IN ('trust_enquiries','trust_volunteer_applications','trust_seva_requests','trust_messages','trust_updates','trust_trustees','audit_logs','trust_ai_daily_usage')"
     ).first();
     return Number(row?.count) === 8
-      ? json({ success: true, service: "GSS Trust Website", database: "connected", schema: "ready" })
+      ? json({ success: true, service: "GSS Trust Website", database: "connected", schema: "ready", environment: env.GSS_TRUST_ENVIRONMENT || "staging" })
       : json({ success: false, error: "TRUST_SCHEMA_NOT_READY" }, 503);
   }
 
@@ -1144,6 +1146,7 @@ async function handleTrustApi(request, env, url) {
 
 export default {
   async fetch(request, env) {
+    const runtimeEnv = trustEnvForRequest(request, env);
     const url = new URL(request.url);
     const path = url.pathname;
 
@@ -1153,8 +1156,8 @@ export default {
         return new Response(null, { status: 301, headers: { Location: new URL("/#trustees", url.origin).toString(), "Cache-Control": "no-store", "CDN-Cache-Control": "no-store", "Cloudflare-CDN-Cache-Control": "no-store", "X-Robots-Tag": "noindex, follow" } });
       }
       // Preserve old query URLs, but first honour a matching published profile.
-      const published = env.DB
-        ? await env.DB.prepare("SELECT slug FROM trust_trustees WHERE slug=? AND status='PUBLISHED' LIMIT 1").bind(slug).first()
+      const published = runtimeEnv.DB
+        ? await runtimeEnv.DB.prepare("SELECT slug FROM trust_trustees WHERE slug=? AND status='PUBLISHED' LIMIT 1").bind(slug).first()
         : null;
       const destination = published
         ? new URL("/trustees/" + encodeURIComponent(slug), url.origin)
@@ -1167,8 +1170,8 @@ export default {
       }});
     }
     const profileMatch = path.match(/^\/trustees\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/i);
-    if (profileMatch) return serveTrusteeProfile(request, env, url, profileMatch[1].toLowerCase());
-    if (path === "/sitemap.xml") return serveTrustSitemap(request, env, url);
+    if (profileMatch) return serveTrusteeProfile(request, runtimeEnv, url, profileMatch[1].toLowerCase());
+    if (path === "/sitemap.xml") return serveTrustSitemap(request, runtimeEnv, url);
 
     // Retired public Trust URLs: map only documented, equivalent destinations.
     // Preserve only the known legacy employment/skills selectors; discard arbitrary query data.
@@ -1201,7 +1204,7 @@ export default {
     if (legacyRedirects[path]) return Response.redirect(new URL(legacyRedirects[path], url.origin), 301);
 
     if (!path.startsWith("/api/")) {
-      if (!env.ASSETS) return new Response("Not Found", { status: 404 });
+      if (!runtimeEnv.ASSETS) return new Response("Not Found", { status: 404 });
       const isHtmlDocument = path === "/" || path.endsWith("/") || path.endsWith(".html");
 
       if (!isHtmlDocument) {
@@ -1211,7 +1214,7 @@ export default {
           path === "/robots.txt" ||
           path === "/manifest.webmanifest"
         );
-        const assetResponse = await env.ASSETS.fetch(request);
+        const assetResponse = await runtimeEnv.ASSETS.fetch(request);
         if (!isCacheableAsset || !assetResponse.ok) return assetResponse;
 
         const isLongLivedAsset = /\.(?:avif|webp|jpe?g|png|gif|svg|ico|woff2?|mp4|webm|pdf)$/i.test(path);
@@ -1234,9 +1237,9 @@ export default {
       assetHeaders.delete("If-None-Match");
       assetHeaders.delete("If-Modified-Since");
       const assetRequest = new Request(request, { headers: assetHeaders });
-      const assetResponse = await env.ASSETS.fetch(assetRequest);
+      const assetResponse = await runtimeEnv.ASSETS.fetch(assetRequest);
       const responseHeaders = new Headers(assetResponse.headers);
-      responseHeaders.set("X-GSS-HTML-Source", "gss-website-staging");
+      responseHeaders.set("X-GSS-HTML-Source", runtimeEnv.GSS_TRUST_ENVIRONMENT === "production" ? "gss-trust-production" : "gss-website-staging");
 
       if (request.method === "GET" && GSS_PUBLIC_HTML_PATHS.has(path) && assetResponse.ok) {
         // The public pages are static. Dynamic Trustee, updates and form data
@@ -1266,10 +1269,10 @@ export default {
     }
     if (request.method === "OPTIONS") return new Response(null, { status: 204 });
 
-    if (!env.DB) return json({ success: false, error: "TRUST_DB_BINDING_MISSING" }, 503);
+    if (!runtimeEnv.DB) return json({ success: false, error: "TRUST_DB_BINDING_MISSING" }, 503);
 
     try {
-      return await handleTrustApi(request, env, url);
+      return await handleTrustApi(request, runtimeEnv, url);
     } catch (error) {
       if (["REQUEST_TOO_LARGE","MEDIA_REQUEST_TOO_LARGE","IMAGE_TOO_LARGE_MAX_12_MB","VIDEO_TOO_LARGE_MAX_35_MB"].includes(error?.message)) return json({ success: false, error: error.message }, 413);
       if (error?.message === "INVALID_JSON") return json({ success: false, error: "INVALID_JSON" }, 400);
