@@ -14,6 +14,7 @@ const htmlFiles = [
   "sahyog.html",
   "trust-admin.html",
   "trustee-profile.html",
+  "kashi-seva-assistance.html",
 ];
 
 const servicePdfFiles = [
@@ -98,8 +99,8 @@ if (copiedPdfs.length !== 4) {
 }
 
 const copiedPages = htmlFiles.filter((file) => existsSync(path.join(out, file)));
-if (copiedPages.length !== 8) {
-  throw new Error("Production output contains " + copiedPages.length + "/8 HTML pages.");
+if (copiedPages.length !== 9) {
+  throw new Error("Production output contains " + copiedPages.length + "/9 HTML pages.");
 }
 
 // The two governance PDFs remain on the existing production handler.
