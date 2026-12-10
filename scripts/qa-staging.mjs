@@ -56,8 +56,8 @@ async function testMockedTrustForm(page, type, fields, reference) {
  await page.unroute(endpoint);
 }
 try{for(const v of viewports){const ctx=await browser.newContext({viewport:{width:v.width,height:v.height},deviceScaleFactor:v.deviceScaleFactor,reducedMotion:"no-preference"});await mkdir("qa-screenshots/"+v.name,{recursive:true});
-for(const route of routes){const page=await ctx.newPage();const errors=[];const bad=[];page.on("pageerror",e=>errors.push(e.message));page.on("response",r=>{if(new URL(r.url()).origin===new URL(base).origin&&r.status()>=400)bad.push(r.status()+" "+r.url())});
-try{if(route==="/kashi-seva-assistance.html")await page.addInitScript(()=>localStorage.setItem("gss-language","hi"));const response=await page.goto(base+route,{waitUntil:"domcontentloaded",timeout:45000});assert.equal(response&&response.status(),200,"HTTP failure");await page.waitForTimeout(500);
+for(const route of routes){const page=await ctx.newPage();const errors=[];const bad=[];const videoRequests=[];page.on("request",r=>{if(/\/assets\/video\/GSS_Hero_Web_1600x900\.(webm|mp4)(?:[?#]|$)/i.test(r.url()))videoRequests.push(r.url())});page.on("pageerror",e=>errors.push(e.message));page.on("response",r=>{if(new URL(r.url()).origin===new URL(base).origin&&r.status()>=400)bad.push(r.status()+" "+r.url())});
+try{if(route==="/kashi-seva-assistance.html")await page.addInitScript(()=>localStorage.setItem("gss-language","hi"));const response=await page.goto(base+route,{waitUntil:"domcontentloaded",timeout:45000});assert.equal(response&&response.status(),200,"HTTP failure");await page.waitForTimeout(500);if(route==="/"||route==="/index.html")assert.equal(videoRequests.length,0,"Homepage must not download the intro video before a visitor presses Play");
 if(route.startsWith("/trustees/")){
  await page.waitForFunction(()=>document.querySelector("#profile")&&!document.querySelector("#profile").classList.contains("hide"),null,{timeout:12000});
  assert.equal(await page.locator("#profileHistory,#historyTitle,.history-list,.history-entry").count(),0,"Standalone public Trustee profile must not render edit history.");
@@ -881,7 +881,7 @@ await page.locator("#gss-media-archive .gss-media-item img").first().click();
 assert.equal(await page.locator("#galleryDialog").evaluate(d=>d.open),true,"Archive photo lightbox did not open");
 assert.ok((await page.locator("#galleryDialogCaption").innerText()).trim(),"Archive photo lightbox caption missing");
 await page.locator("#galleryDialog [data-dialog-close]").click();
-const mediaSources=await page.locator("#gss-media-video video source").evaluateAll(es=>es.map(e=>e.getAttribute("src")));
+const galleryVideo=page.locator("#gss-media-video video");\nassert.equal(await galleryVideo.getAttribute("preload"),"none","Gallery video must not preload media before a visitor chooses Play");\nassert.equal(await galleryVideo.getAttribute("autoplay"),null,"Gallery video must remain user-controlled");\nconst mediaSources=await galleryVideo.locator("source").evaluateAll(es=>es.map(e=>e.getAttribute("src")));
 assert.deepEqual(mediaSources,["./assets/video/GSS_Hero_Web_1600x900.webm","./assets/video/GSS_Hero_Web_1600x900.mp4"],"Video source fallbacks changed");
 assert.equal(await page.locator("#seva .card-open").count(),4,"All four Seva cards need a visible destination");
 assert.equal(await page.locator("#stories .story-open").count(),7,"All seven Seva story cards need an archive action");
