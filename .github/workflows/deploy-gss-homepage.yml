@@ -206,14 +206,42 @@ jobs:
           echo "CLOUDFLARE_ACCOUNT_ID=$account_id" >> "$GITHUB_ENV"
           echo "PASS: verified GSS zone and account."
 
+      - name: Read-only audit of current Production route ownership and Worker bindings
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && steps.release_approval.outputs.approved == 'true') }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GSS_ZONE_ID: b4914b66a3fa479a1d9dc4d888392f18
+          GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
+        run: node scripts/audit-production-bindings-readonly.mjs
+
       - name: Verify existing Production Trust API and public governance PDFs before changing routes
         if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && steps.release_approval.outputs.approved == 'true') }}
         shell: bash
         run: |
           set -euo pipefail
           base="https://gangasevasangat.com"
-          health="$(curl --silent --show-error --fail --max-time 30 "$base/api/trust/health")"
-          echo "$health" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") is True and d.get("database") == "connected" and d.get("schema") == "ready", d; print("PASS: existing Production Trust API and database are healthy.")'
+          health_file="$(mktemp)"
+          headers_file="$(mktemp)"
+          trap 'rm -f "$health_file" "$headers_file"' EXIT
+          health_status="$(curl --silent --show-error --max-time 30 --dump-header "$headers_file" --output "$health_file" --write-out "%{http_code}" "$base/api/trust/health")"
+          if [ "$health_status" != "200" ]; then
+            location="$(awk 'BEGIN { IGNORECASE=1 } /^location:/ { sub(/\r$/, ""); sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file")"
+            content_type="$(awk 'BEGIN { IGNORECASE=1 } /^content-type:/ { sub(/\r$/, ""); sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file")"
+            cf_ray="$(awk 'BEGIN { IGNORECASE=1 } /^cf-ray:/ { sub(/\r$/, ""); sub(/^[^:]*:[[:space:]]*/, ""); print; exit }' "$headers_file")"
+            body_bytes="$(wc -c < "$health_file" | tr -d ' ')"
+            body_preview="$(head -c 240 "$health_file" | tr '\r\n' '  ')"
+            echo "::error::Production Trust API health must return HTTP 200 JSON; received HTTP $health_status; Content-Type=$content_type; Location=$location; CF-Ray=$cf_ray; body_bytes=$body_bytes."
+            echo "Response preview (first 240 bytes): $body_preview"
+            exit 1
+          fi
+          python3 - "$health_file" <<'PY'
+          import json,sys
+          with open(sys.argv[1], encoding="utf-8") as source:
+              data=json.load(source)
+          if data.get("success") is not True or data.get("database") != "connected" or data.get("schema") != "ready":
+              raise SystemExit("Existing Production Trust API/database health payload is not ready: " + repr(data)[:800])
+          print("PASS: existing Production Trust API and database are healthy.")
+          PY
           trustees="$(curl --silent --show-error --fail --max-time 30 "$base/api/trust/trustees")"
           echo "$trustees" | python3 -c 'import json,sys; d=json.load(sys.stdin); assert d.get("success") is True and isinstance(d.get("items"),list) and len(d["items"]) >= 1, d; print("PASS: existing Production Trustee API returns public profiles.")'
           for endpoint in enquiries updates; do
