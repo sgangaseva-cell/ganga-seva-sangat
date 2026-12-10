@@ -62,3 +62,7 @@ The latest live inventory shows both public hostnames are intercepted by the Clo
 ## 11 December 2026 — final read-only production database inventory
 
 The read-only Cloudflare production inventory is being extended to print the names and IDs of the existing D1 databases and names of existing R2 buckets. This is to identify an already-provisioned dedicated production backend before creating any new resource or moving data. No Access rule or Worker custom domain is changed by this diagnostic.
+
+## 11 December 2026 — read-only D1 schema inspection
+
+The inventory shows existing non-staging databases named `gss_live` and `gss_kashi_seva_db`. A read-only query of `sqlite_master` will identify the table names in those two databases only. No customer rows, PII, or booking records are read or changed.
