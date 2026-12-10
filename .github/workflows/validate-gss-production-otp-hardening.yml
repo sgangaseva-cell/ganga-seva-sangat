@@ -1,0 +1,87 @@
+name: "Validate GSS production OTP hardening"
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - ".github/triggers/validate-gss-otp-hardening-2026-12-11.md"
+
+permissions:
+  contents: read
+
+jobs:
+  validate-otp-admin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout isolated GSS production hardening branch
+        uses: actions/checkout@v4
+        with:
+          ref: release/gss-production-otp-hardening-2026-12-11
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate JavaScript syntax and Access identity wiring
+        shell: bash
+        run: |
+          set -euo pipefail
+          node --check worker/index.js
+          node --check assets/js/trust-admin.js
+          python3 - <<'PY'
+          from pathlib import Path
+          worker=Path("worker/index.js").read_text(encoding="utf-8")
+          admin=Path("assets/js/trust-admin.js").read_text(encoding="utf-8")
+          page=Path("trust-admin.html").read_text(encoding="utf-8")
+          required=[
+              "async fetch(request, env, ctx)",
+              "async function handleTrustApi(request, env, url, ctx)",
+              "ctx.access.getIdentity()",
+              "TRUST_ADMIN_EMAILS",
+              "isAdmin(request, env, ctx)",
+              "CLOUDFLARE_ACCESS_OTP_REQUIRED"
+          ]
+          for marker in required:
+              if marker not in worker:
+                  raise SystemExit("Missing Worker OTP hardening marker: "+marker)
+          if "TRUST_ADMIN_KEY" in worker or "TRUST_ADMIN_KEY" in admin:
+              raise SystemExit("Shared Admin key reference remains.")
+          for marker in ("sessionStorage","tokenKey","Authorization=","/api/trust/auth"):
+              if marker in admin:
+                  raise SystemExit("Legacy browser shared-token flow remains: "+marker)
+          if 'id="adminKey"' in page:
+              raise SystemExit("Trust Admin password input remains in HTML.")
+          if "startTrustAdmin();" not in admin:
+              raise SystemExit("Access-first Admin bootstrap is missing.")
+          if '"/cdn-cgi/access/logout"' not in admin:
+              raise SystemExit("Logout does not clear the Cloudflare Access session.")
+          if worker.count("isAdmin(request, env, ctx)") < 2:
+              raise SystemExit("One or more Trust Admin routes are not checking Access identity.")
+          print("PASS: Worker uses Access OTP identity and the configured email allowlist.")
+          print("PASS: no shared Trust Admin key, browser bearer token, or password field remains.")
+          PY
+
+      - name: Build the complete static Trust website package
+        run: |
+          npm install --no-save --no-package-lock --legacy-peer-deps wrangler@4.160.1
+          npm run build:homepage
+          test -s dist/index.html
+          test -s dist/trust-admin.html
+          test -s dist/assets/js/trust-admin.js
+
+      - name: Validate all static pages and the protected Admin route source
+        shell: bash
+        run: |
+          set -euo pipefail
+          pages=(index.html seva-vistar.html sangat-seva.html sahyog-kendra.html seva-abhilekh.html sahyog.html trust-admin.html trustee-profile.html kashi-seva-assistance.html)
+          for page in "${pages[@]}"; do test -s "dist/$page"; done
+          grep -Fq 'Cloudflare email OTP' dist/trust-admin.html
+          ! grep -Eiq 'AAFTG3662H|Permanent Account Number' dist/index.html
+          echo "PASS: nine static pages, Trust Admin OTP guidance and privacy checks."
+
+      - name: Record validation-only result
+        run: |
+          echo "PASS: source/build validation only. No production Worker, D1, R2, Access, DNS or route was changed."
