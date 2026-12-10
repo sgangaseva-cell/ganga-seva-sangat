@@ -246,6 +246,39 @@ jobs:
           PY
 
           python3 - <<'PY'
+          import json, os, urllib.request, urllib.error
+          token=os.environ["CLOUDFLARE_API_TOKEN"]
+          account=os.environ["CLOUDFLARE_ACCOUNT_ID"]
+          databases={
+              "gss_live":"b9953dfc-436b-41fb-a2c9-974d78f26bfc",
+              "gss_kashi_seva_db":"4593c818-4398-4cfd-a487-171aad9c104b"
+          }
+          for name, database_id in databases.items():
+              url=f"https://api.cloudflare.com/client/v4/accounts/{account}/d1/database/{database_id}/query"
+              request=urllib.request.Request(
+                  url,
+                  data=json.dumps({"sql":"SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name LIMIT 100"}).encode("utf-8"),
+                  method="POST",
+                  headers={"Authorization":"Bearer "+token,"Content-Type":"application/json","Accept":"application/json"}
+              )
+              try:
+                  with urllib.request.urlopen(request,timeout=25) as response:
+                      payload=json.loads(response.read().decode("utf-8"))
+                  result=payload.get("result",[])
+                  if isinstance(result,dict): result=[result]
+                  rows=[]
+                  for section in result if isinstance(result,list) else []:
+                      if isinstance(section,dict):
+                          rows.extend(section.get("results",[]) or [])
+                  tables=sorted(str(row.get("name","")) for row in rows if isinstance(row,dict) and row.get("name"))
+                  print("READ-ONLY D1 SCHEMA: "+json.dumps({"database":name,"http_status":response.status,"success":payload.get("success"),"table_count":len(tables),"tables":tables},ensure_ascii=False))
+              except urllib.error.HTTPError as error:
+                  print("READ-ONLY D1 SCHEMA: "+json.dumps({"database":name,"http_status":error.code,"error":error.read(700).decode("utf-8","replace")[:500]},ensure_ascii=False))
+              except Exception as error:
+                  print("READ-ONLY D1 SCHEMA: "+json.dumps({"database":name,"error":str(error)[:500]},ensure_ascii=False))
+          PY
+
+          python3 - <<'PY'
           import os, urllib.request, urllib.error, json
           token=os.environ["CLOUDFLARE_API_TOKEN"]
           account=os.environ["CLOUDFLARE_ACCOUNT_ID"]
