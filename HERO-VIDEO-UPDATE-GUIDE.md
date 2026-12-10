@@ -13,3 +13,7 @@ Keep the filename and folder exactly the same. If you want to use a different fi
 The current homepage video remains the fallback if the settings file cannot be loaded. Reduced-motion handling, muted autoplay, looping, and visibility-aware playback remain enabled.
 
 Do not upload private, copyrighted, or unapproved footage. This change is source-only; it does not deploy the production website.
+
+## Staging bandwidth guard
+
+The redesigned staging homepage uses a static hero image. The introduction film is available in the Gallery only and must remain user-controlled with `preload="none"`. Do not add `autoplay` or change the preload setting to `metadata` / `auto`. The staging browser QA checks that opening the homepage makes zero MP4/WebM requests before a visitor chooses Play, while preserving the WebM-first and MP4-fallback sources.
