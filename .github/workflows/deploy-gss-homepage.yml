@@ -254,6 +254,41 @@ jobs:
               body=error.read(1200).decode("utf-8","replace")
               print("=== CLOUDFLARE ACCESS APPS ===")
               print(json.dumps({"http_status":error.code,"error":body[:1000]},ensure_ascii=False))
+
+          app_id="3137d43c-a42a-4605-a809-cadba1938bdd"
+          for suffix in ("/access/apps/"+app_id, "/access/apps/"+app_id+"/policies"):
+              request=urllib.request.Request(
+                  "https://api.cloudflare.com/client/v4/accounts/"+account+suffix,
+                  headers={"Authorization":"Bearer "+token,"Accept":"application/json"}
+              )
+              try:
+                  with urllib.request.urlopen(request,timeout=25) as response:
+                      payload=json.loads(response.read().decode("utf-8"))
+                  result=payload.get("result",[])
+                  if suffix.endswith("/policies"):
+                      rows=result if isinstance(result,list) else (result.get("policies",[]) if isinstance(result,dict) else [])
+                      safe=[]
+                      for row in rows:
+                          def selector_types(key):
+                              return sorted({str(item.get("type","")) for item in row.get(key,[]) if isinstance(item,dict)})
+                          safe.append({
+                              "id":row.get("id"),
+                              "name":row.get("name"),
+                              "decision":row.get("decision"),
+                              "precedence":row.get("precedence"),
+                              "include_types":selector_types("include"),
+                              "exclude_types":selector_types("exclude"),
+                              "require_types":selector_types("require")
+                          })
+                      print("=== ACCESS POLICY DETAILS ===")
+                      print(json.dumps({"http_status":response.status,"success":payload.get("success"),"policies":safe},ensure_ascii=False))
+                  else:
+                      app=result if isinstance(result,dict) else {}
+                      print("=== ACCESS APPLICATION DETAILS ===")
+                      print(json.dumps({"http_status":response.status,"success":payload.get("success"),"app":{k:app.get(k) for k in ("id","name","type","domain","self_hosted_domains","path","session_duration","auto_redirect_to_identity","skip_interstitial")}},ensure_ascii=False))
+              except urllib.error.HTTPError as error:
+                  print("=== ACCESS DETAIL READ ===")
+                  print(json.dumps({"path":suffix,"http_status":error.code,"error":error.read(900).decode("utf-8","replace")[:700]},ensure_ascii=False))
           PY
 
           for probe_url in "https://gangasevasangat.com/" "https://gangasevasangat.com/api/trust/health" "https://assist.gangasevasangat.com/" "https://assist.gangasevasangat.com/api/health"; do
