@@ -237,6 +237,12 @@ jobs:
           print("=== READ-ONLY DNS ===")
           for item in p.get("dns_records", []):
               print(json.dumps(item, ensure_ascii=False, sort_keys=True))
+          print("=== AVAILABLE D1 DATABASES ===")
+          for item in p.get("d1_databases", []):
+              print(json.dumps(item, ensure_ascii=False, sort_keys=True))
+          print("=== AVAILABLE R2 BUCKETS ===")
+          for item in p.get("r2_buckets", []):
+              print(json.dumps(item, ensure_ascii=False, sort_keys=True))
           PY
 
           python3 - <<'PY'
