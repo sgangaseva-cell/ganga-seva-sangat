@@ -38,3 +38,9 @@ Before deployment, verify the existing Production Trust API/database, public Tru
 After deployment, verify all nine live Trust pages, Gallery images, service documents, redirects, Trust API, Admin authentication, governance PDF routes, and confirm both app subdomains remain available and unchanged.
 
 This approval-marker update activates the guarded Production workflow. It does not override any technical safety gate and does not authorize a subdomain or backend migration.
+
+## 11 December 2026 — guarded diagnostic retry
+
+The first guarded production attempt built and validated the nine-page static package and passed the Wrangler dry-run, but stopped at the existing live Trust API health preflight because the endpoint returned an empty/non-JSON body. No Production Worker or route was changed.
+
+A read-only Cloudflare route/Worker/D1/R2 inventory and an HTTP diagnostic have now been added before the preflight. The next attempt must record the exact status, Location, Content-Type and Cloudflare Ray ID for the existing Trust API health URL. Do not deploy or attach routes unless the existing Trust backend is verified healthy and its dedicated non-staging D1/R2 bindings pass. A failed or redirected health endpoint remains a hard stop.
