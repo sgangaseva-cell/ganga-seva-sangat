@@ -1,12 +1,18 @@
 (()=>{"use strict";
-const tokenKey="gss.trust.admin.token";let token=sessionStorage.getItem(tokenKey)||"";const $=id=>document.getElementById(id);
+const $=id=>document.getElementById(id);
 const names={dashboard:"Trust Dashboard",enquiries:"Contact Enquiries",volunteers:"Volunteer Applications",seva:"Seva Requests",trustees:"Seva Parivar & Trustee Directory",updates:"Trust Updates",messages:"Message Logs",audit:"Audit Trail"};
 function requestedPage(){const page=new URLSearchParams(window.location.search).get("page");return Object.prototype.hasOwnProperty.call(names,page)?page:"dashboard"}
 const headers={"Content-Type":"application/json","Accept":"application/json"};
 function node(tag,value,cls){const n=document.createElement(tag);if(cls)n.className=cls;n.textContent=value==null?"":String(value);return n}
-function loginView(msg=""){ $("appView").classList.add("hidden");$("loginView").classList.remove("hidden");$("loginStatus").textContent=msg;$("loginStatus").className="status error"}
+function loginView(msg=""){ $("appView").classList.add("hidden");$("loginView").classList.remove("hidden");const form=$("loginForm");if(form)form.classList.add("hidden");$("loginStatus").textContent=msg;$("loginStatus").className="status error"}
 function appView(){ $("loginView").classList.add("hidden");$("appView").classList.remove("hidden");$("connectionTag").textContent="Trust D1 API"}
-async function api(path,method="GET",body){const h={...headers};if(token)h.Authorization="Bearer "+token;const r=await fetch(path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",credentials:"same-origin"});let d={};try{d=await r.json()}catch{}if(r.status===401){token="";sessionStorage.removeItem(tokenKey);loginView("Session समाप्त हुई। फिर से प्रवेश करें।")}if(!r.ok||d.success===false)throw Error(d.error||("API "+r.status));return d}
+async function api(path,method="GET",body){
+ const r=await fetch(path,{method,headers,body:body===undefined?undefined:JSON.stringify(body),cache:"no-store",credentials:"same-origin"});
+ let d={};try{d=await r.json()}catch{}
+ if(r.status===401)loginView("Cloudflare Access OTP session आवश्यक है। अधिकृत email से sign in करें।");
+ if(!r.ok||d.success===false)throw Error(d.error||("API "+r.status));
+ return d
+}
 function showPage(p){document.querySelectorAll(".page").forEach(x=>x.classList.toggle("hidden",x.id!=="page-"+p));document.querySelectorAll("[data-page]").forEach(x=>x.classList.toggle("active",x.dataset.page===p));const namesOnly=p==="audit"&&new URLSearchParams(window.location.search).get("filter")==="names";$("pageTitle").textContent=namesOnly?"Names Audit Trail":(names[p]||"Trust Admin");$("sidebar").classList.remove("open");if(p!=="dashboard")loadPage(p)}
 function empty(tbodyId,cols){const tb=$(tbodyId);tb.replaceChildren();const tr=document.createElement("tr"),td=node("td","अभी कोई रिकॉर्ड नहीं है।","empty");td.colSpan=cols;tr.append(td);tb.append(tr)}
 function date(v){if(!v)return "—";const d=new Date(v);return Number.isNaN(d.getTime())?String(v):d.toLocaleString("hi-IN")}
@@ -55,7 +61,7 @@ function loadTrusteeAdminImage(img,url){
  const value=String(url||"");
  if(!value)return;
  if(!value.startsWith("/api/trust/admin/trustees/")){img.src=value;img.classList.remove("hidden");return}
- const headers={Accept:"image/*"};if(token)headers.Authorization="Bearer "+token;
+ const headers={Accept:"image/*"};
  fetch(value,{headers,cache:"no-store",credentials:"same-origin"}).then(response=>{if(!response.ok)throw Error("Photo preview "+response.status);return response.blob()}).then(blob=>{
   const objectUrl=URL.createObjectURL(blob);
   if(img.dataset.gssObjectUrl)URL.revokeObjectURL(img.dataset.gssObjectUrl);
@@ -92,19 +98,19 @@ async function compressTrusteePhoto(file){
 }
 async function uploadTrusteePhoto(trusteeId,file){
  const fd=new FormData();fd.append("photo",file,file.name||"trustee-photo.webp");
- const headers={Accept:"application/json"};if(token)headers.Authorization="Bearer "+token;
+ const headers={Accept:"application/json"};
  const response=await fetch("/api/trust/admin/trustees/"+encodeURIComponent(trusteeId)+"/photo",{method:"POST",headers,body:fd,cache:"no-store",credentials:"same-origin"});
  let data={};try{data=await response.json()}catch{}
- if(response.status===401){token="";sessionStorage.removeItem(tokenKey);loginView("Session समाप्त हुई। फिर से प्रवेश करें।")}
+ if(response.status===401)loginView("Cloudflare Access OTP session आवश्यक है। अधिकृत email से sign in करें।")
  if(!response.ok||data.success===false)throw Error(data.error||("Upload "+response.status));
  return data;
 }
 async function uploadTrusteeBackground(trusteeId,file){
  const fd=new FormData();fd.append("background",file,file.name||"trustee-background.webp");
- const headers={Accept:"application/json"};if(token)headers.Authorization="Bearer "+token;
+ const headers={Accept:"application/json"};
  const response=await fetch("/api/trust/admin/trustees/"+encodeURIComponent(trusteeId)+"/background",{method:"POST",headers,body:fd,cache:"no-store",credentials:"same-origin"});
  let data={};try{data=await response.json()}catch{}
- if(response.status===401){token="";sessionStorage.removeItem(tokenKey);loginView("Session समाप्त हुई। फिर से प्रवेश करें।")}
+ if(response.status===401)loginView("Cloudflare Access OTP session आवश्यक है। अधिकृत email से sign in करें।")
  if(!response.ok||data.success===false)throw Error(data.error||("Background upload "+response.status));
  return data;
 }
@@ -132,9 +138,9 @@ function showUpdateMediaPreview(url,type,alt){
 }
 async function loadSavedUpdateMedia(url,type,size){
  if(updateMediaObjectUrl){URL.revokeObjectURL(updateMediaObjectUrl);updateMediaObjectUrl=""}
- const headers={Accept:"image/*,video/*"};if(token)headers.Authorization="Bearer "+token;
+ const headers={Accept:"image/*,video/*"};
  const response=await fetch(url,{headers,cache:"no-store",credentials:"same-origin"});
- if(response.status===401){token="";sessionStorage.removeItem(tokenKey);loginView("Session समाप्त हुई। फिर से प्रवेश करें।")}
+ if(response.status===401)loginView("Cloudflare Access OTP session आवश्यक है। अधिकृत email से sign in करें।")
  if(!response.ok)throw Error("MEDIA_PREVIEW_"+response.status);
  const blob=await response.blob();updateMediaObjectUrl=URL.createObjectURL(blob);
  showUpdateMediaPreview(updateMediaObjectUrl,type,"Saved Trust update media");
@@ -143,12 +149,12 @@ async function loadSavedUpdateMedia(url,type,size){
 }
 async function uploadUpdateMedia(updateId,file){
  const body=new FormData();body.append("media",file,file.name||"trust-update-media");
- const requestHeaders={Accept:"application/json"};if(token)requestHeaders.Authorization="Bearer "+token;
+ const requestHeaders={Accept:"application/json"};
  const response=await fetch("/api/trust/admin/updates/"+encodeURIComponent(updateId)+"/media",{
   method:"POST",headers:requestHeaders,body,cache:"no-store",credentials:"same-origin"
  });
  let data={};try{data=await response.json()}catch{}
- if(response.status===401){token="";sessionStorage.removeItem(tokenKey);loginView("Session समाप्त हुई। फिर से प्रवेश करें।")}
+ if(response.status===401)loginView("Cloudflare Access OTP session आवश्यक है। अधिकृत email से sign in करें।")
  if(!response.ok||data.success===false)throw Error(data.error||("MEDIA_UPLOAD_"+response.status));
  return data;
 }
@@ -188,8 +194,17 @@ function renderUpdates(items){
  });
 }
 async function refresh(){ $("connectionTag").textContent="Loading…";try{const h=await api("/api/trust/health");if(!h.success)throw Error(h.error||"D1 unavailable");$("connectionTag").textContent="D1 Connected";await dashboard();const p=document.querySelector(".page:not(.hidden)")?.id.replace("page-","");if(p&&p!=="dashboard")await loadPage(p)}catch(e){$("connectionTag").textContent="Connection issue";alert("Trust D1/API उपलब्ध नहीं: "+e.message)}}
-$("loginForm").addEventListener("submit",async e=>{e.preventDefault();$("loginButton").disabled=true;$("loginStatus").textContent="सत्यापन हो रहा है…";try{const r=await fetch("/api/trust/auth",{method:"POST",headers,body:JSON.stringify({key:$("adminKey").value}),cache:"no-store"});const d=await r.json();if(!r.ok||!d.token)throw Error(d.error||"Login failed");token=d.token;sessionStorage.setItem(tokenKey,token);$("adminKey").value="";appView();await refresh();showPage(requestedPage())}catch(err){$("loginStatus").textContent="प्रवेश असफल: "+err.message;$("loginStatus").className="status error"}finally{$("loginButton").disabled=false}});
-$("nav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});$("menuButton").addEventListener("click",()=>$("sidebar").classList.toggle("open"));$("refreshButton").addEventListener("click",refresh);$("logoutButton").addEventListener("click",()=>{token="";sessionStorage.removeItem(tokenKey);loginView("आप सुरक्षित रूप से लॉग आउट हो गए हैं।")});
+async function startTrustAdmin() {
+ try {
+  await api("/api/trust/admin/enquiries?limit=1");
+  appView();
+  await refresh();
+  showPage(requestedPage());
+ } catch (error) {
+  loginView("Cloudflare Access के email OTP से अधिकृत Admin के रूप में sign in करें। "+error.message);
+ }
+}
+$("nav").addEventListener("click",e=>{const b=e.target.closest("[data-page]");if(b)showPage(b.dataset.page)});$("menuButton").addEventListener("click",()=>$("sidebar").classList.toggle("open"));$("refreshButton").addEventListener("click",refresh);$("logoutButton").addEventListener("click",()=>{window.location.assign("/cdn-cgi/access/logout");});
 $("resetUpdateButton").addEventListener("click",()=>{$("updateForm").reset();$("updateForm").elements.id.value="";$("saveUpdateButton").textContent="सूचना सुरक्षित करें";$("updateStatus").textContent="";$("updateStatus").className="status";currentUpdateMediaId="";clearUpdateMediaPreview()});
 $("updateMediaFile").addEventListener("change",e=>{
  const file=e.target.files?.[0];if(!file)return;
@@ -270,5 +285,5 @@ $("trusteeForm").addEventListener("submit",async e=>{
  try{const optimized=photo&&photo.size?await compressTrusteePhoto(photo):null;const saved=await api(id?"/api/trust/admin/trustees/"+encodeURIComponent(id):"/api/trust/admin/trustees",id?"PUT":"POST",data);const trusteeId=saved.id||id;if(optimized){$("trusteeStatus").textContent="फोटो optimize और upload हो रही है…";await uploadTrusteePhoto(trusteeId,optimized)}f.reset();f.elements.id.value="";f.elements.sort_order.value="100";f.elements.profile_type.value="TRUSTEE";$("saveTrusteeButton").textContent="प्रोफ़ाइल Draft में सुरक्षित करें • Save draft";$("trusteeStatus").textContent=optimized?"प्रोफ़ाइल और फोटो सुरक्षित। Approve करके Publish करें।":"प्रोफ़ाइल Draft में सुरक्षित।";$("trusteeStatus").className="status success";updateTrusteePreview("");await loadPage("trustees");await loadPage("audit")}
  catch(err){$("trusteeStatus").textContent="सुरक्षित नहीं हुआ: "+err.message;$("trusteeStatus").className="status error"}finally{$("saveTrusteeButton").disabled=false}
 });
-if(token){appView();refresh().then(()=>{const page=requestedPage();if(page!=="dashboard")showPage(page)})}else loginView();
+startTrustAdmin();
 })();
