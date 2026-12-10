@@ -50,3 +50,7 @@ A read-only Cloudflare route/Worker/D1/R2 inventory and an HTTP diagnostic have 
 The latest read-only production preflight confirmed that `gangasevasangat.com/api/trust/health` returns HTTP 302 with `Content-Type: text/html` and redirects to the Cloudflare Access login host. No production homepage Worker or route was deployed.
 
 The next guarded attempt will print the existing read-only Worker route/D1/R2 inventory and probe the public root and API paths on both `gangasevasangat.com` and `assist.gangasevasangat.com`. It will also inspect the Cloudflare Access application list using the deployment token. This is diagnostic only. Do not weaken authentication, create a public bypass, or change any route until the owning Access application and the exact intended public/admin path boundaries are known.
+
+## 11 December 2026 — retry after diagnostic workflow correction
+
+The route/Access diagnostic step was corrected so it runs as a separate read-only workflow step. This approval continues to authorize only the same guarded static Trust homepage scope. It does not authorize removing Cloudflare Access globally or weakening Admin protection. Public-host probes and the Access application inventory must be inspected before any policy change.
