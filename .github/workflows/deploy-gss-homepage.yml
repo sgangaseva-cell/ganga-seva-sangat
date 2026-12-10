@@ -92,11 +92,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          pages=(index.html seva-vistar.html sangat-seva.html sahyog-kendra.html seva-abhilekh.html sahyog.html trust-admin.html trustee-profile.html)
+          pages=(index.html seva-vistar.html sangat-seva.html sahyog-kendra.html seva-abhilekh.html sahyog.html trust-admin.html trustee-profile.html kashi-seva-assistance.html)
           for page in "${pages[@]}"; do
             test -s "dist/$page" || { echo "Missing production page: $page"; exit 1; }
           done
-          test "$(find dist -maxdepth 1 -type f -name '*.html' | wc -l | tr -d ' ')" = "8"
+          test "$(find dist -maxdepth 1 -type f -name '*.html' | wc -l | tr -d ' ')" = "9"
           test "$(find dist/assets/docs -maxdepth 1 -type f -name '*.pdf' | wc -l | tr -d ' ')" = "4"
           root_photos=(1000220813.jpg 1000220844.jpg 1000220854.jpg 1000220880.jpg 1000220882.jpg 1000220922.jpg 1000220924.jpg 1000220926.jpg 1000220944.jpg 1000220946.jpg 1000220974.jpg 1000220980.jpg 1000220982.jpg 1000220986.jpg 1000221006.jpg 1000221010.jpg)
           test "${#root_photos[@]}" = "16"
@@ -128,7 +128,7 @@ jobs:
           grep -Fq 'Dashashwamedh Ghat' dist/index.html
           grep -Fq '80G not obtained' dist/index.html
           ! grep -Eiq 'AAFTG3662H|Permanent Account Number' dist/index.html
-          echo "PASS: eight HTML pages, four service PDFs, 16 root Gallery photos and required Trust assets."
+          echo "PASS: nine HTML pages including Kashi Seva Assistance, four service PDFs, 16 root Gallery photos and required Trust assets."
           echo "PASS: governance /pdf routes are excluded and remain on the existing handler."
           echo "PASS: gss-homepage is static-only; no Worker code or D1 binding."
 
@@ -350,7 +350,7 @@ jobs:
           paths = [
               "/", "/index.html*", "/seva-vistar.html*", "/sangat-seva.html*",
               "/sahyog-kendra.html*", "/seva-abhilekh.html*", "/sahyog.html*",
-              "/trust-admin.html*", "/trustee-profile.html*",
+              "/trust-admin.html*", "/trustee-profile.html*", "/kashi-seva-assistance.html*",
               *["/" + photo + "*" for photo in root_photos],
               "/assets/*", "/sitemap.xml*", "/robots.txt*",
           ]
@@ -413,6 +413,7 @@ jobs:
             /seva-abhilekh.html
             /trust-admin.html
             /trustee-profile.html
+            /kashi-seva-assistance.html
             /assets/css/style.css
             /assets/css/redesign-2026.css
             /assets/css/gss-glass-alignment.css
