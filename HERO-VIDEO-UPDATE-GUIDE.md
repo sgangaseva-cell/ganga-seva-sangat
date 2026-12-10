@@ -17,3 +17,5 @@ Do not upload private, copyrighted, or unapproved footage. This change is source
 ## Staging bandwidth guard
 
 The redesigned staging homepage uses a static hero image. The introduction film is available in the Gallery only and must remain user-controlled with `preload="none"`. Do not add `autoplay` or change the preload setting to `metadata` / `auto`. The staging browser QA checks that opening the homepage makes zero MP4/WebM requests before a visitor chooses Play, while preserving the WebM-first and MP4-fallback sources.
+
+The staging smoke test follows a maximum of three redirects for the two public PDF routes only. It requires the final URL to remain on the isolated staging hostname, returns HTTP 200 with an application/pdf content type, and verifies the %PDF- signature. It does not follow redirects to Production or third-party hosts.

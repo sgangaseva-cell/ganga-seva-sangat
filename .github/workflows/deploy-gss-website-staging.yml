@@ -365,7 +365,17 @@ jobs:
                 /|/index.html|/seva-vistar.html|/sangat-seva.html|/sahyog-kendra.html|/seva-abhilekh.html|/trust-admin.html|/trustee-profile.html|/trustees/*|/assets/*|/sitemap.xml|/robots.txt)
                   probe_url="$base$path?gss_probe=$GITHUB_RUN_ID" ;;
               esac
-              code="$(curl --silent --show-error --max-time 30 --header "Cache-Control: no-cache" --output /dev/null --write-out "%{http_code}" "$probe_url")"
+              if [[ "$path" == /pdf/* ]]; then
+                probe_meta="$(curl --silent --show-error --location --max-redirs 3 --max-time 30 --header "Cache-Control: no-cache" --output /dev/null --write-out "%{http_code}|%{url_effective}" "$probe_url")"
+                code="${probe_meta%%|*}"
+                effective_url="${probe_meta#*|}"
+                case "$effective_url" in
+                  "$base"/*) ;;
+                  *) echo "Blocked unexpected external PDF redirect for $path: $effective_url"; exit 1 ;;
+                esac
+              else
+                code="$(curl --silent --show-error --max-time 30 --header "Cache-Control: no-cache" --output /dev/null --write-out "%{http_code}" "$probe_url")"
+              fi
               if [ "$code" = "200" ]; then break; fi
               echo "Retry $attempt/5 for $path: HTTP $code"
               sleep 2
@@ -424,13 +434,18 @@ jobs:
           assert_legacy_profile_behavior "aman-rai-gaurav-keshri" "/#trustees"
           echo "PASS: live profiles resolve dynamically; legacy URLs redirect only when no published profile owns that slug."
           for pdf_path in /pdf/registration.pdf /pdf/trust-deed.pdf; do
-            headers="$(curl --silent --show-error --fail --max-time 30 --dump-header - --output /dev/null "$base$pdf_path")"
-            printf '%s\\n' "$headers" | grep -Eiq '^content-type: application/pdf' || {
-              echo "PDF content type check failed: $pdf_path"
-              exit 1
-            }
             pdf_tmp="$(mktemp)"
-            curl --silent --show-error --fail --max-time 30 --output "$pdf_tmp" "$base$pdf_path"
+            pdf_meta="$(curl --silent --show-error --fail --location --max-redirs 3 --max-time 30 --output "$pdf_tmp" --write-out '%{http_code}|%{content_type}|%{url_effective}' "$base$pdf_path")"
+            IFS='|' read -r pdf_status pdf_type pdf_effective <<< "$pdf_meta"
+            case "$pdf_effective" in
+              "$base"/*) ;;
+              *) echo "Blocked unexpected external PDF redirect for $pdf_path: $pdf_effective"; rm -f "$pdf_tmp"; exit 1 ;;
+            esac
+            test "$pdf_status" = "200" || { echo "Final PDF response is not HTTP 200: $pdf_path ($pdf_status)"; rm -f "$pdf_tmp"; exit 1; }
+            case "$pdf_type" in
+              application/pdf*) ;;
+              *) echo "Final PDF content type is invalid: $pdf_path ($pdf_type)"; rm -f "$pdf_tmp"; exit 1 ;;
+            esac
             bytes="$(dd if="$pdf_tmp" bs=1 count=5 status=none)"
             rm -f "$pdf_tmp"
             test "$bytes" = "%PDF-" || { echo "PDF signature missing: $pdf_path"; exit 1; }
