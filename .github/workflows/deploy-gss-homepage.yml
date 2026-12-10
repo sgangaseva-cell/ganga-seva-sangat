@@ -214,6 +214,13 @@ jobs:
           GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
         run: node scripts/audit-production-bindings-readonly.mjs
 
+      - name: Print read-only Production routes, Access apps and public-host probes
+        if: ${{ (github.event_name == 'workflow_dispatch' && inputs.confirm_production_root_routes == 'yes') || (github.event_name == 'push' && steps.release_approval.outputs.approved == 'true') }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GITHUB_STEP_SUMMARY: ${{ github.step_summary }}
+        shell: bash
+        run: |
           python3 - <<'PY'
           import json
           from pathlib import Path
