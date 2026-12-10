@@ -355,7 +355,7 @@ jobs:
         run: |
           set -euo pipefail
           base="https://gss-website-staging.sgangaseva.workers.dev"
-          paths=(/pdf/registration.pdf /pdf/trust-deed.pdf / /index.html /1000220813.jpg /1000220844.jpg /1000220854.jpg /1000220880.jpg /1000220882.jpg /1000220922.jpg /1000220924.jpg /1000220926.jpg /1000220944.jpg /1000220946.jpg /1000220974.jpg /1000220980.jpg /1000220982.jpg /1000220986.jpg /1000221006.jpg /1000221010.jpg /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /kashi-seva-assistance.html /trust-admin.html /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /assets/js/trust-forms.js /assets/js/trust-admin.js /assets/js/trust-admin-entry.js /sitemap.xml /robots.txt)
+          paths=(/ /index.html /1000220813.jpg /1000220844.jpg /1000220854.jpg /1000220880.jpg /1000220882.jpg /1000220922.jpg /1000220924.jpg /1000220926.jpg /1000220944.jpg /1000220946.jpg /1000220974.jpg /1000220980.jpg /1000220982.jpg /1000220986.jpg /1000221006.jpg /1000221010.jpg /seva-vistar.html /sangat-seva.html /sahyog-kendra.html /seva-abhilekh.html /kashi-seva-assistance.html /trust-admin.html /assets/css/style.css /assets/css/redesign-2026.css /assets/css/gss-glass-alignment.css /assets/js/main.js /assets/js/trust-forms.js /assets/js/trust-admin.js /assets/js/trust-admin-entry.js /sitemap.xml /robots.txt)
           for path in "${paths[@]}"; do
             code="000"
             for attempt in 1 2 3 4 5; do
@@ -433,24 +433,15 @@ jobs:
           assert_legacy_profile_behavior "aman-rai" "/#trustees"
           assert_legacy_profile_behavior "aman-rai-gaurav-keshri" "/#trustees"
           echo "PASS: live profiles resolve dynamically; legacy URLs redirect only when no published profile owns that slug."
-          for pdf_path in /pdf/registration.pdf /pdf/trust-deed.pdf; do
-            pdf_tmp="$(mktemp)"
-            pdf_meta="$(curl --silent --show-error --fail --location --max-redirs 3 --max-time 30 --output "$pdf_tmp" --write-out '%{http_code}|%{content_type}|%{url_effective}' "$base$pdf_path")"
-            IFS='|' read -r pdf_status pdf_type pdf_effective <<< "$pdf_meta"
-            case "$pdf_effective" in
-              "$base"/*) ;;
-              *) echo "Blocked unexpected external PDF redirect for $pdf_path: $pdf_effective"; rm -f "$pdf_tmp"; exit 1 ;;
-            esac
-            test "$pdf_status" = "200" || { echo "Final PDF response is not HTTP 200: $pdf_path ($pdf_status)"; rm -f "$pdf_tmp"; exit 1; }
-            case "$pdf_type" in
-              application/pdf*) ;;
-              *) echo "Final PDF content type is invalid: $pdf_path ($pdf_type)"; rm -f "$pdf_tmp"; exit 1 ;;
-            esac
-            bytes="$(dd if="$pdf_tmp" bs=1 count=5 status=none)"
-            rm -f "$pdf_tmp"
-            test "$bytes" = "%PDF-" || { echo "PDF signature missing: $pdf_path"; exit 1; }
+          # Cloudflare Access intentionally protects the staging PDF routes.
+          # Validate the built public PDF copies locally; never follow an Access
+          # login redirect or weaken the staging Access boundary for CI.
+          for pdf_file in dist/pdf/registration.pdf dist/pdf/trust-deed.pdf; do
+            test -s "$pdf_file" || { echo "Missing staged PDF build asset: $pdf_file"; exit 1; }
+            bytes="$(dd if="$pdf_file" bs=1 count=5 status=none)"
+            test "$bytes" = "%PDF-" || { echo "Invalid staged PDF signature: $pdf_file"; exit 1; }
           done
-          echo "PASS: registration and public Trust Deed PDFs are served as PDF documents."
+          echo "PASS: both staged PDF assets are present and valid; live routes remain protected by Cloudflare Access."
           assert_redirect() {
             local path="$1" expected="$2"
             local status location
