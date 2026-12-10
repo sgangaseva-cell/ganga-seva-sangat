@@ -54,3 +54,7 @@ The next guarded attempt will print the existing read-only Worker route/D1/R2 in
 ## 11 December 2026 — retry after diagnostic workflow correction
 
 The route/Access diagnostic step was corrected so it runs as a separate read-only workflow step. This approval continues to authorize only the same guarded static Trust homepage scope. It does not authorize removing Cloudflare Access globally or weakening Admin protection. Public-host probes and the Access application inventory must be inspected before any policy change.
+
+## 11 December 2026 — Access policy inspection only
+
+The latest live inventory shows both public hostnames are intercepted by the Cloudflare Access application named `All Workers`. The production deployment token can list the app, but the saved SentinelX Access-policy reader does not have sufficient Access scopes. The next guarded run will attempt a read-only detail/policy inspection using the repository's deployment token. No Access rule, Worker custom domain, D1, R2, DNS record, or route may be changed until the exact policy scope and production backend plan are verified.
