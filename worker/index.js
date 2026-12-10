@@ -346,17 +346,18 @@ async function makeToken(secret) {
   return payload + "." + hex(await hmac(secret, payload));
 }
 
-async function isAdmin(request, env) {
-  const secret = clean(env.TRUST_ADMIN_KEY, 4096);
-  if (!secret) return false;
-  const header = request.headers.get("Authorization") || "";
-  if (!header.startsWith("Bearer ")) return false;
-  const parts = header.slice(7).trim().split(".");
-  if (parts.length !== 3) return false;
-  const expires = Number(parts[0]);
-  if (!Number.isSafeInteger(expires) || expires < Math.floor(Date.now() / 1000)) return false;
-  const expected = hex(await hmac(secret, parts[0] + "." + parts[1]));
-  return constantTimeEqual(parts[2], expected);
+async function isAdmin(request, env, ctx) {
+  // Cloudflare Access authenticates the operator before the request reaches this Worker.
+  // No shared-key or caller-supplied bearer-token fallback is permitted.
+  if (!ctx?.access || typeof ctx.access.getIdentity !== "function") return false;
+  const allowlist = clean(env.TRUST_ADMIN_EMAILS, 4096)
+    .split(",")
+    .map(value => value.trim().toLowerCase())
+    .filter(Boolean);
+  if (!allowlist.length) return false;
+  const identity = await ctx.access.getIdentity();
+  const email = String(identity?.email || "").trim().toLowerCase();
+  return Boolean(email && allowlist.includes(email));
 }
 
 async function readBody(request, maxBytes = 12000) {
@@ -642,7 +643,7 @@ async function handleSevaAssistantChat(request, env, url) {
   }
 }
 
-async function handleTrustApi(request, env, url) {
+async function handleTrustApi(request, env, url, ctx) {
   const path = url.pathname;
   const method = request.method;
 
@@ -657,14 +658,7 @@ async function handleTrustApi(request, env, url) {
   }
 
   if (path === "/api/trust/auth" && method === "POST") {
-    const secret = clean(env.TRUST_ADMIN_KEY, 4096);
-    if (!secret) return json({ success: false, error: "TRUST_ADMIN_KEY_NOT_CONFIGURED" }, 503);
-    const data = await readBody(request, 4096);
-    const submitted = clean(data.key, 4096);
-    if (!submitted || !constantTimeEqual(submitted, secret)) {
-      return json({ success: false, error: "INVALID_CREDENTIALS" }, 401);
-    }
-    return json({ success: true, token: await makeToken(secret), expires_in: TOKEN_TTL_SECONDS });
+    return json({ success: false, error: "CLOUDFLARE_ACCESS_OTP_REQUIRED" }, 410);
   }
 
   const trusteeHistoryMatch = path.match(new RegExp("^/api/trust/trustees/([a-z0-9-]+)/history$", "i"));
@@ -673,7 +667,7 @@ async function handleTrustApi(request, env, url) {
     const profile = await env.DB.prepare(
       "SELECT id FROM trust_trustees WHERE slug=? AND status='PUBLISHED' LIMIT 1"
     ).bind(slug).first();
-    if (!(await isAdmin(request, env))) return json({ success: false, error: "NOT_FOUND" }, 404);
+    if (!(await isAdmin(request, env, ctx))) return json({ success: false, error: "NOT_FOUND" }, 404);
     if (!profile) return json({ success: false, error: "NOT_FOUND" }, 404);
     const result = await env.DB.prepare(
       "SELECT action,details_json,created_at FROM audit_logs " +
@@ -774,7 +768,7 @@ async function handleTrustApi(request, env, url) {
   }
 
   const admin = path.startsWith("/api/trust/admin/");
-  if (admin && !(await isAdmin(request, env))) {
+  if (admin && !(await isAdmin(request, env, ctx))) {
     return json({ success: false, error: "UNAUTHORIZED" }, 401);
   }
 
@@ -1143,7 +1137,7 @@ async function handleTrustApi(request, env, url) {
 }
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const path = url.pathname;
 
@@ -1269,7 +1263,7 @@ export default {
     if (!env.DB) return json({ success: false, error: "TRUST_DB_BINDING_MISSING" }, 503);
 
     try {
-      return await handleTrustApi(request, env, url);
+      return await handleTrustApi(request, env, url, ctx);
     } catch (error) {
       if (["REQUEST_TOO_LARGE","MEDIA_REQUEST_TOO_LARGE","IMAGE_TOO_LARGE_MAX_12_MB","VIDEO_TOO_LARGE_MAX_35_MB"].includes(error?.message)) return json({ success: false, error: error.message }, 413);
       if (error?.message === "INVALID_JSON") return json({ success: false, error: "INVALID_JSON" }, 400);
