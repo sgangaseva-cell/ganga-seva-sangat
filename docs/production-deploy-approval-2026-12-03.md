@@ -44,3 +44,9 @@ This approval-marker update activates the guarded Production workflow. It does n
 The first guarded production attempt built and validated the nine-page static package and passed the Wrangler dry-run, but stopped at the existing live Trust API health preflight because the endpoint returned an empty/non-JSON body. No Production Worker or route was changed.
 
 A read-only Cloudflare route/Worker/D1/R2 inventory and an HTTP diagnostic have now been added before the preflight. The next attempt must record the exact status, Location, Content-Type and Cloudflare Ray ID for the existing Trust API health URL. Do not deploy or attach routes unless the existing Trust backend is verified healthy and its dedicated non-staging D1/R2 bindings pass. A failed or redirected health endpoint remains a hard stop.
+
+## 11 December 2026 — public-host routing and Access diagnostics
+
+The latest read-only production preflight confirmed that `gangasevasangat.com/api/trust/health` returns HTTP 302 with `Content-Type: text/html` and redirects to the Cloudflare Access login host. No production homepage Worker or route was deployed.
+
+The next guarded attempt will print the existing read-only Worker route/D1/R2 inventory and probe the public root and API paths on both `gangasevasangat.com` and `assist.gangasevasangat.com`. It will also inspect the Cloudflare Access application list using the deployment token. This is diagnostic only. Do not weaken authentication, create a public bypass, or change any route until the owning Access application and the exact intended public/admin path boundaries are known.
