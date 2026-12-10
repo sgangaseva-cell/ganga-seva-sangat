@@ -58,3 +58,7 @@ The route/Access diagnostic step was corrected so it runs as a separate read-onl
 ## 11 December 2026 — Access policy inspection only
 
 The latest live inventory shows both public hostnames are intercepted by the Cloudflare Access application named `All Workers`. The production deployment token can list the app, but the saved SentinelX Access-policy reader does not have sufficient Access scopes. The next guarded run will attempt a read-only detail/policy inspection using the repository's deployment token. No Access rule, Worker custom domain, D1, R2, DNS record, or route may be changed until the exact policy scope and production backend plan are verified.
+
+## 11 December 2026 — final read-only production database inventory
+
+The read-only Cloudflare production inventory is being extended to print the names and IDs of the existing D1 databases and names of existing R2 buckets. This is to identify an already-provisioned dedicated production backend before creating any new resource or moving data. No Access rule or Worker custom domain is changed by this diagnostic.
