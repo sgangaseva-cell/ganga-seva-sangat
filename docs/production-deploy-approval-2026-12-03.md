@@ -1,26 +1,40 @@
-# Production homepage deployment approval — 3 December 2026
+# Production homepage deployment approval update — 11 December 2026
 
-The Trust owner explicitly approved the limited Production website deployment after successful staging verification.
+The Trust owner explicitly requested on 11 December 2026 that the main Ganga Seva Sangat website be made publish-ready and that the guarded Production release be attempted immediately.
 
-## Approved scope
+This update authorizes only the limited static homepage deployment to the approved root website paths on `gangasevasangat.com`, using the static-only `gss-homepage` Worker. The release is conditional on every existing Production preflight, backend-isolation check, route guard, and post-deployment smoke test in `.github/workflows/deploy-gss-homepage.yml` passing. Any failed check must stop the release; do not bypass a guard.
 
-Deploy the current validated Ganga Seva Sangat Trust static website to the approved root website paths on `gangasevasangat.com`, using the static-only `gss-homepage` Worker. The approved static bundle includes eight HTML pages, 16 root Gallery photographs, four existing service-document PDFs, website assets, sitemap, robots file and approved website routes.
+## Approved current scope
 
-Staging verification completed successfully in workflow run `47057637679` on branch `website-redesign-2026-11-23`, commit `c165c6a677cfd5bc0c0fa4388b36d92f2bcd19a1`. The Trust media upload, private/public delivery, replacement, video byte-range and deletion lifecycle test passed. Mobile and desktop browser QA passed.
+Deploy the current `website-redesign-2026-11-23` branch static bundle, including nine HTML pages:
+- `index.html`
+- `seva-vistar.html`
+- `sangat-seva.html`
+- `sahyog-kendra.html`
+- `seva-abhilekh.html`
+- `sahyog.html`
+- `trust-admin.html`
+- `trustee-profile.html`
+- `kashi-seva-assistance.html`
 
-## Production boundaries
+Also include the 16 approved root Gallery photographs, four existing service-document PDFs under the static assets package, required website assets, sitemap, robots file, and the approved root-site routes.
+
+The current staging source includes the deferred Gallery video change. The latest staging build and source/package checks passed, but the staging smoke probe returned HTTP 302 at the staging root URL. That staging result is not represented as a successful full browser QA. Production deployment must still pass its own independent mandatory live preflight and post-deployment checks; no staging redirect or failed check may be ignored.
+
+## Explicit Production boundaries
 
 - Do not deploy or modify any Worker API implementation.
 - Do not create, migrate, bind, or write to any Production D1 database.
 - Do not change Production secrets, R2 buckets, DNS, or unrelated Worker routes.
-- Do not attach the new homepage Worker to `/api/*` or `/pdf/*`; those paths must remain on their existing handlers.
-- Do not alter `app.gangasevasangat.com` or `assist.gangasevasangat.com`.
+- Do not attach the homepage Worker to `/api/*` or `/pdf/*`; those paths must remain on their existing handlers.
+- Do not alter `app.gangasevasangat.com` or `assist.gangasevasangat.com` in this release. Their production app Worker, D1 database and media storage require a separate verified release path.
 - Do not copy governance PDFs into the static bundle; preserve their existing approved Production routes.
+- Do not bypass, weaken, or disable Cloudflare security or Access controls to make a deployment check pass.
 
-## Mandatory preflight and post-deployment verification
+## Mandatory stop conditions
 
-Before deployment, verify the existing Production Trust API/database, public Trustee API, anonymous Admin auth protection and existing public governance PDF routes. If any preflight fails, stop before deploying or attaching any Production route.
+Before deployment, verify the existing Production Trust API/database, public Trustee API, anonymous Admin authentication protection, existing public governance PDF routes, the canonical root Worker, and its dedicated non-staging D1/R2 bindings. If any preflight fails, stop before deploying or attaching any Production route.
 
-After deployment, verify all live Trust pages, gallery images, service documents, redirects, Trust API, Admin authentication, governance PDF routes, and both separate app subdomains.
+After deployment, verify all nine live Trust pages, Gallery images, service documents, redirects, Trust API, Admin authentication, governance PDF routes, and confirm both app subdomains remain available and unchanged.
 
-This approval-marker update activates the guarded Production workflow. Deployment is conditional on all mandatory preflight checks passing.
+This approval-marker update activates the guarded Production workflow. It does not override any technical safety gate and does not authorize a subdomain or backend migration.
